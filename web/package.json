@@ -20,14 +20,14 @@
     "ship": "scripts/ship.sh"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.10",
-    "astro": "7.4.12",
+    "@astrojs/markdown-satteri": "0.5.0",
+    "astro": "7.5.2",
     "hls.js": "1.7.4"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@biomejs/biome": "2.6.7",
+    "@biomejs/biome": "2.6.11",
     "typescript": "^6.0.3",
-    "wrangler": "4.162.0"
+    "wrangler": "4.176.0"
   }
 }

@@ -1,0 +1,148 @@
+---
+import { copy } from "../copy";
+
+const sample = copy.specimen;
+---
+
+<figure id="fonts" class="wrap" aria-label={sample.label}>
+  <blockquote>
+    <p lang="ar" dir="rtl">{sample.arabic}</p>
+    <p class="translation" id="translation">
+      <i lang="ar-Latn">{sample.latin}</i>
+      <span>{sample.english}</span>
+    </p>
+  </blockquote>
+  <figcaption>
+    <fieldset aria-controls="translation">
+      <legend class="visually-hidden">{sample.label}</legend>
+      <label>
+        <input type="radio" name="typeface" value="duo" checked />
+        {sample.duo}
+      </label>
+      <label>
+        <input type="radio" name="typeface" value="serif" />
+        {sample.serif}
+      </label>
+    </fieldset>
+    <span>{sample.pairing}</span>
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    border-block-start: 1px solid var(--rule);
+    padding-block: calc(0.65 * var(--space)) calc(0.8 * var(--space));
+    text-align: center;
+  }
+  blockquote {
+    margin: 0;
+  }
+  [lang="ar"] {
+    font-size: clamp(2.375rem, 6vw, 6rem);
+  }
+  .translation {
+    --sample-size: clamp(1.125rem, 2.1vw, 2rem);
+    font-size: var(--sample-size);
+    line-height: calc(1.6 * var(--sample-size));
+    letter-spacing: -0.035em;
+    word-spacing: -0.06em;
+    text-wrap: balance;
+  }
+  i,
+  .translation span {
+    display: block;
+    margin-inline: auto;
+  }
+  i {
+    color: var(--caret);
+  }
+  /* Both writing profiles pair with the same Arabic face in the app. */
+  figure:has([value="serif"]:checked) .translation {
+    font-family: var(--serif);
+    font-size: calc(1.125 * var(--sample-size));
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+  figcaption,
+  fieldset,
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  figcaption {
+    margin-block-start: var(--group);
+    gap: 1.5em;
+    font: 500 var(--size-small) / 1.5 var(--ui);
+    color: var(--page-secondary);
+  }
+  fieldset {
+    padding: 0;
+    margin: 0;
+    min-inline-size: 0;
+    border: 0;
+    flex-wrap: wrap;
+    gap: 0 1.5em;
+  }
+  label {
+    gap: 0.5em;
+    font: 480 1rem / 1.4 var(--font);
+    white-space: nowrap;
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+  label:has([value="duo"]) {
+    letter-spacing: -0.035em;
+    word-spacing: -0.08em;
+  }
+  label:has([value="serif"]) {
+    font: 400 1.25rem / 1.2 var(--serif);
+  }
+  input {
+    inline-size: 1rem;
+    block-size: 1rem;
+    font: inherit;
+    margin: 0;
+    cursor: inherit;
+    accent-color: var(--caret);
+  }
+  label:is(:has(:checked), :hover) {
+    color: var(--caret);
+  }
+  figcaption span {
+    border-inline-start: 1px solid var(--rule);
+    padding-inline-start: 1.5em;
+  }
+  /* Both faces get two lines per phrase on small screens so the font
+     selector stays in place when a reader switches between them. */
+  @media (width <= 31rem) {
+    i,
+    .translation span {
+      max-inline-size: 24ch;
+    }
+    i {
+      margin-block-end: 0.5rem;
+    }
+  }
+  @media (width <= 22rem) {
+    fieldset {
+      column-gap: 0.875rem;
+    }
+    label {
+      font-size: 0.875rem;
+    }
+    label:has([value="serif"]) {
+      font-size: 1.125rem;
+    }
+  }
+  @media (width <= 36rem) {
+    figcaption {
+      flex-direction: column;
+      gap: 0;
+    }
+    figcaption span {
+      border: 0;
+      padding: 0;
+    }
+  }
+</style>

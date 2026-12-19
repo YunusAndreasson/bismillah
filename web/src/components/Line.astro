@@ -1,0 +1,36 @@
+---
+type Part =
+  string | { keys: string } | { file: string } | { word: string } | { href: string; text: string };
+
+interface Props {
+  text: string | readonly Part[];
+}
+
+const { text } = Astro.props;
+---
+
+{
+  typeof text === "string"
+    ? text
+    : text.map((part) => {
+        if (typeof part === "string") return part;
+        if ("keys" in part) return <kbd>{part.keys}</kbd>;
+        if ("word" in part) return <i lang="ar-Latn">{part.word}</i>;
+        if ("file" in part) return <code>{part.file}</code>;
+        return <a href={part.href}>{part.text}</a>;
+      })
+}
+
+<style>
+  kbd,
+  i {
+    white-space: nowrap;
+  }
+  a {
+    color: var(--caret);
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+</style>

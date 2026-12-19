@@ -1,16 +1,16 @@
 ---
-// How to get bismillah, in three steps that someone who has never opened a terminal can
-// follow: a USB stick, one command that puts bismillah on it, and the laptop started
-// from it. Each step has a picture from the film's world, lit and framed as an
-// instruction (src/assets/steps/PROMPTS.md), so its words can stay short.
 import { Picture } from "astro:assets";
-import step1 from "../assets/steps/step-1.jpg";
+import { readFile } from "node:fs/promises";
+import step1 from "../assets/scenes/drive.jpg";
 import step2 from "../assets/steps/step-2.jpg";
 import step3 from "../assets/steps/step-3.jpg";
 import { copy } from "../copy";
 import Commands from "./Commands.astro";
+import Line from "./Line.astro";
 
 const s = copy.stick;
+const version = (await readFile("public/stick/current", "utf8")).trim();
+const available = version !== "none" && /^[a-zA-Z0-9-][a-zA-Z0-9.-]*$/.test(version);
 const steps = [
   { ...s.steps[0], picture: step1, command: false },
   { ...s.steps[1], picture: step2, command: true },
@@ -18,12 +18,15 @@ const steps = [
 ];
 ---
 
-<section class="stick page" id="stick" aria-labelledby="stick-heading">
+<section class="stick wrap" id="stick" aria-labelledby="stick-heading">
   <!-- What the stick does to a laptop, and what it promises: one paragraph in the
        stick's README, so one group here, before the steps. -->
   <div class="intro">
-    <h2 id="stick-heading" class="title-step">{s.heading}</h2>
-    {s.about.map((line) => <p>{line}</p>)}
+    <h2 id="stick-heading">{s.heading}</h2>
+    <div>
+      {s.about.map((line) => <p>{line}</p>)}
+      {!available && <p class="availability">{s.availability}</p>}
+    </div>
   </div>
 
   <!-- role="list": Safari drops the list's semantics once its markers are hidden. -->
@@ -41,17 +44,18 @@ const steps = [
             src={step.picture}
             formats={["avif", "webp"]}
             widths={[480, 720, 960, 1440]}
-            sizes="(min-width: 1072px) 360px, (min-width: 792px) 54vw, 100vw"
-            quality={80}
+            sizes="(width <= 35rem) 90vw, (width <= 56.25rem) 36vw, (min-width: 1645px) 480px, 30vw"
+            loading="lazy" quality={80}
             alt=""
             class="picture"
           />
           <div class="body">
-            {step.detail && <p>{step.detail}</p>}
-            {step.command && (
+            {step.detail && <p><Line text={step.detail} /></p>}
+            {step.command && !available && <p>{s.preview}</p>}
+            {step.command && available && (
               <div class="paste">
                 {Object.entries(s.commands).map(([os, command]) => (
-                  <p data-os={os}>{command.paste}</p>
+                  <p data-os={os}><Line text={command.paste} /></p>
                 ))}
               </div>
               <div class="in-step">
@@ -66,193 +70,138 @@ const steps = [
 
   <!-- Side by side, the steps leave the command no room inside the second: it stands
        under all three instead, on one line, the one thing left to do. -->
-  <div class="under-steps">
+  {available && <div class="under-steps">
     <Commands where="row" />
-  </div>
+  </div>}
 </section>
 
 <style>
   .stick {
-    /* Out of the editor's screens, and into the film's last shot: three blank lines
-       each side. */
-    padding: calc(3 * var(--L)) var(--gutter);
-    /* Arriving from the corner button, the heading lands below it, not under it. */
-    scroll-margin-block-start: 64px;
-    container-type: inline-size;
+    padding-block: var(--space) calc(0.65 * var(--space));
   }
-
-  /* One column for the whole section, so the words above the steps start where the
-     pictures do. */
-  .intro,
-  .steps {
-    max-inline-size: var(--column);
-    margin-inline: auto;
-  }
-
-  /* The space between groups says what belongs together: half a line inside the
-     intro and inside a step, two and a half (three on a wide screen) between them. */
   .intro {
-    margin-block-end: calc(2.5 * var(--L));
-  }
-
-  /* Text keeps the editor's measure, however wide the column. */
-  .intro > * {
-    max-inline-size: var(--measure);
-  }
-
-  /* The section's title, at the size of the film's title: the page's two titles, the
-     film and the stick, are one step of the scale, above the steps' own. */
-  .intro h2 {
-    margin: 0 0 calc(0.5 * var(--L));
-    font-weight: 700;
-  }
-
-  .intro p {
-    margin: 0 0 calc(0.5 * var(--L));
-  }
-
-  /* Every column is 0 at its smallest, so no word or address widens the page. */
-  .steps {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(2.5 * var(--L));
-    margin-block: 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 5%;
+    align-items: baseline;
+    margin-block-end: var(--group);
   }
-
-  /* Each step reads in order: its number and what to do, the picture, then how. */
-  .step {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "head"
-      "picture"
-      "body";
-    gap: calc(0.5 * var(--L));
-  }
-
-  .step > :global(picture) {
-    grid-area: picture;
-  }
-
-  .head {
-    grid-area: head;
-  }
-
-  .body {
-    grid-area: body;
-  }
-
-  /* When the column has room for both, the picture stands beside the words, which sit
-     at its middle. */
-  @container (760px <= width < 1040px) {
-    .intro {
-      margin-block-end: calc(3 * var(--L));
-    }
-
-    .steps {
-      gap: calc(3 * var(--L));
-    }
-
-    .step {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      grid-template-rows: 1fr auto auto 1fr;
-      grid-template-areas:
-        "picture ."
-        "picture head"
-        "picture body"
-        "picture .";
-      column-gap: calc(1.25 * var(--L));
-      row-gap: calc(0.25 * var(--L));
-    }
-
-    .step > :global(picture) {
-      align-self: center;
-    }
-  }
-
-  /* A wide column takes all three steps side by side, so what to do, and the command,
-     are seen at once: each its picture, then its number and words. */
-  @container (width >= 1040px) {
-    .intro {
-      margin-block-end: calc(2 * var(--L));
-    }
-
-    .steps {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: calc(1.25 * var(--L));
-      align-items: start;
-    }
-
-    .step {
-      grid-template-rows: auto auto 1fr;
-      grid-template-areas:
-        "picture"
-        "head"
-        "body";
-      row-gap: calc(0.5 * var(--L));
-    }
-
-    .body {
-      font-size: 0.9em;
-    }
-  }
-
-  .picture {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    background: var(--night);
-  }
-
-  /* The steps' numbers are the largest type in the section: 1, 2, 3 is what a visitor
-     should see first. */
-  .number {
-    display: block;
-    margin-block-end: calc(0.25 * var(--L));
-    font-size: 2.4em;
-    line-height: 1;
-  }
-
-  /* The editor's third heading size, so the section's title stays above it. */
-  .head h3 {
-    margin: 0;
-    font-size: 1.08em;
-    line-height: 1.3em;
-    font-weight: 700;
-  }
-
-  .body p {
-    margin: 0;
+  p {
     color: var(--page-secondary);
+    font: var(--prose);
+    max-inline-size: 61ch;
+    text-wrap: pretty;
   }
-
-  /* With both shown, each computer's line is a paragraph of its own. */
-  .paste p + p {
-    margin-block-start: calc(0.5 * var(--L));
+  p + p {
+    margin-block-start: 0.65em;
   }
-
-  .in-step {
-    margin-block-start: calc(0.75 * var(--L));
+  .availability {
+    color: var(--caret);
+    font: 550 var(--size-ui) / 1.5 var(--ui);
   }
-
+  ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 2vw, 36px);
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .head {
+    display: flex;
+    gap: 0.6em;
+    margin-block: 0.9em 0.35em;
+    align-items: baseline;
+  }
+  .number {
+    color: var(--caret);
+    font: 565 var(--size-ui) / 1 var(--mono);
+    font-variant-numeric: slashed-zero tabular-nums;
+  }
+  .number::before {
+    content: "0";
+  }
+  li :global(picture) {
+    order: -1;
+  }
+  li :global(img) {
+    border-radius: var(--radius);
+    aspect-ratio: 1.5;
+    object-fit: cover;
+  }
+  li p {
+    font-size: clamp(1.1875rem, 1rem + 0.35vw, 1.375rem);
+  }
+  h3 {
+    font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
+  }
   .under-steps {
+    margin: 2em auto 0;
+    max-inline-size: 800px;
+  }
+  .in-step {
     display: none;
   }
-
-  /* Side by side: the command under all three steps, on one line. */
-  @container (width >= 1040px) {
-    .in-step {
+  @media (width <= 56.25rem) {
+    .intro,
+    ol {
+      grid-template-columns: 1fr;
+    }
+    .intro {
+      row-gap: var(--copy-gap);
+    }
+    ol {
+      gap: var(--group);
+    }
+    .under-steps {
       display: none;
     }
-
-    .under-steps {
+    .in-step {
       display: block;
-      max-inline-size: 800px;
-      margin: calc(2 * var(--L)) auto 0;
+      margin-block-start: 1em;
+    }
+  }
+
+  /* At tablet widths keep each instruction beside its photograph. */
+  @media (35rem < width <= 56.25rem) {
+    li {
+      display: grid;
+      grid-template-columns: 40% minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-content: center;
+      column-gap: var(--group);
+    }
+    li :global(picture) {
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+    .head {
+      align-self: end;
+      margin-block-start: 0;
+    }
+    .body {
+      display: contents;
+    }
+    .body > p,
+    .paste {
+      grid-column: 2;
+    }
+    .in-step {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width <= 35rem) {
+    ol {
+      gap: 2.25em;
+    }
+    .intro {
+      margin-block-end: 2em;
     }
   }
 </style>

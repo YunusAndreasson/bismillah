@@ -1,3 +1,51 @@
+# The writing app in daylight · 2026-12-19
+
+Generated with the imagegen tool. The morning view keeps the screen large, square
+to the camera and facing the writer. A second take with mountains through the
+window competed with the writing. The two compositions with blank screens are
+inputs to `scripts/laptop.py`. Run its documented command from web/ after updating
+the VM captures. The hero uses the morning composite. The lattice and hands were earlier studies.
+The three feature photographs leave room above the subject for the editor.
+Features.astro clips the original PNGs in CSS, keeping the type sharp at any size.
+The source photographs are high-quality JPEG copies of the generated originals.
+Check the full-size displays and the phone crops after any change.
+
+### morning.jpg
+
+One photograph only, landscape 3:2, high resolution. A beautifully art-directed editorial photograph for a premium minimal writing app, intimate, honest, filmic, soft analog grain, medium format lens, perfectly judged exposure, luminous warm morning light from a real window, cream highlights, deep olive-green shadows, rich walnut wood and flax. Quiet modest apartment. Hero shot. Extremely close over the right shoulder of a modest Muslim woman writer at her warm worn wood desk. She wears a charcoal long-sleeved abaya, black hijab and soft grey wool shawl barely in frame on right, just the edge, with natural hands quietly typing near the bottom edge. The SUBJECT is the perfectly sharp bright blank screen of her unbranded sleek graphite PC laptop seen almost straight on, slight natural perspective. Laptop dominates the frame, its whole blank luminous warm-white 16:10 screen fills 72% of image width with thin dark bezel and ALL FOUR CORNERS visible and unobstructed. Screen precisely centered a little above mid-height. The screen must be perfectly empty and evenly lit so real app can be composited later. Softly defocused olive branches and pale linen curtains catch sunlight behind, one dark handmade coffee cup on the far left. Beautiful delicate dappled light falling across the desk. A singular, evocative photograph that makes you want to sit and write. No visible text, logos, graphics, interface, lettering, branding or watermark. No face or hair. No additional device. Precise real-world geometry.
+
+### escape.jpg
+
+Intimate editorial macro, landscape 3:2. A fingertip touching the Esc key in
+the top left corner of a graphite keyboard, the white Esc lettering in sharp
+focus in the lower third. Warm window light grazes the finger and the key.
+Dark unfocused walnut and olive shadows fill the upper half.
+
+### letter-h.jpg
+
+Landscape 3:2. Photograph the G H J keys from just above keyboard level.
+Focus on H at the lower centre. A narrow band of morning sun through a
+carved geometric wooden screen casts a broken pattern over the keys.
+Warm amber bokeh above, no hands or logos.
+
+### focus.jpg
+
+One photograph only, landscape 3:2, high resolution. A beautifully art-directed editorial photograph for a premium minimal writing app, intimate, honest, filmic, soft analog grain, medium format lens, perfectly judged exposure, luminous warm morning light from a real window, cream highlights, deep olive-green shadows, rich walnut wood and flax. Quiet modest apartment. Intimate close profile from keyboard height of a Muslim woman writing on her laptop, only two graceful natural hands poised above the dark keyboard, wearing a black abaya with cinched cuffs and soft heather grey wool shawl over her shoulders. Natural skin, short unpolished nails, no rings. The hands are in focus; keys blur out. Laptop screen is entirely off-frame to the left. Gentle slant of morning sunlight on her fingertips, rich texture of the dark knit, olive shadows, delicate contrast. Only hands and part of keyboard in frame. No visible text, logos, graphics, interface, lettering, branding or watermark. No face or hair. No additional device. Precise real-world geometry.
+
+### lattice.jpg
+
+One photograph only, landscape 3:2, high resolution. A beautifully art-directed editorial photograph for a premium minimal writing app, intimate, honest, filmic, soft analog grain, medium format lens, perfectly judged exposure, luminous warm morning light from a real window, cream highlights, deep olive-green shadows, rich walnut wood and flax. Quiet modest apartment. A simple graphite PC laptop seen straight on against a warm ivory plaster wall, cut by delicate shadows of a carved Islamic geometric wooden window lattice on wall and oak desk. Daylight. Laptop in focus takes up 75% of width. Its bright warm white 16:10 screen is absolutely blank, even light, thin black bezel fully in frame, perfectly unobstructed to composite a real screen on later. A stack of slim worn linen books to left. No people. Thoughtful austere architectural composition. No props except the books. No visible text, logos, graphics, interface, lettering, branding or watermark. No face or hair. No additional device. Precise real-world geometry.
+
+### detail.jpg
+
+One photograph only, landscape 3:2, high resolution. A beautifully art-directed editorial photograph for a premium minimal writing app, intimate, honest, filmic, soft analog grain, medium format lens, perfectly judged exposure, luminous warm morning light from a real window, cream highlights, deep olive-green shadows, rich walnut wood and flax. Quiet modest apartment. Tactile close-up from table level. The moment a writer gently closes a thin dark graphite PC laptop, its matte exterior lid is 15 degrees open, her single slender olive-skinned hand rests on the top of the lid coming from the right, fingertips just catching window light. Natural unpainted short nails, loose black abaya sleeve and wool cuff. We see only the back edge and the lid of laptop, no screen, no keyboard. A single unmarked black USB stick protrudes from the near side of the laptop. Shallow focus on fingers, soft shadows of leaves on the scratched oak surface. Calm sense of privacy. No visible text, logos, graphics, interface, lettering, branding or watermark. No face or hair. No additional device. Precise real-world geometry.
+
+### drive.jpg
+
+One photograph only, landscape 3:2, high resolution. A beautifully art-directed editorial photograph for a premium minimal writing app, intimate, honest, filmic, soft analog grain, medium format lens, perfectly judged exposure, luminous warm morning light from a real window, cream highlights, deep olive-green shadows, rich walnut wood and flax. Quiet modest apartment. Macro product still life from a 45 degree angle. One very small unbranded matte black rectangular thumb drive with a silver metal USB-A connector, lying diagonally on a linen-bound olive-green notebook with a fine textured cover on a desk of old walnut. Object centered and crisply defined, fills half the width. The plain black body is twice the length of the connector and has softly rounded corners. One beautiful shaft of light creates a long angled shadow on the linen. Sophisticated, minimal, specific textures, no hands. No visible text, logos, graphics, interface, lettering, branding or watermark. No face or hair. No additional device. Precise real-world geometry.
+
+---
+
 # The laptop scene's moments
 
 Made on 2026-10-29 with Codex's image generation (`codex exec -i <reference>`), at the

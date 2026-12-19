@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # After a deploy (`pnpm ship` runs it last): the home page serves the site with its
-# Content-Security-Policy, the film and the loops serve with their media types, and an
+# Content-Security-Policy, the film serves with its media types, and an
 # unknown path is a real 404, not a 200. Retries while the deploy reaches every edge.
 #
 #   scripts/smoke-test.sh <base-url>
@@ -15,6 +15,23 @@ if [[ "$home" != *"<title>bismillah"* ]]; then
   echo "$base/ served something other than the site" >&2
   exit 1
 fi
+# The tour and writing sample must precede the optional film in the static HTML.
+if [[ "$home" != *'id="app"'*'id="fonts"'*'id="film"'*'id="stick"'*'id="questions"'* ||
+      "$home" == *' autoplay'* ]]; then
+  echo "Missing or misordered sections, or unexpected autoplay" >&2
+  exit 1
+fi
+if [[ "$home" != *'lang="ar" dir="rtl"'* ||
+      "$home" != *'name="typeface" value="duo"'*'name="typeface" value="serif"'* ]]; then
+  echo "Missing Arabic passage or font controls" >&2
+  exit 1
+fi
+for screen in page zuhd arabic suggestion files; do
+  if [[ "$home" != *"/_astro/$screen-light."* ]]; then
+    echo "Missing $screen capture" >&2
+    exit 1
+  fi
+done
 echo "ok  $base/"
 
 status="$(curl "${opts[@]}" --output /dev/null --write-out '%{http_code}' "$base/smoke-test-no-such-page")"
@@ -37,7 +54,6 @@ for check in \
   "media/film/cut-v35/hls/1080p/init_0.mp4 video/mp4" \
   "media/film/cut-v35/hls/1080p/000.m4s video/" \
   "media/film/cut-v35/film-av1.mp4 video/mp4" \
-  "media/loops/v1/night/index.m3u8 mpegurl" \
   "media/captions/cut-v35.en.vtt text/vtt"; do
   read -r path type <<<"$check"
   got="$(curl "${opts[@]}" --fail --head "$base/$path" | tr -d '\r' | grep -i '^content-type:' || true)"
@@ -64,3 +80,16 @@ for check in "install.sh main \"\$@\"" "install.ps1 }" "stick/current"; do
   fi
   echo "ok  $base/$path"
 done
+
+# The last response above is the public release marker. Never advertise an
+# install that would immediately fail, or leave out either command on release.
+if [[ "$body" == none ]]; then
+  if [[ "$home" == *'data-command'* ]]; then
+    echo "Install commands shown before publication" >&2
+    exit 1
+  fi
+elif [[ "$home" != *'install.sh'* || "$home" != *'install.ps1'* ]]; then
+  echo "Published stick missing an install command" >&2
+  exit 1
+fi
+echo "ok  stick availability"

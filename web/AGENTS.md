@@ -5,36 +5,14 @@ It is built with Astro 7, fully static, and served by Cloudflare as the `bismill
 Worker's static assets: files only, no Worker script. It lives at https://bismillah.ink
 (since 2026-11-08), its only address.
 
-**Status:** the design is built (2026-10-28) and waits for the author's review, with
-its words in `src/copy.ts` (drafted 2026-10-29 for the author to review). One page, one
-story, in six scenes (the opening's camera move and the last two beats below came with the
-storytelling pass of 2026-10-30): the film (our own player, the tower loop as its picture,
-under the name and what it is, a writing app that never writes for you, with a label, the
-film's title and the play button as one group on the picture, so the first screen says what
-this is), the opening shot (scrolling holds the first screen: the name, title and play button
-leave, which uncovers her in the window they were on, the tower's lights go out until hers is
-the only one, the camera goes to it), her room and her screen (the film's second and third
-shots; the camera pushes into her laptop and its light becomes the page, with nothing
-blank in between), her page: the film's own lines set as the editor sets a document and
-written as they are read, in the editor's typewriter mode, one line or sentence to a stretch
-of scrolling with the page held still and the caret after them (Zuhd mode follows); they are
-the manifesto, said as the film says it, so the site links to no other. At
-"Prompting is not thinking," the machine offers to finish her line, in the film's own words
-and the machine's dark, and at the next stretch it is gone and she writes "writing is.".
-Then her laptop with the app's real screens under the README's line that names it, the
-answer to her page's first question (scrolling changes what it shows, the laptop held
-still), and the close: the stick, which is the call to action (three numbered steps, side by
-side on a wide screen, each with a picture: a USB stick, one command that puts bismillah on
-it, the laptop started from it), the questions that leaves open, each answer folded under its
-question (the browser's own `<details>`; the author, 2026-10-31, in place of a line the visitor
-could write on), and last the page's one ending: "These words are mine." in the editor's type
-with its caret after it. No footer. (2026-10-29: the story, then what it is, then how to get
-it; the same day the close moved after the stick, so nothing dark stands between seeing the
-editor and getting it, and the dawn loop, then the boy's notebook, left the ending, as both
-needed the film to mean anything.)
-"Get the bismillah app" stays pinned in the top corner over every scene (the
-author's request, 2026-10-28), so the way to the stick is always in reach, and steps
-aside while the stick itself is on the screen.
+**Status** The product-first redesign (2026-12-20) awaits the author’s review.
+The homepage opens on the app in morning light. Visitors choose among five real
+screens, see the writer at work and try the app’s writing fonts on the same passage.
+The film is optional and plays in place.
+The stick, questions and final line follow. The masthead keeps the stick in reach.
+While `public/stick/current` reads `none`, explain availability and omit the commands
+at build time. Test the published state in a separate build using a sample version.
+Never publish an image or deploy the site as part of a design review.
 
 ## Read first
 
@@ -59,35 +37,16 @@ aside while the stick itself is on the screen.
 - **Static by default.** No adapter, no Pages Functions or Worker script, no
   request-time code. Anything live runs in the browser. Adding `@astrojs/cloudflare`
   or a `functions/` folder is a decision: say why first.
-- `.astro` first. Client JavaScript only where a page truly needs it: today one module,
-  `src/scripts/site.ts` (the player, the opening shot, the push, her page written as it is
-  read, Zuhd mode, the caret, the corner button's ground, and the commands' copy buttons
-  and the choice of the visitor's own).
-  Everything reads and plays without it.
-- **Every other word lives in `src/copy.ts`**, each line with its source when it has
-  one, so the author can review and change the words in one place.
-- **Motion is slow and one thing at a time** (GUIDELINES.md): the loops play once and
-  rest (WCAG 2.2.2's five seconds), the caret blinks four times, and
-  `prefers-reduced-motion` turns the loops, the opening shot and the push into stills
-  and her page into plain text; one rule in
-  `Base.astro` ends every transition and blink, so components don't repeat it (a
-  range slider's parts escape it, so the playhead blinks only under `no-preference`).
-- Colours come from the tokens in `src/layouts/Base.astro`, which hold the colours of
-  the palette in GUIDELINES.md that the site uses (add one there when a scene needs
-  it). Never a literal colour in a component. The sizes are tokens too: the writing
-  size, the title step (`--size-title`), one line of writing (`--L`), the unit of
-  every vertical space, the editor's measure (`--measure`), and the close's one column
-  (`--column`).
-- Shared pieces live once in `Base.astro`: the two worlds (`.night`, `.page`, which
-  sets the writing size), the title step's type (`.title-step`), a scene that holds still
-  while the page scrolls (`[data-live] .stage`), the editor's caret on any `[data-caret]`
-  text and, at rest, after the name (`[data-wordmark]`, the logo), and a `[hidden]` that
-  wins over a component's `display`.
-- Write modern CSS and let Lightning CSS lower it for the browsers below: `:is()` and
-  nesting where a selector would repeat. In `site.ts`, a scene's scrolling goes through
-  `follow` and `scrolled`, and what is measured in a still lives once, as a fraction of its
-  frame: the camera's turning point and an overlay's box are set from it (`cover`, `lay`),
-  so CSS repeats it only where the page needs it without the script (`object-position`).
+- Use Astro first. The client module `src/scripts/site.ts` enhances the tour, image
+  zoom, film player, closing caret and install commands. With scripting off the five
+  examples stack, each links to its full capture, and the video uses native controls.
+- Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording and the
+  source text in `src/content/her-page.md` used for the VM capture.
+- Use semantic colour and size tokens from `src/layouts/Base.astro`. Shared styles
+  include the page width, typography, focus, hidden state and reduced motion.
+  Use native CSS nesting and container queries where they improve clarity.
+- Let the page scroll naturally. No autoplay. Check keyboard, touch, reduced motion,
+  JavaScript on and off, and the app’s capture quality on desktop and phone.
 - Prefer retrieval over memory for Astro and Cloudflare APIs, because both move fast
   (the `docs-lookup` skill and the `astro-docs` MCP; the global `wrangler` and
   `cloudflare` skills).
@@ -98,36 +57,23 @@ aside while the stick itself is on the screen.
   and base type, the caret, the reduced-motion rule, the link preview, and the Cloudflare
   Web Analytics beacon (installed by hand: the site is set to "JS snippet" in Cloudflare,
   so nothing is injected; its token is public).
-- `src/pages/index.astro`: the page, built from `src/components/`: `Film` (the player),
-  `Screen` (her screen), `Document` and `Basmallah` (a document as the editor sets it),
-  `Screens` (her laptop with the editor's real screens, one screen after another as
-  the page scrolls), `Close` (the stick, the questions, and her last line with the caret; no
-  footer), `Questions` (each answer folded under its question) and
-  `Stick` (the three steps) with `Commands` (the install command, inside step 2 when the
-  steps stand one under another, and on one line under all three when they stand side
-  by side). `404.astro` is served with status 404 for any unknown path.
-- `src/content/her-page.md`: the film's own lines (GUIDELINES.md, Words), as she writes
-  them in the film, without "These words are mine.", which ends the page. They took the
-  place of the site's 256-word cut of `../MANIFESTO.md` on 2026-10-29 (in git history);
-  the full text stays in `../MANIFESTO.md`. Markdown is rendered by Sätteri with smart
-  punctuation off, so it shows exactly as typed.
-- `src/assets/`: the stills (Astro makes AVIF and WebP), the fonts (`scripts/fonts.sh`)
-  and the Basmallah outline (`scripts/basmallah.sh`, copied from the app).
-  `src/assets/screens/`: the stick's real screens, taken in a VM by `../os/scripts/shots.ts`
-  (her page, `src/content/her-page.md`, is the document they show first; the manifesto,
-  `../MANIFESTO.md`, fills her library one section to a file: Zuhd mode is shown on
-  its first section, whose paragraphs run for lines, and Files finds its Memory by
-  four letters)
-  (`pnpm os:shots`) and copied by `scripts/screens.sh`. `src/assets/scenes/`: the
-  moments the laptop scene moves through, one idea each, generated with Codex, and
-  `PROMPTS.md`, how and what the rounds taught.
-  `src/assets/tower.ts`: the tower still's bays and her window, measured by hand, for the
-  lights going out. `src/assets/laptop/`: each moment, the real screens laid on where it shows one, by
-  `scripts/laptop.py`, at twice the photograph's size, as a wide strip and a square
-  for phones. Every picture of the app on the site is one of these, never a mock-up.
-  `src/assets/steps/`: the three step pictures, generated with Codex, and
-  `PROMPTS.md`, how they were made; step 3's screen is the stick's real setup screen
-  (`src/assets/screens/setup-passphrase.png`), laid on with `scripts/screen.py`.
+- `src/pages/index.astro` holds the masthead and hero. `Screens.astro` holds the
+  tabbed tour and shared zoom dialog. `src/captures.ts` pairs each tour entry
+  with its real screenshot and zoom position. `Features.astro` shows details of
+  three of those captures over photographs. Its crop coordinates use the original
+  VM pixels. Check each crop when replacing a capture. `Line.astro` marks up keys,
+  filenames, transliteration and links in captions, setup and answers. `Specimen.astro` shows
+  the Arabic passage with a choice of two Latin faces. Its native radio buttons
+  and CSS work with scripting off. `Film.astro` holds the player. `Close.astro`
+  groups `Stick.astro`, `Questions.astro` and the ending. `Commands.astro` is
+  rendered only in published builds. `404.astro` handles unknown paths.
+- `src/assets/screens/` holds the real stick screens from `pnpm os:shots` in the
+  parent project, copied with `scripts/screens.sh`. Update `scripts/laptop.py` and
+  the tour’s focal points when screen geometry changes. The script composites the
+  real screens onto blank displays at double resolution in `src/assets/laptop/`.
+  The first step uses `src/assets/scenes/drive.jpg`. Steps two and three are in
+  `src/assets/steps/`. See the PROMPTS files in both directories. Step three uses
+  the real setup screen, composited with `scripts/screen.py`.
 - `public/media/`: the film as HLS and one AV1 file, the loops, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.
@@ -146,8 +92,12 @@ aside while the stick itself is on the screen.
   film's frames and loops. These are inputs: move what a page uses into `src/assets/`
   (processed and fingerprinted by Astro) or `public/`.
 - `scripts/ship.sh`, `scripts/smoke-test.sh`: deploying (see CI and deploy).
-- `scripts/media.sh`, `scripts/fonts.sh`, `scripts/basmallah.sh`: run by hand when the
-  film, the fonts or the app's Basmallah change; their output is committed.
+- Run `scripts/fonts.sh` after changing the fonts or the Arabic in `src/copy.ts`.
+  It runs `scripts/fonts.py` with uv to subset the app’s masters in `../fonts/`.
+  Commit the WOFF2 files in `src/assets/fonts/`. The attributions and licence
+  are in `public/NOTICE.md`. A site build needs only the committed files.
+- Run `scripts/media.sh` and `scripts/basmallah.sh` by hand when the film or the
+  app's Basmallah changes. Commit their output too.
 
 ## Delivery
 
@@ -161,14 +111,13 @@ aside while the stick itself is on the screen.
   which names the account. From 2026-11-03 until the domain, the site was the Pages
   project `bismillah-app` at bismillah-app.pages.dev, for that reason; it was deleted
   once bismillah.ink served, so the site has one address.
-- **Browsers:** Baseline Widely Available, set as `browsers` in `astro.config.mjs`
-  (Chrome and Edge 111, Firefox 114, Safari 16.4), because Astro alone builds for
-  `esnext`. Lightning CSS lowers and prefixes the CSS for them, so write standard,
-  unprefixed CSS; only the range slider's `::-webkit-`/`::-moz-` parts stay by hand.
+- **Browsers:** current stable Chrome, Edge, Firefox and Safari, including iOS.
+  Vite targets `esnext` for JavaScript and CSS. Use features shipped across these
+  browsers without flags. Keep the engine-specific slider parts separate.
+  TypeScript extends Astro’s strictest settings and checks JavaScript, erasable
+  syntax and side-effect imports.
   Astro's `<Font />` and responsive image layouts write inline styles, which the CSP
   refuses, so the fonts are `@font-face` in `Base.astro` and images list their widths.
-  The push stays in `site.ts` until Gecko has scroll-driven animations (Firefox 159;
-  Zen was on 157 on 2026-10-28).
 - `public/_headers`: `nosniff`, `no-referrer`,
   a `same-origin` opener policy, a same-origin `Content-Security-Policy` (no inline
   script or style, so Astro writes stylesheets as files: `inlineStylesheets: "never"`;

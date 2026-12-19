@@ -1,217 +1,227 @@
 ---
-// What the editor is, named in one line (the README's), and what it is for, shown rather
-// than told, right after her page: one idea to a moment, as an Apple commercial shows it,
-// by a plain act of hers or by the app close on her screen (the stick's real screens,
-// taken in a VM by os/scripts/shots.ts and laid into the photograph by
-// scripts/laptop.py), with its name and its line. The picture holds still while the page
-// scrolls, and the next moment fades in (2026-10-29; until then five words under one
-// photograph, like tabs). A phone gets each moment square. Without the script they stand
-// one under another, each with its line.
-import { getImage } from "astro:assets";
+import { captures } from "../captures";
 import { copy } from "../copy";
+import Line from "./Line.astro";
 
-// Each moment twice (scripts/laptop.py): the wide strip, and a square for a phone.
-const laptops = import.meta.glob<{ default: ImageMetadata }>("../assets/laptop/*.jpg", {
-  eager: true,
-});
-const picture = (name: string) => {
-  const found = laptops[`../assets/laptop/${name}.jpg`];
-  if (!found) throw new Error(`no src/assets/laptop/${name}.jpg: run scripts/laptop.py`);
-  return found.default;
-};
-const s = copy.screens;
-// The editor's text inside the photograph needs a high quality to stay sharp.
-const image = (src: ImageMetadata, widths: number[]) =>
-  getImage({ src, format: "webp", quality: 88, widths });
-const states = await Promise.all(
-  s.states.map(async (state) => ({
-    ...state,
-    laptop: await image(picture(state.picture), [960, 1440, 2160, 3072]),
-    crop: await image(picture(`${state.picture}-phone`), [480, 720, 1040]),
-  })),
-);
+const tour = copy.tour;
 ---
 
-<section class="screens page" aria-labelledby="screens-heading" data-screens>
-  <!-- Her page asks how we will think; this line answers it, and the laptop shows the
-       answer. -->
-  <h2 id="screens-heading" class="heading title-step">{s.heading}</h2>
-  <div class="track" data-track>
-    <div class="stage">
-      <div class="stack">
-        {
-          states.map((state, i) => (
-            <figure class="state" data-state data-current={i === 0 ? "" : undefined}>
-              <picture>
-                <source
-                  media="(width <= 700px)"
-                  type="image/webp"
-                  srcset={state.crop.srcSet.attribute}
-                  sizes="calc(100vw - 32px)"
-                  width={state.crop.attributes.width}
-                  height={state.crop.attributes.height}
-                />
-                <img
-                  src={state.laptop.src}
-                  srcset={state.laptop.srcSet.attribute}
-                  sizes="(min-width: 1440px) 1360px, 100vw"
-                  width={state.laptop.attributes.width}
-                  height={state.laptop.attributes.height}
-                  alt={state.alt}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  class="shot"
-                />
-              </picture>
-              <figcaption>
-                <span class="name">{state.label}</span>
-                {state.line}
-              </figcaption>
-            </figure>
-          ))
-        }
-      </div>
-      <!-- Where the reader is among the screens: one short line for each, the current in
-           ink. Only with the script, which changes the screens. -->
-      <div class="marks" aria-hidden="true" hidden data-marks>
-        {states.map(() => <span data-mark />)}
-      </div>
-    </div>
+<section class="wrap" id="app" aria-labelledby="tour-title">
+  <h2 id="tour-title">{tour.heading}</h2>
+  <div class="tabs" hidden aria-labelledby="tour-title" role="tablist">
+    {captures.map(({id, label}) => (
+      <button type="button" id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`}>{label}</button>
+    ))}
   </div>
+  {captures.map(({id, image, label, alt, line, centre}) => (
+    <article id={`panel-${id}`}>
+      <h3>{label}</h3>
+      <p><span><Line text={line} /></span></p>
+      <div class="frame">
+        <a data-zoom={id} href={image.src} aria-label={`${tour.enlarge} · ${label}`}>
+          <img id={`capture-${id}`} data-centre={centre} src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
+        </a>
+      </div>
+    </article>
+  ))}
+  <dialog closedby="any" aria-labelledby="tour-title">
+    <form method="dialog"><button aria-label={tour.close}>×</button></form>
+    <div class="zoom" tabindex="0"></div>
+  </dialog>
 </section>
 
 <style>
-  /* Its last margin stays inside, or the night would show between it and the stick. */
-  .screens {
-    display: flow-root;
-  }
-
-  /* What the editor is, in the titles' size: the answer to her page's question,
-     one blank line above the laptop. */
-  .heading,
-  figcaption {
-    max-inline-size: var(--measure);
-    padding-inline: var(--gutter);
+  section {
     text-align: center;
-    text-wrap: balance;
+    margin-block-start: var(--space);
+    scroll-margin-block-start: var(--group);
   }
-
-  .heading {
-    margin: 0 auto var(--L);
-    font-weight: 700;
-  }
-
-  /* The heading, the laptop, its line and the words fit one window together, so what
-     a word changes is seen as it changes. The photograph is 1536:820. */
-  .stack {
-    max-inline-size: min(1360px, calc((100svh - 16.5rem) * 1.873));
-    margin-inline: auto;
-  }
-
-  .state {
-    margin: 0 0 calc(2 * var(--L));
-  }
-
-  .shot {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-  }
-
-  figcaption {
-    margin: calc(0.5 * var(--L)) auto 0;
-    color: var(--page-secondary);
-  }
-
-  .name {
-    display: block;
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  /* With the script, the laptop stays on the table while the page scrolls past it, and
-     each stretch of scrolling (--step) brings the next screen, with its name and its
-     line. The track is that much taller than a window; the stage, a window high,
-     holds still inside it. Every state shares one grid cell, so nothing moves but the
-     screen. */
-  [data-live] .track {
-    --step: 50svh;
-    block-size: calc(100svh + (var(--n) - 1) * var(--step));
-  }
-
-  [data-live] .stage {
-    box-sizing: border-box;
-    display: grid;
-    align-content: center;
-    /* Clear of the corner button above. */
-    padding-block: 56px var(--gutter);
-  }
-
-  /* The laptop, its name and line, and the marks fit the window under the corner
-     button. */
-  [data-live] .stack {
-    display: grid;
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: min(1360px, calc((100svh - 15rem) * 1.873));
-  }
-
-  /* The next moment comes in over the last, which stays until it has, so the page's light
-     never shows through the picture. */
-  [data-live] .state {
-    grid-area: 1 / 1;
-    margin: 0;
-    opacity: 0;
-    transition: opacity 0s linear 600ms;
-  }
-
-  [data-live] .state[data-current] {
-    z-index: 1;
-    opacity: 1;
-    transition: opacity 600ms ease;
-  }
-
-  /* Its line goes first and the next comes into the quiet, as two lines in one place
-     can't be read through each other. */
-  [data-live] figcaption {
-    opacity: 0;
-    transition: opacity 200ms ease;
-  }
-
-  [data-live] [data-current] figcaption {
-    opacity: 1;
-    transition: opacity 400ms ease 200ms;
-  }
-
-  /* The marks: a short line for each screen, the current one in ink. */
-  .marks {
+  .tabs {
     display: flex;
     justify-content: center;
-    gap: 8px;
-    margin-block-start: calc(0.5 * var(--L));
+    flex-wrap: wrap;
+    margin-block: 18px 12px;
+    gap: 0 2em;
+    font: 500 var(--size-ui) / 1.4 var(--ui);
   }
-
-  .marks span {
-    inline-size: 24px;
-    block-size: 2px;
-    background: var(--page-faint);
-    transition: background-color 600ms ease;
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    min-block-size: 44px;
   }
+  [role="tab"] {
+    border-block-end: 2px solid transparent;
+    color: var(--page-secondary);
 
-  .marks span[data-current] {
-    background: var(--ink);
-  }
-
-  /* A phone gets each moment square, no taller than the window leaves room for under
-     the corner button and above its line. */
-  @media (width <= 700px) {
-    .stack {
-      padding-inline: var(--gutter);
+    &:is(:hover, [aria-selected="true"]) {
+      color: var(--caret);
     }
-
-    [data-live] .shot {
-      max-block-size: calc(100svh - 17rem);
-      object-fit: cover;
+    &[aria-selected="true"] {
+      border-color: currentColor;
+    }
+  }
+  h3 {
+    margin-block: 2em 0.5em;
+  }
+  [role="tabpanel"] h3 {
+    display: none;
+  }
+  p {
+    color: var(--page-secondary);
+    font: var(--prose);
+    font-size: clamp(1.125rem, 0.95rem + 0.5vw, 1.45rem);
+    line-height: 1.45;
+    max-inline-size: 56ch;
+    margin: 0 auto var(--group);
+    text-wrap: balance;
+  }
+  [role="tabpanel"] p {
+    display: grid;
+    align-content: center;
+    min-block-size: 2lh;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.3;
+    }
+  }
+  [role="tabpanel"] img {
+    animation: reveal 180ms ease-out;
+  }
+  .frame {
+    background: var(--linen);
+    padding: clamp(24px, 3vw, 48px);
+    border-radius: var(--radius);
+    position: relative;
+  }
+  .frame a {
+    display: block;
+    max-inline-size: clamp(760px, 110vh, 1080px);
+    margin: auto;
+    cursor: zoom-in;
+  }
+  .frame :global(img) {
+    box-shadow: 0 12px 40px var(--shade);
+    border-radius: 6px;
+  }
+  svg,
+  form button {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    inline-size: 44px;
+    block-size: 44px;
+    background: var(--page);
+    border-radius: 50%;
+  }
+  svg {
+    padding: 12px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+  }
+  .frame a:hover svg {
+    color: var(--caret);
+  }
+  dialog {
+    border: 0;
+    padding: 0;
+    background: var(--page);
+    color: var(--ink);
+    inline-size: min(98vw, max(1000px, 153.6dvh));
+    max-inline-size: 98vw;
+    max-block-size: 96dvh;
+  }
+  dialog::backdrop {
+    background: var(--night);
+  }
+  form button {
+    font: 28px var(--ui);
+    box-shadow: 0 2px 10px var(--shade);
+  }
+  :global(html:has(dialog:modal)) {
+    overflow: hidden;
+  }
+  .zoom {
+    overflow: auto;
+    overscroll-behavior: contain;
+    outline-offset: -3px;
+    max-block-size: 96dvh;
+  }
+  .zoom :global(img) {
+    inline-size: max(1000px, min(98vw, 153.6dvh));
+  }
+  @media (width >= 58.75rem) {
+    section {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      text-align: start;
+      align-items: center;
+    }
+    .tabs {
+      margin: 0;
+      gap: 2vw;
+    }
+    article {
+      grid-column: 1 / -1;
+    }
+    p {
+      margin: var(--copy-gap) 0 1.35em;
+      max-inline-size: none;
+    }
+    [role="tabpanel"] p {
+      min-block-size: 0;
+    }
+  }
+  @media (width <= 47.5rem) {
+    .tabs {
+      font-size: 0.875rem;
+      gap: 0 clamp(8px, 3.6vw, 24px);
+      margin-block: 14px 10px;
+    }
+    p {
+      margin-block-end: 20px;
+    }
+  }
+  @media (width <= 33.75rem) {
+    [role="tabpanel"] p {
+      min-block-size: 3lh;
+    }
+    .frame {
+      padding: 14px;
+    }
+    .frame a {
+      overflow: hidden;
+    }
+    .frame :global(img) {
+      inline-size: 158%;
+      margin-inline-start: -29%;
+    }
+    #panel-suggestions img {
+      margin-inline-start: -31%;
+    }
+    #panel-files img {
+      margin-inline-start: 0;
+    }
+    svg {
+      inset-block-start: auto;
+      inset-block-end: 4px;
+      inset-inline-end: 4px;
+    }
+  }
+  @media (width <= 22.5rem) {
+    .tabs {
+      column-gap: 2vw;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+    }
+  }
+  @media (width < 20rem) {
+    .tabs {
+      justify-content: center;
+      column-gap: 1em;
     }
   }
 </style>

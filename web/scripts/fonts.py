@@ -1,0 +1,83 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["fonttools==4.67.0", "brotli==1.2.0"]
+# ///
+"""Run with uv after changing the master fonts or adding Arabic to src/copy.ts.
+
+The WOFF2s are committed. A normal Astro build never needs Python or the app.
+"""
+
+from pathlib import Path
+
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+WEB = Path(__file__).resolve().parents[1]
+FONTS = WEB.parent / "fonts"
+OUT = WEB / "src/assets/fonts"
+LATIN = subset.parse_unicodes(
+    "U+0020-007E,U+00A0-017F,U+0300-036F,U+02BE-02BF,U+02BC,U+1E00-1EFF,"
+    "U+2000-206F,U+20AC,U+2122,U+2212"
+)
+# Prose, literal keys and the app's complete IJMES set, including combining marks.
+IJMES = set(map(ord, "āīūḥṣḍṭẓĀĪŪḤṢḌṬẒʿʾ\u0323"))
+PROSE = IJMES.union(subset.parse_unicodes(
+    "U+0020-007E,U+00A0,U+00A9,U+00AB,U+00BB,U+0300-036F,U+02BC,"
+    "U+2000-206F,U+20AC,U+2122,U+2212"
+))
+COPY = (WEB / "src/copy.ts").read_text(encoding="utf-8")
+ARABIC = {ord(c) for c in COPY if "\u0600" <= c <= "\u06ff"}
+
+
+def webfont(source, target, chars, axes):
+    font = TTFont(FONTS / source, recalcTimestamp=False)
+    serif = target.startswith("BismillahSerif")
+    options = subset.Options()
+    options.name_IDs = ["*"]  # Keep the copyright, trademark and licence records.
+    options.hinting = False
+    if serif:
+        # Retain the text features we use. Skip small caps, fractions and ornaments.
+        options.layout_features = ["ccmp", "kern", "liga", "mark", "mkmk", "locl", "tnum", "lnum"]
+    else:
+        options.layout_features = ["*"]
+    cutter = subset.Subsetter(options=options)
+    cutter.populate(unicodes=chars)
+    cutter.subset(font)
+    if axes:
+        # Preserve the masters’ exact interpolation at intermediate weights.
+        # Re-optimising the deltas after pinning SPCG moves the ʿ and ʾ outlines.
+        instantiateVariableFont(font, axes, inplace=True, optimize=serif)
+    if serif:
+        # Adobe reserves “Source” for unmodified fonts. Rename the family,
+        # PostScript names and named optical instances, retaining attribution.
+        for record in font["name"].names:
+            if record.nameID in (1, 3, 4, 6, 16, 21, 25) or record.nameID >= 256:
+                name = record.toUnicode().replace("Source Serif 4", "Bismillah Serif")
+                name = name.replace("SourceSerif4", "BismillahSerif")
+                record.string = name.encode(record.getEncoding())
+    required = ARABIC if target == "Amiri" else IJMES
+    if missing := required - font.getBestCmap().keys():
+        raise ValueError(f"{target} is missing {sorted(missing)}")
+    font.flavor = "woff2"
+    path = OUT / f"{target}.woff2"
+    font.save(path)
+    print(f"{path.name}: {path.stat().st_size:,} bytes")
+
+
+OUT.mkdir(parents=True, exist_ok=True)
+for style in ("Regular", "Italic"):
+    duo = f"BismillahDuo-{style}"
+    webfont(f"build/{duo}.ttf", duo, LATIN, {"SPCG": 0})
+    face = "Roman" if style == "Regular" else style
+    # Retain optical sizes from caption to display. Both styles use book weight.
+    webfont(
+        f"source/source-serif-4/SourceSerif4Variable-{face}.ttf",
+        f"BismillahSerif-{style}",
+        PROSE,
+        {"wght": 400},
+    )
+webfont("build/BismillahMono-Regular.ttf", "BismillahMono", PROSE, {"SPCG": 0})
+if not ARABIC:
+    raise ValueError("Missing Arabic type sample in src/copy.ts")
+webfont("source/amiri/Amiri-Regular.ttf", "Amiri", ARABIC | {32}, {})

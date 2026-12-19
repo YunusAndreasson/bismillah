@@ -62,7 +62,7 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   .label,
   .details {
     color: var(--page-secondary);
-    font-size: var(--size-small);
+    font: 400 var(--size-small) / 1.5 var(--ui);
   }
 
   .label {
@@ -70,8 +70,8 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   }
 
   /* The command, in the machine's dark: what to paste into the terminal. One click
-     selects all of it; with the script, a button copies it. In a narrow column the
-     button goes under the command, so the address keeps its words whole. */
+       selects all of it; with the script, a button copies it. In a narrow column the
+       button goes under the command, so the address keeps its words whole. */
   .command {
     display: flex;
     flex-wrap: wrap;
@@ -85,14 +85,16 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   }
 
   /* An address breaks after a slash (the <wbr>s) or at a space, and inside a word only
-     when a column is too narrow for anything else, so it never pushes the page wider. */
+       when a column is too narrow for anything else, so it never pushes the page wider. */
   .command code {
     /* Room for a command's first line, curl -fsSL https://bismillah.ink/. */
     flex: 1 1 33ch;
     min-inline-size: 0;
     padding-block: 10px;
-    font: inherit;
+    font: 500 var(--size-ui) / 1.5 var(--mono);
+    color: inherit;
     white-space: pre-wrap;
+    text-wrap: balance;
     overflow-wrap: anywhere;
     user-select: all;
   }
@@ -106,7 +108,7 @@ const commands = (["unix", "windows"] as const).map((os) => ({
     border: 0;
     background: var(--caret);
     color: var(--page);
-    font: inherit;
+    font: 500 var(--size-ui) / 1.4 var(--ui);
     cursor: pointer;
   }
 

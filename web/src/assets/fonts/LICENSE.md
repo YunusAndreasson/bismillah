@@ -1,3 +1,6 @@
+The [website’s font notices](../../../public/NOTICE.md) cover all six WOFF2
+files in this directory, including the Source Serif 4 and Amiri subsets.
+
 # iA Writer Typeface
 
 Copyright © 2018 Information Architects Inc. with Reserved Font Name "iA Writer"

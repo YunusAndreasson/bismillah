@@ -1,552 +1,152 @@
 ---
-// The first screen: a cinema in a dark room. The screen shows the tower at night, the
-// film's own first shot, so pressing play starts the film from the picture already
-// there. The controls sit below the picture, never on it, so nothing needs a scrim.
 import { getImage } from "astro:assets";
-import loopNight from "../assets/stills/loop-night.jpg";
+import notebook from "../assets/stills/22-bismillah.jpg";
 import { copy } from "../copy";
 
 const film = "/media/film/cut-v35";
-const loop = "/media/loops/v1/night";
-const poster = await getImage({ src: loopNight, format: "webp", width: 1600, quality: 82 });
+const poster = await getImage({ src: notebook, format: "webp", width: 1080, quality: 82 });
 const c = copy.film.controls;
-// The loop is motion: under reduced motion no source matches, and the poster stays.
-const moving = "(prefers-reduced-motion: no-preference)";
 ---
 
-<section class="film night" aria-label={copy.film.label} data-tower>
-  <a class="to-stick" href="#stick">{copy.header.stick}</a>
-  <div class="room">
-  <header class="masthead">
-    <h1 class="wordmark" data-wordmark>bismillah</h1>
-    <p class="what">{copy.header.what}</p>
-  </header>
-
-  <figure class="cinema" data-film data-state="idle">
-    <figcaption class="caption">
-      <span class="kicker">{copy.film.kicker}</span>
-      <span class="title title-step">{copy.film.label}</span>
-    </figcaption>
-    <div class="screen" data-screen>
-      <div class="tower" data-tower-layer>
-      <video
-        class="loop"
-        muted
-        playsinline
-        autoplay
-        preload="auto"
-        poster={poster.src}
-        width="1600"
-        height="900"
-        aria-hidden="true"
-        tabindex="-1"
-      >
-        <source src={`${loop}/index.m3u8`} type="application/vnd.apple.mpegurl" media={moving} />
-        <source src={`${loop}/av1.mp4`} type='video/mp4; codecs="av01.0.08M.10"' media={moving} />
-        <source src={`${loop}/h264.mp4`} type='video/mp4; codecs="avc1.640028"' media={moving} />
-      </video>
-        <div class="lights" aria-hidden="true" data-lights></div>
+<section id="film" class="night">
+  <div class="wrap">
+    <div class="title">
+      <p>{copy.film.kicker}</p>
+      <h2>{copy.film.label[0]} <em>{copy.film.label[1]}</em></h2>
+    </div>
+    <figure class="cinema" data-film data-state="idle">
+      <div class="screen">
+        <video
+          class="feature"
+          controls
+          playsinline
+          preload="none"
+          poster={poster.src}
+          width="1920"
+          height="1080"
+          aria-label={copy.film.label.join(" ")}
+          data-video
+        >
+          <source src={`${film}/hls/master.m3u8`} type="application/vnd.apple.mpegurl" />
+          <source src={`${film}/film-av1.mp4`} type='video/mp4; codecs="av01.0.08M.10, opus"' />
+          <track kind="captions" srclang="en" label={c.captionsTrack} src="/media/captions/cut-v35.en.vtt" />
+        </video>
+        <!-- The whole picture plays the film; keyboard users have the play button below. -->
+        <button class="hit" type="button" tabindex="-1" aria-hidden="true" hidden data-hit>
+          <span class="big-play">
+            <svg viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z"></path></svg>
+          </span>
+        </button>
       </div>
-      <div class="dusk" aria-hidden="true" data-dusk></div>
-      <video
-        class="feature"
-        controls
-        playsinline
-        preload="none"
-        poster={poster.src}
-        width="1920"
-        height="1080"
-        aria-label={copy.film.label}
-        data-video
-      >
-        <source src={`${film}/hls/master.m3u8`} type="application/vnd.apple.mpegurl" />
-        <source src={`${film}/film-av1.mp4`} type='video/mp4; codecs="av01.0.08M.10, opus"' />
-        <track kind="captions" srclang="en" label={c.captionsTrack} src="/media/captions/cut-v35.en.vtt" />
-      </video>
-      <!-- The whole picture plays the film; keyboard users have the play button below. -->
-      <button class="hit" type="button" tabindex="-1" aria-hidden="true" hidden data-hit>
-        <span class="big-play">
-          <svg viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z"></path></svg>
-        </span>
-      </button>
-    </div>
 
-    <div class="controls" role="group" aria-label={c.group} hidden data-controls>
-      <button
-        class="play"
-        type="button"
-        aria-label={c.play}
-        data-play
-        data-label-play={c.play}
-        data-label-pause={c.pause}
-      >
-        <svg class="icon icon-play" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4 2.5v11l9-5.5z"></path>
-        </svg>
-        <svg class="icon icon-pause" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4 2.5h2.5v11H4zM9.5 2.5H12v11H9.5z"></path>
-        </svg>
-      </button>
-      <span class="time now" data-now>0:00</span>
-      <input
-        class="position"
-        type="range"
-        min="0"
-        max="134.9"
-        step="0.1"
-        value="0"
-        aria-label={c.position}
-        data-position
-      />
-      <span class="time total" data-total>2:15</span>
-      <button
-        class="sound"
-        type="button"
-        aria-label={c.mute}
-        data-mute
-        data-label-mute={c.mute}
-        data-label-unmute={c.unmute}
-      >
-        <svg class="icon icon-sound" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M2 6h3l4-3.5v11L5 10H2z"></path>
-          <path class="wave" d="M11 5.5c1.6 1.4 1.6 3.6 0 5" fill="none" stroke="currentColor" stroke-width="1.3"></path>
-        </svg>
-      </button>
-      <button class="full" type="button" aria-label={c.fullscreen} data-full>
-        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">
-          <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path>
-        </svg>
-      </button>
-    </div>
-    <p class="or-scroll" role="status" data-cannot={copy.film.cannotPlay}>{copy.film.orScroll}</p>
-  </figure>
+      <div class="controls" role="group" aria-label={c.group} hidden data-controls>
+        <button
+          class="play"
+          type="button"
+          aria-label={c.play}
+          data-play
+          data-label-play={c.play}
+          data-label-pause={c.pause}
+        >
+          <svg class="icon icon-play" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 2.5v11l9-5.5z"></path>
+          </svg>
+          <svg class="icon icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 2.5h2.5v11H4zM9.5 2.5H12v11H9.5z"></path>
+          </svg>
+        </button>
+        <span class="time now" data-now>0:00</span>
+        <input
+          class="position"
+          type="range"
+          min="0"
+          max="134.9"
+          step="0.1"
+          value="0"
+          aria-label={c.position}
+          data-position
+        />
+        <span class="time total" data-total>2:15</span>
+        <button
+          class="sound"
+          type="button"
+          aria-label={c.mute}
+          data-mute
+          data-label-mute={c.mute}
+          data-label-unmute={c.unmute}
+        >
+          <svg class="icon icon-sound" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 6h3l4-3.5v11L5 10H2z"></path>
+            <path class="wave" d="M11 5.5c1.6 1.4 1.6 3.6 0 5" fill="none" stroke="currentColor" stroke-width="1.3"></path>
+          </svg>
+        </button>
+        <button type="button" aria-label={c.captions} aria-pressed="false" data-cc>
+          <svg viewBox="0 0 24 20" class="icon" aria-hidden="true">
+            <rect x="1" y="2" width="22" height="16" rx="3" stroke="currentColor" fill="none" stroke-width="1.5"/>
+            <path d="M5 8h6m2 0h6M5 12h3m2 0h9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </button>
+        <button class="full" type="button" aria-label={c.fullscreen} data-full>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path>
+          </svg>
+        </button>
+      </div>
+
+      <p class="error" role="status" data-cannot={copy.film.cannotPlay}></p>
+    </figure>
   </div>
 </section>
-
 <style>
-  .film {
-    /* Everything around the picture: the masthead, the title, the controls and a margin
-       below. */
-    --chrome: 184px;
-    /* The play button's size: it sits on her window, and the title half a line above it. */
-    --disc: 88px;
-  }
-
-  .room {
-    box-sizing: border-box;
-    min-block-size: 100svh;
+  .wrap {
     display: grid;
-    grid-template-rows: auto 1fr;
-    padding-inline: var(--gutter);
-    padding-block-end: 16px;
-    background: var(--night);
-  }
-
-  /* With the script and motion allowed, the first screen is also the opening shot: the
-     room holds while the page scrolls, the name, the title and the play button leave, the
-     tower's lights go out until only her window is left, and the camera goes to it
-     (site.ts). The film's own lines say the rest. Once the film has been played it is just
-     a film, and the page scrolls past it. The section is see-through and over the next
-     scene, which it hands over to in the dark (Screen.astro). */
-  .film[data-live]:not([data-seen]) {
-    --travel: 120svh;
-    position: relative;
-    z-index: 1;
-    block-size: calc(100svh + var(--travel));
-    background: none;
-
-    & .room {
-      position: sticky;
-      inset-block-start: 0;
-      block-size: 100svh;
-      overflow: clip;
-    }
-
-    &[data-done] .room {
-      visibility: hidden;
-    }
-
-    & .lights {
-      display: block;
-    }
-  }
-
-  .wordmark,
-  .what {
-    transition: opacity 400ms ease-out;
-  }
-
-  .film[data-left] :is(.wordmark, .what) {
-    opacity: 0;
-  }
-
-  /* The picture is 16:9, as large as the room around it allows, and everything above
-     and below it takes its width: the masthead, the title and the controls. A cinema
-     in full screen has more room, so it works the width out again. */
-  .film,
-  .cinema:fullscreen {
-    --picture: min(100%, calc((100svh - var(--chrome)) * 16 / 9));
-  }
-
-  /* The first screen says what this is before anything plays: the name and what it is
-     (2026-10-29), the way to get it in the corner, and the film's title. The masthead
-     spans the picture, so the name stands over its left edge and the corner button
-     over its right, however wide the window. */
-  .masthead {
-    display: flex;
-    /* One line in the bar, the name and its line on one baseline. The line sits above
-       the bar's centre, by 0.4 of how much larger the name is than the corner button's
-       words (2px at 20px), so that baseline is also the button's: its smaller words,
-       centred in it, would otherwise sit higher than the name. */
-    flex-wrap: wrap;
-    align-content: center;
-    align-items: baseline;
-    column-gap: 2ch;
-    justify-self: center;
-    inline-size: var(--picture);
-    block-size: 56px;
-    box-sizing: border-box;
-    padding-block-end: calc(0.8 * (var(--size-page) - var(--size-small)));
-  }
-
-  /* The name at the writing size, a step above its line, so it reads as the name. */
-  .wordmark {
-    margin: 0;
-    font-size: var(--size-page);
-    font-weight: 400;
-    line-height: 1;
-  }
-
-  .what,
-  .or-scroll {
-    margin: 0;
-    color: var(--shawl-light);
-    font-size: var(--size-small);
-  }
-
-  .what {
-    line-height: 1;
-  }
-
-  /* A phone has no room beside the corner button: the line goes under the name. The
-     name shares the button's baseline, as on a wide screen (a pixel above the button's
-     centre line, 28px down: 8px, then half of 40px), and its line starts 8px below the
-     button, whose left end it passes under, so the two never touch. */
-  @media (width <= 640px) {
-    .film {
-      /* The taller masthead, its line on two, and a title on two lines. */
-      --chrome: 264px;
-    }
-
-    .masthead {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: calc(28px - var(--size-page) / 2);
-      padding-block: calc(27px - var(--size-page) / 2) 0;
-      block-size: 112px;
-    }
-
-    /* What it is, on two even lines rather than one long and one word. */
-    .what {
-      line-height: 1.35;
-      text-wrap: balance;
-    }
-  }
-
-  /* The way to the editor, always in reach: it starts in the masthead and stays in the
-     corner over every scene below. Quiet: its words with a hairline underline in their
-     own colour, the plain mark of something to press, on a translucent ground of
-     whichever world it is over (site.ts marks it), so it reads on both and never
-     outshouts the film. The name's caret is the only green on the first screen
-     (2026-10-29; until then a green underline, and before that a solid green block). */
-  .to-stick {
-    position: fixed;
-    inset-block-start: 8px;
-    /* Over the picture's right edge: the gutter, or, where the window is wider than the
-       picture, half of what is left beside it (100% here is the window). */
-    inset-inline-end: max(var(--gutter), (100% - (100svh - var(--chrome)) * 16 / 9) / 2);
-    z-index: 2;
-    display: inline-flex;
+    grid-template-columns: 35% 1fr;
+    gap: 5%;
     align-items: center;
-    /* Never at the name: room is left for its nine letters and its caret (5.7 of its
-       size, and 2px) and a little more, and on a screen narrower than any phone's the
-       words go on two lines instead, against the picture's edge. */
-    max-inline-size: calc(100% - 2 * var(--gutter) - 5.7 * var(--size-page) - 4px);
-    min-block-size: 40px;
-    box-sizing: border-box;
-    /* Its words end on the picture's edge, as the name starts on the other; its ground
-       stands out past it. */
-    margin-inline-end: -14px;
-    padding: 4px 14px;
-    background: color-mix(in srgb, var(--night) 72%, transparent);
-    color: var(--page);
-    font-size: var(--size-small);
-    line-height: 1.2;
-    text-align: end;
-    text-wrap: balance;
-    text-decoration: underline 1px;
-    text-underline-offset: 6px;
-    transition:
-      opacity 400ms ease,
-      visibility 0s;
+    padding-block: clamp(56px, 6vw, 112px);
   }
-
-  :global(html[data-under="page"]) .to-stick {
-    background: color-mix(in srgb, var(--page) 88%, transparent);
-    color: var(--ink);
+  .title p {
+    font: var(--size-ui) var(--ui);
+    color: var(--shawl-light);
+    margin-block-end: var(--copy-gap);
   }
-
-  /* Beside the name on a 360px phone, the label gives up a pixel and some padding, so
-     it keeps one line, its words as far from the name's as the tagline's are on a wide
-     screen. */
-  @media (width <= 400px) {
-    .to-stick {
-      margin-inline-end: -8px;
-      padding-inline: 8px;
-      font-size: calc(var(--size-small) - 1px);
-    }
+  h2 {
+    font: 400 clamp(min(2.25rem, 19vw), 4vw, 4.5rem) / 1.06 var(--serif);
+    letter-spacing: -0.03em;
+    word-spacing: normal;
   }
-
-  /* Narrower still, on two lines: spaced so each line's underline clears the next. */
-  @media (width < 350px) {
-    .to-stick {
-      line-height: 1.7;
-      text-underline-offset: 4px;
-    }
-
-    .what {
-      margin-block-start: 12px;
-    }
+  em {
+    display: block;
   }
-
-  .to-stick:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  /* Where it leads, it isn't needed: it steps aside while the stick is on the screen. */
-  :global(html[data-at-stick]) .to-stick {
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 400ms ease,
-      visibility 0s 400ms;
-  }
-
-  /* A ring of each world, so focus shows over the film and over the page alike. */
-  .to-stick:focus-visible {
-    outline: 2px solid var(--page);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px var(--night);
-  }
-
-  :global(html[data-under="page"]) .to-stick:focus-visible {
-    outline-color: var(--ink);
-    box-shadow: 0 0 0 4px var(--page);
-  }
-
   .cinema {
-    margin: 0;
-    align-self: center;
+    container: player / inline-size;
+    --disc: clamp(56px, 6vw, 88px);
+    --picture: 100%;
+    margin-block-end: -56px;
+    min-inline-size: 0;
   }
-
-  /* What the film is and what it says, so a visitor knows before pressing play: a small
-     label, then the title at the size of the editor's first heading, in the regular
-     weight of the film's own title cards. Without the script it sits above the picture. */
-  .caption {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    inline-size: var(--picture);
-    margin: 0 auto 16px;
-    box-sizing: border-box;
-    text-align: center;
-  }
-
-  .kicker {
-    color: var(--dawn);
-    font-size: var(--size-small);
-    line-height: 1.3;
-  }
-
-  .title {
-    text-wrap: balance;
-  }
-
-  /* With the script, the caption and the play button are one thing: the label, the
-     title and the disc, centred on the picture, on the disc's own translucent night (a
-     little deeper, for the lit windows behind). They leave together when the film plays
-     and come back when it ends. The layout is there from the first paint (`scripting`),
-     so nothing moves when the script arrives; only the caption fades in. */
-  @media (scripting: enabled) {
-    .film {
-      --chrome: 128px;
-    }
-
-    .cinema {
-      display: grid;
-    }
-
-    .caption,
-    .screen {
-      grid-area: 1 / 1;
-    }
-
-    .controls {
-      grid-area: 2 / 1;
-    }
-
-    .caption {
-      z-index: 1;
-      place-self: center;
-      inline-size: auto;
-      max-inline-size: calc(100% - 2 * var(--gutter));
-      margin: 0;
-      padding: 8px 16px;
-      background: color-mix(in srgb, var(--night) 70%, transparent);
-      opacity: 0;
-      pointer-events: none;
-      /* Above the disc, as one group: half its own height, the disc's radius, and half
-         a line, the space inside a group (GUIDELINES.md, Type). */
-      translate: 0 calc(-50% - var(--disc) / 2 - 0.5 * var(--L));
-      transition: opacity 400ms ease-out;
-    }
-
-    [data-ready]:is([data-state="idle"], [data-state="ended"]) .caption {
-      opacity: 1;
-    }
-
-    .film[data-left] .cinema .caption {
-      opacity: 0;
-    }
-
-    /* The film's last shot is its end card, with her words at the centre of the picture.
-       It holds, and only then the tower comes back, with the title and the play button. */
-    [data-ready][data-state="ended"] :is(.caption, .big-play) {
-      transition-delay: 1.5s;
-    }
-
-    /* For a visitor who won't press play: the rest of the story is below. In the row the
-       controls take once the film plays; it leaves as soon as it has been taken up. */
-    .or-scroll {
-      grid-area: 2 / 1;
-      place-self: center;
-      line-height: 1.3;
-      pointer-events: none;
-      transition: opacity 400ms ease-out;
-    }
-
-    [data-state]:not([data-state="idle"]) .or-scroll,
-    .controls:focus-within + .or-scroll,
-    .film[data-left] .or-scroll {
-      opacity: 0;
-    }
-  }
-
-  @media (scripting: none) {
-    .or-scroll {
-      display: none;
-    }
-  }
-
-  @media (scripting: enabled) and (width <= 640px) {
-    .film {
-      --chrome: 168px;
-    }
-
-    .caption {
-      max-inline-size: 100%;
-    }
-  }
-
   .screen {
     position: relative;
-    inline-size: var(--picture);
     aspect-ratio: 16 / 9;
-    margin-inline: auto;
-    background: var(--night);
-    overflow: hidden;
+    margin: auto;
+    inline-size: var(--picture);
   }
-
-  .screen video,
-  .tower,
-  .dusk,
-  .hit {
+  .hit,
+  video {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
   }
-
-  /* The picture's own frame, covering the screen with her window as near the centre as it
-     allows (site.ts); the camera moves this, with the lights on it. */
-  .film[data-live] .tower {
-    inset: auto;
-    will-change: transform;
+  .error:not(:empty) {
+    min-block-size: 56px;
   }
-
-  .lights {
-    position: absolute;
-    inset: 0;
-    display: none;
+  @media (width <= 52.5rem) {
+    .wrap {
+      grid-template-columns: 100%;
+      gap: var(--group);
+    }
   }
-
-  /* A light going out: the room dimmed, multiplied by the ink, so it stays faintly there as
-     in the film's dawn shot and the tower's blacks stay black. At once but softly, as a
-     lamp goes off. Last, the rest of the front, around her window, falls too. */
-  .lights :global(span) {
-    position: absolute;
-    background: var(--ink);
-    mix-blend-mode: multiply;
-    opacity: 0;
-    transition: opacity 280ms ease-out;
-  }
-
-  .lights :global(span[data-out]) {
-    opacity: 1;
-  }
-
-  .lights :global(span.rest) {
-    background: var(--shawl);
-  }
-
-  .dusk {
-    background: var(--night);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .film[data-seen] .dusk {
-    display: none;
-  }
-
-  .loop {
-    object-fit: cover;
-    /* Her window, at the centre of the tower. */
-    object-position: 50.1% 49.1%;
-  }
-
-  .feature {
-    object-fit: contain;
-    background: var(--night);
-  }
-
-  /* With the script, the loop shows until the film plays, and the film fades in over it. */
-  [data-ready] .feature {
-    opacity: 0;
-    transition: opacity 400ms ease-out;
-  }
-
-  [data-ready]:not([data-state="idle"]) .feature {
-    opacity: 1;
-  }
-
-  [data-ready][data-state="ended"] .feature {
-    opacity: 0;
-    transition: opacity 1200ms ease-in-out 1.5s;
-  }
-
   .hit,
   .controls button {
     padding: 0;
@@ -561,8 +161,8 @@ const moving = "(prefers-reduced-motion: no-preference)";
   }
 
   /* So no one misses that this is a film: a large play button at the centre of the
-     picture until it plays, and again when it ends. A thin ring on a translucent night,
-     so the tower, and her window under it, still show through. */
+       picture until it plays, and again when it ends. A thin ring on a translucent night,
+       so the notebook still shows through. */
   .big-play {
     display: grid;
     place-items: center;
@@ -589,43 +189,13 @@ const moving = "(prefers-reduced-motion: no-preference)";
     background: color-mix(in srgb, var(--night) 80%, transparent);
   }
 
-  :is([data-state="playing"], [data-state="paused"], .film[data-left]) .big-play {
+  :is([data-state="playing"], [data-state="paused"]) .big-play {
     opacity: 0;
-  }
-
-  .film[data-left] .hit {
-    visibility: hidden;
-    transition: visibility 0s 400ms;
-  }
-
-  @media (width <= 640px) {
-    .film {
-      --disc: 72px;
-    }
   }
 
   [data-state="playing"][data-idle] .hit {
     cursor: none;
   }
-
-  /* On an upright phone the tower fills the room, cropped to her window, and the
-     masthead and the controls take the whole width with it; the film itself is always
-     shown whole. */
-  @media (aspect-ratio <= 4 / 5) {
-    .film {
-      --picture: 100%;
-    }
-
-    .to-stick {
-      inset-inline-end: var(--gutter);
-    }
-
-    .screen {
-      aspect-ratio: auto;
-      block-size: calc(100svh - var(--chrome));
-    }
-  }
-
   .controls {
     display: flex;
     align-items: center;
@@ -643,8 +213,8 @@ const moving = "(prefers-reduced-motion: no-preference)";
   }
 
   /* Before the film plays and after it ends, the play button on the picture is the only
-     one. The row below waits in its place, unseen, and shows when the keyboard reaches
-     it: then only the film's length, ▶ 2:15. */
+       one. The row below waits in its place, unseen, and shows when the keyboard reaches
+       it: then only the film's length, ▶ 2:15. */
   :is([data-state="idle"], [data-state="ended"]) .controls:not(:focus-within) {
     opacity: 0;
     pointer-events: none;
@@ -663,11 +233,16 @@ const moving = "(prefers-reduced-motion: no-preference)";
     color: inherit;
     font: inherit;
     font-size: var(--size-small);
-  }
 
-  .controls button:hover,
-  .controls button:focus-visible {
-    color: var(--page);
+    &[aria-pressed="true"] {
+      color: var(--caret-night);
+      text-decoration: underline;
+      border-block-end: 2px solid currentColor;
+    }
+
+    &:is(:hover, :focus-visible) {
+      color: var(--page);
+    }
   }
 
   .play {
@@ -694,7 +269,7 @@ const moving = "(prefers-reduced-motion: no-preference)";
   }
 
   .time {
-    font-size: var(--size-ui);
+    font: 500 var(--size-ui) / 1 var(--mono);
     font-variant-numeric: tabular-nums;
   }
 
@@ -730,7 +305,7 @@ const moving = "(prefers-reduced-motion: no-preference)";
     margin-block-start: -8.5px;
     border: 0;
     border-radius: 0;
-    background: var(--caret);
+    background: var(--caret-night);
   }
 
   .position::-moz-range-thumb {
@@ -738,12 +313,12 @@ const moving = "(prefers-reduced-motion: no-preference)";
     block-size: 18px;
     border: 0;
     border-radius: 0;
-    background: var(--caret);
+    background: var(--caret-night);
   }
 
   /* Paused, the playhead waits like the caret on a page. Only where motion is allowed:
-     the reduced-motion rule in Base.astro never reaches a slider's parts. Two rules: a
-     selector one engine doesn't know would drop the other's. */
+       the reduced-motion rule in Base.astro never reaches a slider's parts. Two rules: a
+       selector one engine doesn't know would drop the other's. */
   @media (prefers-reduced-motion: no-preference) {
     [data-state="paused"] .position::-webkit-slider-thumb {
       animation: caret-blink 1.2s steps(1, end) 4;
@@ -758,30 +333,30 @@ const moving = "(prefers-reduced-motion: no-preference)";
     outline-offset: -8px;
   }
 
-  @media (width <= 480px) {
+  @container player (inline-size <= 480px) {
+    .controls {
+      gap: 2px;
+    }
     .now {
       display: none;
     }
   }
 
+  @container player (inline-size <= 345px) {
+    :is([data-state="playing"], [data-state="paused"]) .total {
+      display: none;
+    }
+  }
   /* Full screen: the room is the whole screen, the controls still below the picture. */
   .cinema:fullscreen {
-    --chrome: 56px;
+    --picture: min(100%, (100dvh - 56px) * 16 / 9);
+    margin: 0;
     display: grid;
     grid-template-rows: 1fr auto;
     align-items: center;
     box-sizing: border-box;
     padding-inline: var(--gutter);
     background: var(--night);
-
-    & .screen {
-      aspect-ratio: 16 / 9;
-      block-size: auto;
-    }
-
-    & .caption {
-      display: none;
-    }
   }
 
   video::cue {

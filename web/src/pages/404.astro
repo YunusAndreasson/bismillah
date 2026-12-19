@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 
 <Base title="Not found · bismillah">
   <main class="night">
-    <h1>{copy.notFound}</h1>
+    <h1>{copy.notFound[0]} <em>{copy.notFound[1]}</em> {copy.notFound[2]}</h1>
     <p><a href="/" data-wordmark>bismillah</a></p>
   </main>
 </Base>
@@ -22,12 +22,17 @@ import Base from "../layouts/Base.astro";
 
   h1 {
     margin: 0;
-    font-size: var(--size-page);
-    font-weight: 400;
+    font: 400 var(--size-title) / 1.2 var(--serif);
+    word-spacing: normal;
+    letter-spacing: -0.02em;
+  }
+
+  em {
+    color: var(--caret-night);
   }
 
   p {
-    margin: 8px 0 0;
+    margin-block-start: var(--group);
     color: var(--shawl-light);
   }
 </style>
