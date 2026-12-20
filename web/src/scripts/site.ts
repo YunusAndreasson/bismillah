@@ -1,3 +1,5 @@
+import "./appearance";
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** 0:42, the player's time. */
@@ -349,6 +351,7 @@ function tour(list: HTMLElement): void {
 function gallery(dialog: HTMLDialogElement): void {
   const zoom = dialog.querySelector(".zoom");
   if (!zoom) return;
+  dialog.addEventListener("close", () => zoom.replaceChildren());
   for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")) {
     const image = document.getElementById(`capture-${link.dataset.zoom}`);
     if (!(image instanceof HTMLImageElement)) continue;
@@ -360,7 +363,9 @@ function gallery(dialog: HTMLDialogElement): void {
         Number(image.getAttribute("width")),
         Number(image.getAttribute("height")),
       );
-      large.src = image.src;
+      large.src = link.href;
+      large.dataset.dark = image.dataset.dark;
+      large.dataset.light = image.dataset.light;
       large.alt = image.alt;
       zoom.replaceChildren(large);
       dialog.showModal();

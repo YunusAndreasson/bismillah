@@ -1,0 +1,68 @@
+---
+import { screens } from "../captures";
+
+interface Props {
+  example: keyof typeof screens;
+  centre?: number;
+  label: string;
+  kind: "tour" | "scene" | "caption";
+}
+const { example, centre, label, kind } = Astro.props;
+const { image, dark } = screens[example];
+---
+{[image, dark].map((target) => (
+  <a class={kind} href={target.src} data-zoom={example} data-centre={centre}
+    data-night-link={target === dark ? "" : undefined}
+    tabindex={kind === "scene" ? "-1" : undefined} aria-label={label}>
+    {kind === "caption" && <>{label}
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+    </>}
+  </a>
+))}
+<style>
+  .tour, .scene {
+    position: absolute;
+    inset: 0;
+    cursor: zoom-in;
+    border-radius: inherit;
+  }
+  .scene {
+    outline-offset: -4px;
+  }
+  .caption {
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: 0.55em;
+    color: var(--caret);
+    font: 550 var(--size-ui) var(--ui);
+    text-decoration: none;
+  }
+  .caption:hover {
+    text-decoration: underline;
+  }
+  svg {
+    inline-size: 1em;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+  }
+  a[data-night-link] {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) a:not([data-night-link]) {
+      display: none;
+    }
+    :global(html:not([data-theme])) a[data-night-link] {
+      display: inline-flex;
+    }
+  }
+  :global(html[data-theme="dark"]) a:not([data-night-link]) {
+    display: none;
+  }
+  :global(html[data-theme="dark"]) a[data-night-link] {
+    display: inline-flex;
+  }
+</style>

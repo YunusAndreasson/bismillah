@@ -4,6 +4,7 @@ export const copy = {
   title: "bismillah: a writing app that never writes for you",
   description:
     "bismillah is a free writing app for English and Arabic. It saves plain Markdown files and works offline, right down to the spell check.",
+  appearance: { label: "Appearance", system: "System", light: "Light", dark: "Dark" },
   header: {
     app: "The app",
     fonts: "The fonts",
@@ -35,7 +36,7 @@ export const copy = {
       zuhd: {
         label: "Zuhd",
         line: "Zuhd dims everything except the sentence or paragraph you’re writing.",
-        alt: "A paragraph about the word processor in dark ink. The paragraphs above and below it are grey.",
+        alt: "A paragraph about the word processor stands out. The paragraphs above and below it are dimmed.",
       },
       arabic: {
         label: "Arabic",

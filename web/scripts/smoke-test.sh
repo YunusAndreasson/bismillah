@@ -26,8 +26,8 @@ if [[ "$home" != *'lang="ar" dir="rtl"'* ||
   echo "Missing Arabic passage or font controls" >&2
   exit 1
 fi
-for screen in page zuhd arabic suggestion files; do
-  if [[ "$home" != *"/_astro/$screen-light."* ]]; then
+for screen in {page,zuhd,arabic,suggestion,files}-{light,dark}; do
+  if [[ "$home" != *"/_astro/$screen."* ]]; then
     echo "Missing $screen capture" >&2
     exit 1
   fi

@@ -1,38 +1,45 @@
 ---
-import { Picture } from "astro:assets";
 import detail from "../assets/scenes/detail.jpg";
+import darkDetail from "../assets/scenes/detail-night.jpg";
 import escapeKey from "../assets/scenes/escape.jpg";
+import darkEscape from "../assets/scenes/escape-night.jpg";
 import letter from "../assets/scenes/letter-h.jpg";
-import { screens } from "../captures";
+import darkLetter from "../assets/scenes/letter-h-night.jpg";
 import { copy } from "../copy";
+import Capture from "./Capture.astro";
 import Line from "./Line.astro";
+import Photograph from "./Photograph.astro";
+import ZoomLink from "./ZoomLink.astro";
 
 const features = [
-  { ...copy.features.reading, src: escapeKey, example: "zuhd", centre: 0.43 },
-  { ...copy.features.privacy, src: detail, example: "files", centre: 0.15 },
-  { ...copy.features.transliteration, src: letter, example: "arabic", centre: 0.27 },
+  { ...copy.features.reading, src: escapeKey, dark: darkEscape, example: "zuhd", centre: 0.43 },
+  { ...copy.features.privacy, src: detail, dark: darkDetail, example: "files", centre: 0.15 },
+  {
+    ...copy.features.transliteration,
+    src: letter,
+    dark: darkLetter,
+    example: "arabic",
+    centre: 0.27,
+  },
 ] as const;
 ---
 <div class="features wrap">
-  {features.map(({ title, line, link, src, alt, example, centre }) => {
-    const { image } = screens[example];
+  {features.map(({ title, line, link, src, dark, alt, example, centre }) => {
     return (
       <section>
         <div>
           <h2>{title}</h2>
           <p><Line text={line} /></p>
-          <a data-zoom={example} data-centre={centre} href={image.src}>
-            {link}
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
-          </a>
+          <ZoomLink example={example} centre={centre} label={link} kind="caption" />
         </div>
-        <a class="scene" data-zoom={example} data-centre={centre} href={image.src} tabindex="-1" aria-label={link}>
-          <Picture src={src} alt={alt} formats={["avif", "webp"]} widths={[480, 768, 1024, 1440]}
-            sizes="(max-width: 50rem) 90vw, (min-width: 1645px) 820px, 50vw" loading="lazy" quality={84} />
+        <figure class="scene" data-example={example}>
+          <Photograph src={src} alt={alt} dark={dark} widths={[480, 768, 1024, 1440]}
+            sizes="(max-width: 50rem) 90vw, (min-width: 1645px) 820px, 50vw" quality={84} />
           <span class="excerpt">
-            <img src={image.src} width={image.width} height={image.height} alt={copy.tour.states[example].alt} loading="lazy" />
+            <Capture example={example} excerpt />
           </span>
-        </a>
+          <ZoomLink example={example} centre={centre} label={link} kind="scene" />
+        </figure>
       </section>
     );
   })}
@@ -62,25 +69,6 @@ const features = [
     max-inline-size: 42ch;
     text-wrap: pretty;
   }
-  div > a {
-    display: inline-flex;
-    gap: 0.6em;
-    align-items: center;
-    min-block-size: 44px;
-    margin-block-start: 0.55em;
-    color: var(--caret);
-    font: 550 var(--size-ui) var(--ui);
-    text-decoration: none;
-  }
-  div > a:hover {
-    text-decoration: underline;
-  }
-  svg {
-    inline-size: 1em;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.5;
-  }
   .scene {
     display: block;
     position: relative;
@@ -103,14 +91,14 @@ const features = [
     background: var(--page);
     box-shadow: 0 12px 40px var(--shade);
 
-    & img {
+    & :global(img) {
       position: absolute;
       inset: 0;
       inline-size: calc(2880 / var(--w) * 100%);
       translate: calc(-100% * var(--x) / 2880) calc(-100% * var(--y) / 1800);
     }
   }
-  [data-zoom="zuhd"] .excerpt {
+  [data-example="zuhd"] .excerpt {
     --x: 590;
     --y: 579;
     --w: 1700;
@@ -118,14 +106,14 @@ const features = [
     box-sizing: content-box;
     border-block: clamp(8px, 1vw, 18px) solid var(--page);
   }
-  [data-zoom="arabic"] .excerpt {
+  [data-example="arabic"] .excerpt {
     --x: 487;
     --y: 224;
     --w: 555;
     --h: 196;
     inline-size: 52%;
   }
-  [data-zoom="files"] .excerpt {
+  [data-example="files"] .excerpt {
     --x: 0;
     --y: 126;
     --w: 1284;

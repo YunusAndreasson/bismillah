@@ -125,3 +125,15 @@ The idea: she is writing far from any network, and needs none. The scene: the op
 ### `anywhere.jpg`
 
 The idea: any laptop becomes hers, because her writing lives on the stick. The scene: a quiet public reading room by day, a long shared table with a row of identical plain grey shared laptops, the others closed or out of focus. The camera is beside and slightly behind her, looking past her shoulder at the laptop she has just sat down at: its screen faces her and the camera, and her right hand is pushing her small black USB stick into the port on its left side, the stick and her fingers sharp and clearly seen. Soft daylight from tall windows. The feeling: wherever she sits down, her own words are there.
+
+## Evening counterparts · 2026-12-20
+
+Imagegen edits of morning, escape, detail and letter-h produced evening,
+escape-night, detail-night and letter-h-night respectively. Preserve the 3:2
+framing, objects, angle, scale and crop. Replace daylight with a shaded lamp
+outside the frame on the left. Let it graze the walnut. Keep detail in the
+cool olive shadows, with no sun outside. Leave the laptop display empty,
+even charcoal grey, four corners visible. Preserve the Esc and G H J labels
+and keep the plain USB stick in the closed laptop. The hero uses page-dark
+composited by scripts/laptop.py. The stick sequence uses the existing evening
+photographs in steps, starting with the hand holding the drive.

@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 shots=../os/out/shots
 mkdir -p src/assets/screens
-for name in page-light zuhd-light arabic-light suggestion-light files-light setup-passphrase; do
+for name in {page,zuhd,arabic,suggestion,files}-{light,dark} setup-passphrase; do
   [ -f "$shots/$name.png" ] || { echo "no $shots/$name.png: run pnpm os:shots first" >&2; exit 1; }
   cp "$shots/$name.png" "src/assets/screens/$name.png"
 done

@@ -6,9 +6,10 @@ import { copy } from "../copy";
 
 interface Props {
   title?: string;
+  night?: boolean;
 }
 
-const { title = "bismillah" } = Astro.props;
+const { title = "bismillah", night = false } = Astro.props;
 
 const preview = await getImage({
   src: morning,
@@ -27,7 +28,16 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={copy.description} />
-    <meta name="theme-color" content="#f7f6f2" />
+    {night ? (
+      <meta name="theme-color" content="#0c1714" />
+    ) : (
+      <>
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515" />
+        <meta name="theme-color" content="#f7f6f2" />
+        <script is:inline src="/appearance.js"></script>
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={duoRegular} as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={title} />
@@ -96,16 +106,21 @@ const previewUrl = new URL(preview.src, Astro.site).href;
 
   :root {
     --night: #0c1714;
-    --shawl: #56625d;
+    color-scheme: light dark;
+    --on-night: #f7f6f2;
+    --shawl: #606c67;
     --shawl-light: #aab4a7;
-    --page: #f7f6f2;
-    --ink: #1e1e1e;
-    --caret: #1e6b4a;
     --caret-night: #6fbf95;
-    --page-secondary: #555953;
-    --rule: #d7d7ce;
-    --linen: #e9e9e1;
-    --shade: rgb(33 39 30 / 12%);
+    --page: light-dark(#f7f6f2, #151515);
+    --ink: light-dark(#1e1e1e, #d4d4d2);
+    --caret: light-dark(#1e6b4a, var(--caret-night));
+    --page-secondary: light-dark(#555953, #a2a29b);
+    --rule: light-dark(#d7d7ce, #343433);
+    --linen: light-dark(#e9e9e1, #202020);
+    --panel: light-dark(#f7f6f2, #202020);
+    --hover: light-dark(#eeede8, #30302f);
+    --selection: light-dark(#d6eadf, #23432f);
+    --shade: light-dark(rgb(33 39 30 / 12%), rgb(0 0 0 / 48%));
     --font: "Bismillah Duo", ui-monospace, monospace;
     --serif: "Bismillah Serif", Georgia, serif;
     --mono: "Bismillah Mono", ui-monospace, monospace;
@@ -129,6 +144,16 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     background: var(--page);
     color: var(--ink);
     scroll-padding-block-start: var(--bar);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  ::selection {
+    color: var(--ink);
+    background: var(--selection);
   }
   *,
   *::before,
@@ -198,7 +223,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
   }
   .night {
     background: var(--night);
-    color: var(--page);
+    color: var(--on-night);
     color-scheme: dark;
   }
   :focus-visible {
@@ -206,7 +231,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     outline-offset: 4px;
   }
   .night :focus-visible {
-    outline-color: var(--page);
+    outline-color: var(--on-night);
   }
   @media (width <= 46rem) {
     :root {

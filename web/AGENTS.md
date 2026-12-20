@@ -6,7 +6,7 @@ Worker's static assets: files only, no Worker script. It lives at https://bismil
 (since 2026-11-08), its only address.
 
 **Status** The product-first redesign (2026-12-20) awaits the author’s review.
-The homepage opens on the app in morning light. Visitors choose among five real
+The homepage opens on the app in morning light or evening lamplight. Visitors choose among five real
 screens, see the writer at work and try the app’s writing fonts on the same passage.
 The film is optional and plays in place.
 The stick, questions and final line follow. The masthead keeps the stick in reach.
@@ -57,9 +57,14 @@ Never publish an image or deploy the site as part of a design review.
   and base type, the caret, the reduced-motion rule, the link preview, and the Cloudflare
   Web Analytics beacon (installed by hand: the site is set to "JS snippet" in Cloudflare,
   so nothing is injected; its token is public).
+- `public/appearance.js` reads a saved Light or Dark choice before first paint.
+  `Appearance.astro` and `src/scripts/appearance.ts` handle the masthead control,
+  System changes and paired images. System removes the local preference.
+  Check both themes with and without scripting. `Photograph.astro` pairs scenes,
+  `Capture.astro` pairs PNGs and `ZoomLink.astro` keeps direct links in sync.
 - `src/pages/index.astro` holds the masthead and hero. `Screens.astro` holds the
   tabbed tour and shared zoom dialog. `src/captures.ts` pairs each tour entry
-  with its real screenshot and zoom position. `Features.astro` shows details of
+  with its two real screenshots and zoom position. `Features.astro` shows details of
   three of those captures over photographs. Its crop coordinates use the original
   VM pixels. Check each crop when replacing a capture. `Line.astro` marks up keys,
   filenames, transliteration and links in captions, setup and answers. `Specimen.astro` shows
@@ -71,7 +76,7 @@ Never publish an image or deploy the site as part of a design review.
   parent project, copied with `scripts/screens.sh`. Update `scripts/laptop.py` and
   the tour’s focal points when screen geometry changes. The script composites the
   real screens onto blank displays at double resolution in `src/assets/laptop/`.
-  The first step uses `src/assets/scenes/drive.jpg`. Steps two and three are in
+  The first step uses `src/assets/scenes/drive.jpg` or `src/assets/steps/step-1.jpg`. Steps two and three are in
   `src/assets/steps/`. See the PROMPTS files in both directories. Step three uses
   the real setup screen, composited with `scripts/screen.py`.
 - `public/media/`: the film as HLS and one AV1 file, the loops, and the captions, in

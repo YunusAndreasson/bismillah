@@ -1,12 +1,13 @@
 ---
-import { Picture } from "astro:assets";
 import { readFile } from "node:fs/promises";
 import step1 from "../assets/scenes/drive.jpg";
+import evening from "../assets/steps/step-1.jpg";
 import step2 from "../assets/steps/step-2.jpg";
 import step3 from "../assets/steps/step-3.jpg";
 import { copy } from "../copy";
 import Commands from "./Commands.astro";
 import Line from "./Line.astro";
+import Photograph from "./Photograph.astro";
 
 const s = copy.stick;
 const version = (await readFile("public/stick/current", "utf8")).trim();
@@ -40,14 +41,13 @@ const steps = [
             </span>
             <h3>{step.title}</h3>
           </div>
-          <Picture
+          <Photograph
             src={step.picture}
-            formats={["avif", "webp"]}
+            dark={i === 0 ? evening : undefined}
             widths={[480, 720, 960, 1440]}
             sizes="(width <= 35rem) 90vw, (width <= 56.25rem) 36vw, (min-width: 1645px) 480px, 30vw"
-            loading="lazy" quality={80}
+            quality={80}
             alt=""
-            class="picture"
           />
           <div class="body">
             {step.detail && <p><Line text={step.detail} /></p>}

@@ -1,6 +1,6 @@
 # bismillah — design inspiration for the website
 
-Show the app at work. Morning light on a real writing surface sets the tone.
+Show the app at work. Morning light or a single evening lamp on a real writing surface sets the tone.
 The film gives us the writer, the words and the contrast between the city at night
 and her page. The homepage stands on its own for visitors who never play it.
 
@@ -33,31 +33,40 @@ Everything in the film belongs to one of two worlds. Keep them apart on the site
 | Feeling     | Noise, pull, sameness                | Quiet, attention, one line at a time       |
 | In the film | The tower, the tablet, the dark chat | The editor, the ink, "Bismillah" in pencil |
 
-**The page is the light.** The editor is always shown in light mode, against every dark world. The
-machine is always dark. A visitor should read light as "hers" and dark as "the screens".
+**In the film, the page is the light.** Keep the original light page and dark machine.
+On the homepage the writer can sit down in the morning or evening. In both, a
+single source lights the desk. Use the actual app theme that matches the site
+for the laptop, the tour, the details and their enlarged views.
 
 ## The homepage
 
-Start on warm paper. Give the app and its promise the first screen. Let visitors
+Start on warm paper or the app’s charcoal canvas. Give the app and its promise the first screen. Let visitors
 inspect Writing, Zuhd, Arabic, Suggestions and Files at their own pace. Pair each
 photograph with the relevant part of a real screenshot. Show the key and its
 effect or the file and its folder. Let readers open the full screenshot. Follow the
 transliteration example with the same passage in live type, so readers can try
 the app’s two English writing fonts. The film is a single dark interlude with the
-notebook as its poster. Return to paper for the stick, questions and final line.
+notebook as its poster. Return to the chosen canvas for the stick, questions and final line.
 No footer.
 
 ## Colour
 
 See `palette.jpg`. Each colour has a place in the story:
 
-- **The night** `#0A0D0C` and **the kitchen at night** `#0C1714`: the grounds of every dark section.
-- **Her shawl** `#56625D` for the timeline and **dawn paper** `#AAB4A7` for controls on dark.
+- **The night** `#0A0D0C` and **the kitchen at night** `#0C1714`: the film’s world in either theme.
+- **Her shawl** `#606C67` for the timeline and **dawn paper** `#AAB4A7` for controls on dark.
 - **Linen** `#E9E9E1` surrounds a screen. Fine rules use `#D7D7CE`. Secondary copy uses `#555953`.
 - **The page** `#F7F6F2`, **ink** `#1E1E1E` and **the caret** `#1E6B4A`: her world, the product's own colours.
   Use green for the caret, primary action, active controls and the italic word “never”. After the name on the night,
   the logo's caret is the app's dark-theme green `#6FBF95` (the author's choice, 2026-10-29).
 - **End card** `#151515`: where the film closes.
+
+- **Evening** uses the app’s charcoal `#151515`, raised surface `#202020`,
+  ink `#D4D4D2`, secondary text `#A2A29B` and accent `#6FBF95`.
+
+Appearance follows the system until a visitor chooses Light or Dark in the
+masthead. Switching is immediate and keeps their place. Keep the film, captions
+and terminal legible against their own fixed dark backgrounds.
 
 No gradients, glows or neon. Light in the film always comes from a real source: a lamp, a screen, a window.
 
@@ -116,9 +125,9 @@ No gradients, glows or neon. Light in the film always comes from a real source: 
 ## Pictures
 
 - The film’s poster is its own frame. For the app use original photography generated
-  in the same world, in morning light. Favour real materials and small, credible
+  in the same world, by daylight or lamplight. Favour real materials and small, credible
   gestures. Use the same plain graphite laptop across the story. No logos.
-- Keep displays empty in generated photographs. Composite the real light-mode captures
+- Keep displays empty in generated photographs. Composite the matching real captures
   with `scripts/laptop.py`. Use the original PNGs directly for the tour and enlarged
   views. Check Arabic marks, physical perspective and phone crops.
 - See `src/assets/scenes/PROMPTS.md` and `src/assets/steps/PROMPTS.md`.

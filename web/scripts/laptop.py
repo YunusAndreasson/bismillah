@@ -7,6 +7,7 @@ import numpy as np
 # Inner display corners in source pixels, clockwise from the top left.
 SCENES = {
     "morning": ("page-light", [(317, 127), (1216, 126), (1216, 679), (317, 680)]),
+    "evening": ("page-dark", [(316, 126), (1216, 126), (1216, 680), (316, 680)]),
     "lattice": ("arabic-light", [(318, 177), (1225, 177), (1226, 694), (321, 696)]),
 }
 

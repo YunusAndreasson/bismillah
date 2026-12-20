@@ -1,0 +1,45 @@
+---
+import { getImage, Picture } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  dark?: ImageMetadata | undefined;
+  widths: number[];
+  quality: number;
+  sizes: string;
+  alt: string;
+  eager?: boolean;
+}
+
+const { src, dark, widths, quality, sizes, alt, eager } = Astro.props;
+const options = {
+  widths,
+  quality,
+  sizes,
+  alt,
+  loading: "lazy",
+  fetchpriority: eager ? "high" : "auto",
+} as const;
+const fallback =
+  dark &&
+  (await Promise.all(
+    [src, dark].map((photo) => getImage({ src: photo, widths, quality, format: "webp" })),
+  ));
+---
+
+{dark && fallback ? (
+  <>
+    <!-- Keep both candidates inert until the saved preference is known. -->
+    <template data-photo>
+      <Picture src={src} formats={["avif", "webp"]} {...options} />
+      <Picture src={dark} formats={["avif", "webp"]} {...options} />
+    </template>
+    <noscript>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset={fallback[1]?.srcSet.attribute} sizes={sizes} />
+        <img src={fallback[0]?.src} srcset={fallback[0]?.srcSet.attribute} sizes={sizes}
+          width={src.width} height={src.height} alt={alt} loading={eager ? "eager" : "lazy"} />
+      </picture>
+    </noscript>
+  </>
+) : <Picture src={src} formats={["avif", "webp"]} {...options} />}

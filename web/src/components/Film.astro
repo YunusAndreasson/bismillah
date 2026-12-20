@@ -168,10 +168,10 @@ const c = copy.film.controls;
     place-items: center;
     inline-size: var(--disc);
     block-size: var(--disc);
-    border: 1.5px solid var(--page);
+    border: 1.5px solid var(--on-night);
     border-radius: 50%;
     background: color-mix(in srgb, var(--night) 55%, transparent);
-    color: var(--page);
+    color: var(--on-night);
     transition:
       opacity 400ms ease-out,
       background-color 180ms ease-out;
@@ -241,7 +241,7 @@ const c = copy.film.controls;
     }
 
     &:is(:hover, :focus-visible) {
-      color: var(--page);
+      color: var(--on-night);
     }
   }
 
@@ -274,7 +274,7 @@ const c = copy.film.controls;
   }
 
   [data-state="idle"] .total {
-    color: var(--page);
+    color: var(--on-night);
   }
 
   /* The timeline: a hairline, and the editor's green caret for the playhead. */
@@ -306,6 +306,7 @@ const c = copy.film.controls;
     border: 0;
     border-radius: 0;
     background: var(--caret-night);
+    box-shadow: 0 0 0 1px var(--night);
   }
 
   .position::-moz-range-thumb {
@@ -314,6 +315,7 @@ const c = copy.film.controls;
     border: 0;
     border-radius: 0;
     background: var(--caret-night);
+    box-shadow: 0 0 0 1px var(--night);
   }
 
   /* Paused, the playhead waits like the caret on a page. Only where motion is allowed:
@@ -361,7 +363,7 @@ const c = copy.film.controls;
 
   video::cue {
     font-family: var(--font);
-    color: var(--page);
+    color: var(--on-night);
     background: var(--night);
   }
 </style>

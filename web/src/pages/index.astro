@@ -1,9 +1,11 @@
 ---
-import { Picture } from "astro:assets";
+import evening from "../assets/laptop/evening.jpg";
 import morning from "../assets/laptop/morning.jpg";
+import Appearance from "../components/Appearance.astro";
 import Close from "../components/Close.astro";
 import Features from "../components/Features.astro";
 import Film from "../components/Film.astro";
+import Photograph from "../components/Photograph.astro";
 import Screens from "../components/Screens.astro";
 import Specimen from "../components/Specimen.astro";
 import { copy } from "../copy";
@@ -22,9 +24,12 @@ const h = copy.header;
         <a href="#film">{h.film}</a>
         <a href="#questions">{copy.questions.heading}</a>
       </div>
-      <a class="stick" href="#stick">{h.stick}
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M5 16h11V5"/></svg>
-      </a>
+      <div class="tools">
+        <Appearance />
+        <a class="stick" href="#stick">{h.stick}
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M5 16h11V5"/></svg>
+        </a>
+      </div>
     </nav>
   </header>
   <main>
@@ -40,8 +45,10 @@ const h = copy.header;
           {h.watch}
         </a>
       </div>
-      <Picture src={morning} alt={h.alt} formats={["avif", "webp"]} widths={[720,1080,1440,1920,2560,3072]}
-        sizes="(max-width: 680px) 118vw, (min-width: 1645px) 1480px, 90vw" loading="eager" fetchpriority="high" quality={86} />
+      <figure>
+        <Photograph src={morning} dark={evening} alt={h.alt} widths={[720,1080,1440,1920,2560,3072]}
+          sizes="(max-width: 680px) 118vw, (min-width: 1645px) 1480px, 90vw" eager quality={86} />
+      </figure>
     </section>
     <Screens />
     <Features />
@@ -114,15 +121,21 @@ const h = copy.header;
       background 180ms,
       color 180ms;
   }
-  .stick {
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1vw, 16px);
     justify-self: end;
     grid-column: 3;
+  }
+  .stick {
+    white-space: nowrap;
     border: 1px solid var(--ink);
   }
   .stick:hover,
   .primary:hover {
     color: var(--page);
-    background: var(--night);
+    background: var(--ink);
   }
   .hero {
     text-align: center;
@@ -158,14 +171,23 @@ const h = copy.header;
     color: var(--page);
     min-block-size: 50px;
   }
-  .hero :global(img) {
+  figure {
     margin-block-start: var(--group);
     aspect-ratio: 1.91;
+    position: relative;
+    background: var(--linen);
+    border-radius: var(--radius);
+    overflow: clip;
+  }
+  figure :global(img) {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
     object-fit: cover;
     object-position: 50% 32%;
     border-radius: var(--radius);
   }
-  @media (width <= 46rem) {
+  @media (width <= 50rem) {
     .links a:not(:last-child) {
       display: none;
     }
@@ -189,9 +211,11 @@ const h = copy.header;
     }
   }
   @media (width <= 680px) {
-    .hero :global(img) {
+    figure {
       aspect-ratio: auto;
       block-size: clamp(252px, 76vw, 344px);
+    }
+    figure :global(img) {
       object-position: center;
     }
   }
@@ -205,9 +229,21 @@ const h = copy.header;
       margin-inline: auto;
     }
   }
-  @media (width <= 23.75rem) {
+  @media (width <= 28rem) {
     .links {
       display: none;
+    }
+    nav {
+      grid-template-columns: 1fr auto;
+      column-gap: 4px;
+    }
+    .tools {
+      grid-column: 2;
+    }
+  }
+  @media (width <= 23.75rem) {
+    .stick {
+      padding-inline: 0.75em;
     }
     .actions {
       column-gap: 0.75em;
@@ -230,7 +266,7 @@ const h = copy.header;
     h1 {
       font-size: clamp(3rem, var(--size-display), 9svh);
     }
-    .hero :global(img) {
+    figure {
       margin-block-start: 36px;
     }
   }
