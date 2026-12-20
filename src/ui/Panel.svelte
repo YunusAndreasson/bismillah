@@ -10,6 +10,7 @@
   import type { LibraryStore } from "../core/library.svelte.ts";
   import {
     adjacent,
+    canTrash,
     ALL_FILES,
     groups,
     itemsOf,
@@ -115,7 +116,7 @@
   });
   const listed = $derived(kind === null ? [] : groups(kind, query, input));
   const searching = $derived(query.trim() !== "");
-  const prefix = $derived(splitQuery(query).folder);
+  const parts = $derived(splitQuery(query));
 
   /** Lists files: Files, or everything. */
   const findsFiles = $derived(kind === "files" || kind === "all");
@@ -145,6 +146,15 @@
     return [];
   });
   const items = $derived([...itemsOf(listed), ...offers]);
+  // Use one offset per group instead of searching the whole list for each row.
+  const offsets = $derived.by(() => {
+    let next = 0;
+    return listed.map((group) => {
+      const start = next;
+      next += group.items.length;
+      return start;
+    });
+  });
   const current = $derived(items.find((i) => i.value === selected) ?? null);
   const currentIndex = $derived(current ? items.indexOf(current) : -1);
   const fileCount = $derived(
@@ -269,6 +279,14 @@
     field.selectionStart === field.value.length &&
     field.selectionEnd === field.value.length;
 
+  // Hints follow caret moves too. Key handlers read the live selection because
+  // selectionchange may arrive after the next keydown.
+  const arrowsAdjust = $derived(kind === "settings" && !RTL.test(query));
+  let atEnd = $state(true);
+  function trackCaret() {
+    atEnd = caretAtEnd();
+  }
+
   /** The file or folder a Files key acts on. */
   const entry = (item: Item | null) =>
     item && (item.kind === "file" || item.kind === "folder") ? item : null;
@@ -310,7 +328,7 @@
     // ← → change a setting only where the writer chose Settings; elsewhere, and with
     // right-to-left text in the query, they move the caret.
     if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && plain && !event.shiftKey) {
-      if (kind !== "settings" || RTL.test(query)) return;
+      if (!arrowsAdjust) return;
       if (current?.kind !== "setting" || !adjustable(current.entry) || !caretAtEnd()) return;
       event.preventDefault();
       const patch = adjust(
@@ -332,7 +350,7 @@
       actions.rename(target.path);
     } else if (bound("file.trash", event)) {
       // Delete in the field deletes text, until there is none after the caret.
-      if (!target || (event.key === "Delete" && !caretAtEnd())) return;
+      if (!target || !canTrash(event, caretAtEnd())) return;
       event.preventDefault();
       choose(() => actions.trash(target.path), false);
     } else if (bound("file.new", event)) {
@@ -353,7 +371,7 @@
         return;
       case "folder":
         // Its own files and folders.
-        query = `${item.path}/`;
+        query = `${item.path}/${item.rest ?? ""}`;
         return;
       case "command":
         runListed(item.command);
@@ -439,22 +457,15 @@
     return shortcuts.label(c.id) || (c.gesture ?? "");
   }
 
-  /** Its complete text on hover, only while it is cut short (DESIGN.md §6). */
-  function fullText(node: HTMLElement, text: string) {
-    let full = text;
-    const show = () => {
-      if (node.scrollWidth > node.clientWidth) node.title = full;
-      else node.removeAttribute("title");
-    };
-    node.addEventListener("mouseenter", show);
-    return {
-      update(next: string) {
-        full = next;
-      },
-      destroy() {
-        node.removeEventListener("mouseenter", show);
-      },
-    };
+  /** One listener for the list. Measure only the label being hovered, even
+   * when Files opens with hundreds of rows. */
+  function showFullText(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return;
+    const node = event.target.closest<HTMLElement>(".panel-row .primary, .panel-row .inline");
+    if (!node || (event.relatedTarget instanceof Node && node.contains(event.relatedTarget)))
+      return;
+    if (node.scrollWidth > node.clientWidth) node.title = node.dataset.full ?? node.textContent;
+    else node.removeAttribute("title");
   }
 
   function split(name: string): [string, string] {
@@ -497,7 +508,10 @@
       case "file":
       case "folder": {
         const rename = shortcuts.label("file.rename");
-        const trash = shortcuts.label("file.trash");
+        const trash =
+          !atEnd && shortcuts.keyFor("file.trash")?.endsWith("Delete")
+            ? ""
+            : shortcuts.label("file.trash");
         return [
           ...(item.kind === "file" ? k.open : k.show),
           ...(rename ? [k.rename(rename)] : []),
@@ -513,9 +527,9 @@
           case "switch":
             return k.toggle;
           case "choice":
-            return k.choose;
+            return arrowsAdjust && atEnd ? k.choose : k.choose.slice(1);
           case "stepper":
-            return k.step;
+            return arrowsAdjust && atEnd ? k.step : k.step.slice(1);
           case "fontName":
             return k.type;
           case "library":
@@ -549,7 +563,7 @@
 
 {#snippet inlineAbout(isCurrent: boolean)}
   <!-- Screen readers get it as the row's description, not in its name. -->
-  <span class="inline" use:fullText={isCurrent ? (about ?? "") : ""}
+  <span class="inline"
     >{#if isCurrent && about && kind !== "settings"}<span
         id="panel-about"
         class="panel-about-inline"
@@ -570,6 +584,7 @@
       class="panel"
       aria-label={kind ? t.names[kind] : undefined}
       aria-describedby={undefined}
+      onpointerover={showFullText}
       onkeydown={panelKey}
       onEscapeKeydown={(event) => {
         // Esc closes an opened row first, then the panel.
@@ -653,6 +668,11 @@
           dir="auto"
           spellcheck="false"
           autocomplete="off"
+          onfocus={trackCaret}
+          onselectionchange={trackCaret}
+          onkeyup={trackCaret}
+          onpointerup={trackCaret}
+          oninput={trackCaret}
           onkeydown={fieldKeys}
         />
       </div>
@@ -662,7 +682,7 @@
         role="listbox"
         aria-label={kind ? t.names[kind] : undefined}
       >
-        {#each listed as group (group.id)}
+        {#each listed as group, groupIndex (group.id)}
           <div role="group" aria-labelledby={group.label ? `panel-group-${group.id}` : undefined}>
             {#if group.label}
               <div class="panel-group" role="presentation">
@@ -682,8 +702,8 @@
                 {/if}
               </div>
             {/if}
-            {#each group.items as item (item.value)}
-              {@const index = items.indexOf(item)}
+            {#each group.items as item, rowIndex (item.value)}
+              {@const index = (offsets[groupIndex] ?? 0) + rowIndex}
               {@const isCurrent = item.value === selected}
               {@const isOpen = opened === item.value}
               <div
@@ -708,28 +728,19 @@
               >
                 {#if item.kind === "file"}
                   {@const [stem, ext] = split(item.name)}
-                  <span
-                    class="primary"
-                    class:active={item.path === library.active}
-                    use:fullText={item.name}
+                  <span class="primary" class:active={item.path === library.active}
                     ><bdi data-match>{stem}</bdi>{#if ext}<span class="quiet">{ext}</span
                       >{/if}</span
                   >
-                  <span class="inline" use:fullText={parentOf(item.path)}
-                    ><bdi data-match>{parentOf(item.path)}</bdi></span
-                  >
+                  <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
                 {:else if item.kind === "folder"}
-                  <span class="primary" use:fullText={item.path}
+                  <span class="primary" data-full={item.path}
                     ><bdi data-match>{item.name}</bdi><span class="quiet">/</span></span
                   >
-                  <span class="inline" use:fullText={parentOf(item.path)}
-                    ><bdi data-match>{parentOf(item.path)}</bdi></span
-                  >
+                  <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
                 {:else if item.kind === "command"}
                   {@const on = item.command.toggle?.(context)}
-                  <span class="primary" use:fullText={item.command.label}
-                    ><span data-match>{item.command.label}</span></span
-                  >
+                  <span class="primary"><span data-match>{item.command.label}</span></span>
                   {@render inlineAbout(isCurrent)}
                   {@const key = shortcut(item.command)}
                   <span class="value"
@@ -737,10 +748,8 @@
                       >{/if}{#if key}<kbd>{key}</kbd>{/if}</span
                   >
                 {:else if item.kind === "setting"}
-                  <span
-                    class="primary"
-                    id="panel-label-{item.entry.id}"
-                    use:fullText={item.entry.label}><span data-match>{item.entry.label}</span></span
+                  <span class="primary" id="panel-label-{item.entry.id}"
+                    ><span data-match>{item.entry.label}</span></span
                   >
                   {@render inlineAbout(isCurrent)}
                   <!-- An opened choice or size shows its value in its control. -->
@@ -811,8 +820,8 @@
         {:else if items.length === 0}
           <p class="panel-note none" role="presentation">{kind ? t.empty[kind] : ""}</p>
         {/if}
-        {#if findsFiles && prefix && fileCount === 0 && listed.length > 0}
-          <p class="panel-note" role="presentation">{t.emptyFolder(prefix)}</p>
+        {#if findsFiles && parts.folder && !parts.rest.trim() && fileCount === 0 && listed[0]?.id === "folder"}
+          <p class="panel-note" role="presentation">{t.emptyFolder(parts.folder)}</p>
         {/if}
         {#if kind === "files" && !searching && library.files.length > ALL_FILES}
           <p class="panel-note" role="presentation">{t.allFiles(ALL_FILES)}</p>
@@ -827,7 +836,7 @@
       {/if}
       <p class="panel-keys">
         <span class="now">{@render keyHints(keys)}</span>
-        {#if kind}<span class="always"
+        {#if kind && opened === null}<span class="always"
             >{@render keyHints(t.keys.next(t.scopes[adjacent(kind, 1)]))}</span
           >{/if}
       </p>

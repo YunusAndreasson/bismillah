@@ -403,9 +403,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-  }
-  .stepper:focus {
-    outline: none;
+    justify-self: start;
+    border-radius: 4px;
   }
   .stepper button {
     min-width: 2.25rem;
@@ -416,6 +415,7 @@
     font-variant-numeric: tabular-nums;
   }
   :global(.segment:focus-visible),
+  .stepper:focus-visible,
   .stepper button:focus-visible,
   .action:focus-visible,
   input:focus-visible,

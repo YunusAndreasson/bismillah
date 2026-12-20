@@ -200,14 +200,15 @@ describe("live preview's document-wide parts across edits", () => {
   });
 
   it("includes newly parsed previews when a background parse lands with an inline edit", () => {
-    const doc = `Intro prose to type in.\n\n${"A paragraph.\n\n".repeat(12_000)}| A | B |\n|---|---|\n| 1 | 2 |\n\n![Figure](a.png)\n\n[late]: https://example.org`;
+    // Put the previews beyond CodeMirror’s initial 3,000-character parse window.
+    const doc = `Intro prose to type in.\n\n${"A paragraph.\n\n".repeat(1_000)}| A | B |\n|---|---|\n| 1 | 2 |\n\n![Figure](a.png)\n\n[late]: https://example.org`;
     const state = EditorState.create({
       doc,
       selection: EditorSelection.cursor(12),
       extensions: [markdownDialect(), livePreview(), previewBlocks(), previewTables()],
     });
     expect(syntaxTree(state).length).toBeLessThan(doc.length);
-    ensureSyntaxTree(state, doc.length, 5000);
+    expect(ensureSyntaxTree(state, doc.length, 5000)).not.toBeNull();
     const next = state.update({
       changes: { from: 12, insert: "s" },
       selection: { anchor: 13 },

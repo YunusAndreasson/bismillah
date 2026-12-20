@@ -53,7 +53,7 @@ async function menu() {
   return browser.execute(() => window.__bismillah?.suggestions() ?? null);
 }
 
-async function waitForMenu() {
+async function waitForMenu(timeout = 5000) {
   let last: unknown = null;
   try {
     await browser.waitUntil(
@@ -68,7 +68,7 @@ async function waitForMenu() {
         }));
         return (await menu())?.focused != null;
       },
-      { timeout: 5000 },
+      { timeout },
     );
   } catch {
     throw new Error(
@@ -162,7 +162,8 @@ describe("spelling and grammar", () => {
   it("F7 selects the next issue and opens its suggestions; Enter replaces it, undoably", async () => {
     await caretAt("# Checking");
     await press("F7");
-    const opened = await waitForMenu();
+    // The first English request queues behind the suggestion thread’s dictionary warmup.
+    const opened = await waitForMenu(20_000);
     expect(opened?.kind).toBe("Possible spelling mistake");
     expect(opened?.explanation).toBe("“recieve” isn't in the English dictionary.");
     expect(opened?.items[0]).toBe("receive");

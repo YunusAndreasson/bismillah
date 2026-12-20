@@ -5,13 +5,14 @@ import {
   countFiles,
   fileTier,
   fold,
+  foldedFile,
   rankCommands,
   rankFiles,
   type FileCandidate,
 } from "./fuzzy.ts";
 import type { LibraryNode } from "./ipc.ts";
 import type { SettingEntry, SettingsSection } from "./settingEntries.ts";
-import { parentOf } from "./tree.ts";
+import { allFiles } from "./tree.ts";
 
 /**
  * What Search lists (DESIGN.md §6, ADR-0018), apart from the component so it can be
@@ -30,9 +31,14 @@ export function adjacent(scope: Scope, direction: 1 | -1): Scope {
   return SCOPES[(at + direction + SCOPES.length) % SCOPES.length] ?? "all";
 }
 
+/** Holding Delete to edit a query must never continue into a file operation. */
+export function canTrash(event: KeyboardEvent, caretAtEnd: boolean): boolean {
+  return !event.repeat && (event.key !== "Delete" || caretAtEnd);
+}
+
 export type Item =
   | { kind: "file"; value: string; path: string; name: string }
-  | { kind: "folder"; value: string; path: string; name: string }
+  | { kind: "folder"; value: string; path: string; name: string; rest?: string }
   | { kind: "command"; value: string; command: Command }
   | { kind: "setting"; value: string; entry: SettingEntry }
   /** What an empty or unavailable library offers (Open a folder…, New file…). */
@@ -76,7 +82,7 @@ const fileItem = (f: FileCandidate, recent = false): Item => ({
   path: f.path,
   name: f.name,
 });
-const folderItem = (f: FileCandidate): Item => ({
+const folderItem = (f: FileCandidate): Extract<Item, { kind: "folder" }> => ({
   kind: "folder",
   value: `folder:${f.path}`,
   path: f.path,
@@ -93,17 +99,39 @@ const settingItem = (entry: SettingEntry): Item => ({
   entry,
 });
 
+// LibraryStore replaces immutable listings. Keep only the folders and the
+// handful of recent results, with no strong reference to a past listing.
+const folderLists = new WeakMap<readonly LibraryNode[], readonly LibraryNode[]>();
+const recentLists = new WeakMap<
+  readonly FileCandidate[],
+  { history: readonly string[]; files: FileCandidate[] }
+>();
+
+function recentFiles({ files, recent }: Input<FileCandidate>): FileCandidate[] {
+  if (!recent.length) return [];
+  const cached = recentLists.get(files);
+  if (cached?.history === recent) return cached.files;
+  const paths = new Set(recent);
+  // One spare in case Everything omits the active file.
+  const found = rankFiles("", files, recent, RECENT + 1).filter((f) => paths.has(f.path));
+  recentLists.set(files, { history: recent, files: found });
+  return found;
+}
+
 /** Every folder in the library that can be shown, in tree order. */
-export function allFolders(nodes: readonly LibraryNode[]): FileCandidate[] {
-  const out: FileCandidate[] = [];
+function allFolders(nodes: readonly LibraryNode[]): readonly LibraryNode[] {
+  const cached = folderLists.get(nodes);
+  if (cached) return cached;
+  const out: LibraryNode[] = [];
   const walk = (list: readonly LibraryNode[]) => {
     for (const node of list) {
       if (node.kind !== "folder" || node.unavailable) continue;
-      out.push({ path: node.path, name: node.name });
+      out.push(node);
       walk(node.children);
     }
   };
   walk(nodes);
+  folderLists.set(nodes, out);
   return out;
 }
 
@@ -112,27 +140,33 @@ export function allFolders(nodes: readonly LibraryNode[]): FileCandidate[] {
 export function splitQuery(query: string): { folder: string | null; rest: string } {
   const slash = query.lastIndexOf("/");
   if (slash < 0) return { folder: null, rest: query };
-  return { folder: query.slice(0, slash).trim(), rest: query.slice(slash + 1) };
+  return { folder: query.slice(0, slash), rest: query.slice(slash + 1) };
 }
 
-const within = (folder: string) => {
-  const key = fold(folder);
-  return (path: string) => {
-    const parent = fold(parentOf(path));
-    return parent === key || parent.startsWith(`${key}/`);
-  };
-};
-
 function filesGroups<F extends FileCandidate>(query: string, input: Input<F>): Group[] {
-  const folders = allFolders(input.nodes);
   const { folder, rest } = splitQuery(query);
   // "Essays/": the folder itself, its own folders and every file in it.
   if (folder !== null && folder !== "") {
-    const key = fold(folder);
-    const inside = within(folder);
-    const self = folders.find((f) => fold(f.path) === key);
-    const subfolders = folders.filter((f) => fold(parentOf(f.path)) === key);
-    const files = input.files.filter((f) => inside(f.path));
+    const folders = allFolders(input.nodes);
+    // Enter writes the real path into the field. Never merge its contents or
+    // target a sibling for Rename or Trash just because both names fold alike.
+    let self = folders.find((f) => f.path === folder);
+    if (!self) {
+      const key = fold(folder.trim());
+      const matches = folders.filter((f) => foldedFile(f).path === key);
+      if (matches.length > 1)
+        return [
+          {
+            id: "folders",
+            label: copy.panels.groups.folders,
+            items: matches.map((f) => ({ ...folderItem(f), rest })),
+          },
+        ];
+      self = matches[0];
+    }
+    if (!self) return [];
+    const subfolders = self.children.filter((f) => f.kind === "folder" && !f.unavailable);
+    const files = allFiles(self.children);
     const all = rest.trim() === "";
     const ranked = all ? files.slice(0, ALL_FILES) : rankFiles(rest, files, input.recent, FILES);
     const shownFolders = all ? subfolders : rankFiles(rest, subfolders, [], FOLDERS);
@@ -141,21 +175,18 @@ function filesGroups<F extends FileCandidate>(query: string, input: Input<F>): G
         id: "folder",
         label: null,
         // The folder itself first, so F2, Delete and New file act on it.
-        items: [...(self && all ? [folderItem(self)] : []), ...shownFolders.map(folderItem)],
+        items: [...(all ? [folderItem(self)] : []), ...shownFolders.map(folderItem)],
       },
       { id: "files", label: null, items: ranked.map((f) => fileItem(f)) },
     ].filter((g) => g.items.length > 0);
   }
   if (query.trim() === "") {
-    const recent = new Set(input.recent);
-    const recentFiles = rankFiles("", input.files, input.recent, RECENT).filter((f) =>
-      recent.has(f.path),
-    );
+    const recent = recentFiles(input).slice(0, RECENT);
     return [
       {
         id: "recent",
         label: copy.panels.groups.recent,
-        items: recentFiles.map((f) => fileItem(f, true)),
+        items: recent.map((f) => fileItem(f, true)),
       },
       {
         id: "all",
@@ -165,7 +196,7 @@ function filesGroups<F extends FileCandidate>(query: string, input: Input<F>): G
     ].filter((g) => g.items.length > 0);
   }
   const files = rankFiles(query, input.files, input.recent, FILES).map((f) => fileItem(f));
-  const matching = rankFiles(query, folders, [], FOLDERS).map(folderItem);
+  const matching = rankFiles(query, allFolders(input.nodes), [], FOLDERS).map(folderItem);
   const listed = [
     { id: "files", label: matching.length > 0 ? copy.panels.groups.files : null, items: files },
     { id: "folders", label: copy.panels.groups.folders, items: matching },
@@ -226,16 +257,15 @@ function settingGroups(query: string, input: Input<FileCandidate>): Group[] {
  */
 function allGroups<F extends FileCandidate>(query: string, input: Input<F>): Group[] {
   if (query.trim() === "") {
-    const recent = new Set(input.recent.filter((p) => p !== input.active));
-    const recentFiles = rankFiles("", input.files, input.recent, RECENT + 1)
-      .filter((f) => recent.has(f.path))
+    const recent = recentFiles(input)
+      .filter((f) => f.path !== input.active)
       .slice(0, RECENT);
-    if (recentFiles.length > 0)
+    if (recent.length > 0)
       return [
         {
           id: "recent",
           label: copy.panels.groups.recent,
-          items: recentFiles.map((f) => fileItem(f, true)),
+          items: recent.map((f) => fileItem(f, true)),
         },
       ];
     const first = input.files

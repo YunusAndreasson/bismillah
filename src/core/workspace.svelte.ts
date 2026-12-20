@@ -809,10 +809,9 @@ export class Workspace {
     this.#documentId = opened.id;
     this.welcome = false;
     const existing = this.editor;
-    const editor = existing ?? this.#createEditor(opened.text, opened.read_only);
-    if (existing && options.quiet) editor.reloadQuietly(opened.text);
-    else if (existing) editor.load(opened.text, opened.read_only);
-    editor.setLabel(opened.name);
+    const editor = existing ?? this.#createEditor(opened.text, opened.read_only, opened.name);
+    if (existing && options.quiet) editor.reloadQuietly(opened.text, opened.name);
+    else if (existing) editor.load(opened.text, opened.read_only, opened.name);
     const session = new DocumentSession(opened, () => editor.text(), {
       save: (id, text, revision, force) => ipc.saveDocument(id, text, revision, force),
     });
@@ -870,12 +869,13 @@ export class Workspace {
   /** The open document's id in Rust, set before its text reaches the editor. */
   #documentId: number | null = null;
 
-  #createEditor(text: string, readOnly: boolean): Editor {
+  #createEditor(text: string, readOnly: boolean, label: string): Editor {
     if (!this.#host) throw new Error("the workspace has not started");
     const keys = this.#keySlot.of(this.#keymap());
     this.editor = createEditor({
       parent: this.#host,
       doc: text,
+      label,
       readOnly,
       steadyCaret: this.testMode,
       keys,
@@ -982,13 +982,16 @@ export class Workspace {
   }
 
   /** Saves the current document, then opens what `open` returns (null: cancelled). */
-  async #openWith(open: () => Promise<OpenedDocument | null>): Promise<void> {
+  async #openWith(open: () => Promise<OpenedDocument | ipc.LibraryOpen | null>): Promise<void> {
     if (!(await this.#readyToLeave())) return;
     try {
       const opened = await open();
       if (!opened) return;
-      this.#show(opened);
-      // Rust has moved it to the front of the recent files: Files lists it there.
+      if ("document" in opened) {
+        this.#show(opened.document);
+        if (this.library.updateRecent(opened.generation, opened.recent)) return;
+      } else this.#show(opened);
+      // A dialog or a library switch can change the whole listing.
       void this.#reloadLibrary().catch(() => {});
     } catch (error) {
       if (isError<OpenError>(error)) this.#info("open-failed", copy.openFailed("the file", error));

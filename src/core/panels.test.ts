@@ -4,6 +4,7 @@ import { COMMANDS, type CommandContext } from "./commands.ts";
 import type { LibraryNode } from "./ipc.ts";
 import {
   adjacent,
+  canTrash,
   groups,
   itemsOf,
   move,
@@ -70,6 +71,21 @@ describe("Search narrowed to files", () => {
     expect(listed("files", "").map((g) => g.label)).toEqual(["All files"]);
   });
 
+  it("refreshes recent files and folders when the library listing changes", () => {
+    const library = input(["Notes/notes.md", "Chapter 2.md"]);
+    const first = () => itemsOf(groups("all", "", library))[0]?.value;
+    expect(first()).toBe("recent:Notes/notes.md");
+    expect(first()).toBe("recent:Notes/notes.md");
+    expect(itemsOf(groups("files", "Notes/", library))).toHaveLength(2);
+    library.recent = ["Chapter 2.md", "Notes/notes.md"];
+    expect(first()).toBe("recent:Chapter 2.md");
+    library.nodes = [node("Drafts", [node("Drafts/a.md")])];
+    library.files = allFiles(library.nodes);
+    expect(first()).toBe("file:Drafts/a.md");
+    expect(itemsOf(groups("files", "Notes/", library))).toEqual([]);
+    expect(itemsOf(groups("files", "Drafts/", library))).toHaveLength(2);
+  });
+
   it("lists the seven most recently opened files, most recent first", () => {
     const paths = Array.from({ length: 9 }, (_, i) => `Draft ${String(i + 1)}.md`);
     const files = paths.map((path) => ({ path, name: path }));
@@ -87,6 +103,37 @@ describe("Search narrowed to files", () => {
     expect(l[1]?.items.map((i) => i.value)).toEqual(["folder:Notes"]);
     // A folder's name, which no file has: the folder first.
     expect(listed("files", "essays").map((g) => g.label)).toEqual(["Folders", "Files"]);
+  });
+
+  it("requires a fresh Delete press at the end of the field to trash a result", () => {
+    const press = (key: string, repeat = false) => new KeyboardEvent("keydown", { key, repeat });
+    expect(canTrash(press("Delete"), false)).toBe(false);
+    expect(canTrash(press("Delete", true), true)).toBe(false);
+    expect(canTrash(press("Delete"), true)).toBe(true);
+    expect(canTrash(press("F8"), false)).toBe(true);
+  });
+
+  it("keeps distinct folders separate even when their search names match", () => {
+    const nodes = ["Résumé", "Resume", "سَلَام", "سلام", "Resume "].map((path) =>
+      node(path, [node(path + "/Sub", []), node(path + "/draft.md")]),
+    );
+    const library = { ...input(), nodes, files: allFiles(nodes) };
+    const results = (query: string, scope: Scope = "files") =>
+      itemsOf(groups(scope, query, library)).map((item) => item.value);
+    for (const { path } of nodes) {
+      expect(results(path + "/")).toEqual([
+        "folder:" + path,
+        "folder:" + path + "/Sub",
+        "file:" + path + "/draft.md",
+      ]);
+      expect(results(path + "/draft", "all")).toEqual(["file:" + path + "/draft.md"]);
+    }
+    expect(results("resume/")).toEqual(["folder:Résumé", "folder:Resume"]);
+    expect(itemsOf(groups("all", "resume/draft", library))[1]).toMatchObject({
+      path: "Resume",
+      rest: "draft",
+    });
+    expect(values("files", "essays/let")).toEqual(["file:Essays/2026/letter.md"]);
   });
 
   it("shows a folder's own folders and files once its name ends in a slash", () => {

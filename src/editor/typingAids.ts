@@ -92,7 +92,7 @@ interface Rule {
   readonly guard?: (ctx: GuardContext) => boolean;
 }
 
-const lastOf = (s: string): string => [...s].at(-1) ?? "";
+const lastOf = (s: string): string => [...s.slice(-2)].at(-1) ?? "";
 const LETTER = /\p{L}/u;
 
 const MACRONS: Rule[] = [
@@ -288,6 +288,9 @@ export function isExcluded(state: EditorState, pos: number): boolean {
   const line = state.doc.lineAt(pos);
   const text = state.sliceDoc(line.from, pos);
   if (FENCE_LINE.test(text)) return true;
+  // Most prose has no inline code, link target or possible URL. Keep the
+  // full scanner for those markers, including ones far back on the line.
+  if (!/`|\]\(|:\/\/|www\./i.test(text)) return false;
   let code = false;
   let linkTarget = false;
   let token = "";
@@ -306,7 +309,8 @@ export function isExcluded(state: EditorState, pos: number): boolean {
 
 /** Whether the nearest letter before the caret on the line is Arabic. */
 function lastStrongIsArabic(line: string): boolean {
-  const chars = [...line];
+  // At most two UTF-16 units per code point, even for supplementary letters.
+  const chars = [...line.slice(-400)];
   for (let i = chars.length - 1, seen = 0; i >= 0 && seen < 200; i--, seen++) {
     const ch = chars[i] ?? "";
     if (LETTER.test(ch)) return ARABIC.test(ch);
@@ -341,14 +345,17 @@ export function planConversion(state: EditorState, key: string): Conversion | nu
   if (!smartPunctuation && !transliterating) return null;
   const { selection } = state;
   if (selection.ranges.length !== 1 || !selection.main.empty) return null;
-  if ([...key].length !== 1 || key === "\n") return null;
+  if (key.length > 2 || [...key].length !== 1 || key === "\n") return null;
+  const rules = transliterating ? RULES_BY_KEY.get(key) : undefined;
+  if (!rules && (!smartPunctuation || !".-\"'".includes(key))) return null;
   const head = selection.main.head;
-  if (isExcluded(state, head)) return null;
 
   const run = state.field(runField, false) ?? NO_RUN;
   const units = run.end === head ? run.units : [];
-  const line = state.sliceDoc(state.doc.lineAt(head).from, head);
+  const line = () => state.sliceDoc(state.doc.lineAt(head).from, head);
   const make = (n: number, raw: string, output: string, sticky = false): Conversion | null => {
+    // Only a completed pattern needs the syntax tree and inline context.
+    if (isExcluded(state, head)) return null;
     const replaced = units.slice(units.length - n);
     const length = replaced.reduce((sum, u) => sum + u.out.length, 0);
     // The units are what the writer typed just before the caret; check, never assume.
@@ -357,11 +364,12 @@ export function planConversion(state: EditorState, key: string): Conversion | nu
   };
   const before = (n: number): string => {
     const length = units.slice(units.length - n).reduce((sum, u) => sum + u.out.length, 0);
-    return line.slice(0, line.length - length);
+    const text = line();
+    return text.slice(0, text.length - length);
   };
 
-  if (transliterating) {
-    for (const rule of RULES_BY_KEY.get(key) ?? []) {
+  if (rules) {
+    for (const rule of rules) {
       const n = align(units, rule.pattern, key);
       if (n < 0) continue;
       if (rule.guard && !rule.guard({ before: before(n), replaced: units.slice(units.length - n) }))
@@ -387,9 +395,10 @@ export function planConversion(state: EditorState, key: string): Conversion | nu
       if (/[^\s-]/u.test(text) && !isTableRow(state, head, text)) return make(n, pattern, output);
     }
   } else if (key === '"' || key === "'") {
-    const last = lastOf(line);
+    const text = line();
+    const last = lastOf(text);
     const opening = last === "" || OPENING_CONTEXT.test(last);
-    const arabic = lastStrongIsArabic(line);
+    const arabic = lastStrongIsArabic(text);
     let output: string;
     if (key === '"') output = arabic ? (opening ? "«" : "»") : opening ? "“" : "”";
     else output = arabic || !opening ? "’" : "‘";

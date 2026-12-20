@@ -30,6 +30,17 @@ const LINES: [needle: string, dir: "ltr" | "rtl"][] = [
   ["سُجِّلت 1234", "rtl"],
 ];
 
+// WebKit can report an empty rectangle while CodeMirror redraws the cursor.
+// Wait for a painted box before comparing consecutive positions.
+async function drawnCaret() {
+  const box = await caret();
+  if (box && box.bottom > box.top) return box;
+  return browser.waitUntil(async () => {
+    const next = await caret();
+    return next && next.bottom > next.top ? next : false;
+  }, { timeoutMsg: "the caret never acquired a visible rectangle" });
+}
+
 describe("bidi", () => {
   before(async () => {
     await waitForApp(browser);
@@ -65,11 +76,11 @@ describe("bidi", () => {
       // Start at the visual left end of the line.
       await setCursor(dir === "ltr" ? line.from : line.to);
       const steps = line.to - line.from + 4;
-      let previous = await caret();
+      let previous = await drawnCaret();
       const stops: number[] = previous ? [previous.left] : [];
       for (let i = 0; i < steps; i++) {
         await press("ArrowRight");
-        const now = await caret();
+        const now = await drawnCaret();
         const h = await head();
         if (h < line.from || h > line.to || !now || !previous) break;
         if (Math.abs(now.top - previous.top) < 2) {

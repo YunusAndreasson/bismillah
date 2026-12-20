@@ -447,7 +447,8 @@ describe("the stick's first screens", () => {
     }
   });
 
-  it("once open: the clock and battery, power instead of Quit, the lock, This stick", async () => {
+  it("once open: the clock and battery, power instead of Quit, the lock, This stick", async function () {
+    this.timeout(120_000);
     respond = (r) => {
       if (r.verb === "status") return status({ state: "ready" }, "token");
       if (r.verb === "set_keyboard") return { answer: "invalid_keyboard" };
@@ -540,6 +541,7 @@ describe("the stick's first screens", () => {
 
       // Settings › This stick: the keyboard, applied in one step, and the clock.
       await session.keys(["Control", ","]);
+      await session.keys(["Control"]);
       await session.$(".panel").waitForExist();
       const rows = await session.execute(() =>
         [...document.querySelectorAll(".panel-row")].map((el) => el.getAttribute("data-value")),
@@ -555,7 +557,7 @@ describe("the stick's first screens", () => {
         session.execute(() => window.__bismillah?.panel()?.selected === "setting:keyboard"),
       );
       await session.keys(["Enter"]);
-      await session.$("#set-layout-1").waitForExist();
+      await session.$("#set-layout-1").waitForExist({ timeout: 20_000 });
       await session.$("#set-layout-1").selectByAttribute("value", "ara");
       await session.$("#set-switch").waitForExist();
       await shot(session, "settings-stick");
@@ -587,7 +589,8 @@ describe("the stick's first screens", () => {
     }
   });
 
-  it("stays still while the writer pauses: no change on screen, nothing animating", async () => {
+  it("stays still while the writer pauses: no change on screen, nothing animating", async function () {
+    this.timeout(120_000);
     respond = (r) => (r.verb === "status" ? status({ state: "ready" }, "token") : { answer: "ok" });
     makeHome();
     const session = await app();

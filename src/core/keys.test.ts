@@ -19,7 +19,9 @@ describe("shortcuts outside the editor", () => {
 
   it("uses Cmd as Mod on macOS", () => {
     expect(keyOf(press({ key: "o", code: "KeyO", metaKey: true }), true)).toBe("Mod-o");
-    expect(keyOf(press({ key: "o", code: "KeyO", ctrlKey: true }), true)).toBe("o");
+    expect(keyOf(press({ key: "o", code: "KeyO", ctrlKey: true }), true)).toBe("Ctrl-o");
+    expect(keyOf(press({ key: "Delete", ctrlKey: true }), true)).toBe("Ctrl-Delete");
+    expect(keyOf(press({ key: "Delete", metaKey: true }), false)).toBe("Meta-Delete");
   });
 
   it("matches every registry shortcut in its normal form", () => {

@@ -11,6 +11,16 @@ function dirs(doc: string) {
 }
 
 describe("lineDirection", () => {
+  it("keeps direction local to a document revision, including neutral lines", () => {
+    const original = stateOf("abc\ncontinued\n\n123");
+    expect(lineDirection(original, original.doc.line(2))).toBe("ltr");
+    expect(lineDirection(original, original.doc.line(4))).toBeNull();
+    const changed = original.update({ changes: { from: 0, to: 3, insert: "نصّ" } }).state;
+    expect(lineDirection(changed, changed.doc.line(2))).toBe("rtl");
+    expect(lineDirection(changed, changed.doc.line(4))).toBeNull();
+    expect(lineDirection(original, original.doc.line(2))).toBe("ltr");
+  });
+
   it("uses the first strong character after Markdown marks", () => {
     expect(dirs("### عنوانٌ عربي\n- عنصرٌ\n> اقتباسٌ\n# Title")).toEqual(["rtl", "rtl", "rtl", "ltr"]);
   });

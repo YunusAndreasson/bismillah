@@ -142,6 +142,7 @@ describe("library", () => {
     expect((await library()).name).toBe("Writing");
     await press("Enter");
     await until(async () => (await docText()).startsWith("# Letter to Ḥasan"), "never opened");
+    expect(await browser.$(".cm-content").getAttribute("aria-label")).toBe("Letter to Ḥasan.md");
     // It comes first now, as a recent file.
     await files();
     expect((await rows())[0]).toBe("recent:Essays/2026/Letter to Ḥasan.md");

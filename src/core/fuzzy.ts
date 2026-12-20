@@ -113,7 +113,7 @@ const foldedFiles = new WeakMap<
   { sourceName: string; sourcePath: string; name: string; path: string }
 >();
 
-function foldedFile(file: FileCandidate): { name: string; path: string } {
+export function foldedFile(file: FileCandidate): { name: string; path: string } {
   let cached = foldedFiles.get(file);
   if (!cached || cached.sourceName !== file.name || cached.sourcePath !== file.path) {
     cached = {

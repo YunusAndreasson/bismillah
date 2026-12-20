@@ -79,9 +79,9 @@ export interface Editor {
   readonly config: EditorConfig;
   configure(patch: Partial<EditorConfig>): void;
   /** Replaces the document with a newly opened file: fresh history, caret at the top. */
-  load(text: string, readOnly: boolean): void;
+  load(text: string, readOnly: boolean, name: string): void;
   /** Replaces the text after an external change, keeping the caret and scroll near. */
-  reloadQuietly(text: string): void;
+  reloadQuietly(text: string, name: string): void;
   /** Replaces the whole text as one undoable edit (restoring recovered text). */
   replaceAll(text: string): void;
   text(): string;
@@ -252,7 +252,8 @@ export function createEditor(options: EditorOptions): Editor {
       }
       if (effects.length) view.dispatch({ effects });
     },
-    load(text, readOnly) {
+    load(text, readOnly, name) {
+      label = name;
       view.setState(
         EditorState.create({
           doc: text,
@@ -263,7 +264,8 @@ export function createEditor(options: EditorOptions): Editor {
       if (options.lint) view.dispatch({ effects: checkingEffects() });
       view.scrollDOM.scrollTop = 0;
     },
-    reloadQuietly(text) {
+    reloadQuietly(text, name) {
+      label = name;
       const { head } = view.state.selection.main;
       const top = view.scrollDOM.scrollTop;
       const readOnly = view.state.readOnly;

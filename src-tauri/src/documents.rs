@@ -62,27 +62,36 @@ pub fn decode(bytes: &[u8]) -> Decoded {
         Ok(s) => (std::borrow::Cow::Borrowed(s), true),
         Err(_) => (String::from_utf8_lossy(body), false),
     };
-    let (mut lf, mut crlf, mut cr) = (0usize, 0usize, 0usize);
+    // A CR cannot occur inside a multibyte UTF-8 character. Ordinary LF files
+    // already have CodeMirror's line endings, including lossy read-only text.
+    if !body.contains(&b'\r') {
+        return Decoded {
+            text: raw.into_owned(),
+            line_ending: LineEnding::Lf,
+            mixed_line_endings: false,
+            bom,
+            utf8,
+        };
+    }
+    // Copy intact UTF-8 spans between carriage returns. Each CRLF accounts
+    // for one of the LF bytes, so it must not also count as a bare LF.
+    let mut lf = body.iter().filter(|&&b| b == b'\n').count();
+    let (mut crlf, mut cr) = (0usize, 0usize);
     let mut text = String::with_capacity(raw.len());
-    let mut chars = raw.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '\r' if chars.peek() == Some(&'\n') => {
-                chars.next();
-                crlf += 1;
-                text.push('\n');
-            }
-            '\r' => {
-                cr += 1;
-                text.push('\n');
-            }
-            '\n' => {
-                lf += 1;
-                text.push('\n');
-            }
-            c => text.push(c),
+    let mut rest = raw.as_ref();
+    while let Some((line, tail)) = rest.split_once('\r') {
+        text.push_str(line);
+        text.push('\n');
+        if let Some(next) = tail.strip_prefix('\n') {
+            lf -= 1;
+            crlf += 1;
+            rest = next;
+        } else {
+            cr += 1;
+            rest = tail;
         }
     }
+    text.push_str(rest);
     // The most frequent style wins; ties and files without line breaks use LF.
     let line_ending = if crlf > lf && crlf >= cr {
         LineEnding::Crlf
@@ -526,6 +535,7 @@ mod tests {
             b"line one\r\nline two\r\n\r\n",
             b"old mac\rstyle\r",
             b"\xEF\xBB\xBFwith a BOM\r\nand CRLF\r\n",
+            b"\xEF\xBB\xBFwith a BOM\nand LF\n",
             VOCALISED.as_bytes(),
             "قُلْ هُوَ ٱللَّهُ أَحَدٌ\r\nٱللَّهُ ٱلصَّمَدُ\r\n".as_bytes(),
             "e\u{301} vs \u{e9}, \u{fdfd}, emoji 👩🏽‍💻, ZWJ\u{200d}, NBSP\u{a0}\n".as_bytes(),
@@ -544,6 +554,18 @@ mod tests {
         assert!(d.mixed_line_endings);
         assert_eq!(decode(b"a\r\nb\r\nc\n").line_ending, LineEnding::Crlf);
         assert_eq!(decode(b"a\nb\nc\r\n").line_ending, LineEnding::Lf);
+    }
+
+    #[test]
+    fn preserves_mixed_text_across_adjacent_and_trailing_breaks() {
+        let d = decode("أ\r\n\rب\n\r\n\r\n".as_bytes());
+        assert_eq!(d.text, "أ\n\nب\n\n\n");
+        assert_eq!(d.line_ending, LineEnding::Crlf);
+        assert!(d.mixed_line_endings);
+        let invalid = decode(b"\xff\r\nA\r\r");
+        assert!(!invalid.utf8);
+        assert_eq!(invalid.text, "\u{fffd}\nA\n\n");
+        assert_eq!(invalid.line_ending, LineEnding::Cr);
     }
 
     #[test]

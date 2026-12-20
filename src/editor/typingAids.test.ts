@@ -260,6 +260,17 @@ describe("smart punctuation", () => {
     expect(out("'x' and 'y'", true)).toBe("‘x’ and ‘y’");
   });
 
+  it("counts the Arabic quote context in code points on long mixed lines", () => {
+    const prefix = "Latin ".repeat(1000) + "ق";
+    for (const [gap, expected] of [
+      [199, "»"],
+      [200, "”"],
+    ] as const) {
+      const typist = new Typist(prefix + "🌙".repeat(gap));
+      expect(planConversion(typist.state, '"')?.output).toBe(expected);
+    }
+  });
+
   it("chooses quotes by position", () => {
     expect(out('"Read," he said. ("Yes.")')).toBe("“Read,” he said. (“Yes.”)");
     expect(out("the '90s and rock 'n' roll")).toBe("the ‘90s and rock ‘n’ roll");
@@ -295,6 +306,13 @@ describe("exclusions", () => {
     const typist = new Typist(doc);
     typist.typeAll(" a= .h");
     expect(typist.text).toBe("- item\n\n    continued ā ḥ");
+  });
+
+  it("still sees distant inline markers when a pattern completes", () => {
+    for (const marker of ["`", "[name](", "WWW.", "<custom://", "~~~"]) {
+      const prefix = marker + "x".repeat(4096);
+      expect(new Typist(prefix).typeAll('a=...--"').text).toBe(prefix + 'a=...--"');
+    }
   });
 
   it("knows a bare URL token and an angle-bracket autolink", () => {

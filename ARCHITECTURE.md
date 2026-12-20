@@ -56,7 +56,7 @@ A dependency is added only when it replaces difficult correctness, accessibility
 | `ur` (`crates/bismillah-print`) | Print to Phone's fountain code (ADR-0021): any frame helps, so a camera's misses cost only time. The format is docs/print-format.md |
 | `qrcode` (`crates/bismillah-print`) | Reed-Solomon and masking for each frame, with no image or SVG output |
 | `minicbor`, `flate2`, `sha2` (`crates/bismillah-print`) | The print's envelope, its compression and the digest behind *Exact* |
-| `hpke`, `bech32`, `rand_core` (`crates/bismillah-print`) | Sealing a print to the phone's key (ADR-0023), a typed key whose checksum catches a slip, and the system's randomness for each seal |
+| `hpke` (with `getrandom`), `bech32` (`crates/bismillah-print`) | Sealing a print to the phone's key (ADR-0023), a typed key whose checksum catches a slip, and the system's randomness for each seal |
 
 **Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom, ESLint + Prettier, svelte-check. Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
 
@@ -168,7 +168,7 @@ All commands are typed on both sides (Rust structs ↔ TS types in `src/core/ipc
 | `font_installed(family)` → `true`, `false` or `null` (unknown) | *Another font* (DESIGN.md §8.2) |
 | `library_get(refresh)` → the listing | Search's files (refresh: on focus, or *Try again*) |
 | `library_open_dialog()` → listing or `null` | File › Open folder… |
-| `library_open_file(path)` → document | Open a file from the library |
+| `library_open_file(path)` → document, generation, recent | Open a file from the library and refresh recent paths for that generation |
 | `library_new_folder(parent, name)` · `library_rename(path, name)` | New folder…, Rename… (never replaces; the open document, recovered text and remembered files follow a rename) |
 | `library_trash(path)` → token · `library_untrash(token)` | Move to trash and its Undo (the open document closes if it went too) |
 | `lint_check(request)` → one list of diagnostics per block, with the request's revision | Spelling and grammar for some blocks, as the settings say (§7) |
@@ -514,12 +514,24 @@ Round-trip acceptance checks that must always pass:
 
 ## 14. Performance budgets
 
+[Opening Search, scrolling and opening files](docs/audits/2026-12-19-navigation.md)
+covers the shared palette's row setup, bounded line-direction reuse, Markdown
+marker checks and UTF-8 decoding. Opening a listed file returns Rust's filtered
+recent paths with the document. The frontend keeps the tree when the library
+generation matches and fetches a full listing on mismatch. The watcher still
+reports tree changes. File opens set the accessible name in the new editor state.
+The navigation benchmark launches a scratch folder and times the four Search
+scopes and file switches with the production open command.
+
 The [resource-use follow-up](docs/audits/2026-10-20-resource-use.md) removes
 speculative English loading from sessions that do not need it and skips identical
 remembered-state writes (retrying failures, including a return to an old value).
 Search caches Unicode-folded file keys weakly by candidate, checking the original
 name/path for changes, and retains only its best 50 matches instead of sorting every
-match. Empty searches gather recent files and the first page in library order.
+match. Empty searches reuse the first eight recent files for the same immutable file list
+and history, allowing Everything to omit the active document. Folder names are
+listed once per tree, and queries inside a folder traverse only its subtree after
+resolving the path. Weak keys let replaced library snapshots expire.
 Matching, recency and tie-break rules remain the same. `pnpm perf -- --parts
 resources,navigation` measures demand-loading and a 10,000-file quick-open workload;
 launch output also records frontend milestones to distinguish UI work from native
@@ -536,6 +548,12 @@ from a temporary copy of the whole text, then caches `Intl.Segmenter` totals by 
 300 ms debounce and document bytes are unchanged. The counter uses the dialect's
 `frontmatterEnd` rule, including unclosed frontmatter, so metadata never becomes
 prose just because its closing delimiter is temporarily missing.
+
+Typing aids check for a possible pattern before consulting the syntax tree or
+scanning the line. The Arabic quote rule needs only the last 200 code points.
+Code spans and link targets can begin anywhere on the line, so their scanner
+still sees the full prefix when a marker is present. See the
+[typing and Search comparison](docs/audits/2026-12-19-typing-search.md).
 
 The scrolling follow-up also stops direction detection at the first strong prose
 letter, walking the text lazily and skipping parsed code/URLs/Markdown syntax.

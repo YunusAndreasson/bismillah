@@ -71,6 +71,7 @@
   --diagnostic-spelling: var(--red-700);
   --diagnostic-grammar: var(--ochre-700);
   --status-error: var(--diagnostic-spelling);
+  --status-warning: var(--diagnostic-grammar);
   --focus-ring: var(--accent);
 }
 

@@ -10,7 +10,6 @@ use hpke::kdf::HkdfSha256;
 use hpke::kem::X25519HkdfSha256;
 use hpke::{Deserializable as _, Kem as _, OpModeR, OpModeS, Serializable as _};
 use minicbor::{Decoder as Cbor, Encoder};
-use rand_core::{OsRng, TryRngCore as _};
 use sha2::{Digest as _, Sha256};
 
 use crate::{Error, Refusal};
@@ -103,7 +102,7 @@ pub struct PhoneSecret {
 
 impl PhoneSecret {
     pub fn generate() -> Self {
-        let (secret, public) = Kem::gen_keypair(&mut OsRng.unwrap_err());
+        let (secret, public) = Kem::gen_keypair();
         Self {
             secret,
             public: PhoneKey(public),
@@ -132,13 +131,12 @@ impl PhoneSecret {
 /// Wraps an envelope so only `key`'s phone can read any of it: the name, the digest, the
 /// place in a run and the text. Every call differs, so two showings don't combine.
 pub fn seal(key: &PhoneKey, envelope: &[u8]) -> Result<Vec<u8>, Error> {
-    let (encapped, sealed) = hpke::single_shot_seal::<ChaCha20Poly1305, HkdfSha256, Kem, _>(
+    let (encapped, sealed) = hpke::single_shot_seal::<ChaCha20Poly1305, HkdfSha256, Kem>(
         &OpModeS::Base,
         &key.0,
         INFO,
         envelope,
         b"",
-        &mut OsRng.unwrap_err(),
     )
     .map_err(|_| Error::Encode)?;
     let mut cbor = Encoder::new(Vec::with_capacity(sealed.len() + 48));

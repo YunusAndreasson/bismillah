@@ -404,20 +404,38 @@ pub async fn library_open_dialog(
     Ok(Some(state.view()))
 }
 
+/// Opening a listed file changes history but does not change the tree.
+#[derive(Serialize)]
+pub struct LibraryOpen {
+    document: Opened,
+    generation: u64,
+    recent: Vec<String>,
+}
+
 /// Opens a document from the library by its relative path.
 #[tauri::command]
 pub async fn library_open_file(
     state: State<'_, AppState>,
     path: String,
-) -> Result<Opened, OpenError> {
-    let real = state
-        .library()
-        .and_then(|library| library.resolve(&path))
-        .map_err(open_error)?;
+) -> Result<LibraryOpen, OpenError> {
+    let generation = state.generation.load(Ordering::SeqCst);
+    let library = state.library().map_err(open_error)?;
+    let real = library.resolve(&path).map_err(open_error)?;
     if !real.is_file() {
         return Err(OpenError::NotAFile);
     }
-    state.open_path(&real)
+    let document = state.open_path(&real)?;
+    let recent = state
+        .memory()
+        .recent
+        .iter()
+        .filter_map(|p| library.relative(p))
+        .collect();
+    Ok(LibraryOpen {
+        document,
+        generation,
+        recent,
+    })
 }
 
 /// Creates a folder inside the library folder `parent` ("" for the top). Returns its

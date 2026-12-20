@@ -218,8 +218,13 @@ export const settleRecovery = (id: number) => invoke<null>("recovery_settle", { 
 
 export const libraryGet = (refresh: boolean) => invoke<LibraryView>("library_get", { refresh });
 export const libraryOpenDialog = () => invoke<LibraryView | null>("library_open_dialog");
-export const libraryOpenFile = (path: string) =>
-  invoke<OpenedDocument>("library_open_file", { path });
+export interface LibraryOpen {
+  document: OpenedDocument;
+  generation: number;
+  recent: string[];
+}
+
+export const libraryOpenFile = (path: string) => invoke<LibraryOpen>("library_open_file", { path });
 /** Resolves with the new folder's path. */
 export const libraryNewFolder = (parent: string, name: string) =>
   invoke<string>("library_new_folder", { parent, name });

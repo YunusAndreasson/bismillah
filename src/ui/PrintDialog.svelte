@@ -120,7 +120,7 @@
       {#if run}
         <div class="plate" bind:this={plate}>
           {#if status === "too-small" || status === "failed" || status === "nothing"}
-            <p class="problem">
+            <p class="problem" class:failed={status === "failed"}>
               {status === "failed" ? t.failed : status === "nothing" ? t.nothing : t.tooSmall}
             </p>
           {:else}
@@ -294,8 +294,11 @@
     display: block;
     margin-block-start: var(--space-1);
   }
+  .problem.failed {
+    color: var(--status-error);
+  }
   .warning {
-    color: var(--text-primary);
+    color: var(--status-warning);
     font-weight: 500;
   }
   ul {

@@ -388,12 +388,12 @@ try {
         writeFileSync(join(dir, `${name} ${file}.md`), "Text.\n");
       }
     }
-    const { browser } = await launch(lone);
+    // Launch with the folder. The test_library IPC hook is debug-only.
+    const { browser } = await launch(root);
     try {
-      await browser.execute(async (path: string) => {
-        await window.__bismillah?.setLibrary(path);
+      await browser.execute(async () => {
         await window.__bismillah?.lintSettled(30_000);
-      }, root);
+      });
       await browser.pause(3000);
       const measured = await browser.execute(async () => {
         // A MessageChannel task after rAF runs after the frame paints, as in typeIn.
@@ -409,14 +409,33 @@ try {
               channel.port2.postMessage(null);
             }),
           );
+        const hooks = window.__bismillah;
+        if (!hooks || hooks.library().paths.length !== 10_040)
+          throw new Error("navigation library missing");
+        const panels = {
+          "app.findAnything": [] as number[],
+          "app.settings": [] as number[],
+          "app.commandPalette": [] as number[],
+        };
+        const fileOpens: number[] = [];
         const opened: number[] = [];
         const queries: { query: string; ms: number; count: number }[] = [];
         for (let round = 0; round < 4; round++) {
+          for (const id of ["app.findAnything", "app.settings", "app.commandPalette"] as const) {
+            const start = performance.now();
+            hooks.run(id);
+            await painted();
+            panels[id].push(performance.now() - start);
+            if (!document.querySelector(".panel-input")) throw new Error(id + " did not open");
+            hooks.run(id);
+            await painted();
+            if (document.querySelector(".panel-input")) throw new Error(id + " did not close");
+          }
           let start = performance.now();
-          window.__bismillah?.run("file.quickOpen");
+          hooks.run("file.quickOpen");
           await painted();
           opened.push(performance.now() - start);
-          const input = document.querySelector<HTMLInputElement>(".picker-input");
+          const input = document.querySelector<HTMLInputElement>(".panel-input");
           if (!input) throw new Error("quick open did not open");
           for (const query of [
             "n",
@@ -427,6 +446,9 @@ try {
             "hadith",
             "سلام",
             "chapter 2",
+            "Part 25/",
+            "Part 25/notes",
+            "Part 25/سلام",
             "zzzz",
             "",
           ]) {
@@ -437,16 +459,26 @@ try {
             queries.push({
               query,
               ms: performance.now() - start,
-              count: document.querySelectorAll(".picker-item").length,
+              count: document.querySelectorAll('#panel-list [role="option"]').length,
             });
           }
           // Escape follows the actual dialog close path, including focus return.
           input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           await painted();
+          const name = round % 2 ? "سَلَام 2.md" : "notes 0.md";
+          start = performance.now();
+          await hooks.openLibraryFile("Part " + String(round) + "/" + name);
+          await painted();
+          fileOpens.push(performance.now() - start);
+          if (hooks.view.contentDOM.getAttribute("aria-label") !== name)
+            throw new Error("wrong file opened");
         }
-        return { opened, queries };
+        return { opened, queries, panels, fileOpens };
       });
       results.navigation = measured;
+      for (const [id, times] of Object.entries(measured.panels))
+        lines.push(`${id} to paint, median ${ms(quantile(times, 0.5))}`);
+      lines.push(`Library file to paint, median ${ms(quantile(measured.fileOpens, 0.5))}`);
       lines.push(
         `Quick open, 10,000 files: open median ${ms(quantile(measured.opened, 0.5))}; query median ${ms(
           quantile(

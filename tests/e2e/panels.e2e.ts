@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { browser, expect } from "@wdio/globals";
@@ -185,6 +186,11 @@ describe("The panels", () => {
     await browser.keys(["Control", "k"]);
     await browser.keys(["Control"]);
     await search("line length", "setting:measure");
+    await browser.keys("Home");
+    await browser.waitUntil(async () => (await panel())?.keys === "Enter all choices");
+    await browser.keys("End");
+    await frames();
+    expect((await panel())?.keys).toBe("Enter all choices");
     await browser.keys("ArrowRight");
     await frames();
     expect((await panel())?.rows[0]?.text).toMatch(/Standard/);
@@ -262,11 +268,27 @@ describe("The panels", () => {
     const file = join(root, "Qurʾān citations.markdown");
     // With text after the caret, Delete deletes text.
     await browser.keys("Home");
+    await browser.waitUntil(async () => !(await panel())?.keys.includes("trash"));
     await browser.keys("Delete");
     await browser.waitUntil(async () => (await panel())?.query === "uran");
     expect(existsSync(file)).toBe(true);
     await browser.keys("End");
     await browser.waitUntil(async () => (await selected()) === "file:Qurʾān citations.markdown");
+    await browser.waitUntil(async () => (await panel())?.keys.includes("trash") === true);
+    // Holding Delete past the last query character must never act on the result.
+    await browser.execute(() => {
+      document.querySelector(".panel-input")?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Delete",
+          code: "Delete",
+          repeat: true,
+          bubbles: true,
+        }),
+      );
+    });
+    await frames();
+    expect((await panel())?.kind).toBe("files");
+    expect(existsSync(file)).toBe(true);
     await browser.keys("Delete");
     await browser.waitUntil(async () => (await panel()) === null);
     await browser.waitUntil(() => !existsSync(file), { timeoutMsg: "never trashed" });
@@ -290,6 +312,10 @@ describe("The panels", () => {
     await browser.keys(["Control", ","]);
     await browser.keys(["Control"]);
     await search("line length", "setting:measure");
+    await browser.keys("Home");
+    await browser.waitUntil(async () => (await panel())?.keys === "Enter all choices");
+    await browser.keys("End");
+    await browser.waitUntil(async () => (await panel())?.keys === "← → change Enter all choices");
     await browser.keys("ArrowRight");
     await browser.waitUntil(async () => /Wide/.test((await panel())?.rows[0]?.text ?? ""));
     await browser.keys("ArrowLeft");
@@ -305,6 +331,7 @@ describe("The panels", () => {
         ),
       { timeoutMsg: "focus never reached Line length's chosen option" },
     );
+    expect(await browser.$(".panel-keys").getText()).not.toContain("Esc close");
     await browser.saveScreenshot(`${shots}/settings-opened-1280.png`);
     await browser.keys("Escape");
     await browser.waitUntil(async () => (await panel())?.opened === null);
@@ -315,6 +342,19 @@ describe("The panels", () => {
   });
 
   it("steps an opened size, resets it with Backspace and closes it with Enter", async () => {
+    // WebDriver can move activeElement without giving WebKit native focus.
+    // The :focus-visible ring needs both.
+    const pid = await browser.execute(async () => window.__bismillah?.pid());
+    if (!pid) throw new Error("no app process");
+    const id = execFileSync("xdotool", ["search", "--onlyvisible", "--pid", String(pid)], {
+      encoding: "utf8",
+    })
+      .trim()
+      .split("\n")
+      .at(-1);
+    if (!id) throw new Error("no private window");
+    execFileSync("xdotool", ["windowfocus", "--sync", id]);
+    await browser.waitUntil(() => browser.execute(() => document.hasFocus()));
     await browser.execute(() => window.__bismillah?.changeSettings({ text_scale: 1 }));
     await browser.keys(["Control", ","]);
     await browser.keys(["Control"]);
@@ -324,6 +364,12 @@ describe("The panels", () => {
     await browser.waitUntil(async () => (await panel())?.opened === "setting:size");
     await browser.waitUntil(async () => (await panel())?.focus === "opened");
     expect((await panel())?.keys).toBe("← → change Backspace reset Enter or Esc done");
+    expect(
+      await browser.execute(() => {
+        const group = document.querySelector(".stepper:focus");
+        return group ? getComputedStyle(group).outlineColor : null;
+      }),
+    ).toBe(await browser.execute(() => window.__bismillah?.token("focus-ring")));
     // The stepper shows the size; the row's end doesn't repeat it.
     expect(
       await browser.execute(() => {
