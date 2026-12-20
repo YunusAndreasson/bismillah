@@ -1,0 +1,48 @@
+## hunspell+strip
+load: 1477 ms wall, 1016 ms CPU; RSS 4 → 29 MiB (+25), peak 29 MiB
+correct accepted: 100.0% (404/404)  (policy rows accepted 5/5)
+rejected correct: 
+misspellings flagged: 79.2% (99/125)  (policy rows flagged 12/15; real-word rows flagged 0/9)
+suggestion top-1: 34.4% (43/125)  top-5: 61.6% (77/125)  (of all scored misspellings)
+suggestion top-1 of flagged: 43.4% (43/99)  top-5 of flagged: 77.8% (77/99)
+  alif: flagged 6/10, top-1 1
+  alif-maqsura: flagged 1/6, top-1 1
+  dad-zaa: flagged 7/7, top-1 7
+  deletion: flagged 10/12, top-1 2
+  dots: flagged 3/5, top-1 2
+  doubling: flagged 2/2, top-1 1
+  hamza: flagged 12/15, top-1 4
+  insertion: flagged 13/13, top-1 5
+  merged: flagged 3/3, top-1 0
+  phonetic: flagged 4/8, top-1 0
+  substitution: flagged 13/14, top-1 5
+  sun-letter: flagged 0/1, top-1 0
+  taa-marbuta: flagged 13/16, top-1 9
+  transposition: flagged 9/10, top-1 4
+  vocalised: flagged 3/3, top-1 2
+missed misspellings: مكتلة كملة رسلة معلمن شيئ أسألة ضوئ الحياه لدية عندة حتي متي مستشفي مصطفي موسي قالو ذالك الرحمان إلاه كزلك دهب تعلب كدب حطأ أحلاق اشمس
+check throughput: 20842 words per CPU-second
+suggest CPU time (n=111): p50 10.1 ms, p95 438.5 ms, max 948.1 ms, total 13.12 s
+no expected suggestion in top 5:
+  سيارى→سيارة [سياري]
+  مدسة→مدرسة [كدسة، مجسة، مدية، مدسو، مدس]
+  مكتة→مكتبة [مكته، كمتة، نكتة، مكنة، مكتو]
+  تريخ→تاريخ [تزيخ، تزيح، تريح، ترخي، يرتخ]
+  استخم→استخدم [استحم، استجم، أستخم، أستحم، أستجم]
+  مسلمن→مسلمين [لسممن، نسلمن، مسلكن، مسلمه، مسلمو]
+  الطاب→الطالب [اطلبا، الكاب، الطلب، الطال، الطاق]
+  تفير→تفسير [تفري، فتري، يفتر، رفيت، نفير]
+  كلممة→كلمة [كلممه، كملمة، كمملة، كلكمة، كلزمة]
+  شئ→شيء [شؤ، ش، ئ، جشئ، شئم]
+  فأة→فئة [فاه، فاهت، فأه، فأهت، فإه]
+  قاءد→قائد [فائد، فائذ، فأأد، فأؤد، فأئد]
+  مسؤل→مسؤول [لسؤم، كسؤل، مسيل، مسل، سؤل]
+  كتبو→كتبوا [تكبو، كتوب، وتبك، كابو، كنبو]
+  ذهبو→ذهبوا [ذهوب، ذوبه، ذهبة، ذهبن، ذهب]
+  لاكن→لكن [لأكن، الكن، لكان، ناكل، فاكن]
+  تلاتة→ثلاثة [تلاته، تلات، تلاة، تلاتك، تلاتن]
+  زهب→ذهب [رهب، زبه، بهز، وهب، مهب]
+  اتنين→اثنين [أتنين، انتني، يتنان، نتنيا، لتنين]
+  فيالبيت→في البيت [فبالبيت، فالبيت]
+  منالمدرسة→من المدرسة [مندرسة]
+  إنشاءالله→إن شاء الله [إنشاء الله، إنشاءا لله]

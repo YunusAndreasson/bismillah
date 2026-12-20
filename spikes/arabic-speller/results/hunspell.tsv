@@ -1,0 +1,559 @@
+set	word	accepted	suggestions	suggest_ms
+correct	كتاب	true	
+correct	مدرسة	true	
+correct	جامعة	true	
+correct	طالب	true	
+correct	طالبة	true	
+correct	معلم	true	
+correct	مدينة	true	
+correct	بيت	true	
+correct	قلم	true	
+correct	ورقة	true	
+correct	رسالة	true	
+correct	كلمة	true	
+correct	لغة	true	
+correct	علم	true	
+correct	تاريخ	true	
+correct	حديث	true	
+correct	فقه	true	
+correct	تفسير	true	
+correct	صلاة	true	
+correct	زكاة	true	
+correct	حياة	true	
+correct	مكتبة	true	
+correct	شجرة	true	
+correct	رجل	true	
+correct	امرأة	true	
+correct	ولد	true	
+correct	بنت	true	
+correct	مسجد	true	
+correct	صديق	true	
+correct	عمل	true	
+correct	وقت	true	
+correct	يوم	true	
+correct	ليلة	true	
+correct	شمس	true	
+correct	قمر	true	
+correct	بحر	true	
+correct	طريق	true	
+correct	باب	true	
+correct	نافذة	true	
+correct	سيارة	true	
+correct	طعام	true	
+correct	قلب	true	
+correct	نور	true	
+correct	حكمة	true	
+correct	رحمة	true	
+correct	ثقافة	true	
+correct	حضارة	true	
+correct	أخلاق	true	
+correct	الكتاب	true	
+correct	والكتاب	true	
+correct	بالكتاب	true	
+correct	كالكتاب	true	
+correct	للكتاب	true	
+correct	فالكتاب	true	
+correct	وبالكتاب	true	
+correct	والمدرسة	true	
+correct	بالمدرسة	true	
+correct	للمدرسة	true	
+correct	فالعلم	true	
+correct	كالبحر	true	
+correct	وللطالب	true	
+correct	بقلم	true	
+correct	لطالب	true	
+correct	الشمس	true	
+correct	كتابه	true	
+correct	كتابها	true	
+correct	كتابهم	true	
+correct	كتابكم	true	
+correct	كتابنا	true	
+correct	كتابي	true	
+correct	كتابك	true	
+correct	مدرستها	true	
+correct	مدرستنا	true	
+correct	بيتهم	true	
+correct	قلمك	true	
+correct	رسالتكم	true	
+correct	علمهم	true	
+correct	كتبته	true	
+correct	رأيته	true	
+correct	يعلمهم	true	
+correct	فيه	true	
+correct	لديه	true	
+correct	عنده	true	
+correct	معه	true	
+correct	كتب	true	
+correct	يكتب	true	
+correct	كتبت	true	
+correct	كتبوا	true	
+correct	يكتبون	true	
+correct	تكتبين	true	
+correct	سيكتب	true	
+correct	سنكتب	true	
+correct	فكتب	true	
+correct	اكتب	true	
+correct	قرأ	true	
+correct	يقرأ	true	
+correct	قرأت	true	
+correct	قرأنا	true	
+correct	يدرس	true	
+correct	تعلم	true	
+correct	يتعلمون	true	
+correct	تعلمنا	true	
+correct	استخدم	true	
+correct	يستخدمون	true	
+correct	استغفر	true	
+correct	يستغفر	true	
+correct	انطلق	true	
+correct	ينطلق	true	
+correct	اجتمع	true	
+correct	يجتمعون	true	
+correct	يقاتل	true	
+correct	قاتل	true	
+correct	أرسل	true	
+correct	يرسل	true	
+correct	أرسلنا	true	
+correct	تعاون	true	
+correct	يتعاونون	true	
+correct	احمر	true	
+correct	قال	true	
+correct	يقول	true	
+correct	قالوا	true	
+correct	قلت	true	
+correct	كان	true	
+correct	يكون	true	
+correct	كانت	true	
+correct	ليس	true	
+correct	رأى	true	
+correct	يرى	true	
+correct	رأيت	true	
+correct	جاء	true	
+correct	جاءت	true	
+correct	أعطى	true	
+correct	يعطي	true	
+correct	مشى	true	
+correct	يمشي	true	
+correct	دعا	true	
+correct	يدعو	true	
+correct	دعوت	true	
+correct	بنى	true	
+correct	يبني	true	
+correct	ذهبوا	true	
+correct	أمانة	true	
+correct	أخذ	true	
+correct	أكل	true	
+correct	إسلام	true	
+correct	إيمان	true	
+correct	إنسان	true	
+correct	آية	true	
+correct	آخر	true	
+correct	قرآن	true	
+correct	مسؤول	true	
+correct	مسؤولية	true	
+correct	سؤال	true	
+correct	رؤية	true	
+correct	مؤمن	true	
+correct	بئر	true	
+correct	سئل	true	
+correct	رئيس	true	
+correct	قائد	true	
+correct	مسائل	true	
+correct	شيء	true	
+correct	ماء	true	
+correct	سماء	true	
+correct	جزء	true	
+correct	هدوء	true	
+correct	ضوء	true	
+correct	أسئلة	true	
+correct	هيئة	true	
+correct	بيئة	true	
+correct	فئة	true	
+correct	مئة	true	
+correct	تفاؤل	true	
+correct	لؤلؤ	true	
+correct	خطأ	true	
+correct	يقرؤون	true	
+correct	مسئول	true	
+correct	مسئولية	true	
+correct	مائة	true	
+correct	جميلة	true	
+correct	كبيرة	true	
+correct	صغيرة	true	
+correct	فاطمة	true	
+correct	على	true	
+correct	إلى	true	
+correct	حتى	true	
+correct	مستشفى	true	
+correct	موسى	true	
+correct	عيسى	true	
+correct	مصطفى	true	
+correct	هدى	true	
+correct	معنى	true	
+correct	فتى	true	
+correct	ذكرى	true	
+correct	كبرى	true	
+correct	أولى	true	
+correct	متى	true	
+correct	لدى	true	
+correct	كتابان	true	
+correct	كتابين	true	
+correct	طالبان	true	
+correct	طالبين	true	
+correct	معلمون	true	
+correct	معلمين	true	
+correct	معلمات	true	
+correct	طالبات	true	
+correct	مدارس	true	
+correct	علماء	true	
+correct	مساجد	true	
+correct	رسائل	true	
+correct	كلمات	true	
+correct	مسلمون	true	
+correct	مسلمين	true	
+correct	مسلمات	true	
+correct	كبير	true	
+correct	صغير	true	
+correct	جميل	true	
+correct	جديد	true	
+correct	قديم	true	
+correct	طويل	true	
+correct	قصير	true	
+correct	عربي	true	
+correct	عربية	true	
+correct	إسلامي	true	
+correct	إسلامية	true	
+correct	مختلف	true	
+correct	عظيم	true	
+correct	في	true	
+correct	من	true	
+correct	عن	true	
+correct	مع	true	
+correct	هذا	true	
+correct	هذه	true	
+correct	ذلك	true	
+correct	تلك	true	
+correct	الذي	true	
+correct	التي	true	
+correct	الذين	true	
+correct	هو	true	
+correct	هي	true	
+correct	هم	true	
+correct	نحن	true	
+correct	أنت	true	
+correct	أنا	true	
+correct	لم	true	
+correct	لن	true	
+correct	قد	true	
+correct	كل	true	
+correct	بعض	true	
+correct	بين	true	
+correct	عند	true	
+correct	لكن	true	
+correct	إن	true	
+correct	أن	true	
+correct	لأن	true	
+correct	ثم	true	
+correct	أو	true	
+correct	أيضا	true	
+correct	حيث	true	
+correct	كيف	true	
+correct	ماذا	true	
+correct	أين	true	
+correct	لماذا	true	
+correct	هكذا	true	
+correct	كذلك	true	
+correct	كِتَابٌ	true	
+correct	الْكِتَابُ	true	
+correct	مَدْرَسَةٌ	true	
+correct	يَكْتُبُونَ	true	
+correct	كَتَبَ	true	
+correct	عَلَّمَ	true	
+correct	مُعَلِّمٌ	true	
+correct	أَمَانَةٌ	true	
+correct	مَسْؤُولِيَّةٌ	true	
+correct	الْقُرْآنُ	true	
+correct	إِسْلَامٌ	true	
+correct	إِيمَانٌ	true	
+correct	سُؤَالٌ	true	
+correct	رَئِيسٌ	true	
+correct	شَيْءٌ	true	
+correct	سَمَاءٌ	true	
+correct	عَلَى	true	
+correct	إِلَى	true	
+correct	مُوسَى	true	
+correct	بِسْمِ	true	
+correct	اللَّهِ	true	
+correct	الرَّحْمَٰنِ	true	
+correct	الرَّحِيمِ	true	
+correct	الْحَمْدُ	true	
+correct	رَبِّ	true	
+correct	الْعَالَمِينَ	true	
+correct	يَسْتَخْدِمُونَ	true	
+correct	اجْتِمَاعٌ	true	
+correct	مُسْلِمُونَ	true	
+correct	طَالِبَاتٌ	true	
+correct	كِتَابَانِ	true	
+correct	جَمِيلَةٌ	true	
+correct	وَالْكِتَابُ	true	
+correct	بِالْقَلَمِ	true	
+correct	كِتَابُهُمْ	true	
+correct	فَاطِمَةُ	true	
+correct	قَرَأَ	true	
+correct	يَقْرَأُ	true	
+correct	مَاءٌ	true	
+correct	جَاءَ	true	
+correct	ذِكْرَى	true	
+correct	مُسْتَشْفًى	true	
+correct	هُدًى	true	
+correct	عَرَبِيَّةٌ	true	
+correct	دُرُوسٌ	true	
+correct	كتابٌ	true	
+correct	الكتابُ	true	
+correct	علّم	true	
+correct	مدرّسة	true	
+correct	يكتبُ	true	
+correct	مسؤوليّة	true	
+correct	قرأتُ	true	
+correct	عربيّة	true	
+correct	إسلاميّ	true	
+correct	محمّد	true	
+correct	أيضًا	true	
+correct	أيضاً	true	
+correct	شيءٌ	true	
+correct	مكتبةٌ	true	
+correct	الإسلامُ	true	
+correct	كتـاب	true	
+correct	العـلم	true	
+correct	الكتابــة	true	
+correct	محمـد	true	
+correct	جميـلة	true	
+correct	الرحمـن	true	
+correct	ٱلكتاب	true	
+correct	ٱلْحَمْدُ	true	
+correct	عنوانٌ	true	
+correct	عربي	true	
+correct	الكتابةُ	true	
+correct	أمانةٌ	true	
+correct	والكلمةُ	true	
+correct	مسؤوليةٌ	true	
+correct	هذه	true	
+correct	فقرةٌ	true	
+correct	عربيةٌ	true	
+correct	طويلةٌ	true	
+correct	بما	true	
+correct	يكفي	true	
+correct	لتلتفَّ	true	
+correct	على	true	
+correct	أكثرِ	true	
+correct	من	true	
+correct	سطرٍ	true	
+correct	حتى	true	
+correct	نتمكّنَ	true	
+correct	الحكمِ	true	
+correct	طولِ	true	
+correct	السطرِ	true	
+correct	وارتفاعِه	true	
+correct	ومساحةِ	true	
+correct	الحركاتِ	true	
+correct	بين	true	
+correct	الأسطر	true	
+correct	نصٌّ	true	
+correct	بلا	true	
+correct	تشكيل	true	
+correct	الكتابة	true	
+correct	رحلة	true	
+correct	هادئة	true	
+correct	القلب	true	
+correct	والقلم	true	
+correct	والصفحة	true	
+correct	البيضاء	true	
+correct	بداية	true	
+correct	كل	true	
+correct	شيء	true	
+correct	الْحَمْدُ	true	
+correct	لِلَّهِ	true	
+correct	رَبِّ	true	
+correct	الْعَالَمِينَ	true	
+correct	عنصرٌ	true	
+correct	أوّل	true	
+correct	في	true	
+correct	قائمة	true	
+correct	ثانٍ	true	
+correct	أطولُ	true	
+correct	قليلًا	true	
+correct	يلتفَّ	true	
+correct	آخرَ	true	
+correct	ونرى	true	
+correct	المسافةَ	true	
+correct	البادئةَ	true	
+correct	المعلّقة	true	
+correct	متداخل	true	
+correct	اقتباسٌ	true	
+correct	عربيٌّ	true	
+correct	قصير	true	
+correct	أمانة	true	
+correct	زهد	true	
+correct	نستخدم	true	
+correct	لكتابة	true	
+correct	النصوص	true	
+correct	ويُحفظ	true	
+correct	كلُّ	true	
+correct	ملفٍّ	true	
+correct	باسمٍ	true	
+correct	مثل	true	
+correct	مجلدٍ	true	
+correct	تختاره	true	
+correct	الصفحة	true	
+correct	الرئيسية	true	
+correct	سُجِّلت	true	
+correct	كلمة	true	
+miss	مدرشة	false	مشردة|مدرسة|مدرة|مرشة|مرشدة|مفرشة|مدرعة|معرشة|مدهشة|محرشة|مدرجة|مدركة|مدراة|مدربة|مدرية	179.0
+miss	جامهة	false	جامعة|جامه|جامة|جهامة|عامهة|جامحة|جامدة|جامهم|جامهن|جامها|جاملة|جابهة|جامية|جامرة|جامه ة	185.1
+miss	مكتلة	true		0.0
+miss	كناب	true		0.0
+miss	مدينو	true		0.0
+miss	سيارى	false	سياري	0.1
+miss	تاريح	false	تاريخ|تأريخ|تأريج|اترحي|تراحي|تحريا|تتريح|تريح|تصاريح|تباريح|ارتيح|تريحا|تحاري|تذريح|تصريح	3.5
+miss	حديق	false	حدقي|دحقي|يدحق|حديث|حدي|حدق|حيق|تحديق|حديقة|حقدي|يحدق|صديق|حقيق|حديه|حديج	175.7
+miss	مسجذ	false	مسجد|مسج|مسجح|مسجل|مسجي|مسجو|مسجة|مسجر|مس جذ|مسج ذ	2.1
+miss	صديث	false	صديت|صديق|صديي|صدي|ديث|فديث|صديه|حديث|صديد|صديك|كديث|مديث|صدين|نديث|تديث	2.2
+miss	طعاك	false	عطاك|طهاك|طعام|قطعاك|طعامك|طعماك|طمعاك|طعانك|طعناك|نطعاك|طلعاك|لطعاك|طبعاك|طيعاك|سطعاك	180.1
+miss	شمش	false	شمس|شم|مش|مشمش|شمق|فمش|شمع|عمش|شمه|همش|شمخ|خمش|شمك|كمش|شمم	154.7
+miss	غمل	false	عمل|مغل|غلم|فمل|غزل|غما|غم|غل|مل|ملغ|لغم|غمض|غمص|ثمل|غمق	2.6
+miss	وقن	true		0.0
+miss	فلب	true		0.0
+miss	جديج	false	حديج|دجيج|دججي|يدجج|جديد|جدي|جديع|جديه|جديك|جديا|جديل|جديي|جديو|جدية|جدير	2.6
+miss	إنسام	false	أنسام|أنسأم|إنماس|إنسان|إنساك|إنسا|نسام|إنساهم|إنساكم|إقسام|إنساف|فنسام|إنعام|إنساه|إنسهم	2.5
+miss	طريث	false	طريت|كريث|طريق|طريي|طري|ريث|طريف|فريث|طريه|طريح|حريث|طريد|طريك|طريم|طرين	2.7
+miss	مدسرة	false	مدرسة|مديرة|مدرة|مسرة|مسردة|مدثرة|مفسرة|معسرة|مدخرة|مخسرة|مكسرة|مدسمة|مدمرة|مدارة|مدبرة	191.2
+miss	طابل	false	اطبل|طبال|طالب|اطلب|باطل|لابط|طلبا|كابل|جابل|طابا|طاب|طال|طبل|ابل|ابطل	177.5
+miss	جاعمة	false	جامعة|عاجمة|داعمة|طاعمة|جامة|جماعة|مجاعة|عجامة|جاثمة|ناعمة|جاعلة|جاعبة|جاسمة|جازمة|زاعمة	187.7
+miss	مكبتة	false	مكبته|مكتبة|بكمتة|مكبة|كبتة|منكبتة|مكبوتة|مثبتة|فكبتة|مكبحة|مكبدة|مكبتك|منبتة|مكبتا|مكبلة	4.1
+miss	رسلاة	false	رسلاه|رسالة|لسراة|رسلات|رسلا|رسلة|رسلاك|مسلاة|رسلان|رسلية|رسلاء|رسلا ة	4.7
+miss	ترايخ	false	تاريخ|تراخي|تخاير|ترخيا|تراخ|ختراي|يتراخ|ترسيخ|تشايخ|ترا يخ	218.7
+miss	كملة	true		0.0
+miss	سيراة	false	سيراه|سيرأه|سيارة|سارية|سيرا|سيرة|سراة|سراية|سيراض|سيراث|سيراق|سيراغ|سيراع|سيراح|سيراج	7.7
+miss	مستفشى	false	مستشفى|فستمشى|ستفشى|فستفشى|وستفشى|أستفشى|م ستفشى|مس تفشى	213.8
+miss	إسالم	false	أسالم|أسألم|أسآلم|إسلام|سالم|إسمال|فسالم|إساهم|إساكم|كسالم|مسالم|نسالم|تسالم|لسالم|بسالم	3.2
+miss	مدسة	false	كدسة|مجسة|مدية|مدسو|مدس|مدة|دسة|مقدسة|مكدسة|مدسمة|مدمسة|مدنسة|مندسة|مداسة|مدلسة	169.6
+miss	مستشى	false	مستشفى|ستمشى|مستقى|مستشف|مستوى|مستشر	204.0
+miss	مكتة	false	مكته|كمتة|نكتة|مكنة|مكتو|مكت|مكة|مكتفة|مكتمة|منكتة|مكتلة|مكتبة|مسكتة|مكتظة|كتمة	2.6
+miss	رسلة	true		0.0
+miss	تريخ	false	تزيخ|تزيح|تريح|ترخي|يرتخ|تخير|ترسخ|تريه|تريم|تري|ترخ|تفريخ|تاريخ|ترسيخ|تأريخ	1.5
+miss	معلمن	true		0.0
+miss	استخم	false	استحم|استجم|أستخم|أستحم|أستجم|اتخم|ستخم|استخدم|استقم|استخف|فستخم|استدم|استلم|التخم|وستخم	4.3
+miss	اجتاع	false	اجتماع|اجتراع|عاجتا|اجتاح|اجتمع|التاع|ابتاع|اجتاز|اجترع|ارتاع	219.6
+miss	مسلمن	false	لسممن|نسلمن|مسلكن|مسلمه|مسلمو|مسلم|مسلن|مسمن|سلمن|مسلمهن|مسلمكن|تمسلمن|مسلمنا|مسلمان|مسلمين	372.5
+miss	الطاب	false	اطلبا|الكاب|الطلب|الطال|الطاق|الطار|الطب|لطاب	3.2
+miss	إسلمية	false	اسلميه|أسلمية|أسلميه|سلمية	2.9
+miss	تفير	false	تفري|فتري|يفتر|رفيت|نفير|عفير|تغير|تفسر|تفيؤ|تفي|تفر|فير|تضفير|تصفير|تفقير	238.8
+miss	كتابب	false	كتلبب|كتابي|كتابل|كتاب|بكتاب|كتصبب|كتقبب|كتابع|كتابه|كتحبب|كتطبب|كتابك|كتابا|كتسبب|كتشبب	300.3
+miss	مدرسةة	false	مدرسة	3.8
+miss	الكتتاب	false	اكتتاب	388.1
+miss	مدرسسة	false	مدرسية|مدرسة|مدروسة	213.3
+miss	جاامعة	false	جامعة	216.7
+miss	طالبب	false	بالطب|بالبط|طالبي|طالب|البب|بطالب|فالبب|طالبه|طالبك|طالبن|طالبت|طالبا|طالبو|والبب|طالبة	557.7
+miss	معلمم	false	معلمن|معلمك|معلم|معمم|معلمهم|معلمكم|لمعمم|معلقم|معلمه|معلما|معلمي|معلمو|معلوم|معلمة|مع لمم	256.5
+miss	مدينةة	false	مدينة|مدينية|مدينة ة	203.2
+miss	الللغة	false	البلغة|اللغة|لللغة|اللثغة|اللدغة|ولللغة	214.0
+miss	مكتبتة	false	مكتبته|مكتتبة|مكتبة|مكتبتك|مكتبتا|مكتبتي|مكتبية|مكت بتة	5.3
+miss	يكتبوون	false	يكتبون|يكتوون|ويكتبون|يكتب وون	256.3
+miss	مسجدد	false	مسجد|مسدد|مجدد|مسجده|مسجدك|متجدد|مسجدا|مسجدي|مسجود|مسجدة|مس جدد|مسج دد|مسجد د	171.5
+miss	كلممة	false	كلممه|كملمة|كمملة|كلكمة|كلزمة|كلمزة|كلمم|كلمة|كلملمة|مكلمة|كلثمة|كلقمة|كلمعة|كخممة|كلمحة	10.0
+miss	مسءول	false	مسؤول|مسئول|مسدول|مسطول|مستول|مسلول|مسرول	3.3
+miss	سءال	false	سؤال|ساءل|سال|سفال|سعال|سجال|سلال|سبال|سيال	6.9
+miss	رءيس	false	رئيس|رسيس|ريس|رفيس|رميس|رايس	3.1
+miss	مءمن	false	مأمن|مؤمن|مسمن|ممن|مضمن|مثمن|مخمن|مدمن|مكمن|متمن|ميمن|مزمن|مومن|مآمن	4.1
+miss	رءية	false	رأيه|رؤية|رئية|رئيه|رسية|رية|رضية|رثية|رقية|رفية|رعية|رخية|رجية|ردية|رمية	7.4
+miss	شئ	false	شؤ|ش|ئ|جشئ|شئم|شئن|شنئ|نشئ|شئت|شئي|شيئ|رشئ|شذ|شص|شق	1.8
+miss	شيئ	true		0.0
+miss	مساءل	false	مسائل|نساءل|مساءا|مساء|مسال|ساءل|متساءل|مساءلة|ملساء|لمساء|مسافل|فساءل|مساءه|مساحل|مساجل	2.1
+miss	أسألة	true		0.0
+miss	فأة	false	فاه|فاهت|فأه|فأهت|فإه|فآه|فآهة|فأى|فأو|فأت|فأجة|فجأة|كفأة|فأمة|فأنة	6.6
+miss	تفائل	false	تفاءل|تفاؤل|فتائل|لفائت|تلائف|تفال|فائل|متفائل|فائتل|تفاضل|تضائل|تفاصل|تفاعل|تفائن|تفائي	3.3
+miss	قاءد	false	فائد|فائذ|فأأد|فأؤد|فأئد|فآئد|قائد|قاء|قاد|قاصد|قاعد|قاءه|قاءك|قاءت|قاءا	3.0
+miss	بءر	false	بأز|بؤر|بئر|برء|بسر|بر|ربء|بذر|بضر|بصر|بثر|بقر|بفر|بغر|بعر	13.8
+miss	مسؤل	false	لسؤم|كسؤل|مسيل|مسل|سؤل|مسؤول|مسفل|فسؤل|مسهل|مسحل|مسجل|مسدل|مسمل|مستل|مسال	158.8
+miss	ضوئ	true		0.0
+miss	امانة	false	أمانة|أمانه|إمانه|لمانة|مانة|المانة|ضمانة|ثمانة|فمانة|جمانة|دمانة|كمانة|بمانة|سمانة|زمانة	7.4
+miss	اسلام	false	أسلام|إسلام|السام|اسلما|سالما|لسلام|اسلم|سلام|استلام|السلام|سلاما|الاسم|اسملا|امسلا|فسلام	3.4
+miss	ايمان	false	أيمان|أيمأن|أيمآن|إيمان|ايمنا|يامنا|ليمان|تيمان|غيمان|اسمان|ايمن|يمان|ايذمان|ايخمان|ايمدان	3.0
+miss	انسان	false	انسأن|انسآن|أنسان|أنسأن|إنسان|آنسان|انسنا|ناسنا|اسننا|تنسان|انسلن|انسغن|انسن|نسان|انساقن	1.5
+miss	اخذ	false	اخذذ|احد|احذ|احذذ|اجذذ|أخد|أخذ|أخذذ|أحد|أحذ|أحذذ|أجد|أجذ|أجذذ|إخذ	0.5
+miss	الى	false	إلى	0.7
+miss	اية	false	أية|أيه|أيهت|إيه|آية|آيه|غاية|داية|زاية|راية|حية|ايد|دية|طية|كية	8.2
+miss	قران	true		0.0
+miss	اكل	true		0.0
+miss	اخر	false	اخز|احر|اجز|اجر|أخز|أخر|أحز|أحر|أجز|أجر|آخر|آجر|خار|ارخ|رخا	0.3
+miss	المدرسه	false	المدرسة	0.0
+miss	الجامعه	false	الجامعة	0.0
+miss	المكتبه	false	المكتبة	0.0
+miss	الحياه	true		0.0
+miss	الصلاه	false	الصلاة	0.2
+miss	الرحمه	false	الرحمة	0.1
+miss	الكلمه	false	الكلمة	0.1
+miss	فية	false	فيه|فيهت|قيه|فيت|في|فذية|فضية|ضفية|فصية|صفية|فيقة|قفية|عفية|فخية|خفية	8.1
+miss	لدية	true		0.0
+miss	عندة	true		0.0
+miss	معة	false	معه|عمة|معى|معت|مع|قمعة|همعة|جمعة|معدة|دمعة|طمعة|منعة|متعة|لمعة|معية	1.5
+miss	اللة	false	الله|ألله|أللهت|اللت|اللذة|الذلة|الضلة|اللصة|الصلة|اللثة|الثلة|القلة|الفلة|اللغة|الغلة	3.9
+miss	مدرسةها	false	مدرسة ها|مدرسوها|مدرستها|مدرسها|مدرساها|مدرسيها	18.4
+miss	جامعةنا	false	جامعونا|جامعتنا|جامعنا|جامعننا|جامعانا|جامعينا	321.2
+miss	كلمةكم	false	كلمة كم|كلمتكم|كلمكم	36.9
+miss	رسالةهم	false	رسالة هم|رسالتهم|رحالةهم	30.7
+miss	مدرسه	true		0.0
+miss	رحمه	true		0.0
+miss	حياه	true		0.0
+miss	مكتبه	true		0.0
+miss	حتي	true		0.0
+miss	متي	true		0.0
+miss	مستشفي	true		0.0
+miss	مصطفي	true		0.0
+miss	موسي	true		0.0
+miss	عيسي	false	عيسى|عسيي|سيعي|تيسي|عسسي|عبسي|عيشي|عييي|عيي|عسي|يسي|تعيسي|عريسي|يسيع|سعيي	31.6
+miss	الذى	false	الذي	0.1
+miss	فى	false	في	0.1
+miss	عربى	false	عربي	0.1
+miss	يمشى	true		0.0
+miss	التى	false	التي	0.1
+miss	قالو	true		0.0
+miss	كتبو	false	تكبو|كتوب|وتبك|كابو|كنبو|كعبو|كتلو|كتقو|كترو|كتبة|كتبن|كتب|كتو|كبو|كتبوك	435.9
+miss	ذهبو	false	ذهوب|ذوبه|ذهبة|ذهبن|ذهب|ذهو|هبو|ذهبوا|ذاهبو|وذهب|بذهو|فهبو|ذهبه|ذهبك|كهبو	245.9
+miss	هاذا	false	هادا|عاذا|هاذ|هذا|هاذبا|هاذيا|هاذرا|هاضا|هاصا|هاثا|هافا|هاجا|هاطا|هكذا|هاما	4.8
+miss	هاذه	false	هادة|هاده|هاذ|هذه|اذه|هاذبه|هاذيه|هاذوه|هاذره|هاضه|هاصه|هاثه|هافه|فاذه|حاذه	3.0
+miss	لاكن	false	لأكن|الكن|لكان|ناكل|فاكن|للكن|لتكن|لاحن|لاظن|لاكت|لاكم|لاكه|لاكو|لاك|لان	4.6
+miss	ذالك	true		0.0
+miss	هاكذا	false	هكذا|هاكما|ها كذا|هاك ذا	199.0
+miss	الرحمان	true		0.0
+miss	إلاه	true		0.0
+miss	ضلام	false	ظلام	0.0
+miss	عضيم	false	عظيم	0.0
+miss	حظارة	false	حضارة	0.0
+miss	انتضار	false	انتظار	0.0
+miss	مريظ	false	مريض	0.0
+miss	ضهر	false	ظهر	0.0
+miss	بيظ	false	بيض	0.0
+miss	تلاتة	false	تلاته|تلات|تلاة|تلاتك|تلاتن|تلاتا|تلاتي|تلاوة|تلات ة	7.6
+miss	زهب	false	رهب|زبه|بهز|وهب|مهب|زهي|زهق|زهر|زه|زب|هب|بزه|ذهب|صهب|فهب	3.1
+miss	هزا	true		0.0
+miss	كزلك	true		0.0
+miss	سقافة	false	ساقفة|سقالة|سقاة|فسقاة|ثقافة|عقافة|سخافة|سقاطة|سكافة|سقامة|سلافة|سقاية|سقيفة|سيافة|سقاءة	201.4
+miss	اتنين	false	أتنين|انتني|يتنان|نتنيا|لتنين|تتنين|اعنين|اتوين|تنين|اقتنين|قاتنين|فاتنين|اغتنين|اعتنين|خاتنين	5.6
+miss	دهب	true		0.0
+miss	تعلب	true		0.0
+miss	كدب	true		0.0
+miss	خياة	false	خياه|حياة|حياه|خيا|خياطة|خيامة|خيانة|خيالة|خيارة|خياض|خيفة|خفاة|خياط|خيام|خيمة	8.2
+miss	محتلف	false	مختلف|مختلق|محتفل|ملتحف|محالف|محتل|محتف|محلف|متلف|متلحف|فمحتل|لمحتف|محتله|محتلك|محتلم	4.4
+miss	حطأ	true		0.0
+miss	أحلاق	true		0.0
+miss	جديث	false	حديث|حديت|حذيت|جدثي|جديي|جدي|جدث|ديث|فديث|جديع|جديه|جديد|جديك|كديث|مديث	4.0
+miss	مدررس	false	مدرس|مدارس|مدروس|مدر رس	351.5
+miss	محممد	false	محمم|محمد|محممه|محممك|محمما|محامد|محممي|محممو|محمود|محممة|مح ممد|محم مد|محمم د	173.2
+miss	اشمس	true		0.0
+miss	فيالبيت	false	فبالبيت|فالبيت|فكالبيت	31.7
+miss	منالمدرسة	false	من المدرسة|منا لمدرسة|منال مدرسة	242.5
+miss	إنشاءالله	false	إنشاء الله|إنشاءا لله	248.7
+miss	كِتَابَبٌ	false	كتلبب|كتابي|كتابل|كتاب|بكتاب|كتصبب|كتقبب|كتابع|كتابه|كتحبب|كتطبب|كتابك|كتابا|كتسبب|كتشبب	208.9
+miss	الْمَدْرَسَه	false	المدرسة	0.0
+miss	سُءَال	false	سؤال|ساءل|سال|سفال|سعال|سجال|سلال|سبال|سيال	10.1
