@@ -58,11 +58,11 @@ A dependency is added only when it replaces difficult correctness, accessibility
 | `minicbor`, `flate2`, `sha2` (`crates/bismillah-print`) | The print's envelope, its compression and the digest behind *Exact* |
 | `hpke` (with `getrandom`), `bech32` (`crates/bismillah-print`) | Sealing a print to the phone's key (ADR-0023), a typed key whose checksum catches a slip, and the system's randomness for each seal |
 
-**Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom, ESLint + Prettier, svelte-check. Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
+**Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom (isolated VM contexts reuse the environment per worker), ESLint + Prettier, svelte-check. Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
 
 The editor's Markdown language is built from `@codemirror/lang-markdown`'s own parser and language data (`src/editor/dialect.ts`), not with its `markdown()`, which would also bundle and load the HTML, CSS and JavaScript grammars at every launch to highlight HTML that bismillah shows as text. Its Enter/Backspace keymap for lists and quotes and its link on pasting an address over a selection are kept as they were.
 
-`@codemirror/view@6.43.14` has a pinned pnpm patch in
+`@codemirror/view@6.43.15` has a pinned pnpm patch in
 `patches/@codemirror__view.patch` (ESM and CommonJS). Its default text-size probe
 always uses its existing undecorated measuring line. Sampling a short heading or
 code line instead can give unseen prose the heading's padding/font metrics, causing
@@ -155,9 +155,10 @@ All commands are typed on both sides (Rust structs ↔ TS types in `src/core/ipc
 | Command | Purpose |
 |---|---|
 | `startup()` → document, first screen or failure | What to show at launch (DESIGN.md §15) |
-| `doc_open_dialog()` / `doc_new_dialog()` → document or `null` | File › Open… and New file… through the native dialogs (New never replaces a file) |
+| `doc_open_dialog()` / `doc_new_dialog(folder?, suggested?)` → document or `null` | File › Open… and New file… through the native dialogs (New validates the optional Markdown leaf name separately from the library folder and never replaces a file) |
 | `doc_open_requested()` / `doc_open_recovered(token)` | Open the file a drop or second launch asked for, or one with recovered text |
 | `doc_open_guide()` → document | Help › Guide: the bundled guide as a sample, never saved |
+| `doc_resume(replacing, original)` → relative path or `null` | Resume the immediately preceding file once if the writer edited it during a switch (§5.5) |
 | `doc_save(id, text, revision, force)` → `revision` or a typed `SaveError` | Save (§5); `force` is "Keep mine" |
 | `doc_save_as(id, text)` · `doc_check(id)` · `doc_reload(id, local_text?)` | Save mine as…, the focus check, and reloading (Load theirs keeps the local text in recovery) |
 | `recovery_settle(id)` | The writer restored or discarded recovered text |
@@ -223,6 +224,7 @@ ASCII and Arabic filename lengths, a rename-stage failure and retry, and cleanup
 - `Mod-S` (`file.save`) flushes immediately and confirms visibly. Quitting waits for pending writes; after its timeout it closes only if the latest edits were already confirmed in durable recovery, otherwise the window stays open.
 - `Workspace.saveNow` acknowledges an explicit request only after `DocumentSession.save` succeeds and the same session still has state `saved`. Edits/document switches clear passing feedback. Samples and non-UTF-8 files instead receive an explanatory notice. This does not alter the durable-write or recovery protocol.
 
+- Opening or creating a document flushes the current session first. If the writer edits it before the reply, the original editor stays open with its selection and undo history. Rust retains at most one previous file handle, including its save lock, encoding and disk fingerprint. Both document IDs must match to restore it. The editor then flushes the late edits through the normal conflict and recovery checks. A newly created destination stays empty. A second launch during a switch waits for it to finish.
 - Save elsewhere captures a snapshot for the native dialog and durable write. If typing continues before its reply, the newer text and selection carry into the destination as unsaved edits; only a subsequent durable write marks them saved. Cancelling leaves those edits in the original document.
 
 ### 5.6 Failures
@@ -234,7 +236,7 @@ ASCII and Arabic filename lengths, a rename-stage failure and retry, and cleanup
 - Before every save, the text is mirrored to `<app-data>/recovery/<file-id>.<entry-key>.md` plus a small JSON sidecar (original path, revision, timestamp); a clean save removes the mirror, a failed or refused save makes it durable (fsync). A completed recovery copy protects against a failing document save or a conflict. If the recovery write also fails, the failed-save reply says so and the window retains the text (§5.6). Files get `0600` and the folder `0700` permissions where supported.
 - Entry keys combine the app session and a mirror generation, so a new session's mirrors never overwrite earlier text. Leaving a document advances the generation in memory: completed text and sidecar files stay together, even if the journal has become read-only. Future mirrors and clean-save cleanup use the new key. *Load theirs* keeps the writer's version as its own entry.
 - Opening a pending recovery entry whose original file or folder is missing creates only an in-memory document and offers Restore/Discard. Restore uses normal save protection: a missing file requires explicit recreation or Save elsewhere; a missing folder is never created. Permission and other open errors remain errors, and a reappearing file is a conflict even when empty.
-- When a file is opened, the newest earlier entry that is newer than the file and differs from it is offered (*Restore* · *Discard*); other files with entries are mentioned. *Restore* is one undoable edit, and the entries go only once the restored text is saved.
+- When a file is opened, the newest earlier entry that is newer than the file and differs from it is offered (*Restore* · *Discard*); other files with entries are mentioned. Opening a document removes only the notice whose token Rust matched by path, even if several files share the same name. *Restore* is one undoable edit, and the entries go only once the restored text is saved.
 - Journal metadata keeps a precise write timestamp alongside the millisecond display time when available. Recovery selection, file-age comparison and budget pruning use that precision, so distinct timestamps within one millisecond remain ordered. Older sidecars remain readable; when their millisecond time equals the file time, differing text is offered because the actual ordering is unknown.
 - A rename in the library moves the entries of the renamed file, or of every file in a renamed folder, to the new path (`Recovery::moved`). It durably copies the text and updated sidecar before removing the old pair. If either write fails, the original pair remains discoverable under its old path and the failure is logged by kind; recovery migration can be retried without losing the text.
 - Bounded: per-file and total size caps, and a maximum age.
@@ -320,7 +322,7 @@ See ADR-0005.
   text-primary = "#2b2117"
   ```
   JSON has the same shape. The file's name without its ending is the theme's id, which `colour_theme` holds. Files up to 64 KiB, at most 100 listed, hidden names skipped.
-- **Checking:** each problem is typed (`Problem` in `themes.rs`, worded by `src/core/copy.ts`): unreadable (with the line where TOML or JSON stopped), too large, another schema, an unknown key, a wrong type, a colour that can't be read, no colours at all, a name another theme has. Unknown keys and bad colours are ignored and the rest applies. Contrast is checked on the theme's colours over bismillah's own (tokens a theme leaves out, aliases following their source), with every pair of DESIGN.md §9.4, and is a warning: the theme still applies.
+- **Checking:** each problem is typed (`Problem` in `themes.rs`, worded by `src/core/copy.ts`): unreadable (with the line where TOML or JSON stopped), too large, another schema, an unknown key, a wrong type, a colour that can't be read, no colours at all, a name another theme has. Unknown keys and bad colours are ignored and the rest applies. Contrast is checked on the theme's colours over bismillah's own (tokens a theme leaves out, aliases following their source), with every pair of DESIGN.md §9.4, and is a warning: the theme still applies. The checks include controls and path matches on highlighted Search rows and selections behind translucent code. Warning and destructive action colours follow the grammar and error tokens respectively, without new theme file keys.
 - **Built-in themes** (`src-tauri/themes/*.toml`, compiled in) go through the same code, and a Rust test holds them to no problems at all. bismillah's own colours stay in `tokens.css`; a Rust test keeps its copy of them (for merging and contrast) equal to the stylesheet.
 - **Applying** (`src/core/themes.svelte.ts`): the frontend sets the chosen theme's tokens for the variant on screen as custom properties on the root element (CSSOM, for the CSP), and follows the system's light/dark switch under System. `surface-code` is derived in Rust (`text-primary` at the alpha that draws `surface-panel` on the editor) whenever a theme changes one of those. High contrast is a block of `tokens.css` (`data-contrast="high"`); while it is on, no theme tokens are set.
 - **Executable plugins are deferred.** No code path loads user-supplied JavaScript until an ADR settles the isolation model. JS imported into the app context runs with the app's full authority, and a wrapper API cannot enforce per-plugin permissions.
@@ -379,7 +381,7 @@ opens. The application grids constrain their single columns with `minmax(0, 1fr)
 so enlarged document text cannot increase the page width beyond the desktop window.
 
 ### 12.2 Desktop integration
-- **Search** (`src/ui/Panel.svelte`, DESIGN.md §6, ADR-0018): one Bits UI dialog over the library's files and folders, the command registry and every setting (`src/core/settingEntries.ts`, rows with their values, steps and choices), or narrowed to one of them. What each scope lists for a query is `src/core/panels.ts`; everything compares kinds by match tier (`fuzzy.ts` `fileTier`, `commandTier`), since their scores differ. The scope, its query and a row to highlight live in the workspace (`panel`, `panelQuery`, `panelFocus`), so *Show in Settings*, a rename and the test hooks can open it at a row. Focus stays in the search field, a combobox whose highlighted option is its `aria-activedescendant`. Settings change through the settings store; an opened row's controls are `src/ui/SettingControls.svelte`. `Shift Shift` is recognised by a pure state machine (`src/core/doubleShift.ts`) fed from capture-phase key listeners on the window, so it works over the editor without a CodeMirror binding.
+- **Search** (`src/ui/Panel.svelte`, DESIGN.md §6, ADR-0018): one Bits UI dialog over the library's files and folders, the command registry and every setting (`src/core/settingEntries.ts`, rows with their values, steps and choices), or narrowed to one of them. What each scope lists for a query is `src/core/panels.ts`; exact commands and aliases precede incidental file matches. The status line opens each scope directly or through More (ADR-0025). The scope, its query and a row to highlight live in the workspace (`panel`, `panelQuery`, `panelFocus`), so *Show in Settings*, a rename and the test hooks can open it at a row. Focus stays in the search field, a combobox whose highlighted option is its `aria-activedescendant`. Settings change through the settings store; an opened row's controls are `src/ui/SettingControls.svelte`. `Shift Shift` is recognised by a pure state machine (`src/core/doubleShift.ts`) fed from capture-phase key listeners on the window, so it works over the editor without a CodeMirror binding.
 - **Native application menu**, generated from the command registry (`src/core/commands.ts` → `src/core/menu.ts`, Tauri's JS menu API) with the same labels, IDs and accelerators as Search and the editor keymap.
   - **macOS window** (`tauri.macos.conf.json`, `capabilities/macos.json`, `src/core/nativeWindow.ts`, DESIGN.md §7): an overlay title bar (`titleBarStyle: "Overlay"`, `hiddenTitle`), with a fixed 28 px `data-tauri-drag-region` strip in the page that the writing area starts below, dropped in fullscreen. `applyColours` ends by setting the window's theme and background to the page's computed colour; Rust sets both from the theme setting before the window shows (`platform::match_page`). The close button's dot follows the save state (`window_edited` → `platform::show_edited`). The View menu's fullscreen item is AppKit's own, and a settled resize tells the workspace when fullscreen changed by any control.
   - On macOS it lives in the global menu bar (`setAsAppMenu`; a window menu isn't supported there) and must include the standard App and Edit menus, because without them `Cmd-C`/`Cmd-V`/`Cmd-Q` do not work in the webview. `menuLayout` adds an App menu (About, Settings, Services, Hide, Quit) and a Window menu. A macOS menu takes its shortcuts before the page sees them, so Undo, Redo and Select all are the system's own there and act on whichever field has focus; CodeMirror answers the native undo and redo. Shortcut labels read Cmd and Option (`shortcutLabel`), and the guide's shortcuts are shown the same way (`platform::guide`).
@@ -532,7 +534,9 @@ match. Empty searches reuse the first eight recent files for the same immutable 
 and history, allowing Everything to omit the active document. Folder names are
 listed once per tree, and queries inside a folder traverse only its subtree after
 resolving the path. Weak keys let replaced library snapshots expire.
-Matching, recency and tie-break rules remain the same. `pnpm perf -- --parts
+Everything counts all matches before trimming each group and discards scattered
+matches if any candidate contains every query word intact. The phone sheet also
+caches folded labels weakly and checks the original label on every lookup. `pnpm perf -- --parts
 resources,navigation` measures demand-loading and a 10,000-file quick-open workload;
 launch output also records frontend milestones to distinguish UI work from native
 GTK/WebKit startup. Deferring closed dialog roots was evaluated and rejected: its
@@ -542,12 +546,14 @@ measurements and limits are in the audit.
 The follow-up [hot-path audit](docs/audits/2026-10-19-hot-paths.md) records the
 author-requested editing and scrolling investigation. Table previews compare the
 revealed block's mapped boundaries when typing, so changing its length moves existing
-grids instead of rebuilding them. Word counting still removes frontmatter and URLs
-from a temporary copy of the whole text, then caches `Intl.Segmenter` totals by line
-(newlines are word boundaries). Only lines in the current count are retained. The
-300 ms debounce and document bytes are unchanged. The counter uses the dialect's
-`frontmatterEnd` rule, including unclosed frontmatter, so metadata never becomes
-prose just because its closing delimiter is temporarily missing.
+grids instead of rebuilding them. After the 300 ms pause, word counting reads
+frontmatter with the dialect's `frontmatterEnd` rule and reuses totals for unchanged
+CodeMirror text subtrees through weak keys. Only changed branches need segmentation.
+Newlines are word boundaries. A possible multiline link title requires stripping
+URLs on a copy of the full text before counting by line. Unclosed metadata remains
+excluded. `node scripts/perf.ts --parts wordcount` checks the incremental total
+against a full recount on each edit without launching the app. See the
+[stress measurements](docs/audits/2026-12-19-stress.md).
 
 Typing aids check for a possible pattern before consulting the syntax tree or
 scanning the line. The Arabic quote rule needs only the last 200 code points.

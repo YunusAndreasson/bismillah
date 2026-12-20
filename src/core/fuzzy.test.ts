@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  commandTier,
-  countFiles,
-  fileTier,
+  contiguousCommand,
+  fileMatches,
   fold,
   rankCommands,
   rankFiles,
@@ -149,24 +148,36 @@ describe("matching", () => {
   });
 });
 
-describe("match tiers, which compare files with commands and settings", () => {
-  it("ranks a start over a word's start over the middle over scattered letters", () => {
+describe("Everything matches", () => {
+  it("uses the name and path for whole words and falls back to scattered matches", () => {
     const file = { path: "essays/to Hasan.md", name: "to Hasan.md" };
-    expect(fileTier("to", file)).toBe(3);
-    expect(fileTier("hasan", file)).toBe(2);
-    expect(fileTier("asan", file)).toBe(1);
-    expect(fileTier("thn", file)).toBe(0);
-    expect(fileTier("xyz", file)).toBe(null);
-    // Every word must match; the worst one counts.
-    expect(fileTier("to asan", file)).toBe(1);
-    expect(commandTier("dark", { label: "Theme", aliases: ["dark"] })).toBe(3);
-    expect(commandTier("ḥadīth", { label: "Hadith notes" })).toBe(3);
+    for (const query of ["to", "hasan", "asan", "essays asan"]) {
+      expect(fileMatches(query, [file], [], 1, true)).toEqual({
+        items: [file],
+        total: 1,
+        runs: true,
+      });
+    }
+    expect(fileMatches("thn", [file], [], 1, true)).toEqual({
+      items: [file],
+      total: 1,
+      runs: false,
+    });
+    expect(fileMatches("xyz", [file], [], 1, true).total).toBe(0);
+    expect(fileMatches("notes", files, [], 1, true).total).toBe(2);
+    expect(fileMatches("nts", files, [], 1, true)).toMatchObject({ total: 2, runs: false });
   });
 
-  it("counts the files that match at a tier or better", () => {
-    expect(countFiles("notes", files)).toBe(2);
-    expect(countFiles("nts", files, 1)).toBe(0);
-    expect(countFiles("nts", files, 0)).toBe(2);
+  it("checks every word across labels and aliases, even after a rename", () => {
+    const row = { label: "Theme", aliases: ["dark"] };
+    expect(contiguousCommand("theme dark")(row)).toBe(true);
+    expect(contiguousCommand("thm dark")(row)).toBe(false);
+    expect(rankCommands("theme", [row])).toEqual([row]);
+    row.label = "Hadith notes";
+    row.aliases[0] = "book";
+    expect(contiguousCommand("ḥadīth book")(row)).toBe(true);
+    expect(rankCommands("theme", [row])).toEqual([]);
+    expect(rankCommands("dark", [row])).toEqual([]);
   });
 });
 

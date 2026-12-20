@@ -104,7 +104,7 @@
     change: (patch: Partial<Settings>) => void settings.set(patch),
     rename: (path: string) => void workspace.rename(path),
     trash: (path: string) => void workspace.trash(path),
-    newFile: (folder: string) => void workspace.newFile(folder),
+    newFile: (folder?: string, suggested?: string) => void workspace.newFile(folder, suggested),
     newFolder: (folder: string) => workspace.newFolder(folder),
     retry: () => void ipc.libraryGet(true).then((view) => library.apply(view)),
     openAbout: () => (workspace.aboutOpen = true),
@@ -201,8 +201,7 @@
         note={workspace.checking.note}
         faded={settings.values.fade_chrome && workspace.typing}
         panel={workspace.panel}
-        openSearch={() =>
-          workspace.panel !== null ? (workspace.panel = null) : workspace.openPanel("all")}
+        openSearch={(scope: Scope) => workspace.openPanel(scope)}
         clock={workspace.clock}
         battery={workspace.battery}
       />

@@ -30,8 +30,11 @@ const BOUNDARY = /[\s\-_/.()[\]]/u;
  * beats the middle; shorter texts win ties.
  */
 export function score(query: string, text: string): number | null {
+  return scoreAt(query, text, text.indexOf(query));
+}
+
+function scoreAt(query: string, text: string, at: number): number | null {
   if (!query) return 0;
-  const at = text.indexOf(query);
   if (at >= 0) {
     const start = at === 0 ? 40 : BOUNDARY.test(text[at - 1] ?? "") ? 20 : 0;
     return 100 + query.length * 4 + start - Math.min(at, 30) * 0.5 - text.length * 0.05;
@@ -138,10 +141,24 @@ export function rankFiles<T extends FileCandidate>(
   recent: readonly string[],
   limit = 50,
 ): T[] {
+  return limit <= 0 ? [] : fileMatches(query, files, recent, limit, false).items;
+}
+
+/** In Everything, discard scattered matches as soon as a contiguous match is
+ * found. Count before trimming so the heading covers the entire library. */
+export function fileMatches<T extends FileCandidate>(
+  query: string,
+  files: readonly T[],
+  recent: readonly string[],
+  limit: number,
+  preferRuns: boolean,
+): { items: T[]; total: number; runs: boolean } {
   const recency = new Map(recent.map((path, i) => [path, i]));
   const rank = (f: T) => recency.get(f.path) ?? Infinity;
   const words = tokens(query);
   if (words.length === 0) {
+    if (recent.length === 0)
+      return { items: files.slice(0, limit), total: files.length, runs: true };
     const recentFiles: T[] = [];
     const others: T[] = [];
     for (const file of files) {
@@ -150,9 +167,9 @@ export function rankFiles<T extends FileCandidate>(
     }
     // Stable sort preserves library order for equal recency.
     recentFiles.sort((a, b) => rank(a) - rank(b));
-    return recentFiles.concat(others).slice(0, limit);
+    return { items: recentFiles.concat(others).slice(0, limit), total: files.length, runs: true };
   }
-  if (limit <= 0) return [];
+
   type Scored = { file: T; score: number; index: number };
   const compare = (a: Scored, b: Scored) =>
     b.score - a.score ||
@@ -162,20 +179,34 @@ export function rankFiles<T extends FileCandidate>(
     a.index - b.index;
   const scored: Scored[] = [];
   let index = 0;
-  for (const file of files) {
+  let runs = false;
+  let matches = 0;
+  candidates: for (const file of files) {
     const order = index++;
     const { name, path } = foldedFile(file);
     let total = 0;
+    let contiguous = true;
     for (const word of words) {
-      const inName = score(word, name);
-      const inPath = score(word, path);
-      if (inName === null && inPath === null) {
-        total = -Infinity;
-        break;
+      const nameAt = name.indexOf(word);
+      const pathAt = path.indexOf(word);
+      if (nameAt < 0 && pathAt < 0) {
+        if (preferRuns && runs) continue candidates;
+        contiguous = false;
       }
+      const inName = scoreAt(word, name, nameAt);
+      const inPath = scoreAt(word, path, pathAt);
+      if (inName === null && inPath === null) continue candidates;
       total += Math.max((inName ?? -Infinity) * 2, inPath ?? -Infinity);
     }
-    if (total === -Infinity) continue;
+    if (contiguous && !runs) {
+      runs = true;
+      if (preferRuns) {
+        scored.length = 0;
+        matches = 0;
+      }
+    }
+    matches++;
+    if (limit <= 0) continue;
     const candidate = { file, score: total, index: order };
     // Retain only the visible best matches, rather than sorting and retaining the
     // whole library. Binary insertion preserves all existing ranking tie-breaks.
@@ -192,65 +223,35 @@ export function rankFiles<T extends FileCandidate>(
     scored.splice(lo, 0, candidate);
     if (scored.length > limit) scored.pop();
   }
-  return scored.map((s) => s.file);
-}
-
-/** How one folded word matches folded text: 3 at its start, 2 at a word's start, 1 inside
- * it, 0 by scattered letters, or null not at all. */
-function wordTier(word: string, text: string): number | null {
-  let at = text.indexOf(word);
-  if (at === 0) return 3;
-  if (at > 0) {
-    for (; at > 0; at = text.indexOf(word, at + 1)) if (BOUNDARY.test(text[at - 1] ?? "")) return 2;
-    return 1;
-  }
-  return score(word, text) === null ? null : 0;
-}
-
-/** The worst word's tier, each word taking the best of `texts`; 3 with no words. */
-function tierOf(words: readonly string[], texts: readonly string[]): number | null {
-  let worst = 3;
-  for (const word of words) {
-    let best: number | null = null;
-    for (const text of texts) {
-      const t = wordTier(word, text);
-      if (t !== null && (best === null || t > best)) best = t;
-    }
-    if (best === null) return null;
-    worst = Math.min(worst, best);
-  }
-  return worst;
-}
-
-/**
- * Tiers compare matches of different kinds, whose scores don't: Search lists files,
- * commands and settings together and drops scattered-letter matches (tier 0) when any
- * row matches as a run of letters (DESIGN.md §6).
- */
-export function fileTier(query: string, file: FileCandidate): number | null {
-  const { name, path } = foldedFile(file);
-  return tierOf(tokens(query), [name, path]);
-}
-
-export function commandTier(query: string, command: CommandCandidate): number | null {
-  return tierOf(tokens(query), [command.label, ...(command.aliases ?? [])].map(fold));
-}
-
-/** How many files match `query` at `least` tier or better. */
-export function countFiles(query: string, files: readonly FileCandidate[], least = 0): number {
-  const words = tokens(query);
-  let n = 0;
-  for (const file of files) {
-    const { name, path } = foldedFile(file);
-    const t = tierOf(words, [name, path]);
-    if (t !== null && t >= least) n += 1;
-  }
-  return n;
+  return { items: scored.map((s) => s.file), total: matches, runs };
 }
 
 export interface CommandCandidate {
   label: string;
   aliases?: readonly string[];
+}
+
+// A phone library can supply thousands of labels on every keystroke.
+const labels = new WeakMap<CommandCandidate, { source: string; folded: string }>();
+function foldedLabel(command: CommandCandidate): string {
+  const cached = labels.get(command);
+  if (cached?.source === command.label) return cached.folded;
+  const folded = fold(command.label);
+  labels.set(command, { source: command.label, folded });
+  return folded;
+}
+
+/** Everything omits scattered letters when every query word occurs intact
+ * in some label or alias of the same candidate. */
+export function contiguousCommand(query: string): (command: CommandCandidate) => boolean {
+  const words = tokens(query);
+  return (command) => {
+    const label = foldedLabel(command);
+    const aliases = command.aliases?.map(fold);
+    return words.every(
+      (word) => label.includes(word) || aliases?.some((alias) => alias.includes(word)),
+    );
+  };
 }
 
 /** Commands for the palette, best first; registry order without a query. Aliases count
@@ -261,18 +262,20 @@ export function rankCommands<T extends CommandCandidate>(
 ): T[] {
   const words = tokens(query);
   if (words.length === 0) return [...commands];
-  const scored: { command: T; score: number; index: number }[] = [];
-  commands.forEach((command, index) => {
-    const texts = [command.label, ...(command.aliases ?? [])].map(fold);
+  const scored: { command: T; score: number }[] = [];
+  commands.forEach((command) => {
+    const label = foldedLabel(command);
+    const aliases = command.aliases?.map(fold);
     let total = 0;
     for (const word of words) {
-      const best = Math.max(
-        ...texts.map((t, i) => (score(word, t) ?? -Infinity) * (i === 0 ? 1.2 : 1)),
-      );
+      let best = (score(word, label) ?? -Infinity) * 1.2;
+      if (aliases) {
+        for (const alias of aliases) best = Math.max(best, score(word, alias) ?? -Infinity);
+      }
       if (best === -Infinity) return;
       total += best;
     }
-    scored.push({ command, score: total, index });
+    scored.push({ command, score: total });
   });
-  return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((s) => s.command);
+  return scored.sort((a, b) => b.score - a.score).map((s) => s.command);
 }

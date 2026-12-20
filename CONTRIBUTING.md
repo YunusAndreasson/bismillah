@@ -1,7 +1,6 @@
 # Contributing
 
-Bug reports and pull requests are welcome. bismillah is small on purpose, so the
-most useful work makes what exists more dependable rather than adding more: fixes
+Bug reports and pull requests are welcome. bismillah is small on purpose, so the most useful work makes what exists more dependable rather than adding more: fixes
 in saving, recovery, bidi and accessibility, Arabic support from people who write
 Arabic, failure-path and mixed-script tests, and clearer copy. For anything bigger
 than a fix, open an issue first, so we can agree on the approach before you write

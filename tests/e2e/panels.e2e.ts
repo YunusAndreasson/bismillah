@@ -128,6 +128,34 @@ describe("The panels", () => {
     await browser.waitUntil(inText, { timeoutMsg: "the caret never reached the opened file" });
   });
 
+  it("starts a fresh Search on the previous file after cancelling a different selection", async () => {
+    await browser.execute(async () => {
+      const app = window.__bismillah;
+      await app?.openLibraryFile("Chapter 10.md");
+      await app?.openLibraryFile("Notes/notes.md");
+      await app?.openPanel("all");
+    });
+    expect(await selected()).toBe("recent:Chapter 10.md");
+    await browser.keys("ArrowDown");
+    await browser.waitUntil(async () => (await selected()) === "recent:Chapter 2.md");
+    await browser.keys("Escape");
+    await browser.waitUntil(async () => (await panel()) === null);
+    await browser.execute(async () => window.__bismillah?.openPanel("all"));
+    expect(await selected()).toBe("recent:Chapter 10.md");
+  });
+
+  it("keeps an expanded choice open as the pointer crosses another row", async () => {
+    await browser.execute(async () => window.__bismillah?.openPanel("settings"));
+    await browser.$('[data-value="setting:measure"]').click();
+    await browser.waitUntil(async () => (await panel())?.focus === "opened");
+    await browser.$('[data-value="setting:size"]').moveTo();
+    await frames();
+    expect((await panel())?.opened).toBe("setting:measure");
+    expect((await panel())?.focus).toBe("opened");
+    await browser.$('[data-value="setting:size"]').click();
+    await browser.waitUntil(async () => (await panel())?.opened === "setting:size");
+  });
+
   it("narrows with Tab, keeping the query and the highlighted row", async () => {
     await browser.keys(["Control", "k"]);
     await browser.keys(["Control"]);
@@ -177,7 +205,7 @@ describe("The panels", () => {
     await search("spelling", "command:check.toggleSpelling");
     expect((await panel())?.groups).toEqual(["Commands", "Settings"]);
     expect(await height()).toBe(empty);
-    await search("zzzz", "");
+    await search("zzzz", "action:create");
     expect(await height()).toBe(empty);
     await browser.saveScreenshot(`${shots}/search-1280.png`);
   });
@@ -457,6 +485,25 @@ describe("The panels", () => {
     expect(await browser.getTitle()).toMatch(/^Chapter 2/);
   });
 
+  it("opens each scope directly and through More in a narrow window", async () => {
+    for (const width of [1280, 480]) {
+      await setViewport(browser, width, 600);
+      for (const scope of ["files", "commands", "settings"]) {
+        const label = scope.charAt(0).toUpperCase() + scope.slice(1);
+        if (width === 480) {
+          await browser.$("//footer//button[normalize-space()='More']").click();
+          await browser
+            .$(`//*[@role='menuitem' and starts-with(normalize-space(),'${label}')]`)
+            .click();
+        } else await browser.$(`//footer//button[@aria-label='${label}']`).click();
+        await browser.waitUntil(async () => (await panel())?.kind === scope);
+        expect(await activeIs(".panel-input")).toBe(true);
+        await browser.keys("Escape");
+        await browser.waitUntil(inText);
+      }
+    }
+  });
+
   it("opens from the status line's Search, named as its shortcut says", async () => {
     const button = browser.$("//footer//button[@aria-label='Search']");
     expect(await button.getAttribute("aria-keyshortcuts")).toBe("Control+K");
@@ -504,14 +551,37 @@ describe("The panels", () => {
     expect(left).toBe(0);
   });
 
+  it("confirms a new name in a folder and leaves the document alone on cancel", async () => {
+    const path = join(root, "Essays", "Fresh draft.md");
+    for (const answer of [null, path]) {
+      await browser.execute(async (target: string | null) => {
+        await window.__bismillah?.nextDialog(target);
+        await window.__bismillah?.openPanel("files", "Essays/Fresh draft");
+      }, answer);
+      await browser.waitUntil(async () => (await selected()) === "action:create");
+      expect((await panel())?.rows[0]?.text).toContain("Fresh draft.md");
+      await browser.keys("Enter");
+      await browser.waitUntil(async () => (await panel()) === null);
+      await browser.waitUntil(inText);
+      if (answer)
+        await browser.waitUntil(async () =>
+          (await browser.getTitle()).startsWith("Fresh draft.md"),
+        );
+      else expect(await browser.getTitle()).toMatch(/^Chapter 2/);
+      expect(existsSync(path)).toBe(answer !== null);
+    }
+  });
+
   it("offers everything when a narrowed search finds nothing, with the query kept", async () => {
     await browser.execute(async () => window.__bismillah?.openPanel("files", "zzzz"));
+    await browser.waitUntil(async () => (await selected()) === "action:create");
+    await browser.keys("ArrowDown");
     await browser.waitUntil(async () => (await selected()) === "action:everything");
     await browser.keys("Enter");
     await browser.waitUntil(async () => (await panel())?.kind === "all");
     expect((await panel())?.query).toBe("zzzz");
     expect(await activeIs(".panel-input")).toBe(true);
-    expect((await panel())?.rows).toEqual([]);
+    expect((await panel())?.rows.map((r) => r.value)).toEqual(["action:create"]);
   });
 
   it("shows all of an opened setting, clear of the footer", async () => {

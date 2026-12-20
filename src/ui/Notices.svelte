@@ -4,7 +4,7 @@
   /**
    * Save failures, conflicts, recovered text and other notices (DESIGN.md §6, §14). They
    * sit above the writing surface, never over it, and an error stays until resolved.
-   * Errors are announced as alerts; the rest politely.
+   * Errors and low battery are announced as alerts; the rest politely.
    */
   let { notices }: { notices: Notice[] } = $props();
 </script>
@@ -14,13 +14,18 @@
     {#each notices as notice (notice.id)}
       <section
         class="notice"
-        class:error={notice.tone === "error"}
-        role={notice.tone === "error" ? "alert" : "status"}
+        data-tone={notice.tone}
+        role={notice.tone === "info" ? "status" : "alert"}
       >
         <p>{notice.message}</p>
         <div class="actions">
           {#each notice.actions as action (action.label)}
-            <button type="button" class:primary={action.primary} onclick={() => action.run()}>
+            <button
+              type="button"
+              class:primary={action.primary}
+              class:destructive={action.destructive}
+              onclick={() => action.run()}
+            >
               {action.label}
             </button>
           {/each}
@@ -53,7 +58,10 @@
     border-radius: 6px;
     color: var(--text-primary);
   }
-  .notice.error {
+  .notice[data-tone="warning"] {
+    border-inline-start: 4px solid var(--status-warning);
+  }
+  .notice[data-tone="error"] {
     border-inline-start: 4px solid var(--status-error);
   }
   p {
@@ -79,6 +87,9 @@
   button.primary {
     color: var(--accent);
     font-weight: 600;
+  }
+  button.destructive {
+    color: var(--action-destructive);
   }
   button:hover {
     background: var(--surface-panel);

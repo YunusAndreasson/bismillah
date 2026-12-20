@@ -7,7 +7,7 @@ import { Compartment, Prec } from "@codemirror/state";
 import { createEditor, type Editor } from "../editor/setup.ts";
 import { remeasure } from "../editor/typography.ts";
 import { toggleTransliteration, transliterationOn } from "../editor/typingAids.ts";
-import { WordCounter } from "../editor/wordCount.ts";
+import { countWords, WordCounter } from "../editor/wordCount.ts";
 import FormatBar from "../ui/FormatBar.svelte";
 import { farewell, farewellThen } from "../appliance/farewell.svelte.ts";
 import { batteryLevel, clockText, correctedNow } from "../appliance/power.ts";
@@ -19,7 +19,6 @@ import {
   type CommandId,
 } from "./commands.ts";
 import { PrintRun, printIO, type PrintSubject } from "./printer.svelte.ts";
-import { countWords } from "../editor/wordCount.ts";
 import { copy, nameError, when } from "./copy.ts";
 import * as ipc from "./ipc.ts";
 import {
@@ -63,12 +62,13 @@ export interface NoticeAction {
   label: string;
   run(): unknown;
   primary?: boolean;
+  destructive?: boolean;
 }
 
 export interface Notice {
   id: string;
   /** Errors stay until resolved; infos can be dismissed. */
-  tone: "error" | "info";
+  tone: "error" | "warning" | "info";
   message: string;
   actions: NoticeAction[];
 }
@@ -180,7 +180,7 @@ export class Workspace {
         message: copy.recovered(session.name, when(entry.saved_at_ms)),
         actions: [
           { label: copy.actions.restore, run: () => this.restoreRecovered(), primary: true },
-          { label: copy.actions.discard, run: () => this.discardRecovered() },
+          { label: copy.actions.discard, run: () => this.discardRecovered(), destructive: true },
         ],
       });
     }
@@ -515,7 +515,7 @@ export class Workspace {
       this.#dismiss("battery-low");
     } else if (this.battery && !this.#batteryWarned) {
       this.#batteryWarned = true;
-      this.#notice("battery-low", "error", copy.stick.batteryLow(this.battery.percent), []);
+      this.#notice("battery-low", "warning", copy.stick.batteryLow(this.battery.percent), []);
       void ipc.applianceMark("battery-low");
     }
     if (level === "critical" && !this.#poweringOff) {
@@ -765,12 +765,14 @@ export class Workspace {
       // while it is read is kept in recovery and offered, never replaced unseen.
       const editor = this.editor;
       if (!editor) return;
-      const result = await quietReload({
-        id: session.id,
-        text: () => editor.text(),
-        reload: (id, local) => ipc.reload(id, local),
-      }).catch(() => null);
-      if (result) this.#showReload(session, result, true);
+      await this.#switchDocument(async () => {
+        const result = await quietReload({
+          id: session.id,
+          text: () => editor.text(),
+          reload: (id, local) => ipc.reload(id, local),
+        }).catch(() => null);
+        if (result) this.#showReload(session, result, true);
+      });
     } else if (status === "changed" || status === "removed") {
       // Local edits: never overwrite. Saving now surfaces the conflict.
       session.state = {
@@ -824,7 +826,8 @@ export class Workspace {
     this.session = session;
     this.library.setActive(opened.library_path);
     this.recovery = opened.recovery;
-    this.pending = this.pending.filter((p) => p.name !== opened.name);
+    if (opened.recovery_token !== null)
+      this.pending = this.pending.filter((p) => p.token !== opened.recovery_token);
     this.infos = [];
     if (opened.read_only) this.#info("read-only", copy.readOnly(opened.name));
     if (opened.mixed_line_endings)
@@ -853,6 +856,9 @@ export class Workspace {
   }
 
   #showWelcome(): void {
+    clearTimeout(this.#wordTimer);
+    this.#wordCounter = new WordCounter();
+    this.words = 0;
     this.welcome = true;
     void this.#setTitle(null);
   }
@@ -954,7 +960,7 @@ export class Workspace {
     if (this.#wordCountPaused) return;
     this.#wordTimer = setTimeout(() => {
       if (this.testMode) this.#wordCountRuns++;
-      this.words = this.#wordCounter.count(this.editor?.text() ?? "");
+      this.words = this.editor ? this.#wordCounter.countDoc(this.editor.view.state.doc) : 0;
     }, delay);
   }
 
@@ -974,28 +980,64 @@ export class Workspace {
     await getCurrentWindow().setTitle(document.title);
   }
 
-  /** A failed save may be left only after Rust confirmed durable recovery. */
-  async #readyToLeave(): Promise<boolean> {
-    const session = this.session;
-    await session?.flush();
-    return this.session === session && (!session || session.canLeave);
+  // Rust has one active document. Don't let a second switch overtake a
+  // pending open, including one requested by a drop or a second launch.
+  #switching = false;
+  #requested = false;
+
+  async #switchDocument(change: () => Promise<void>): Promise<void> {
+    if (this.#switching) return;
+    this.#switching = true;
+    try {
+      await change();
+    } finally {
+      this.#switching = false;
+      if (this.#requested) {
+        this.#requested = false;
+        void this.#openRequested();
+      }
+    }
   }
 
-  /** Saves the current document, then opens what `open` returns (null: cancelled). */
-  async #openWith(open: () => Promise<OpenedDocument | ipc.LibraryOpen | null>): Promise<void> {
-    if (!(await this.#readyToLeave())) return;
-    try {
-      const opened = await open();
-      if (!opened) return;
-      if ("document" in opened) {
-        this.#show(opened.document);
-        if (this.library.updateRecent(opened.generation, opened.recent)) return;
-      } else this.#show(opened);
-      // A dialog or a library switch can change the whole listing.
-      void this.#reloadLibrary().catch(() => {});
-    } catch (error) {
-      if (isError<OpenError>(error)) this.#info("open-failed", copy.openFailed("the file", error));
-    }
+  /** Flush before asking Rust to switch, then check for typing during the IPC. */
+  #openWith(
+    open: () => Promise<OpenedDocument | ipc.LibraryOpen | null>,
+    creating = false,
+  ): Promise<void> {
+    return this.#switchDocument(async () => {
+      const session = this.session;
+      await session?.flush();
+      if (this.session !== session || (session && !session.canLeave)) return;
+      const revision = session?.revision;
+      try {
+        const opened = await open();
+        if (!opened || this.session !== session) return;
+        const next = "document" in opened ? opened.document : opened;
+        if (session?.saveable && session.revision !== revision) {
+          // Keep the live editor, selection and undo history. Saving with the
+          // replaced id would fail and loading the new text would lose edits.
+          try {
+            this.library.setActive(await ipc.resumeDocument(next.id, session.id));
+          } catch {
+            // Even if Rust can't resume, keep the text available for Save elsewhere.
+            await session.flush();
+            return;
+          }
+          this.#info("kept-editing", copy.keptEditing(session.name));
+          this.focusEditor();
+          await session.flush();
+        } else {
+          this.#show(next);
+          if ("document" in opened && this.library.updateRecent(opened.generation, opened.recent))
+            return;
+        }
+        void this.#reloadLibrary().catch(() => {});
+      } catch (error) {
+        if (creating && isError<SaveError>(error)) this.#info("new-failed", copy.newFailed(error));
+        else if (isError<OpenError>(error))
+          this.#info("open-failed", copy.openFailed("the file", error));
+      }
+    });
   }
 
   openRecovered(token: number): Promise<void> {
@@ -1009,6 +1051,10 @@ export class Workspace {
 
   /** A drop or a second launch: a file opens; a folder becomes the library. */
   async #openRequested(): Promise<void> {
+    if (this.#switching) {
+      this.#requested = true;
+      return;
+    }
     await this.#openWith(ipc.openRequested);
     await this.#reloadLibrary();
   }
@@ -1202,19 +1248,17 @@ export class Workspace {
   }
 
   /** New file…: the save dialog starts in `folder`, else beside the open document. */
-  async newFile(folder?: string): Promise<void> {
-    if (!(await this.#readyToLeave())) return;
-    folder ??= this.library.ready ? this.#folderFor() : undefined;
-    try {
-      const opened = await ipc.newDialog(folder ?? null);
-      if (opened) this.#show(opened);
-    } catch (error) {
-      if (isError<SaveError>(error)) this.#info("new-failed", copy.newFailed(error));
-    }
+  newFile(folder?: string, suggested?: string): Promise<void> {
+    const start = folder ?? (this.library.ready ? this.#folderFor() : null);
+    return this.#openWith(() => ipc.newDialog(start, suggested), true);
   }
 
   /** "Save mine as…" / "Save elsewhere…": the text goes to a file the writer chooses. */
-  async saveAs(): Promise<void> {
+  saveAs(): Promise<void> {
+    return this.#switchDocument(() => this.#saveAs());
+  }
+
+  async #saveAs(): Promise<void> {
     const session = this.session;
     const editor = this.editor;
     if (!session || !editor) return;
@@ -1240,7 +1284,11 @@ export class Workspace {
   }
 
   /** "Load theirs": the writer's version is kept in recovery, then the file reloads. */
-  async loadTheirs(): Promise<void> {
+  loadTheirs(): Promise<void> {
+    return this.#switchDocument(() => this.#loadTheirs());
+  }
+
+  async #loadTheirs(): Promise<void> {
     const session = this.session;
     const editor = this.editor;
     if (!session || !editor) return;

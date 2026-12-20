@@ -57,7 +57,9 @@ crates/bismillah-print/        gains the receiving side
 
 **The seam in the editor:** none was needed. `src/editor` imports `core/ipc.ts` for types only, and `core/copy.ts` pulls in no IPC, so the phone runs the editor unchanged.
 
-**Its own Cargo workspace:** `mobile/src-tauri` keeps its own lockfile, so the phone's dependencies never enter the root `Cargo.lock`, which the stick's offline build vendors. `cargo deny` needs a separate run there before anything ships.
+**Its own Cargo workspace:** `mobile/src-tauri` keeps its own lockfile, so the phone's dependencies never enter the root `Cargo.lock`, which the stick's offline build vendors. Dependabot checks both workspaces. CI runs `cargo deny --locked --manifest-path mobile/src-tauri/Cargo.toml check` with the targets in the root `deny.toml`. Those are desktop targets. Tauri pulls in `reqwest` on mobile for its development proxy. Keep the release APK permission check in `mobile/run.sh`.
+
+For the phone's storage, settings and key tests on the host, run `cargo test --locked --manifest-path mobile/src-tauri/Cargo.toml`. This needs no emulator.
 
 ## Milestones
 
@@ -168,7 +170,7 @@ A list of received documents and a reading view with the same typography, marked
 **Decided while building it:**
 - **The path links versions, not a document ID.** The stick's files can't carry an ID (AGENTS.md, *Save exactly what the writer typed*), and a side table on the stick would be new state to protect for little gain. So **a renamed file starts a new document on the phone**, and its older versions stay under the old name.
 - **The same bytes under two paths are two documents,** which the first design would have lost: it kept one name for each digest.
-- **An old text printed again counts as the latest,** because that's what the stick now holds. A code left on the screen repeats too, so the same text within a minute changes nothing.
+- **An old text printed again counts as the latest,** because that's what the stick now holds. A code left on the screen repeats too, so the same text within a minute changes nothing. Each repeat still verifies the full file in 16 KiB chunks. An unchanged still code already on the page can reuse a successful listing. Repairs, new arrivals and failed listings require a fresh one.
 - **A run's texts wait in the library,** so the page doesn't change under a writer reading it, unless all it holds is the sample.
 
 **Measured, the `ur` decoder's quadratic copying:** on this machine the largest print, 65,536 fragments at the smallest density, took 4.7 s to decode, with 4.5 s of that on the last frame. 8,000 fragments at the largest density took 1.5 s. It's one pause at the end, off the UI thread, on a text that takes hours to show, so it isn't worth working around. The arithmetic's 97 GB was an upper bound. These fragments were all alike, and a real phone is slower, so M2 should check a long text.

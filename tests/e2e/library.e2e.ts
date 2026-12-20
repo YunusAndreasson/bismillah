@@ -143,9 +143,9 @@ describe("library", () => {
     await press("Enter");
     await until(async () => (await docText()).startsWith("# Letter to Ḥasan"), "never opened");
     expect(await browser.$(".cm-content").getAttribute("aria-label")).toBe("Letter to Ḥasan.md");
-    // It comes first now, as a recent file.
+    // It comes first now, as the current file.
     await files();
-    expect((await rows())[0]).toBe("recent:Essays/2026/Letter to Ḥasan.md");
+    expect((await rows())[0]).toBe("file:Essays/2026/Letter to Ḥasan.md");
     expect(
       await browser.execute(() => document.querySelectorAll(".panel-row.current").length),
     ).toBe(1);

@@ -55,6 +55,33 @@ enum Source {
 struct Open {
     id: u64,
     source: Source,
+    // At most one predecessor. Its disk fingerprint, encoding and save lock
+    // must survive until the editor has received the new document.
+    previous: Option<Previous>,
+}
+
+struct Previous {
+    open: Arc<Mutex<Open>>,
+    library: Option<PathBuf>,
+}
+
+impl Open {
+    fn resume(&mut self, replacing: u64, original: u64) -> Result<Previous, SaveError> {
+        if self.id != replacing {
+            return Err(SaveError::Closed);
+        }
+        let previous = self.previous.as_ref().ok_or(SaveError::Closed)?;
+        {
+            let old = lock(&previous.open);
+            let Source::File(doc) = &old.source else {
+                return Err(SaveError::Closed);
+            };
+            if old.id != original || !crate::appliance::allows_document(&doc.path) {
+                return Err(SaveError::Closed);
+            }
+        }
+        self.previous.take().ok_or(SaveError::Closed)
+    }
 }
 
 pub struct AppState {
@@ -245,7 +272,19 @@ impl AppState {
             .filter(|p| self.library_path_of(p).is_none())
             .and_then(Path::parent)
             .map(Path::to_path_buf);
-        *lock(&self.document) = Some(Arc::new(Mutex::new(Open { id, source })));
+        let library = adopt.as_ref().and_then(|_| self.memory().library);
+        {
+            let mut active = lock(&self.document);
+            let previous = active.take().map(|open| {
+                lock(&open).previous = None;
+                Previous { open, library }
+            });
+            *active = Some(Arc::new(Mutex::new(Open {
+                id,
+                source,
+                previous,
+            })));
+        }
         // After the document is in place, so the new library's first listing already
         // names it as the open file.
         if let Some(folder) = adopt {
@@ -262,6 +301,9 @@ impl AppState {
             read_only: !decoded.utf8,
             sample,
             recovery,
+            recovery_token: path
+                .as_ref()
+                .and_then(|path| lock(&self.recovered).iter().position(|p| p == path)),
             pending_recovery: Vec::new(),
         }
     }
@@ -298,6 +340,8 @@ pub struct Opened {
     sample: bool,
     /// Text from an earlier session that never reached this file.
     recovery: Option<recovery::Entry>,
+    /// Which launch notice this file resolves, independent of its display name.
+    recovery_token: Option<usize>,
     /// Other files with recovered text: filled at launch only, so the writer is told
     /// once rather than on every open.
     pending_recovery: Vec<PendingRecovery>,
@@ -449,6 +493,16 @@ pub async fn doc_open_dialog(
     }
 }
 
+// A suggestion is only a leaf name. The native dialog still chooses the path.
+fn suggested_name(name: Option<&str>) -> &str {
+    name.filter(|name| {
+        !name.contains(['\\', ':'])
+            && crate::library::validate_name(name).is_ok()
+            && crate::library::is_markdown(name)
+    })
+    .unwrap_or("Untitled.md")
+}
+
 /// File › New file…: the native save dialog, then a new empty file. `None` if
 /// cancelled. Never replaces an existing file. `folder` is a library folder to start
 /// the dialog in (the one selected in the library).
@@ -457,6 +511,7 @@ pub async fn doc_new_dialog(
     app: AppHandle,
     state: State<'_, AppState>,
     folder: Option<String>,
+    suggested: Option<String>,
 ) -> Result<Option<Opened>, SaveError> {
     let locks = crate::appliance::locks();
     let chosen = match state.dialog_answer() {
@@ -464,7 +519,7 @@ pub async fn doc_new_dialog(
         None => {
             let mut dialog = markdown_filter(app.dialog().file())
                 .set_title("New file")
-                .set_file_name("Untitled.md");
+                .set_file_name(suggested_name(suggested.as_deref()));
             let start = folder
                 .as_deref()
                 .and_then(|rel| state.library_folder(rel))
@@ -565,6 +620,30 @@ impl SaveFailure {
             recovered: false,
         }
     }
+}
+
+/// A writer edited the old document between the last flush and the open reply.
+/// Restore that exact handle once. Reopening its path would lose the fingerprint
+/// needed to detect a concurrent external write.
+#[tauri::command]
+pub async fn doc_resume(
+    state: State<'_, AppState>,
+    replacing: u64,
+    original: u64,
+) -> Result<Option<String>, SaveError> {
+    let library = {
+        let mut active = lock(&state.document);
+        let previous =
+            lock(active.as_ref().ok_or(SaveError::Closed)?).resume(replacing, original)?;
+        *active = Some(previous.open);
+        previous.library
+    };
+    let path = state.current_path().ok_or(SaveError::Closed)?;
+    state.remember(|m| m.opened(&path));
+    if let Some(folder) = library {
+        state.set_library(&folder);
+    }
+    Ok(state.library_path_of(&path))
 }
 
 /// Saves the open document (ARCHITECTURE.md §5). The text is mirrored to the recovery
@@ -985,6 +1064,58 @@ mod save_tests {
     use super::*;
     use crate::testing::Scratch;
     use std::{fs, io};
+
+    #[test]
+    fn new_dialog_accepts_only_markdown_leaf_names() {
+        for name in [
+            "../escape.md",
+            "/tmp/file.md",
+            "C:\\file.md",
+            ".hidden.md",
+            "line\n.md",
+            "a.txt",
+        ] {
+            assert_eq!(suggested_name(Some(name)), "Untitled.md");
+        }
+        assert_eq!(suggested_name(None), "Untitled.md");
+        let name = "سَلَام  notes.MARKDOWN";
+        assert_eq!(suggested_name(Some(name)), name);
+    }
+
+    #[test]
+    fn only_the_matching_switch_can_resume_an_edit_and_only_once() {
+        let scratch = Scratch::new();
+        let path = scratch.file("first.md", b"before");
+        let (doc, _) = documents::open(&path).unwrap();
+        let old = Arc::new(Mutex::new(Open {
+            id: 1,
+            source: Source::File(doc),
+            previous: None,
+        }));
+        let mut next = Open {
+            id: 2,
+            source: Source::Sample("guide.md"),
+            previous: Some(Previous {
+                open: old.clone(),
+                library: None,
+            }),
+        };
+        assert!(next.resume(3, 1).is_err());
+        assert!(next.resume(2, 4).is_err());
+        fs::write(&path, "outside change").unwrap();
+        let original = next.resume(2, 1).unwrap();
+        assert!(Arc::ptr_eq(&original.open, &old));
+        assert!(next.resume(2, 1).is_err());
+        let mut open = lock(&original.open);
+        let Source::File(doc) = &mut open.source else {
+            panic!("expected the original file");
+        };
+        assert!(matches!(
+            documents::save(doc, "late edit", 1, false, NO_FAULTS),
+            Err(SaveError::Conflict)
+        ));
+        assert_eq!(fs::read_to_string(path).unwrap(), "outside change");
+    }
 
     #[test]
     fn missing_original_recovery_needs_explicit_recreation() {

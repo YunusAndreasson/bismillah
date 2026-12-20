@@ -11,10 +11,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::fs::{self, File};
-use std::io::{self, Write as _};
+use std::io::{self, Read as _, Write as _};
 use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 /// A frame of a code left on the screen repeats its text many times a minute, which isn't
 /// news. Past this, the same text arriving again is what the stick now holds.
@@ -106,24 +106,26 @@ impl Library {
 
     /// Keeps a verified text and the name it came under durably, or reports that it
     /// couldn't. Another name for the same bytes is added to the note, so no path is lost.
-    pub fn keep(&self, digest: &[u8; 32], bytes: &[u8], about: &About) -> io::Result<()> {
-        store(&self.received, digest, bytes)?;
+    /// Returns whether the document listing needs a refresh.
+    pub fn keep(&self, digest: &[u8; 32], bytes: &[u8], about: &About) -> io::Result<bool> {
+        let written = store(&self.received, digest, bytes)?;
         let note = self.about.join(format!("{}.json", hex(digest)));
-        let mut arrivals = read_note(&note).unwrap_or_default();
+        let mut arrivals = read_json::<Vec<About>>(&note)?.unwrap_or_default();
         let same =
             |known: &&mut About| known.name == about.name && known.selection == about.selection;
         match arrivals.iter_mut().find(same) {
             Some(known)
                 if about.received_ms.saturating_sub(known.received_ms) < SAME_ARRIVAL_MS =>
             {
-                return Ok(());
+                return Ok(written);
             }
             Some(known) => known.received_ms = about.received_ms,
             None => arrivals.push(about.clone()),
         }
         fs::create_dir_all(&self.about)?;
         let json = serde_json::to_vec(&arrivals).map_err(io::Error::other)?;
-        replace(&self.about, &note, &json)
+        replace(&self.about, &note, &json)?;
+        Ok(true)
     }
 
     /// Records that a run's place holds this text, once the text itself is durable. A kill
@@ -137,7 +139,7 @@ impl Library {
         now_ms: u64,
     ) -> io::Result<RunProgress> {
         let path = self.runs.join(format!("{}.json", hex(run)));
-        let mut record = read_run(&path).unwrap_or_default();
+        let mut record = read_json::<RunRecord>(&path)?.unwrap_or_default();
         let digest = hex(digest);
         if record.count == count && record.have.get(&index) == Some(&digest) {
             return Ok(record.progress());
@@ -156,7 +158,9 @@ impl Library {
         fs::read_dir(&self.runs)
             .ok()?
             .flatten()
-            .filter_map(|file| read_run(&file.path()))
+            .map(|file| file.path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+            .filter_map(|path| read_json::<RunRecord>(&path).ok().flatten())
             .max_by_key(|record| record.updated_ms)
             .map(|record| record.progress())
     }
@@ -186,7 +190,9 @@ impl Library {
                 bytes,
                 received_ms,
             };
-            let arrivals = read_note(&self.about.join(format!("{digest}.json")));
+            let arrivals = read_json::<Vec<About>>(&self.about.join(format!("{digest}.json")))
+                .ok()
+                .flatten();
             let arrivals = arrivals.filter(|arrivals| !arrivals.is_empty());
             let Some(arrivals) = arrivals else {
                 documents.push(Document {
@@ -268,12 +274,14 @@ pub fn hex(digest: &[u8]) -> String {
         })
 }
 
-fn read_note(path: &Path) -> Option<Vec<About>> {
-    serde_json::from_slice(&fs::read(path).ok()?).ok()
-}
-
-fn read_run(path: &Path) -> Option<RunRecord> {
-    serde_json::from_slice(&fs::read(path).ok()?).ok()
+/// A missing or malformed note can be rebuilt. A transient read error must
+/// never let a later write replace a valid list of names or run positions.
+fn read_json<T: DeserializeOwned>(path: &Path) -> io::Result<Option<T>> {
+    match fs::read(path) {
+        Ok(bytes) => Ok(serde_json::from_slice(&bytes).ok()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 /// Writes `path` atomically: the old file or the new one survives a kill, never half.
@@ -283,7 +291,14 @@ pub fn replace(folder: &Path, path: &Path, bytes: &[u8]) -> io::Result<()> {
         .and_then(|name| name.to_str())
         .ok_or_else(|| io::Error::other("no file name"))?;
     let temporary = folder.join(format!(".{name}.part"));
-    let written = write(&temporary, bytes)
+    // Writers are serialized. Discard a killed write without following a stale link.
+    match fs::remove_file(&temporary) {
+        Ok(()) => {}
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
+    }
+    let written = File::create_new(&temporary)
+        .and_then(|file| write(file, bytes))
         .and_then(|()| fs::rename(&temporary, path))
         .and_then(|()| File::open(folder)?.sync_all());
     if written.is_err() {
@@ -307,38 +322,41 @@ fn sweep(folder: &Path) {
     }
 }
 
-/// Stores `bytes` durably, or leaves nothing behind. Writes to a temporary name, flushes,
-/// renames, flushes the folder, then reads the file back: *Exact* describes what's on
-/// the disk, not what was in memory.
-fn store(folder: &Path, digest: &[u8; 32], bytes: &[u8]) -> io::Result<PathBuf> {
-    fs::create_dir_all(folder)?;
-    let name = hex(digest);
-    let path = folder.join(&name);
-    // The same digest is the same text, already kept. A damaged copy gets replaced.
-    if fs::read(&path).is_ok_and(|kept| kept == bytes) {
-        return Ok(path);
+/// Compare the complete file without allocating a second document-sized buffer.
+fn matches_bytes(path: &Path, bytes: &[u8]) -> io::Result<bool> {
+    let mut file = File::open(path)?;
+    if file.metadata()?.len() != bytes.len() as u64 {
+        return Ok(false);
     }
-    let temporary = folder.join(format!(".{name}.part"));
-    let written = write(&temporary, bytes)
-        .and_then(|()| fs::rename(&temporary, &path))
-        .and_then(|()| File::open(folder)?.sync_all())
-        .and_then(|()| {
-            if fs::read(&path)? == bytes {
-                Ok(())
-            } else {
-                Err(io::Error::other("the stored text differs"))
-            }
-        });
-    if let Err(error) = written {
-        let _ = fs::remove_file(&temporary);
-        let _ = fs::remove_file(&path);
-        return Err(error);
+    let mut buffer = [0; 16 * 1024];
+    for expected in bytes.chunks(buffer.len()) {
+        let chunk = &mut buffer[..expected.len()];
+        file.read_exact(chunk)?;
+        if &*chunk != expected {
+            return Ok(false);
+        }
     }
-    Ok(path)
+    Ok(file.read(&mut buffer[..1])? == 0)
 }
 
-fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    let mut file = File::create(path)?;
+/// Keep the old copy until the replacement is ready. Read back the committed bytes
+/// before reporting Exact, even when repairing a damaged copy.
+fn store(folder: &Path, digest: &[u8; 32], bytes: &[u8]) -> io::Result<bool> {
+    fs::create_dir_all(folder)?;
+    let path = folder.join(hex(digest));
+    match matches_bytes(&path, bytes) {
+        Ok(true) => return Ok(false),
+        Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+        _ => {}
+    }
+    replace(folder, &path, bytes)?;
+    if !matches_bytes(&path, bytes)? {
+        return Err(io::Error::other("the stored text differs"));
+    }
+    Ok(true)
+}
+
+fn write(mut file: File, bytes: &[u8]) -> io::Result<()> {
     file.write_all(bytes)?;
     file.sync_all()
 }
@@ -364,16 +382,34 @@ mod tests {
     fn keeps_the_bytes_exactly_under_the_digest() {
         let dir = scratch("exact");
         let bytes = b"\xef\xbb\xbfone\r\ntwo\xd9\x91\xd9\x8e\0";
-        let path = store(&dir, &DIGEST, bytes).unwrap();
+        assert!(store(&dir, &DIGEST, bytes).unwrap());
+        let path = dir.join(hex(&DIGEST));
         assert_eq!(path.file_name().unwrap().to_str().unwrap(), "ab".repeat(32));
         assert_eq!(fs::read(path).unwrap(), bytes);
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
     }
 
     #[test]
+    fn verifies_the_final_partial_chunk_and_rejects_trailing_data() {
+        let dir = scratch("chunks");
+        let bytes = vec![b'a'; 65537];
+        assert!(store(&dir, &DIGEST, &bytes).unwrap());
+        let path = dir.join(hex(&DIGEST));
+        let mut damaged = bytes.clone();
+        damaged[65536] = b'b';
+        fs::write(&path, damaged).unwrap();
+        assert!(!matches_bytes(&path, &bytes).unwrap());
+        store(&dir, &DIGEST, &bytes).unwrap();
+        assert!(matches_bytes(&path, &bytes).unwrap());
+        assert!(!matches_bytes(&path, &bytes[..65536]).unwrap());
+        assert!(!matches_bytes(&path, &[]).unwrap());
+    }
+
+    #[test]
     fn storing_again_changes_nothing_and_a_damaged_copy_is_replaced() {
         let dir = scratch("again");
-        let path = store(&dir, &DIGEST, b"text").unwrap();
+        assert!(store(&dir, &DIGEST, b"text").unwrap());
+        let path = dir.join(hex(&DIGEST));
         store(&dir, &DIGEST, b"text").unwrap();
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
         fs::write(&path, b"tex").unwrap();
@@ -391,15 +427,46 @@ mod tests {
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
     }
 
-    /// A disk that fills during the write: the temporary name leads to /dev/full.
     #[test]
-    fn a_full_disk_reports_it_and_keeps_nothing() {
-        let dir = scratch("full");
-        let temporary = dir.join(format!(".{}.part", hex(&DIGEST)));
-        std::os::unix::fs::symlink("/dev/full", &temporary).unwrap();
-        let error = store(&dir, &DIGEST, b"text").unwrap_err();
-        assert_eq!(error.kind(), io::ErrorKind::StorageFull);
-        assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
+    fn a_full_disk_reports_the_write_failure() {
+        let file = File::options().write(true).open("/dev/full").unwrap();
+        assert_eq!(
+            write(file, b"text").unwrap_err().kind(),
+            io::ErrorKind::StorageFull
+        );
+    }
+
+    #[test]
+    fn a_failed_repair_keeps_the_previous_copy() {
+        let dir = scratch("repair");
+        assert!(store(&dir, &DIGEST, b"previous").unwrap());
+        let path = dir.join(hex(&DIGEST));
+        fs::create_dir(dir.join(format!(".{}.part", hex(&DIGEST)))).unwrap();
+        assert!(store(&dir, &DIGEST, b"replacement").is_err());
+        assert_eq!(fs::read(path).unwrap(), b"previous");
+    }
+
+    #[test]
+    fn a_stale_temporary_link_never_redirects_a_write() {
+        let dir = scratch("redirect");
+        let other = dir.join("other");
+        fs::write(&other, b"untouched").unwrap();
+        std::os::unix::fs::symlink(&other, dir.join(format!(".{}.part", hex(&DIGEST)))).unwrap();
+        store(&dir, &DIGEST, b"text").unwrap();
+        assert_eq!(fs::read(other).unwrap(), b"untouched");
+    }
+
+    #[test]
+    fn unfinished_run_records_are_not_progress() {
+        let dir = scratch("pending");
+        let library = Library::new(&dir);
+        fs::create_dir(&library.runs).unwrap();
+        fs::write(
+            library.runs.join(".run.json.part"),
+            br#"{"count":1,"updated_ms":2,"have":{}}"#,
+        )
+        .unwrap();
+        assert_eq!(library.latest_run(), None);
     }
 
     fn about(name: &str, received_ms: u64) -> About {
@@ -449,6 +516,20 @@ mod tests {
         let digests: Vec<_> = list[0].versions.iter().map(|v| v.digest.clone()).collect();
         assert_eq!(digests, [hex(&[2; 32]), hex(&[1; 32])]);
         assert_eq!(library.read(&hex(&[1; 32])).unwrap().unwrap(), b"first");
+    }
+
+    #[test]
+    fn only_unchanged_repeats_can_skip_relisting() {
+        let root = scratch("repeat");
+        let library = Library::new(&root);
+        let keep = |name, time| library.keep(&DIGEST, b"text", &about(name, time)).unwrap();
+        assert!(keep("a.md", 1));
+        assert!(!keep("a.md", 2));
+        fs::write(root.join("received").join(hex(&DIGEST)), b"broken").unwrap();
+        assert!(keep("a.md", 3));
+        assert!(keep("b.md", 4));
+        assert!(keep("a.md", SAME_ARRIVAL_MS + 1));
+        assert!(!keep("a.md", SAME_ARRIVAL_MS + 2));
     }
 
     /// The stick went back to an older text, so that is what it now holds.
@@ -521,6 +602,33 @@ mod tests {
             .collect();
         found.sort();
         assert_eq!(found, ["about", "received", "runs"]);
+    }
+
+    #[test]
+    fn unreadable_metadata_is_never_replaced_on_the_next_arrival() {
+        let root = scratch("unreadable");
+        let library = Library::new(&root);
+        let run = [7; 16];
+        library
+            .keep(&DIGEST, b"text", &about("first.md", 1))
+            .unwrap();
+        library.run_arrived(&run, 0, 2, &DIGEST, 1).unwrap();
+        let note = library.about.join(format!("{}.json", hex(&DIGEST)));
+        let record = library.runs.join(format!("{}.json", hex(&run)));
+        for path in [&note, &record] {
+            fs::set_permissions(path, fs::Permissions::from_mode(0o000)).unwrap();
+        }
+        assert!(
+            library
+                .keep(&DIGEST, b"text", &about("second.md", 2))
+                .is_err()
+        );
+        assert!(library.run_arrived(&run, 1, 2, &DIGEST, 2).is_err());
+        for path in [&note, &record] {
+            fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        assert_eq!(names(&library), ["first.md"]);
+        assert_eq!(library.latest_run().unwrap().lacks, [2]);
     }
 
     #[test]

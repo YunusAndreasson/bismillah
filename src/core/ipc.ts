@@ -38,6 +38,7 @@ export interface OpenedDocument {
    * are never saved. */
   sample: boolean;
   recovery: RecoveryEntry | null;
+  recovery_token: number | null;
   pending_recovery: PendingRecovery[];
 }
 
@@ -200,8 +201,10 @@ export const openDialog = () => invoke<OpenedDocument | null>("doc_open_dialog")
 /** Help › Guide: the bundled guide, as a sample that is never saved. */
 export const openGuide = () => invoke<OpenedDocument>("doc_open_guide");
 /** `folder`: a library folder to start the dialog in. */
-export const newDialog = (folder: string | null = null) =>
-  invoke<OpenedDocument | null>("doc_new_dialog", { folder });
+export const newDialog = (folder: string | null = null, suggested: string | null = null) =>
+  invoke<OpenedDocument | null>("doc_new_dialog", { folder, suggested });
+export const resumeDocument = (replacing: number, original: number) =>
+  invoke<string | null>("doc_resume", { replacing, original });
 export const openRequested = () => invoke<OpenedDocument | null>("doc_open_requested");
 export const openRecovered = (token: number) =>
   invoke<OpenedDocument>("doc_open_recovered", { token });

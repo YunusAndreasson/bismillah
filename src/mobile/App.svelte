@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onBackButtonPress } from "@tauri-apps/api/app";
   import { invoke } from "@tauri-apps/api/core";
-  import type { PluginListener } from "@tauri-apps/api/core";
   import { Dialog } from "bits-ui";
   import { onMount } from "svelte";
   import specimen from "../../docs/specimen.md?raw";
@@ -9,6 +8,7 @@
   import { createEditor, type Editor } from "../editor/setup.ts";
   import { remeasure } from "../editor/typography.ts";
   import {
+    alreadyShowing,
     arrivedAs,
     exact,
     nameParts,
@@ -16,9 +16,10 @@
     refused,
     runStanding,
     type Frame,
+    type Reading,
     type RunProgress,
   } from "./receiving.ts";
-  import { arrived, arrivedAt, matching, next, pathParts, SECTIONS, type Row } from "./sheet.ts";
+  import { arrived, arrivedAt, matchingSections, next, pathParts, type Row } from "./sheet.ts";
 
   type Step = "small" | "medium" | "large";
   interface Settings {
@@ -59,9 +60,7 @@
   let editor: Editor | null = null;
   let documents = $state.raw<TextDocument[]>([]);
   /** What's on the page, or nothing for the sample. */
-  let reading = $state.raw<{ name: string | null; selection: boolean; digest: string } | null>(
-    null,
-  );
+  let reading = $state.raw<Reading | null>(null);
   /** How the last run stands, for the sheet: it outlives a restart. */
   let latestRun = $state.raw<RunProgress | null>(null);
   /** The run coming in right now, for the quiet line. */
@@ -78,12 +77,13 @@
   let query = $state("");
 
   // The quiet line: a name in any script, isolated, and what's known about it.
+  type Tone = "info" | "warning" | "error";
   let line = $state<{
     before: string;
     stem: string;
     after: string;
-    warning: boolean;
-  }>({ before: "", stem: "", after: "", warning: false });
+    tone: Tone;
+  }>({ before: "", stem: "", after: "", tone: "info" });
 
   /** Bumped by anything said on the quiet line, so that a slow opening, as at start-up,
    * can't overwrite something newer: a print's arrival above all. */
@@ -91,19 +91,19 @@
   /** Which opening of a text is current, so a slower one can't replace a newer page. */
   let opening = 0;
 
-  function say(text: string, warning = false): void {
+  function say(text: string, tone: Tone = "info"): void {
     said++;
-    line = { before: text, stem: "", after: "", warning };
+    line = { before: text, stem: "", after: "", tone };
   }
 
-  function sayText(name: string, selection: boolean, state: string, warning = false): void {
+  function sayText(name: string, selection: boolean, state: string, tone: Tone = "info"): void {
     const { stem, ending } = nameParts(name);
     said++;
     line = {
       before: selection ? "Part of " : "",
       stem,
       after: `${ending}. ${state}`,
-      warning,
+      tone,
     };
   }
 
@@ -123,23 +123,33 @@
     shown.view.dispatch({ selection: { anchor: shown.view.state.doc.length } });
     // Hanging marks are measured in the document's fonts, which arrive after layout.
     void document.fonts.ready.then(() => {
-      remeasure(shown.view);
+      if (editor === shown) remeasure(shown.view);
     });
     editor = shown;
   }
 
-  async function refresh(): Promise<void> {
+  let listing = 0;
+  let listingCurrent = false;
+  async function refresh(): Promise<boolean> {
+    const mine = ++listing;
+    listingCurrent = false;
     try {
-      documents = await invoke<TextDocument[]>("documents");
+      const snapshot = await invoke<TextDocument[]>("documents");
+      if (mine !== listing) return false;
+      documents = snapshot;
+      listingCurrent = true;
+      return true;
     } catch {
-      say("The texts on this phone can't be read just now.", true);
+      if (mine === listing) say("The texts on this phone can't be read just now.", "error");
+      return false;
     }
   }
 
   function showSample(): void {
+    opening++;
     reading = null;
     show(specimen, "specimen.md");
-    say("A sample. Nothing has been received yet.");
+    say(documents.length ? "A sample." : "A sample. Nothing has been received yet.");
   }
 
   async function openText(doc: TextDocument, version: Version): Promise<void> {
@@ -151,22 +161,32 @@
       const opened = await invoke<Opened>("document_open", { id: version.digest });
       if (mine !== opening) return;
       show(opened.text, name);
-      reading = { name: doc.name, selection: doc.selection, digest: version.digest };
+      reading = {
+        name: doc.name,
+        selection: doc.selection,
+        digest: version.digest,
+        exact: opened.exact,
+      };
       if (said !== before) return;
       if (opened.exact) {
-        const when = earlier ? `An earlier version, from ${arrived(version.received_ms)}. ` : "";
+        const date = arrived(version.received_ms);
+        const when = earlier
+          ? date
+            ? `An earlier version, from ${date}. `
+            : "An earlier version. "
+          : "";
         sayText(name, doc.selection, `${when}${exact(opened.bytes)}`);
       } else {
         sayText(
           name,
           doc.selection,
           "This copy has changed since it arrived. Print it again for an exact one.",
-          true,
+          "warning",
         );
       }
     } catch {
       if (mine === opening && said === before)
-        say("This text can't be read just now. Nothing has been changed.", true);
+        say("This text can't be read just now. Nothing has been changed.", "error");
     }
   }
 
@@ -193,7 +213,7 @@
     try {
       await invoke("settings_set", { settings });
     } catch {
-      say("That setting applies for now, but it couldn't be saved.", true);
+      say("That setting applies for now, but it couldn't be saved.", "error");
     }
   }
 
@@ -202,9 +222,14 @@
   async function runArrived(run: RunProgress): Promise<void> {
     liveRun = run;
     latestRun = run;
-    await refresh();
+    const mine = opening;
+    const before = said;
+    if (!(await refresh()) || opening !== mine || said !== before) return;
     const first = documents[0];
-    if (reading === null && first) await openLatest(first);
+    if (reading === null && first) {
+      await openLatest(first);
+      if (opening !== mine + 1 || line.tone !== "info" || liveRun !== run) return;
+    }
     say(runStanding(run));
   }
 
@@ -223,15 +248,23 @@
           liveRun = null;
           // A still code completes on every frame, and the page mustn't rebuild each time.
           opening++;
-          if (frame.text !== null && reading?.digest !== frame.digest) show(frame.text, frame.name);
-          reading = { name: frame.name, selection: frame.selection, digest: frame.digest };
+          const repeat = alreadyShowing(reading, frame);
+          if (frame.text !== null && !repeat) show(frame.text, frame.name);
+          reading = {
+            name: frame.name,
+            selection: frame.selection,
+            digest: frame.digest,
+            exact: true,
+          };
           sayText(frame.name, frame.selection, arrivedAs(frame.bytes, frame.sealed));
-          await refresh();
+          if (!repeat || frame.library_changed || !listingCurrent) await refresh();
         }
       }
       return frame;
     } catch (error) {
-      say(refused(error), true);
+      // A refused frame can follow a partial write. Retry the listing next time.
+      listingCurrent = false;
+      say(refused(error), "error");
       return { state: "refused" };
     }
   }
@@ -240,23 +273,23 @@
     try {
       pairing = await invoke<{ key: string; words: string }>("phone_key");
     } catch {
-      say("This phone's key can't be read just now. Nothing has been changed.", true);
+      say("This phone's key can't be read just now. Nothing has been changed.", "error");
     }
   }
 
   /** The open text's versions, when there's more than the one. */
-  const versions = $derived.by<Version[]>(() => {
+  const versionRows = $derived.by<Row[]>(() => {
     const open = reading;
-    if (!open || open.selection) return [];
+    if (!open || open.selection || open.name === null) return [];
     const doc = documents.find((d) => d.name === open.name && !d.selection);
-    return doc && doc.versions.length > 1 ? doc.versions : [];
+    if (!doc || doc.versions.length < 2) return [];
+    return doc.versions.map((version, index) => ({
+      id: `version:${version.digest}`,
+      section: "Versions",
+      label: `${arrivedAt(version.received_ms)}${index === 0 ? ", latest" : ""}`,
+      run: () => openText(doc, version),
+    }));
   });
-
-  function documentOf(version: Version): TextDocument | undefined {
-    return documents.find(
-      (d) => d.name === reading?.name && !d.selection && d.versions.includes(version),
-    );
-  }
 
   const documentId = (doc: TextDocument) =>
     `${doc.selection ? "part" : "whole"}:${doc.name ?? ""}:${doc.versions[0]?.digest ?? ""}`;
@@ -266,17 +299,10 @@
       id: documentId(doc),
       section: "Texts",
       label: doc.name ?? UNNAMED,
+      detail: textDetail(doc),
       run: () => openLatest(doc),
     })),
-    ...versions.map((version, index): Row => ({
-      id: `version:${version.digest}`,
-      section: "Versions",
-      label: `${arrivedAt(version.received_ms)}${index === 0 ? ", latest" : ""}`,
-      run: () => {
-        const doc = documentOf(version);
-        return doc ? openText(doc, version) : undefined;
-      },
-    })),
+    ...versionRows,
     ...(latestRun && latestRun.have < latestRun.count
       ? [
           {
@@ -327,13 +353,7 @@
     },
   ]);
 
-  const shown = $derived(matching(rows, query));
-  const sections = $derived(
-    SECTIONS.map((section) => ({
-      section,
-      rows: shown.filter((row) => row.section === section),
-    })).filter((group) => group.rows.length > 0),
-  );
+  const sections = $derived(matchingSections(rows, query));
 
   /** Opening a text or running a command closes the sheet; a setting stays to be seen. */
   async function choose(row: Row): Promise<void> {
@@ -341,17 +361,13 @@
     await row.run();
   }
 
-  function documentOfRow(row: Row): TextDocument | undefined {
-    return row.section === "Texts" ? documents.find((d) => documentId(d) === row.id) : undefined;
-  }
-
   /** What's quiet beside a text in the list: its folder, and what else is known. */
-  function textDetail(doc: TextDocument | undefined): string {
-    const count = doc?.versions.length ?? 0;
+  function textDetail(doc: TextDocument): string {
+    const count = doc.versions.length;
     return [
-      doc?.selection ? "Part" : "",
+      doc.selection ? "Part" : "",
       count > 1 ? `${count} versions` : "",
-      arrived(doc?.versions[0]?.received_ms ?? null),
+      arrived(doc.versions[0]?.received_ms ?? null),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -367,19 +383,17 @@
 
   // While the sheet is open, the back gesture closes it. Otherwise it leaves the app, as
   // anywhere else on the phone.
-  let backListener: Promise<PluginListener> | null = null;
   $effect(() => {
     if (sheetOpen) query = "";
   });
   $effect(() => {
     if (!sheetOpen && pairing === null) return;
-    backListener = onBackButtonPress(() => {
+    const backListener = onBackButtonPress(() => {
       sheetOpen = false;
       pairing = null;
     });
     return () => {
-      void backListener?.then((listener) => listener.unregister());
-      backListener = null;
+      void backListener.then((listener) => listener.unregister());
     };
   });
 
@@ -388,9 +402,10 @@
       settings = await invoke<Settings>("settings_get").catch(() => settings);
       apply(settings);
       await refresh();
-      latestRun = await invoke<RunProgress | null>("run_latest").catch(() => null);
+      const savedRun = await invoke<RunProgress | null>("run_latest").catch(() => null);
+      latestRun ??= savedRun;
       // A print may have arrived meanwhile, and its page and words stay.
-      if (editor) return;
+      if (editor || opening > 0) return;
       const newest = documents[0];
       if (newest) await openLatest(newest);
       else if (said === 0) showSample();
@@ -417,6 +432,10 @@
       });
     }
     return () => {
+      opening++;
+      listing++;
+      editor?.view.destroy();
+      editor = null;
       system.removeEventListener("change", paintBars);
     };
   });
@@ -426,7 +445,7 @@
 
 <footer class="quiet">
   <button type="button" class="search" onclick={() => (sheetOpen = true)}>Search</button>
-  <p id="status" role="status" class:warning={line.warning}>
+  <p id="status" role="status" data-tone={line.tone}>
     {line.before}{#if line.stem}<bdi>{line.stem}</bdi>{/if}{line.after}
   </p>
 </footer>
@@ -485,7 +504,6 @@
           <h2>{group.section}</h2>
           <ul>
             {#each group.rows as row (row.id)}
-              {@const doc = documentOfRow(row)}
               {@const here = row.section === "Versions" && row.id === `version:${reading?.digest}`}
               <li>
                 <button
@@ -500,7 +518,7 @@
                       {#if path.folder}<bdi class="folder">{path.folder}</bdi>{/if}
                       <span><bdi>{parts.stem}</bdi>{parts.ending}</span>
                     </span>
-                    <span class="detail">{textDetail(doc)}</span>
+                    <span class="detail">{row.detail}</span>
                   {:else}
                     <span class="label">{row.label}</span>
                     {#if here}<span class="detail">Showing</span>{/if}

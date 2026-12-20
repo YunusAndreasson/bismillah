@@ -356,12 +356,17 @@ describe("Settings and About", () => {
     const ratio = contrast(dimmed, page);
     expect(ratio).toBeGreaterThan(2);
     expect(ratio).toBeLessThan(4.5);
+    const inactiveInk = () =>
+      browser.execute(() => {
+        const el = document.querySelector(".cm-zuhd-dim");
+        return el ? getComputedStyle(el).color : "";
+      });
+    await change({ high_contrast: true });
+    expect(await inactiveInk()).toBe(await token("text-secondary"));
+    await change({ high_contrast: false });
+    expect(await inactiveInk()).toBe(dimmed);
     await change({ focus_dimming: "quiet" });
-    const quiet = await browser.execute(() => {
-      const el = document.querySelector(".cm-zuhd-dim");
-      return el ? getComputedStyle(el).color : "";
-    });
-    expect(quiet).toBe(secondary);
+    expect(await inactiveInk()).toBe(secondary);
   });
 
   it("shows About with the inspiration and the licences, and returns focus on Escape", async () => {

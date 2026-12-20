@@ -1,8 +1,8 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index b20aa9d84be6ff4b85b126bdd930065277668a26..625d253c1ced9e8236f2e24558e24a66b9ac75d5 100644
+index a75cdaf6caef51a98adee80a57536a9ca12a1e85..f408ac19353c34c24abb207934ab1ee78f6ae45e 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -3373,29 +3373,11 @@ class DocView {
+@@ -3398,29 +3398,11 @@ class DocView {
          return getComputedStyle(tile.dom).direction == "rtl" ? exports.Direction.RTL : exports.Direction.LTR;
      }
      measureTextSize() {
@@ -38,10 +38,10 @@ index b20aa9d84be6ff4b85b126bdd930065277668a26..625d253c1ced9e8236f2e24558e24a66
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
 diff --git a/dist/index.js b/dist/index.js
-index 216f754db06f65f7f17f056b47d8f6fab45067bf..826cd9a18023a84ccc55af4cbe1c8c533d9134e2 100644
+index bda68ef32c8741c3c3f85bcf877953496ccf6e20..760a60c93b58d8069bd4337acb30531324ed61db 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -3369,29 +3369,11 @@ class DocView {
+@@ -3394,29 +3394,11 @@ class DocView {
          return getComputedStyle(tile.dom).direction == "rtl" ? Direction.RTL : Direction.LTR;
      }
      measureTextSize() {

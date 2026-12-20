@@ -13,7 +13,7 @@ text-secondary = "#56606b"
 syntax-marker = "#5e6873"
 accent = "#1d6a49"
 selection-background = "#d2e8dc"
-border-control = "#7b8590"
+border-control = "#77818c"
 diagnostic-spelling = "#a03a36"
 diagnostic-grammar = "#7d5c12"
 

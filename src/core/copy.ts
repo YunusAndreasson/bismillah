@@ -113,6 +113,7 @@ export const copy = {
     `${quote(name)} mixes line endings. Your edits will be saved with ${ending} throughout.`,
   openFailed: (name: string, error: OpenError) =>
     `Couldn't open ${quote(name)} — ${OPEN_REASONS[error.kind]}.`,
+  keptEditing: (name: string) => `You kept typing, so ${quote(name)} stayed open.`,
   newFailed: (error: SaveError) => `Couldn't create the file — ${saveReason(error)}.`,
   trashed: (name: string) => `Moved ${quote(name)} to the trash.`,
   trashFailed: (name: string, error: LibraryError) =>
@@ -275,14 +276,16 @@ export const copy = {
       commands: "Search commands",
       settings: "Search settings",
     },
-    /** A scope as the chip in the field, the key line and the menu name it. */
+    /** Scope names for the field, menu and status line. */
     scopes: { all: "Everything", files: "Files", commands: "Commands", settings: "Settings" },
     widen: (scope: string) => `${scope}: search everything instead`,
+    more: "More",
+    create: (name: string) => `New file ${quote(name)}…`,
     placeholders: {
-      all: "Search files, commands and settings",
-      files: "Find a file or folder",
-      commands: "Find a command",
-      settings: "Find a setting — changes apply immediately",
+      all: "Search…",
+      files: "Search…",
+      commands: "Search…",
+      settings: "Settings changes apply immediately",
     },
     empty: {
       all: "Nothing matches.",
@@ -291,6 +294,7 @@ export const copy = {
       settings: "No setting matches.",
     },
     groups: {
+      current: "Current",
       recent: "Recent",
       all: "All files",
       files: "Files",
@@ -314,9 +318,9 @@ export const copy = {
     },
     /** The key line: each key, then what it does now. */
     keys: {
-      open: [["Enter", "open"]] as KeyHint[],
+      open: [["Enter", "Open"]] as KeyHint[],
       show: [["Enter", "look inside"]] as KeyHint[],
-      run: [["Enter", "run"]] as KeyHint[],
+      run: [["Enter", "Run"]] as KeyHint[],
       toggle: [["Enter", "on or off"]] as KeyHint[],
       choose: [
         ["← →", "change"],
@@ -345,12 +349,8 @@ export const copy = {
         ["Esc", "done"],
       ] as KeyHint[],
       openedOther: [["Esc", "done"]] as KeyHint[],
-      rename: (key: string): KeyHint => [key, "rename"],
-      trash: (key: string): KeyHint => [key, "move to the trash"],
-      next: (scope: string): KeyHint[] => [
-        ["Tab", scope],
-        ["Esc", "close"],
-      ],
+      rename: (key: string): KeyHint => [key, "Rename"],
+      trash: (key: string): KeyHint => [key, "Trash"],
     },
   },
   search: {

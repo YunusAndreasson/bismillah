@@ -77,8 +77,12 @@
   overflow-wrap: anywhere;
 }
 
-#status.warning {
-  color: var(--text-primary);
+#status[data-tone="warning"] {
+  color: var(--status-warning);
+}
+
+#status[data-tone="error"] {
+  color: var(--status-error);
 }
 
 /* Search, as a sheet from the bottom, with no motion of its own (ADR-0018). */

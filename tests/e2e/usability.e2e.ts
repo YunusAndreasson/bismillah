@@ -91,15 +91,12 @@ describe("usability: feedback, discovery and escape routes", () => {
       expect(empty.read("new.md").toString()).toBe("");
       await browser.execute(() => window.__bismillah?.run("file.quickOpen"));
       await browser.$(".panel-input").setValue("no-such-file");
-      // The title can update before the debounced library watcher reports the new file.
-      await browser.waitUntil(
-        async () => (await browser.$(".panel-note").getText()) === "No file or folder matches.",
-      );
-      // Only the way out of the narrowed search: no file row, and no offer to make one.
+      await browser.$('[data-value="action:create"]').waitForDisplayed();
       const rows = await browser.execute(() =>
         window.__bismillah?.panel()?.rows.map((r) => r.text),
       );
-      expect(rows).toEqual(["Search everything"]);
+      expect(rows?.[0]).toContain("New file “no-such-file.md”…");
+      expect(rows?.[1]).toBe("Search everything");
       await browser.keys("Escape");
     } finally {
       await open(folder.file("back.md", "بِسْمِ scatter"));

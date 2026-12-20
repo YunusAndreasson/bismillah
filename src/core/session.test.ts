@@ -12,6 +12,7 @@ const doc = (overrides: Partial<OpenedDocument> = {}): OpenedDocument => ({
   read_only: false,
   sample: false,
   recovery: null,
+  recovery_token: null,
   pending_recovery: [],
   ...overrides,
 });

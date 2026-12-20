@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { arrived, arrivedAt, matching, next, pathParts, type Row } from "./sheet.ts";
+import { arrived, arrivedAt, matchingSections, next, pathParts, type Row } from "./sheet.ts";
+
+const matching = (list: Row[], query: string) =>
+  matchingSections(list, query).flatMap((group) => group.rows);
 
 const row = (id: string, section: Row["section"], label: string): Row => ({
   id,
@@ -35,6 +38,18 @@ describe("the sheet's list", () => {
           ["Texts", "Commands", "Settings"].indexOf(y),
       ),
     );
+  });
+
+  it("keeps equal scores stable and omits empty sections", () => {
+    const list = [row("a", "Texts", "نَص"), row("b", "Texts", "نص")];
+    expect(matchingSections(list, "نص")).toEqual([{ section: "Texts", rows: list }]);
+  });
+
+  it("does not let a damaged timestamp break the sheet", () => {
+    for (const ms of [Number.NaN, Number.MAX_SAFE_INTEGER, Infinity]) {
+      expect(arrived(ms)).toBe("");
+      expect(arrivedAt(ms)).toBe("Date unknown");
+    }
   });
 
   it("finds nothing rather than something near", () => {

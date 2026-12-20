@@ -130,7 +130,8 @@ bismillah checks English and Arabic spelling and suggests English grammar correc
 
 **Search** (`Ctrl+K`, or *Search* at the bottom left of the window) finds your files, the commands and the settings in one place. It opens near the top with the keyboard in its search field, so you can type at once.
 
-- With nothing typed, it lists the files you opened recently, so `Ctrl+K` then `Enter` goes back to the one before this. Type to find a file, a command or a setting: each kind has its own heading, a few of each, and a heading's number says how many there are in all.
+- Choose *New file…* to start writing or *All files* to browse. The current file appears above recent files. Search highlights the previous file, so `Ctrl+K` then `Enter` goes back to the one before this. Type to find a file, a command or a setting: each kind has its own heading, a few of each, and a heading's number says how many there are in all.
+- The bottom left also offers *Files*, *Commands* and *Settings*. In a narrow window, look under *More*.
 - `Ctrl+P` opens Search for files only, `Ctrl+Shift+P` for commands and `Ctrl+,` for settings. The kind shows at the start of the field; click it, or press `Backspace` in an empty field, to search everything again. Pressed again, the same key closes Search.
 - `Tab` moves to the next kind (everything, files, commands, settings) and `Shift+Tab` back, **keeping what you typed**.
 - Tap `Shift` twice to open Search, and twice again to close it. Typing a capital never opens it, nor does `Shift` with `Ctrl` or `Alt` held, so switching keyboard layouts is safe.
@@ -140,8 +141,9 @@ bismillah checks English and Arabic spelling and suggests English grammar correc
 
 ### Files
 
-With only files, Search lists your recent files, then every file, in natural order as a catalogue would list them: “Chapter 2” before “Chapter 10”, and “ʿIlm” under I. Each shows its folder at the right, so files with the same name are told apart.
+With only files, Search lists the current file, recent files, then the remaining files in natural order as a catalogue would list them: “Chapter 2” before “Chapter 10”, and “ʿIlm” under I. Each shows its folder at the right, so files with the same name are told apart.
 
+- If a name finds nothing, choose *New file* with that name. Check the name and folder in the save dialog. You can include an existing folder, as in `Essays/First draft`.
 - Type part of a name or a folder to find a file. Folders that match are listed too; `Enter` on a folder shows what is in it, as if you had typed its name and a `/`. Typing `Essays/` yourself does the same.
 - `Enter` opens a file and puts the caret in it.
 - `F2` (*Rename…*) renames the highlighted file or folder; Search stays open on its new name. Elsewhere, `F2` renames the open document.

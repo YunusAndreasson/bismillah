@@ -1,7 +1,7 @@
-import { fold, score } from "../core/fuzzy.ts";
+import { rankCommands } from "../core/fuzzy.ts";
 
 /** In the order the sheet shows them. Versions lists the open text's own, when it has some. */
-export const SECTIONS = ["Texts", "Versions", "Commands", "Settings"] as const;
+const SECTIONS = ["Texts", "Versions", "Commands", "Settings"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** What the sheet lists, whatever the row does. */
@@ -10,6 +10,7 @@ export interface Row {
   section: Section;
   /** What searching compares, and what the row says. */
   label: string;
+  detail?: string;
   run(): void | Promise<void>;
 }
 
@@ -18,27 +19,15 @@ export interface Row {
  * they never trade places while typing. With no query, each section keeps its own order:
  * newest text first, settings as listed.
  */
-export function matching(rows: readonly Row[], query: string): Row[] {
-  const words = fold(query).split(/\s+/u).filter(Boolean);
-  if (words.length === 0) return [...rows];
-  const ranked: { row: Row; total: number }[] = [];
-  for (const row of rows) {
-    const label = fold(row.label);
-    let total = 0;
-    for (const word of words) {
-      const found = score(word, label);
-      if (found === null) {
-        total = -Infinity;
-        break;
-      }
-      total += found;
-    }
-    if (total !== -Infinity) ranked.push({ row, total });
-  }
-  ranked.sort((a, b) => b.total - a.total);
-  return SECTIONS.flatMap((section) =>
-    ranked.filter(({ row }) => row.section === section).map(({ row }) => row),
-  );
+export function matchingSections(
+  rows: readonly Row[],
+  query: string,
+): { section: Section; rows: Row[] }[] {
+  const ranked = rankCommands(query, rows);
+  return SECTIONS.map((section) => ({
+    section,
+    rows: ranked.filter((row) => row.section === section),
+  })).filter((group) => group.rows.length > 0);
 }
 
 /** The next value along, wrapping: a setting's row changes it with one tap. */
@@ -63,12 +52,16 @@ const moment = new Intl.DateTimeFormat("en-GB", {
 
 /** When a version arrived: two prints in one day have to be told apart. */
 export function arrivedAt(ms: number | null): string {
-  return ms === null || ms <= 0 ? "Date unknown" : moment.format(ms);
+  return formatArrival(ms, moment) || "Date unknown";
 }
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 /** The date a text arrived, or nothing when its note is lost: never a made-up one. */
 export function arrived(ms: number | null): string {
-  return ms === null || ms <= 0 ? "" : day.format(ms);
+  return formatArrival(ms, day);
+}
+
+function formatArrival(ms: number | null, format: Intl.DateTimeFormat): string {
+  return ms !== null && ms > 0 && Number.isFinite(new Date(ms).getTime()) ? format.format(ms) : "";
 }

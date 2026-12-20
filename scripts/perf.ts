@@ -28,6 +28,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { execFileSync } from "node:child_process";
+import { Text } from "@codemirror/state";
 import { remote } from "webdriverio";
 import { freePort, REPO, startDriver } from "../tests/driver.ts";
 import { countWords, WordCounter } from "../src/editor/wordCount.ts";
@@ -151,8 +152,9 @@ const ms = (n: number) => `${Math.round(n)} ms`;
 // ---------------------------------------------------------------------------------------
 // The app.
 
-const port = await freePort();
-const driver = await startDriver(port);
+const justWords = parts.size === 1 && parts.has("wordcount");
+const port = justWords ? 0 : await freePort();
+const driver = justWords ? null : await startDriver(port);
 const scratch = mkdtempSync(join(tmpdir(), "bismillah-perf-"));
 
 async function launch(doc: string) {
@@ -282,16 +284,18 @@ try {
   if (parts.has("wordcount")) {
     const source = book(1024 * 1024);
     const counter = new WordCounter();
-    counter.count(source);
+    const doc = Text.of(source.split("\n"));
+    counter.countDoc(doc);
     const full: number[] = [];
     const cached: number[] = [];
     for (let i = 0; i < 30; i++) {
-      const edited = `${source}\nA new sentence ${i}.`;
+      const next = doc.append(Text.of(["", `A new sentence ${i}.`]));
+      const edited = next.toString();
       let start = performance.now();
       const expected = countWords(edited);
       full.push(performance.now() - start);
       start = performance.now();
-      const actual = counter.count(edited);
+      const actual = counter.countDoc(next);
       cached.push(performance.now() - start);
       if (expected !== actual) throw new Error("word counts differ");
     }
@@ -391,6 +395,9 @@ try {
     // Launch with the folder. The test_library IPC hook is debug-only.
     const { browser } = await launch(root);
     try {
+      // Four rounds include 52 queries, 16 panel openings and four file loads.
+      // Keep software rendering inside the driver deadline without changing timings.
+      await browser.setTimeout({ script: 110_000 });
       await browser.execute(async () => {
         await window.__bismillah?.lintSettled(30_000);
       });
@@ -757,7 +764,7 @@ try {
     await idle.deleteSession();
   }
 } finally {
-  driver.kill();
+  driver?.kill();
   rmSync(scratch, { recursive: true, force: true });
 }
 

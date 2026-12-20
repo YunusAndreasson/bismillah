@@ -11,6 +11,8 @@
   import {
     adjacent,
     canTrash,
+    creationSuggestion,
+    initialSelection,
     ALL_FILES,
     groups,
     itemsOf,
@@ -61,7 +63,7 @@
       change: (patch: Partial<Settings>) => void;
       rename: (path: string) => void;
       trash: (path: string) => void;
-      newFile: (folder: string) => void;
+      newFile: (folder?: string, suggested?: string) => void;
       newFolder: (folder: string) => void;
       retry: () => void;
       openAbout: () => void;
@@ -110,6 +112,7 @@
     nodes: library.nodes,
     recent: library.recent,
     active: library.active,
+    ready: library.ready,
     commands: COMMANDS,
     context,
     settings: entries,
@@ -121,6 +124,12 @@
   /** Lists files: Files, or everything. */
   const findsFiles = $derived(kind === "files" || kind === "all");
 
+  const suggestion = $derived(
+    findsFiles && searching && listed.length === 0
+      ? creationSuggestion(query, library.nodes)
+      : null,
+  );
+
   // What Search offers when the library has nothing to list.
   const offers = $derived.by((): Item[] => {
     const action = (id: string, label: string, run: () => void): Item => ({
@@ -129,10 +138,21 @@
       label,
       run,
     });
-    // Narrowed and nothing found: the way out, with the query kept.
-    if (searching && kind !== null && kind !== "all" && listed.length === 0)
-      return [action("everything", t.searchEverything, () => switchTo("all"))];
-    if (!findsFiles || searching) return [];
+    if (searching) {
+      if (listed.length) return [];
+      const result: Item[] = [];
+      const candidate = suggestion;
+      if (candidate)
+        result.push(
+          action("create", t.create(candidate.name), () =>
+            choose(() => actions.newFile(candidate.folder, candidate.name), false),
+          ),
+        );
+      if (kind && kind !== "all")
+        result.push(action("everything", t.searchEverything, () => switchTo("all")));
+      return result;
+    }
+    if (!findsFiles) return [];
     const view = library.view;
     const openFolder = () => choose(() => actions.runCommand("library.openFolder"), false);
     if (view.kind === "none") return [action("open", copy.library.openFolder, openFolder)];
@@ -141,7 +161,7 @@
         action("retry", copy.library.tryAgain, actions.retry),
         action("choose", copy.library.chooseFolder, openFolder),
       ];
-    if (library.files.length === 0)
+    if (kind === "files" && library.files.length === 0)
       return [action("new", copy.library.newFile, () => choose(() => actions.newFile(""), false))];
     return [];
   });
@@ -174,6 +194,7 @@
     untrack(() => {
       if (now === null) {
         lastKind = null;
+        selected = "";
         opened = null;
         if (wanted) focused();
         return;
@@ -193,7 +214,7 @@
         return;
       }
       if (fresh || !list.some((i) => i.value === selected)) {
-        selected = list[0]?.value ?? "";
+        selected = initialSelection(now, q, list);
         opened = null;
       }
     });
@@ -355,7 +376,9 @@
       choose(() => actions.trash(target.path), false);
     } else if (bound("file.new", event)) {
       event.preventDefault();
-      if (target) choose(() => actions.newFile(folder), false);
+      const candidate = suggestion;
+      if (candidate) choose(() => actions.newFile(candidate.folder, candidate.name), false);
+      else if (target) choose(() => actions.newFile(folder), false);
       else choose(() => actions.runCommand("file.new"), false);
     } else if (bound("library.newFolder", event)) {
       event.preventDefault();
@@ -476,7 +499,8 @@
   /** What the highlighted row is: a command's description, a setting's hint or a note's
    * text. A file's or folder's folder is on its row already. */
   function describe(item: Item): string | null {
-    if (item.kind === "command") return item.command.description ?? null;
+    if (item.kind === "command")
+      return PANEL_COMMANDS.has(item.command.id) ? null : (item.command.description ?? null);
     if (item.kind !== "setting") return null;
     const e = item.entry;
     if (e.kind === "note") return e.text(settingsContext);
@@ -519,7 +543,11 @@
         ];
       }
       case "command":
-        return item.command.toggle ? k.toggle : k.run;
+        return item.command.toggle
+          ? k.toggle
+          : PANEL_COMMANDS.has(item.command.id)
+            ? k.open
+            : k.run;
       case "action":
         return k.run;
       case "setting":
@@ -557,7 +585,14 @@
 
 {#snippet keyHints(hints: readonly KeyHint[])}
   {#each hints as [key, action], i (i)}
-    <span class="hint"><kbd>{key}</kbd> {action}</span>{i < hints.length - 1 ? " " : ""}
+    <span class="hint"
+      ><kbd
+        >{#if key === "Enter" && current?.kind !== "setting" && opened === null}<span
+            aria-hidden="true">↵</span
+          ><span class="visually-hidden">{key}</span>{:else}{key}{/if}</kbd
+      >
+      {action}</span
+    >{i < hints.length - 1 ? " " : ""}
   {/each}
 {/snippet}
 
@@ -717,7 +752,9 @@
                 tabindex="-1"
                 aria-selected={isCurrent}
                 aria-describedby={isCurrent && about ? "panel-about" : undefined}
-                onmousemove={() => select(item.value)}
+                onmousemove={() => {
+                  if (opened === null) select(item.value);
+                }}
                 onmousedown={(event) => event.preventDefault()}
                 onclick={() => {
                   select(item.value);
@@ -733,6 +770,9 @@
                       >{/if}</span
                   >
                   <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
+                  {#if searching && item.path === library.active}<span class="value"
+                      >{t.groups.current}</span
+                    >{/if}
                 {:else if item.kind === "folder"}
                   <span class="primary" data-full={item.path}
                     ><bdi data-match>{item.name}</bdi><span class="quiet">/</span></span
@@ -740,7 +780,11 @@
                   <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
                 {:else if item.kind === "command"}
                   {@const on = item.command.toggle?.(context)}
-                  <span class="primary"><span data-match>{item.command.label}</span></span>
+                  <span class="primary"
+                    ><span data-match
+                      >{group.id === "file.quickOpen" ? t.groups.all : item.command.label}</span
+                    ></span
+                  >
                   {@render inlineAbout(isCurrent)}
                   {@const key = shortcut(item.command)}
                   <span class="value"
@@ -786,34 +830,42 @@
         {/each}
         {#if offers.length > 0}
           <div role="group">
-            <p class="panel-note" class:none={searching} role="presentation">
-              {#if searching}
-                {kind ? t.empty[kind] : ""}
-              {:else if library.view.kind === "none"}
-                {copy.library.none}
-              {:else if library.view.kind === "unavailable"}
-                {copy.library.unavailable(library.view.name)}
-              {:else}
-                {copy.library.empty(library.view.name)}
-              {/if}
-            </p>
+            {#if !suggestion}<p class="panel-note" class:none={searching} role="presentation">
+                {#if searching}
+                  {kind ? t.empty[kind] : ""}
+                {:else if library.view.kind === "none"}
+                  {copy.library.none}
+                {:else if library.view.kind === "unavailable"}
+                  {copy.library.unavailable(library.view.name)}
+                {:else}
+                  {copy.library.empty(library.view.name)}
+                {/if}
+              </p>{/if}
             {#each offers as item (item.value)}
               {@const index = items.indexOf(item)}
               <div
                 id="panel-row-{index}"
                 class="panel-row"
-                class:centred={searching}
+                class:centred={searching && !suggestion}
                 class:current={item.value === selected}
                 data-value={item.value}
                 role="option"
                 tabindex="-1"
                 aria-selected={item.value === selected}
-                onmousemove={() => select(item.value)}
+                onmousemove={() => {
+                  if (opened === null) select(item.value);
+                }}
                 onmousedown={(event) => event.preventDefault()}
                 onclick={() => activate(item)}
                 onkeydown={() => {}}
               >
-                {#if item.kind === "action"}<span class="primary">{item.label}</span>{/if}
+                {#if item.kind === "action"}
+                  <span class="primary">{item.label}</span>
+                  {#if suggestion && item.value === "action:create"}
+                    <span class="inline"><bdi>{suggestion.folder ?? ""}</bdi></span>
+                    <span class="value"><kbd>{shortcuts.label("file.new")}</kbd></span>
+                  {/if}
+                {/if}
               </div>
             {/each}
           </div>
@@ -823,7 +875,7 @@
         {#if findsFiles && parts.folder && !parts.rest.trim() && fileCount === 0 && listed[0]?.id === "folder"}
           <p class="panel-note" role="presentation">{t.emptyFolder(parts.folder)}</p>
         {/if}
-        {#if kind === "files" && !searching && library.files.length > ALL_FILES}
+        {#if listed.some((group) => group.limited)}
           <p class="panel-note" role="presentation">{t.allFiles(ALL_FILES)}</p>
         {/if}
         {#if kind === "files" && library.view.kind === "ready" && library.view.truncated}
@@ -836,9 +888,7 @@
       {/if}
       <p class="panel-keys">
         <span class="now">{@render keyHints(keys)}</span>
-        {#if kind && opened === null}<span class="always"
-            >{@render keyHints(t.keys.next(t.scopes[adjacent(kind, 1)]))}</span
-          >{/if}
+        {#if kind && opened === null}<span class="always"><kbd>Esc</kbd></span>{/if}
       </p>
       <p class="visually-hidden" role="status">{announced}</p>
     </Dialog.Content>

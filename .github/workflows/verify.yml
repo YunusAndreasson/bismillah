@@ -81,4 +81,6 @@ jobs:
         with:
           tool: cargo-deny@0.20.2
       # Banned crates (anything that networks), licences, sources and advisories.
-      - run: cargo deny check
+      - run: cargo deny --locked check
+      # The phone has a separate lockfile but shares the print crate (ADR-0022).
+      - run: cargo deny --locked --manifest-path mobile/src-tauri/Cargo.toml check

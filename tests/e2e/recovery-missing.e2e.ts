@@ -10,6 +10,7 @@ describe("recovery when the original file is missing", () => {
   it("opens retained text without recreating a missing file or folder", async () => {
     const folder = new Folder();
     const anchor = folder.file("anchor.md", "another document\n");
+    const namesake = folder.file("lost.md", "unrelated file\n");
     let active: WebdriverIO.Browser = browser;
     try {
       for (const missing of ["file", "folder"]) {
@@ -44,11 +45,15 @@ describe("recovery when the original file is missing", () => {
           capabilities: capabilities([anchor]),
         });
         await waitForApp(active);
+        // Opening an unrelated file with the same basename must leave the offer intact.
+        await active.execute(async (p: string) => window.__bismillah?.open(p), namesake);
         await active.execute(async () => {
           await window.__bismillah?.act("Open “lost.md”");
         });
         const notices = await active.execute(() => window.__bismillah?.notices() ?? []);
         expect(notices.some((n) => n.actions.includes("Restore"))).toBe(true);
+        expect(notices.some((n) => n.actions.includes("Open “lost.md”"))).toBe(false);
+        expect(readFileSync(namesake, "utf8")).toBe("unrelated file\n");
         expect(existsSync(path)).toBe(false);
         await active.execute(async () => {
           await window.__bismillah?.act("Restore");

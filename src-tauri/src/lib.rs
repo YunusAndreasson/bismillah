@@ -248,6 +248,7 @@ pub fn run() {
             app::doc_new_dialog,
             app::doc_open_requested,
             app::doc_open_recovered,
+            app::doc_resume,
             app::doc_save,
             app::doc_save_as,
             app::doc_check,

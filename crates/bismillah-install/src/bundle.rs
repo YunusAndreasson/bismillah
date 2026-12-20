@@ -155,20 +155,17 @@ impl Bundle {
     /// Checks each part against its size and sha256, so a damaged one is named before
     /// inflating can trip over it.
     pub fn check_parts(&self) -> Result<(), Error> {
-        for part in &self.manifest.parts {
-            let path = self.dir.join(&part.name);
-            let mut hash = Sha256::new();
-            let bytes = File::open(&path)
-                .and_then(|mut f| io::copy(&mut f, &mut hash))
-                .map_err(|e| Error::Damaged(format!("{}: {e}", path.display())))?;
-            if bytes != part.bytes || hex(&hash.finalize()) != part.sha256 {
-                return Err(Error::Damaged(format!(
-                    "{} isn't the file the manifest names",
-                    part.name
-                )));
-            }
-        }
+        io::copy(&mut self.parts(), &mut io::sink())
+            .map_err(|error| Error::Damaged(error.to_string()))?;
         Ok(())
+    }
+
+    fn parts(&self) -> Parts<'_> {
+        Parts {
+            bundle: self,
+            next: 0,
+            file: None,
+        }
     }
 
     /// Inflates the whole image once, giving `sink` each 4 MiB of it at its offset (the
@@ -178,11 +175,7 @@ impl Bundle {
     /// pass that only checks.
     pub fn stream(&self, sink: &mut Sink<'_>) -> Result<(), Error> {
         let damaged = |why: String| Error::Damaged(why);
-        let parts = Parts {
-            bundle: self,
-            next: 0,
-            file: None,
-        };
+        let parts = self.parts();
         let mut gz = GzDecoder::new(BufReader::with_capacity(1 << 20, parts));
         let mut buf = Aligned::new(CHUNK);
         let mut hash = Sha256::new();

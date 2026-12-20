@@ -79,5 +79,18 @@ body {
 /* What matched in Search's rows (Panel.svelte), painted over the text so that Arabic
    letters and their marks stay one run. */
 ::highlight(panel-match) {
+  /* Paths normally use secondary ink, which loses contrast under the tint. */
+  color: var(--text-primary);
   background-color: var(--surface-match);
+}
+
+@media (forced-colors: active) {
+  .menu-item[data-highlighted],
+  .menu-item:focus {
+    border-inline-start-color: Highlight;
+  }
+  ::highlight(panel-match) {
+    color: HighlightText;
+    background-color: Highlight;
+  }
 }

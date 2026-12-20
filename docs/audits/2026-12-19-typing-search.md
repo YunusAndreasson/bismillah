@@ -20,7 +20,7 @@ Each cell gives median CPU milliseconds per batch, before → after. Two Node pr
 
 The edit workload appended English and vocalised Arabic with quotes and ellipses using CodeMirror state transactions and typing aids. It excluded the Markdown parser, layout, rendering and IPC. A separate deterministic comparison checked the resulting text, conversion plan and exclusion decision on 10,000 generated edits across punctuation and transliteration settings. All matched.
 
-Search used 100 folders with 198 files each, 20 recent paths and empty command and settings lists. The queries were `n`, `no`, `not`, `note`, `notes`, `س`, `سل`, `سلا`, `سلام`, `hadith`, `part 2` and `nxyz`, either across the library or prefixed with `Part 85/`. Returned paths agreed for the query batches. The empty search compared result counts. The numbers cover warm lookups, excluding the first scan of a new listing. Whole-library timings were inconclusive.
+Search used 100 folders with 198 files each, 20 recent paths and empty command and settings lists. The queries were the [stress audit](2026-12-19-stress.md) sequence, either across the library or prefixed with `Part 85/`. Returned paths agreed for the query batches. The empty search compared result counts. The numbers cover warm lookups, excluding the first scan of a new listing. Whole-library timings were inconclusive.
 
 ## Verification
 

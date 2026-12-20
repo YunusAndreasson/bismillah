@@ -5,6 +5,8 @@ import type { LibraryNode } from "./ipc.ts";
 import {
   adjacent,
   canTrash,
+  creationSuggestion,
+  initialSelection,
   groups,
   itemsOf,
   move,
@@ -60,20 +62,19 @@ const values = (panel: Scope, query: string, recent: string[] = []) =>
   itemsOf(listed(panel, query, recent)).map((i) => i.value);
 
 describe("Search narrowed to files", () => {
-  it("lists recent files, then every file, before anything is typed", () => {
+  it("lists recent files, then the remaining files, before anything is typed", () => {
     const l = listed("files", "", ["Notes/notes.md"]);
     expect(l.map((g) => g.label)).toEqual(["Recent", "All files"]);
-    // Listed again under All files, with a value of its own: one row is highlighted.
     expect(l[0]?.items.map((i) => i.value)).toEqual(["recent:Notes/notes.md"]);
-    expect(l[1]?.items.map((i) => i.value)).toContain("file:Notes/notes.md");
-    expect(l[1]?.items).toHaveLength(4);
+    expect(l[1]?.items.map((i) => i.value)).not.toContain("file:Notes/notes.md");
+    expect(l[1]?.items).toHaveLength(3);
     // Without recent files there is one list.
     expect(listed("files", "").map((g) => g.label)).toEqual(["All files"]);
   });
 
   it("refreshes recent files and folders when the library listing changes", () => {
     const library = input(["Notes/notes.md", "Chapter 2.md"]);
-    const first = () => itemsOf(groups("all", "", library))[0]?.value;
+    const first = () => itemsOf(groups("files", "", library))[0]?.value;
     expect(first()).toBe("recent:Notes/notes.md");
     expect(first()).toBe("recent:Notes/notes.md");
     expect(itemsOf(groups("files", "Notes/", library))).toHaveLength(2);
@@ -136,6 +137,19 @@ describe("Search narrowed to files", () => {
     expect(values("files", "essays/let")).toEqual(["file:Essays/2026/letter.md"]);
   });
 
+  it("flags a capped folder listing and finds the omitted file by typing", () => {
+    const files = Array.from({ length: 501 }, (_, i) => node(`Essays/${String(i)}.md`));
+    const library = { ...input(), nodes: [node("Essays", files)], files };
+    for (const scope of ["files", "all"] as const) {
+      const listing = groups(scope, "Essays/", library);
+      const page = listing.find((g) => g.limited);
+      expect(page?.items).toHaveLength(500);
+      const narrowed = groups(scope, "Essays/500", library);
+      expect(narrowed.some((g) => g.limited)).toBe(false);
+      expect(itemsOf(narrowed)[0]?.value).toBe("file:Essays/500.md");
+    }
+  });
+
   it("shows a folder's own folders and files once its name ends in a slash", () => {
     expect(values("files", "essays/")).toEqual([
       "folder:Essays",
@@ -190,21 +204,51 @@ describe("Search over everything", () => {
   const everything = (query: string, over: Partial<Input<FileCandidate>> = {}) =>
     groups("all", query, { ...input(), ...over });
 
-  it("lists only recent files with nothing typed, without the open one", () => {
+  it("separates the current document from recent files and selects the previous one", () => {
     const files = drafts(9);
     const recent = files.map((f) => f.path).reverse();
     const l = everything("", { files, recent, active: recent[0] ?? null });
-    expect(l.map((g) => g.label)).toEqual(["Recent"]);
-    expect(l[0]?.items.map((i) => i.value)).toEqual(
+    expect(l.map((g) => g.id)).toEqual(["file.new", "current", "recent", "file.quickOpen"]);
+    expect(l[2]?.items.map((i) => i.value)).toEqual(
       recent.slice(1, RECENT + 1).map((p) => `recent:${p}`),
     );
-    // Nothing opened yet: the first files instead, still without the open one; an empty
-    // library: nothing.
-    expect(everything("").map((g) => g.label)).toEqual(["All files"]);
+    expect(initialSelection("all", "", itemsOf(l))).toBe("recent:Draft 8.md");
+    expect(initialSelection("all", "", itemsOf(everything("")))).toBe("command:file.new");
     expect(
-      itemsOf(everything("", { active: "Essays/2026/letter.md" })).map((i) => i.value),
-    ).not.toContain("file:Essays/2026/letter.md");
-    expect(everything("", { files: [], nodes: [] })).toEqual([]);
+      itemsOf(groups("files", "", { ...input(recent), files, active: "Draft 9.md" })),
+    ).toHaveLength(9);
+  });
+
+  it("suggests a Markdown leaf in one known folder without changing its spelling", () => {
+    const nodes = [node("Essays", []), node("Résumé", []), node("Resume", [])];
+    expect(creationSuggestion("essays/سَلَام  2", nodes)).toEqual({
+      folder: "Essays",
+      name: "سَلَام  2.md",
+    });
+    expect(creationSuggestion("A.MARKDOWN", nodes)?.name).toBe("A.MARKDOWN");
+    for (const q of [
+      "../x",
+      "/x",
+      "missing/x",
+      "resume/x",
+      ".hidden",
+      "a\\b",
+      "a\nb",
+      "a".repeat(253),
+    ])
+      expect(creationSuggestion(q, nodes)).toBeNull();
+  });
+
+  it("prioritises explicit actions over incidental filenames", () => {
+    for (const q of ["list files", "recent", "switch file", "browse", "all files"])
+      expect(itemsOf(everything(q, { files: [node(q + ".md")] }))[0]?.value).toBe(
+        "command:file.quickOpen",
+      );
+    for (const q of ["new", "create file", "new document"])
+      expect(values("all", q)[0]).toBe("command:file.new");
+    expect(itemsOf(everything("recent.md", { files: [node("recent.md")] }))[0]?.value).toBe(
+      "file:recent.md",
+    );
   });
 
   it("lists files, then commands, then settings, a few of each", () => {
@@ -215,6 +259,23 @@ describe("Search over everything", () => {
     expect(cut[0]?.label).toBe("Files");
     expect(cut[0]?.items).toHaveLength(5);
     expect(cut[0]?.more).toEqual({ total: 9, scope: "files" });
+  });
+
+  it("counts folders past the visible rows", () => {
+    const nodes = drafts(24).map((f) => node(f.path, []));
+    const result = everything("draft", { nodes, files: [] });
+    expect(result[0]?.items).toHaveLength(2);
+    expect(result[0]?.more).toEqual({ total: 24, scope: "files" });
+  });
+
+  it("finds a contiguous path below a page of higher-scoring scattered filenames", () => {
+    const files = drafts(70).map((f) => {
+      const name = `Research no-tes ${f.name}`;
+      return { path: name, name };
+    });
+    files.push({ path: "Research/Notes/first.md", name: "first.md" });
+    const result = everything("research notes", { files, nodes: [], commands: [], settings: [] });
+    expect(itemsOf(result).map((i) => i.value)).toEqual(["file:Research/Notes/first.md"]);
   });
 
   it("leaves out scattered letters when anything matches as a run of letters", () => {

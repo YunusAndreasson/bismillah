@@ -5,16 +5,11 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directory: /
+    directories: ["/", "/mobile/src-tauri"]
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
-    ignore:
-      # sha2 0.11's hashers no longer implement io::Write, which the installer
-      # streams files into (bismillah-install); moving is a code change too.
-      - dependency-name: "sha2"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       tauri:
         patterns: ["tauri", "tauri-*", "wry", "tao"]

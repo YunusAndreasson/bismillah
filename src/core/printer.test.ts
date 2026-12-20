@@ -33,6 +33,14 @@ function fakeIO(still = false) {
   } satisfies PrintIO;
 }
 
+function delayed<T>(value: T) {
+  let release: () => void;
+  const promise = new Promise<T>((resolve) => {
+    release = () => resolve(value);
+  });
+  return { promise, release: () => release() };
+}
+
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
 describe("chooseDensity", () => {
@@ -73,6 +81,49 @@ describe("PrintRun", () => {
     await vi.advanceTimersByTimeAsync(100);
     expect(run.shown).toBe(5);
     run.close();
+  });
+
+  it("ignores an older size response after a newer measurement", async () => {
+    const io = fakeIO();
+    const sizes = delayed({ sides: SIDES, frames_per_second: 10 });
+    io.sizes.mockReturnValueOnce(sizes.promise);
+    const run = new PrintRun(subject, io);
+    const old = run.fit(1000);
+    await run.fit(300);
+    sizes.release();
+    await old;
+    expect(run.density).toBe(2);
+    expect(io.start).toHaveBeenCalledTimes(1);
+    run.close();
+  });
+
+  it("discards a frame that finishes after resizing", async () => {
+    const io = fakeIO();
+    const frame = delayed({ size: 5, quiet: 4, modules: "old", place: null });
+    io.frame.mockReturnValueOnce(frame.promise);
+    const run = new PrintRun(subject, io);
+    const old = run.fit(1000);
+    await flush();
+    await run.fit(300);
+    frame.release();
+    await old;
+    expect(run.frame?.modules).toBe("1");
+    expect(run.shown).toBe(1);
+    run.close();
+  });
+
+  it("keeps a single timer when resuming during a frame request", async () => {
+    const run = new PrintRun(subject, fakeIO());
+    await run.fit(1000);
+    vi.advanceTimersByTime(100);
+    run.pause();
+    run.play();
+    run.play();
+    await flush();
+    expect(run.shown).toBe(1);
+    expect(vi.getTimerCount()).toBe(1);
+    run.close();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("shows short text as one still frame, with no timer", async () => {
@@ -195,10 +246,13 @@ describe("a library run", () => {
   });
   function runIO() {
     const io = fakeIO();
+    // Four 90-second rounds exceed the normal five-minute stop. One frame per
+    // second exercises the same boundary with only 360 asynchronous ticks.
+    io.sizes.mockResolvedValue({ sides: SIDES, frames_per_second: 1 });
     io.start.mockImplementation(() =>
       Promise.resolve({
         still: false,
-        seconds: 1200,
+        seconds: 90,
         texts: 40,
         left_out: [],
         truncated: false,
@@ -231,9 +285,9 @@ describe("a library run", () => {
     expect(io.goTo).toHaveBeenLastCalledWith(39);
     await run.goTo(-3);
     expect(io.goTo).toHaveBeenLastCalledWith(0);
-    await vi.advanceTimersByTimeAsync(REST_AFTER_MS + 1000);
+    await vi.advanceTimersByTimeAsync(4 * 90 * 1000 - 1);
     expect(run.status).toBe("playing");
-    await vi.advanceTimersByTimeAsync(4 * 1200 * 1000);
+    await vi.advanceTimersByTimeAsync(1);
     expect(run.status).toBe("rested");
     run.close();
   });

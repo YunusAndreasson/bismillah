@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { DropdownMenu } from "bits-ui";
   import { ariaShortcut } from "../core/commands.ts";
   import { copy } from "../core/copy.ts";
   import { GUIDE_NAME } from "../core/guide.ts";
@@ -9,8 +10,8 @@
   import type { Scope } from "../core/panels.ts";
 
   /**
-   * The status line (DESIGN.md §12): Search at the start (Panel.svelte), with its
-   * shortcut; file name · save state · reading time at the end, both in faint text so they stay out of
+   * The status line (DESIGN.md §12): Search and its scopes at the start, file name ·
+   * save state · reading time at the end, both in faint text so they stay out of
    * the writing's way. Quiet parts may fade while the writer types; a failure, anything
    * with focus and the transliteration indicator never do. Routine saves are not
    * announced to screen readers; failures are, by their notice.
@@ -25,8 +26,8 @@
     faded: boolean;
     /** Search's scope while it is open. */
     panel: Scope | null;
-    /** Opens Search, or closes it when it is open. */
-    openSearch: () => void;
+    /** Opens Search in the chosen scope. */
+    openSearch: (scope: Scope) => void;
     /** The bismillah stick's clock ("15:04") and battery, at the very end; null on the
      * desktop, and without a battery. */
     clock?: string | null;
@@ -34,7 +35,7 @@
   }
   let {
     name,
-    state,
+    state: saveState,
     words,
     transliteration,
     note,
@@ -45,9 +46,9 @@
     battery = null,
   }: Props = $props();
 
-  const failed = $derived(state?.kind === "failed");
+  const failed = $derived(saveState?.kind === "failed");
   const saveText = $derived.by(() => {
-    switch (state?.kind) {
+    switch (saveState?.kind) {
       case undefined:
         return "";
       case "saved":
@@ -55,7 +56,7 @@
       case "saving":
         return copy.status.saving;
       case "failed":
-        return copy.status.notSaved(state.error);
+        return copy.status.notSaved(saveState.error);
       case "sample":
         return name === GUIDE_NAME ? copy.status.guide : copy.status.sample;
       case "read_only":
@@ -68,35 +69,79 @@
   const match = $derived(name === null ? null : /\.(md|markdown)$/i.exec(name));
   const stem = $derived(name === null || !match ? (name ?? "") : name.slice(0, match.index));
   const ending = $derived(match?.[0] ?? "");
-  const key = $derived(shortcuts.label("app.findAnything"));
+  const entries = [
+    { scope: "all", id: "app.findAnything", label: copy.panels.names.all },
+    { scope: "files", id: "file.quickOpen", label: copy.panels.scopes.files },
+    { scope: "commands", id: "app.commandPalette", label: copy.panels.scopes.commands },
+    { scope: "settings", id: "app.settings", label: copy.panels.scopes.settings },
+  ] as const;
+  let width = $state(0);
+  let moreOpen = $state(false);
+  let pending: Scope | null = null;
+  const available = $derived(width - (clock ? 144 : 0) - (transliteration ? 120 : 0));
+  const visible = $derived(failed || available < 590 ? 1 : available < 730 ? 2 : 4);
+  function openMore(event: Event) {
+    const scope = pending;
+    if (!scope) return;
+    pending = null;
+    event.preventDefault();
+    document.querySelector<HTMLElement>(".status .panel-toggle")?.focus();
+    openSearch(scope);
+  }
 </script>
 
-<footer class="status" aria-label={copy.status.region}>
-  <div class="quiet start" class:faded={faded && !failed}>
-    <!-- Named Search alone; its shortcut follows, quieter, for the eye. -->
-    <button
-      type="button"
-      class="panel-toggle"
-      aria-label={copy.panels.names.all}
-      aria-haspopup="dialog"
-      aria-expanded={panel !== null}
-      aria-keyshortcuts={ariaShortcut(key).replaceAll("Ctrl+", "Control+") || undefined}
-      onclick={openSearch}
-      >{copy.panels.names.all}{#if key}<span class="key" aria-hidden="true">{key}</span
-        >{/if}</button
-    >
+<footer bind:clientWidth={width} class="status" aria-label={copy.status.region}>
+  <div class="quiet start" class:faded={faded && !failed && !moreOpen}>
+    {#each entries.slice(0, visible) as entry (entry.scope)}
+      {@const key = shortcuts.label(entry.id)}
+      <button
+        type="button"
+        class="panel-toggle"
+        aria-label={entry.label}
+        aria-haspopup="dialog"
+        aria-expanded={panel === entry.scope}
+        aria-keyshortcuts={ariaShortcut(key).replaceAll("Ctrl+", "Control+") || undefined}
+        onclick={() => openSearch(entry.scope)}
+        >{entry.label}{#if key}<span class="key" aria-hidden="true">{key}</span>{/if}</button
+      >
+    {/each}
+    {#if visible < entries.length}
+      <DropdownMenu.Root bind:open={moreOpen}>
+        <DropdownMenu.Trigger class="panel-toggle">{copy.panels.more}</DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            class="menu"
+            side="top"
+            align="start"
+            sideOffset={4}
+            onCloseAutoFocus={openMore}
+          >
+            {#each entries.slice(visible) as entry (entry.scope)}
+              <DropdownMenu.Item
+                class="menu-item"
+                onSelect={() => {
+                  pending = entry.scope;
+                }}
+              >
+                {entry.label}<kbd>{shortcuts.label(entry.id)}</kbd>
+              </DropdownMenu.Item>
+            {/each}
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+    {/if}
   </div>
-  {#if name !== null && state !== null}
+  {#if name !== null && saveState !== null}
     <div class="quiet info" class:faded={faded && !failed}>
       <span class="name" title={name}><bdi>{stem}</bdi>{ending}</span>
       <span class="sep" aria-hidden="true">·</span>
       <span
         class="save"
-        class:routine={state.kind === "saved" || state.kind === "saving"}
+        class:routine={saveState.kind === "saved" || saveState.kind === "saving"}
         class:error={failed}>{saveText}</span
       >
       {#if minutes > 0}
-        <span class="sep" aria-hidden="true">·</span>
+        <span class="sep count-sep" aria-hidden="true">·</span>
         <span class="count">{copy.status.minutes(minutes)}</span>
       {/if}
     </div>
@@ -129,7 +174,6 @@
     color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    overflow: hidden;
   }
   .quiet {
     display: flex;
@@ -159,7 +203,8 @@
   }
   /* A quiet text button. Its hover boundary is drawn inside it, so the status line
      keeps the height of one line of text. */
-  .panel-toggle {
+  .start :global(.panel-toggle) {
+    position: relative;
     font: inherit;
     color: var(--text-faint);
     background: none;
@@ -170,13 +215,34 @@
     cursor: pointer;
   }
   .panel-toggle .key {
-    margin-inline-start: var(--space-2);
+    display: none;
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    padding: var(--space-1) var(--space-2);
+    color: var(--text-primary);
+    background: var(--surface-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    z-index: var(--layer-popover);
   }
-  .panel-toggle:hover {
+  .panel-toggle:is(:hover, :focus-visible) .key {
+    display: block;
+  }
+  @media (max-width: 760px) {
+    .count,
+    .count-sep {
+      display: none;
+    }
+    .status {
+      gap: var(--space-2);
+    }
+  }
+  .start :global(.panel-toggle:hover) {
     color: var(--text-primary);
     box-shadow: inset 0 0 0 1px var(--border-control);
   }
-  .panel-toggle:focus-visible {
+  .start :global(.panel-toggle:focus-visible) {
     color: var(--text-primary);
     outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
@@ -188,6 +254,8 @@
     text-overflow: ellipsis;
   }
   .error {
+    overflow-wrap: anywhere;
+    white-space: normal;
     color: var(--status-error);
   }
   /* The message takes the space between, flush against the file's details. */

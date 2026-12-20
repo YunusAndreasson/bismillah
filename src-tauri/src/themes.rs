@@ -45,7 +45,7 @@ const LIGHT: &[(&str, &str)] = &[
     ("syntax-marker", "#6b6b65"),
     ("accent", "#1e6b4a"),
     ("selection-background", "#d6eadf"),
-    ("border-control", "#84847c"),
+    ("border-control", "#808078"),
     ("diagnostic-spelling", "#9f3c36"),
     ("diagnostic-grammar", "#805d12"),
 ];
@@ -315,6 +315,13 @@ fn merged(variant: Variant, own: &BTreeMap<String, Rgb>) -> BTreeMap<&'static st
     out
 }
 
+/// Composite an sRGB foreground over a background, as in tokens.css.
+fn mix(foreground: Rgb, background: Rgb, alpha: f64) -> Rgb {
+    std::array::from_fn(|i| {
+        (f64::from(foreground[i]) * alpha + f64::from(background[i]) * (1.0 - alpha)).round() as u8
+    })
+}
+
 /// The ground of rendered code: `text-primary` at the alpha that draws `surface-panel`
 /// on the editor (DESIGN.md §9.2), translucent so a selection behind it shows.
 fn code_ground(palette: &BTreeMap<&'static str, Rgb>) -> Option<([u8; 4], Rgb)> {
@@ -327,11 +334,7 @@ fn code_ground(palette: &BTreeMap<&'static str, Rgb>) -> Option<([u8; 4], Rgb)> 
     let alpha = if length > 0.0 { along / length } else { 0.0 };
     let byte = (alpha.clamp(0.02, 0.25) * 255.0).round() as u8;
     let a = f64::from(byte) / 255.0;
-    let over = |i: usize| (f64::from(text[i]) * a + f64::from(editor[i]) * (1.0 - a)).round() as u8;
-    Some((
-        [text[0], text[1], text[2], byte],
-        [over(0), over(1), over(2)],
-    ))
+    Some(([text[0], text[1], text[2], byte], mix(*text, *editor, a)))
 }
 
 /// Every pair DESIGN.md §9.4 requires, as (foreground, background, floor).
@@ -355,22 +358,44 @@ fn pairs() -> Vec<(&'static str, &'static str, f64)> {
     for fg in ["text-primary", "text-secondary", "syntax-marker"] {
         out.push((fg, "surface-code", TEXT_MIN));
     }
+    for fg in ["text-primary", "text-secondary", "status-error"] {
+        out.push((fg, "surface-selected", TEXT_MIN));
+    }
+    for fg in ["border-control", "focus-ring"] {
+        out.push((fg, "surface-selected", NON_TEXT_MIN));
+    }
+    out.push(("text-primary", "surface-match", TEXT_MIN));
+    out.push(("text-primary", "selected-code", TEXT_MIN));
     out
 }
 
 fn contrast_problems(
     variant: Variant,
     palette: &BTreeMap<&'static str, Rgb>,
-    ground: Option<Rgb>,
+    ground: Option<([u8; 4], Rgb)>,
 ) -> Vec<Problem> {
+    // Match the most demanding overlap: a path match on the highlighted Search row.
+    let row = || {
+        Some(mix(
+            *palette.get("text-primary")?,
+            *palette.get("surface-editor")?,
+            0.09,
+        ))
+    };
     pairs()
         .into_iter()
         .filter_map(|(fg, bg, needed)| {
             let a = *palette.get(fg)?;
-            let b = if bg == "surface-code" {
-                ground?
-            } else {
-                *palette.get(bg)?
+            let b = match bg {
+                "surface-code" => ground?.1,
+                "surface-selected" => row()?,
+                "surface-match" => mix(*palette.get("text-primary")?, row()?, 0.16),
+                "selected-code" => mix(
+                    *palette.get("text-primary")?,
+                    *palette.get("selection-background")?,
+                    f64::from(ground?.0[3]) / 255.0,
+                ),
+                _ => *palette.get(bg)?,
             };
             let ratio = contrast(a, b);
             (ratio < needed).then(|| Problem::Contrast {
@@ -416,7 +441,7 @@ fn theme(id: &str, file: Option<String>, text: &str, json: bool) -> Theme {
         };
         let palette = merged(variant, &own);
         let ground = code_ground(&palette);
-        problems.extend(contrast_problems(variant, &palette, ground.map(|g| g.1)));
+        problems.extend(contrast_problems(variant, &palette, ground));
         let mut tokens: BTreeMap<String, String> =
             own.iter().map(|(k, v)| (k.clone(), hex(*v))).collect();
         // The stylesheet's code ground is drawn for its own colours: derive one for these.
@@ -658,6 +683,13 @@ mod tests {
                 (Variant::Dark, "text-secondary", "surface-editor", 2.4, 4.5),
                 (Variant::Dark, "text-secondary", "surface-panel", 2.1, 4.5),
                 (Variant::Dark, "text-secondary", "surface-code", 2.1, 4.5),
+                (
+                    Variant::Dark,
+                    "text-secondary",
+                    "surface-selected",
+                    2.0,
+                    4.5
+                ),
             ]
         );
     }

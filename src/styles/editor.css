@@ -71,7 +71,6 @@
 
 .cm-editor .cm-searchMatch {
   background: var(--selection-background);
-  color: var(--text-primary);
   outline: 1px solid var(--border-control);
 }
 
@@ -524,9 +523,15 @@
   color: var(--zuhd-dim, var(--text-secondary));
 }
 /* Fainter, by the writer's choice (Settings › Writing, DESIGN.md §11.1): text-secondary
-   halfway to the page, still a measurable colour (tokens.test.ts). */
-:root[data-focus-dimming="faint"] {
+   45% toward the page, still a measurable colour (tokens.test.ts). */
+:root[data-focus-dimming="faint"]:not([data-contrast="high"]) {
   --zuhd-dim: color-mix(in srgb, var(--text-secondary) 55%, var(--surface-editor));
+}
+
+/* A Find result can contain syntax marks or fall outside the active paragraph. */
+.cm-editor .cm-content .cm-searchMatch,
+.cm-editor .cm-content .cm-searchMatch * {
+  color: var(--text-primary);
 }
 
 /* Caret and selection (DESIGN.md §11, §9.4). Selected text, marks and Zuhd-dimmed text

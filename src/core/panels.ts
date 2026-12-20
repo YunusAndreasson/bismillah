@@ -1,11 +1,10 @@
 import type { Command, CommandContext, MenuSection } from "./commands.ts";
 import { copy } from "./copy.ts";
 import {
-  commandTier,
-  countFiles,
-  fileTier,
-  fold,
+  contiguousCommand,
+  fileMatches,
   foldedFile,
+  fold,
   rankCommands,
   rankFiles,
   type FileCandidate,
@@ -49,6 +48,8 @@ export interface Group {
   /** Shown above the group; none for a single ranked list. */
   label: string | null;
   items: Item[];
+  /** More files are available by typing in this listing. */
+  limited?: boolean;
   /** In everything, a group cut short: how many its scope finds, and that scope. */
   more?: { total: number; scope: Scope };
 }
@@ -58,7 +59,8 @@ export interface Input<F extends FileCandidate> {
   /** The library's tree, for its folders. */
   nodes: readonly LibraryNode[];
   recent: readonly string[];
-  /** The open document, which everything's Recent leaves out (the status line names it). */
+  /** The open document's library-relative path. */
+  ready?: boolean;
   active?: string | null;
   commands: readonly Command[];
   context: CommandContext;
@@ -74,8 +76,6 @@ export const ALL_FILES = 500;
 /** How many of each kind everything lists for a query. */
 const CAPS = { files: 5, folders: 2, commands: 4, settings: 4 } as const;
 
-/** A recent file is listed again under All files: its row there has its own value, so
- * only one of the two is highlighted. */
 const fileItem = (f: FileCandidate, recent = false): Item => ({
   kind: "file",
   value: `${recent ? "recent" : "file"}:${f.path}`,
@@ -143,27 +143,86 @@ export function splitQuery(query: string): { folder: string | null; rest: string
   return { folder: query.slice(0, slash), rest: query.slice(slash + 1) };
 }
 
+function resolveFolder(nodes: readonly LibraryNode[], folder: string) {
+  const folders = allFolders(nodes);
+  const exact = folders.find((f) => f.path === folder);
+  if (exact) return [exact];
+  const key = fold(folder.trim());
+  return folders.filter((f) => foldedFile(f).path === key);
+}
+
+/** Only suggest a leaf name in a known folder. Rust validates it again. */
+export function creationSuggestion(query: string, nodes: readonly LibraryNode[]) {
+  const { folder, rest } = splitQuery(query);
+  if (!rest.trim() || rest.startsWith(".") || /[\\:]/.test(rest) || /\p{Cc}/u.test(rest))
+    return null;
+  const name = /\.(md|markdown)$/i.test(rest) ? rest : rest + ".md";
+  if (new TextEncoder().encode(name).length > 255) return null;
+  if (folder === null) return { folder: undefined, name };
+  if (!folder) return null;
+  const matches = resolveFolder(nodes, folder);
+  return matches.length === 1 && matches[0] ? { folder: matches[0].path, name } : null;
+}
+
+function browse(input: Input<FileCandidate>, everything: boolean): Group[] {
+  const result: Group[] = [];
+  const action = (id: string) => {
+    const command = input.commands.find((c) => c.id === id);
+    if (command) result.push({ id, label: null, items: [commandItem(command)] });
+  };
+  if (everything) action("file.new");
+  const active = input.active;
+  const recent = recentFiles(input)
+    .filter((f) => f.path !== active)
+    .slice(0, RECENT);
+  if (active)
+    result.push({
+      id: "current",
+      label: copy.panels.groups.current,
+      items: [fileItem({ path: active, name: active.slice(active.lastIndexOf("/") + 1) })],
+    });
+  if (recent.length)
+    result.push({
+      id: "recent",
+      label: copy.panels.groups.recent,
+      items: recent.map((f) => fileItem(f, true)),
+    });
+  if (everything) {
+    if (input.ready ?? input.files.length > 0) action("file.quickOpen");
+  } else {
+    const seen = new Set([active, ...recent.map((f) => f.path)]);
+    const rest = input.files.slice(0, ALL_FILES + seen.size + 1).filter((f) => !seen.has(f.path));
+    if (rest.length)
+      result.push({
+        id: "all",
+        label: copy.panels.groups.all,
+        limited: rest.length > ALL_FILES,
+        items: rest.slice(0, ALL_FILES).map((f) => fileItem(f)),
+      });
+  }
+  return result;
+}
+
+export function initialSelection(scope: Scope, query: string, items: readonly Item[]) {
+  const previous =
+    scope === "all" && !query.trim() ? items.find((i) => i.value.startsWith("recent:")) : undefined;
+  return previous?.value ?? items[0]?.value ?? "";
+}
+
 function filesGroups<F extends FileCandidate>(query: string, input: Input<F>): Group[] {
   const { folder, rest } = splitQuery(query);
   // "Essays/": the folder itself, its own folders and every file in it.
   if (folder !== null && folder !== "") {
-    const folders = allFolders(input.nodes);
-    // Enter writes the real path into the field. Never merge its contents or
-    // target a sibling for Rename or Trash just because both names fold alike.
-    let self = folders.find((f) => f.path === folder);
-    if (!self) {
-      const key = fold(folder.trim());
-      const matches = folders.filter((f) => foldedFile(f).path === key);
-      if (matches.length > 1)
-        return [
-          {
-            id: "folders",
-            label: copy.panels.groups.folders,
-            items: matches.map((f) => ({ ...folderItem(f), rest })),
-          },
-        ];
-      self = matches[0];
-    }
+    const matches = resolveFolder(input.nodes, folder);
+    if (matches.length > 1)
+      return [
+        {
+          id: "folders",
+          label: copy.panels.groups.folders,
+          items: matches.map((f) => ({ ...folderItem(f), rest })),
+        },
+      ];
+    const self = matches[0];
     if (!self) return [];
     const subfolders = self.children.filter((f) => f.kind === "folder" && !f.unavailable);
     const files = allFiles(self.children);
@@ -177,24 +236,17 @@ function filesGroups<F extends FileCandidate>(query: string, input: Input<F>): G
         // The folder itself first, so F2, Delete and New file act on it.
         items: [...(all ? [folderItem(self)] : []), ...shownFolders.map(folderItem)],
       },
-      { id: "files", label: null, items: ranked.map((f) => fileItem(f)) },
-    ].filter((g) => g.items.length > 0);
-  }
-  if (query.trim() === "") {
-    const recent = recentFiles(input).slice(0, RECENT);
-    return [
+      // A folder listing can replace 50 filtered results with 500 rows.
+      // Give it a distinct key so WebKit gets a single group replacement.
       {
-        id: "recent",
-        label: copy.panels.groups.recent,
-        items: recent.map((f) => fileItem(f, true)),
-      },
-      {
-        id: "all",
-        label: copy.panels.groups.all,
-        items: input.files.slice(0, ALL_FILES).map((f) => fileItem(f)),
+        id: all ? "folder-files" : "files",
+        label: null,
+        items: ranked.map((f) => fileItem(f)),
+        limited: all && files.length > ALL_FILES,
       },
     ].filter((g) => g.items.length > 0);
   }
+  if (query.trim() === "") return browse(input, false);
   const files = rankFiles(query, input.files, input.recent, FILES).map((f) => fileItem(f));
   const matching = rankFiles(query, allFolders(input.nodes), [], FOLDERS).map(folderItem);
   const listed = [
@@ -250,30 +302,9 @@ function settingGroups(query: string, input: Input<FileCandidate>): Group[] {
   }));
 }
 
-/**
- * Everything: with nothing typed, only recent files (not the open one). With a query,
- * Files, Commands and Settings in that order, a few of each, and scattered-letter
- * matches left out whenever anything matches as a run of letters.
- */
+/** Everything keeps related results together and drops scattered matches when a run matches. */
 function allGroups<F extends FileCandidate>(query: string, input: Input<F>): Group[] {
-  if (query.trim() === "") {
-    const recent = recentFiles(input)
-      .filter((f) => f.path !== input.active)
-      .slice(0, RECENT);
-    if (recent.length > 0)
-      return [
-        {
-          id: "recent",
-          label: copy.panels.groups.recent,
-          items: recent.map((f) => fileItem(f, true)),
-        },
-      ];
-    const first = input.files
-      .filter((f) => f.path !== input.active)
-      .slice(0, RECENT)
-      .map((f) => fileItem(f));
-    return first.length > 0 ? [{ id: "all", label: copy.panels.groups.all, items: first }] : [];
-  }
+  if (query.trim() === "") return browse(input, true);
   // A folder typed: that folder's own listing, as Files gives it.
   if (query.includes("/")) return filesGroups(query, input);
 
@@ -281,27 +312,27 @@ function allGroups<F extends FileCandidate>(query: string, input: Input<F>): Gro
   const shown = new Set(usable.map((c) => c.id));
   // A setting that is also a command is listed once, as the command, with its shortcut.
   const settings = input.settings.filter((e) => !(e.command && shown.has(e.command)));
-  let files = rankFiles(query, input.files, input.recent, FILES);
-  let folders = rankFiles(query, allFolders(input.nodes), [], FOLDERS);
+  const files = fileMatches(query, input.files, input.recent, CAPS.files, true);
+  const folders = fileMatches(query, allFolders(input.nodes), [], CAPS.folders, true);
   let commands = rankCommands(query, usable);
   let entries = rankCommands(query, settings);
-
-  // The ranked lists put runs of letters first, so their first rows tell.
-  const runs =
-    [...files.slice(0, 1), ...folders.slice(0, 1)].some((f) => (fileTier(query, f) ?? 0) > 0) ||
-    [...commands.slice(0, 1), ...entries.slice(0, 1)].some((c) => (commandTier(query, c) ?? 0) > 0);
-  const least = runs ? 1 : 0;
+  const contiguous = contiguousCommand(query);
+  const runs = files.runs || folders.runs || commands.some(contiguous) || entries.some(contiguous);
   if (runs) {
-    files = files.filter((f) => (fileTier(query, f) ?? -1) >= least);
-    folders = folders.filter((f) => (fileTier(query, f) ?? -1) >= least);
-    commands = commands.filter((c) => (commandTier(query, c) ?? -1) >= least);
-    entries = entries.filter((e) => (commandTier(query, e) ?? -1) >= least);
+    commands = commands.filter(contiguous);
+    entries = entries.filter(contiguous);
   }
-
-  const fileTotal = countFiles(query, input.files, least) + folders.length;
+  const typed = fold(query.trim());
+  const exact = commands.find(
+    (c) => fold(c.label.replace(/…$/, "")) === typed || c.aliases?.some((a) => fold(a) === typed),
+  );
+  if (exact) commands = [exact, ...commands.filter((c) => c !== exact)];
+  const showFiles = !runs || files.runs;
+  const showFolders = !runs || folders.runs;
+  const fileTotal = (showFiles ? files.total : 0) + (showFolders ? folders.total : 0);
   const fileItems = [
-    ...files.slice(0, CAPS.files).map((f) => fileItem(f)),
-    ...folders.slice(0, CAPS.folders).map(folderItem),
+    ...(showFiles ? files.items.map((f) => fileItem(f)) : []),
+    ...(showFolders ? folders.items.map(folderItem) : []),
   ];
   const group = (id: Scope, label: string, items: Item[], total: number): Group => ({
     id,
@@ -309,7 +340,7 @@ function allGroups<F extends FileCandidate>(query: string, input: Input<F>): Gro
     items,
     ...(total > items.length ? { more: { total, scope: id } } : {}),
   });
-  return [
+  const results = [
     group("files", copy.panels.groups.files, fileItems, fileTotal),
     group(
       "commands",
@@ -324,6 +355,11 @@ function allGroups<F extends FileCandidate>(query: string, input: Input<F>): Gro
       entries.length,
     ),
   ].filter((g) => g.items.length > 0);
+  if (exact && results[0]?.id === "files" && !/\.(md|markdown)$/i.test(typed)) {
+    const filesGroup = results.shift();
+    if (filesGroup) results.splice(1, 0, filesGroup);
+  }
+  return results;
 }
 
 /** What `scope` lists for `query`, in groups, best first. */

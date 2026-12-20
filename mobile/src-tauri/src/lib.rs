@@ -27,6 +27,7 @@ enum Frame {
         total: usize,
     },
     Stored {
+        library_changed: bool,
         digest: String,
         name: String,
         selection: bool,
@@ -39,8 +40,8 @@ enum Frame {
     },
 }
 
-/// Says only what the writer can act on, and never holds any of the text. In every case
-/// nothing was stored.
+/// Says only what the writer can act on, and never holds any of the text. A storage error
+/// may follow a successful write of the text if saving its name or run progress failed.
 #[derive(Debug, thiserror::Error, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum ReceiveError {
@@ -99,6 +100,20 @@ fn now_ms() -> u64 {
         .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(0))
 }
 
+/// Reuse valid UTF-8 bytes for display. Replacement characters affect only
+/// the display copy of invalid input, after storage and verification.
+fn display_text(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes)
+        .unwrap_or_else(|invalid| String::from_utf8_lossy(invalid.as_bytes()).into_owned())
+}
+
+#[test]
+fn displays_exact_utf8_and_replaces_invalid_sequences() {
+    let text = "بِسْمِ اللَّهِ\r\n";
+    assert_eq!(display_text(text.as_bytes().to_vec()), text);
+    assert_eq!(display_text(vec![b'a', 0xff, b'b']), "a�b");
+}
+
 fn receive(
     receiving: &Mutex<Receiver>,
     root: Result<PathBuf, LibraryError>,
@@ -116,6 +131,7 @@ fn receive(
         Step::Ignored => Frame::Ignored,
         Step::Receiving { resolved, total } => Frame::Receiving { resolved, total },
         Step::Complete(received) => {
+            let received = *received;
             let root = root.map_err(|_| ReceiveError::NotStored)?;
             let library = Library::new(&root);
             let now = now_ms();
@@ -124,7 +140,7 @@ fn receive(
                 selection: received.selection,
                 received_ms: now,
             };
-            library
+            let library_changed = library
                 .keep(&received.digest, &received.bytes, &about)
                 .map_err(|_| ReceiveError::NotStored)?;
             let run = received
@@ -135,12 +151,11 @@ fn receive(
                 .transpose()
                 .map_err(|_| ReceiveError::NotStored)?;
             Frame::Stored {
+                library_changed,
                 digest: store::hex(&received.digest),
-                text: run
-                    .is_none()
-                    .then(|| String::from_utf8_lossy(&received.bytes).into_owned()),
-                run,
                 bytes: received.bytes.len(),
+                text: run.is_none().then(|| display_text(received.bytes)),
+                run,
                 sealed: received.sealed,
                 name: about.name,
                 selection: about.selection,
@@ -184,8 +199,8 @@ async fn document_open(app: AppHandle, id: String) -> Result<Opened, LibraryErro
             .ok_or(LibraryError::Missing)?;
         Ok(Opened {
             exact: store::hex(&digest(&bytes)) == id,
-            text: String::from_utf8_lossy(&bytes).into_owned(),
             bytes: bytes.len(),
+            text: display_text(bytes),
         })
     })
     .await

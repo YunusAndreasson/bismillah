@@ -258,6 +258,19 @@
     background: var(--surface-panel);
     box-shadow: inset 0 -2px 0 var(--accent);
   }
+  /* Forced colours suppress box shadows. Keep the pressed mark distinct from focus. */
+  @media (forced-colors: active) {
+    .format-bar button[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset-inline: var(--space-1);
+      inset-block-end: 3px;
+      border-block-end: 2px solid Highlight;
+    }
+    .format-bar button[aria-pressed="true"] {
+      position: relative;
+    }
+  }
   .format-bar button:disabled {
     color: var(--text-secondary);
     text-decoration-color: var(--text-secondary);
