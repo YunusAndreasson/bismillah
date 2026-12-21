@@ -269,6 +269,7 @@ Diagnostic   { from_utf16, to_utf16, kind: spelling|grammar, lang: en|ar, messag
 ```
 - **The editor decides what is prose** (`src/editor/lintBlocks.ts`), from its own syntax tree, so the checker and the editor share one dialect (§11). Paragraphs, headings, task items and table cells are sent, each as its exact text with two kinds of ranges: `skip` for text that stands for words but isn't prose (inline code, URLs, autolinks, HTML, entities, link labels and titles, footnote references) and `marks` for Markdown punctuation (`#`, `**`, `>`, `[`, `](`, `|`, task boxes, hard breaks, the backslash of an escape). Code blocks, frontmatter, HTML blocks and link definitions are never sent, and the Basmallah isn't in the document. `lang` is the frontmatter `lang:`.
 - **When** (`src/editor/linter.ts`): a newly opened document is checked from the visible blocks outwards, about 6,000 UTF-16 units per request, so a long document never holds up the first results; afterwards only blocks that changed, about 300 ms after typing pauses. A change to fences, HTML or frontmatter marks everything after it (unchanged blocks come from the cache), and text that stopped being prose loses its results.
+- With both checking switches off the editor cancels pending work and clears marks. Re-enabling either checks the current document. A full recheck supersedes any outstanding answer.
 - **At most one request is in flight.** What changes meanwhile waits for the next request, so nothing superseded is ever queued in Rust.
 - **Offsets crossing the boundary are UTF-16 code units, relative to the block.** Rust converts (UTF-16 ↔ chars ↔ bytes) in one tested module, `offsets.rs`, with tests for emoji, combining marks, Arabic diacritics and CRLF.
 - **Stale results are discarded:** the editor keeps the edits made while a request was out; a block they touched is dropped (and checked again), and an untouched block's results are moved to where it now is. A diagnostic is mapped through later edits only while its own text is untouched; an edit touching it removes it. A result is never put on text it didn't see.
@@ -516,6 +517,17 @@ Round-trip acceptance checks that must always pass:
 
 ## 14. Performance budgets
 
+[Checking, editing and idle CPU](docs/audits/2026-12-21-checking.md) covers
+the long-paragraph retry loop and per-edit diagnostic work. Each response
+updates the range set once. F7 uses the complete set while the view draws only
+marks overlapping its viewport. `pnpm perf -- --parts checking,boundary` measures
+editing after checking settles and idle CPU with a paragraph over the batch limit.
+On glibc Linux, after English suggestion warm-up, the worker calls `malloc_trim(0)`
+once to return unused heap pages. The live dictionaries and automata stay loaded.
+On Linux, desktop and stick both set GTK’s longest native blink cycle within
+the app. This prevents a transparent native caret from repainting the focused
+editor after its own visible caret rests. Field carets stay steady.
+
 [Opening Search, scrolling and opening files](docs/audits/2026-12-19-navigation.md)
 covers the shared palette's row setup, bounded line-direction reuse, Markdown
 marker checks and UTF-8 decoding. Opening a listed file returns Rust's filtered
@@ -574,7 +586,7 @@ syntax-sensitive edits still rebuild. Paragraph-end lookups check both sides of
 the syntax boundary. Checker batching uses a cursor to stop the whole tree walk
 at its UTF-16 budget, including the same whole blocks and inclusive range edges.
 Library snapshots use Svelte's `$state.raw` because Rust replaces them as a whole. `library_get` uses Tauri async command
-dispatch so startup joins and filesystem refreshes do not run on GTK's main thread.
+dispatch so waiting for the first listing and refreshing it stay off GTK's main thread.
 Its payload and locking/path-validation behavior are unchanged.
 
 Frontmatter edits bypass the preview fast path: changing a delimiter, even after
@@ -586,6 +598,15 @@ intervals during a scripted scroll of the 1 MB book in the real webview.
 those CPU timings are separate from WebKit measurements. `--out <path>` saves samples.
 Use the default release binary for budget claims; `--binary target/debug/bismillah`
 is useful for controlled before/after experiments.
+
+On desktop launch the remembered library worker publishes its validated root and
+bounded listing before registering the recursive filesystem watcher. The editor
+waits for that snapshot, which it reads through `library_get`. The worker then
+finishes registration in the background. If the library generation still matches,
+it attaches the watcher and reconciles the listing and the open document once to
+cover changes during registration. Explicit folder changes still register their
+watcher synchronously. See the [startup measurements](docs/audits/2026-12-21-startup.md)
+and `pnpm perf -- --parts restore --runs 3`.
 
 - Launch to an editable caret: under 400ms on a mid-range Linux laptop. **Measured for 1.0** (`pnpm perf`, release build, headless: Xvfb without a GPU, on the author's i7-7820HQ): 524 ms at the median of warm launches (730 ms cold) with a short document on a quiet machine, 521 ms with 50,000 words; in a later run with another busy process on the machine, 588 ms without a library and 586 ms with a remembered library of 1,000 files. Not met. Of the 524 ms, 274 ms pass before the page starts loading (GTK, the window and WebKit's processes), 32 ms until its script runs, and 214 ms in the start: settings, the document from Rust, the first fonts and the editor. Phase 6 took 190 ms off (it was 716 ms): only the fonts the first screen uses are loaded before it, while Rust opens the document, and the others once the window is ready; the native menu is built after the text is editable; the Markdown language no longer loads the HTML, CSS and JavaScript grammars (the script went from 917 KB to 732 KB); and the remembered library is listed and watched on a thread of its own while the window starts, so a library of 1,000 files costs nothing measurable (it cost 50 ms on the main thread).
 - No dropped frames while typing in a 1MB document. **Measured for 1.0** (key to painted frame, keys typed in bursts with pauses): a short document 10 ms at the median, 19 ms at p95; a 1 MB book (175,000 words) 19 ms at the median and 37 ms at p95 in prose, 24 ms and 42 ms on a line with code; frames longer than two refresh intervals while typing: 0.8 %, 4.4 % and 9 %. Not quite met at 1 MB. Phase 6 took it from about a second a key: drawn tables, images and link definitions were rebuilt for the whole document on every key, and are now kept across edits that can't change them (`inlineEdit` in `livePreview.ts`). What remains is CodeMirror's Markdown parser re-reading the document's block structure on each edit (Lezer's incremental parse walks every top-level block: about 6 ms in V8, 15 ms in WebKit's JavaScript engine, for 7,200 blocks).

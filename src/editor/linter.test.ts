@@ -4,8 +4,8 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Diagnostic as Found, LintRequest, LintResponse } from "../core/ipc.ts";
 import { markdownDialect } from "./dialect.ts";
-import { visibleDiagnostics } from "./diagnostics.ts";
-import { DEBOUNCE_MS, lintIdle, linter, recheck } from "./linter.ts";
+import { setDisplay, visibleDiagnostics } from "./diagnostics.ts";
+import { BATCH_UNITS, DEBOUNCE_MS, lintIdle, linter, recheck } from "./linter.ts";
 
 /** A checker that answers when the test says so, flagging every word in `bad`. */
 class FakeChecker {
@@ -130,6 +130,70 @@ describe("the checking scheduler", () => {
     expect(checker.lastTexts).toEqual(["xOne."]);
   });
 
+  it("keeps checking after a batch cut across the viewport edge", async () => {
+    const paragraphs = Array.from({ length: 10 }, (_, i) => String(i).repeat(1000));
+    open(paragraphs.join("\n\n"));
+    const viewport = vi.spyOn(view, "viewport", "get").mockReturnValue({ from: 0, to: 10 });
+    try {
+      for (let i = 0; i < 3 && !lintIdle(view); i++) {
+        await vi.advanceTimersByTimeAsync(50);
+        await checker.answer();
+      }
+      expect(lintIdle(view)).toBe(true);
+      expect(checker.requests.flatMap((r) => r.blocks.map((b) => b.text))).toEqual(paragraphs);
+    } finally {
+      viewport.mockRestore();
+    }
+  });
+
+  it("advances past a paragraph that fills an entire batch", async () => {
+    const paragraph = "a".repeat(BATCH_UNITS);
+    open(paragraph + "\n\ntomorow");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(checker.lastTexts).toEqual([paragraph]);
+    await checker.answer();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(checker.lastTexts.map((t) => t.length)).toEqual([7]);
+    await checker.answer();
+    expect(lintIdle(view)).toBe(true);
+    expect(flagged()).toEqual(["tomorow"]);
+  });
+
+  it("sleeps through edits and rechecks with both switches off, then checks current text", async () => {
+    open("recieve");
+    view.dispatch({ effects: setDisplay.of({ spelling: false, grammar: false }) });
+    view.dispatch({ changes: { from: 0, insert: "tomorow " } });
+    view.dispatch({ effects: recheck.of(null) });
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS * 2);
+    expect(checker.requests).toHaveLength(0);
+    expect(lintIdle(view)).toBe(true);
+    view.dispatch({
+      effects: [setDisplay.of({ spelling: true, grammar: false }), recheck.of(null)],
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(checker.lastTexts).toEqual(["tomorow recieve"]);
+    await checker.answer();
+    expect(flagged()).toEqual(["tomorow", "recieve"]);
+  });
+
+  it("discards a previous check when both switches go off and on before the answer", async () => {
+    open("recieve");
+    await vi.advanceTimersByTimeAsync(0);
+    view.dispatch({
+      effects: [setDisplay.of({ spelling: false, grammar: false }), recheck.of(null)],
+    });
+    view.dispatch({
+      effects: [setDisplay.of({ spelling: true, grammar: true }), recheck.of(null)],
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(checker.requests).toHaveLength(1);
+    await checker.answer();
+    expect(flagged()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(50);
+    await checker.answer();
+    expect(flagged()).toEqual(["recieve"]);
+  });
+
   it("checks a long document in steps", async () => {
     const paragraph = "A sentence with a recieve in it, long enough to count for something here.";
     open(Array.from({ length: 300 }, () => paragraph).join("\n\n"));
@@ -171,6 +235,20 @@ describe("the checking scheduler", () => {
     ensureSyntaxTree(view.state, view.state.doc.length, 5000);
     await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
     await checker.answer();
+    expect(flagged()).toEqual([]);
+  });
+
+  it("drops an in-flight answer in the old language even on untouched prose", async () => {
+    open("---\nlang: en\n---\n\nrecieve");
+    await vi.advanceTimersByTimeAsync(0);
+    view.dispatch({ changes: { from: 10, to: 12, insert: "de" } });
+    await checker.answer();
+    expect(flagged()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+    expect(checker.requests.at(-1)?.lang).toBe("de");
+    checker.bad = [];
+    await checker.answer();
+    expect(lintIdle(view)).toBe(true);
     expect(flagged()).toEqual([]);
   });
 

@@ -8,7 +8,13 @@ import {
   type Extension,
   type Transaction,
 } from "@codemirror/state";
-import { Decoration, EditorView, type DecorationSet } from "@codemirror/view";
+import {
+  Decoration,
+  type EditorView,
+  ViewPlugin,
+  type ViewUpdate,
+  type DecorationSet,
+} from "@codemirror/view";
 
 /**
  * Spelling and grammar diagnostics on the writing surface (DESIGN.md §11): a wavy
@@ -57,11 +63,13 @@ export interface DiagnosticDisplay {
 }
 
 /** New results for one block: everything inside `from`–`to` is replaced. */
-export const setBlockDiagnostics = StateEffect.define<{
+export interface BlockDiagnostics {
   from: number;
   to: number;
   found: Placed[];
-}>();
+}
+/** One response contains disjoint blocks in viewport priority order. */
+export const setBlockDiagnostics = StateEffect.define<readonly BlockDiagnostics[]>();
 /** Which kinds are shown (Settings › Language & checking). */
 export const setDisplay = StateEffect.define<DiagnosticDisplay>();
 /** Words and suggestions the writer chose to ignore in this document. */
@@ -77,7 +85,6 @@ interface DiagnosticState {
   typingAt: number | null;
   display: DiagnosticDisplay;
   ignored: ReadonlySet<string>;
-  decorations: DecorationSet;
 }
 
 /** One mark per kind and language: an Arabic word's underline sits lower, below its
@@ -98,11 +105,17 @@ function visible(s: DiagnosticState, d: Diagnostic): boolean {
   return s.display[d.kind] && !s.ignored.has(d.ignoreKey);
 }
 
-function decorate(s: Omit<DiagnosticState, "decorations">): DecorationSet {
+/** Keep positions for the whole document for F7, but only draw the viewport.
+ * Include a mark crossing either edge, even in a long wrapped paragraph. */
+export function diagnosticMarks({
+  state,
+  viewport,
+}: Pick<EditorView, "state" | "viewport">): DecorationSet {
+  const s = state.field(diagnosticField);
   const ranges = [];
-  for (let it = s.all.iter(); it.value; it.next()) {
+  for (let it = s.all.iter(viewport.from); it.value && it.from <= viewport.to; it.next()) {
     const d = it.value;
-    if (!visible(s as DiagnosticState, d)) continue;
+    if (!visible(s, d)) continue;
     if (s.typingAt !== null && it.from <= s.typingAt && s.typingAt <= it.to) continue;
     ranges.push(marks[`${d.kind}-${d.lang}`].range(it.from, it.to));
   }
@@ -111,10 +124,46 @@ function decorate(s: Omit<DiagnosticState, "decorations">): DecorationSet {
 
 /** Maps diagnostics through an edit, dropping every one the edit touched. */
 function mapThrough(all: RangeSet<Diagnostic>, tr: Transaction): RangeSet<Diagnostic> {
+  if (!all.size) return all;
   const changed: [number, number][] = [];
   tr.changes.iterChangedRanges((_fromA, _toA, fromB, toB) => changed.push([fromB, toB]));
   return all.map(tr.changes).update({
+    filterFrom: changed[0]?.[0] ?? 0,
+    filterTo: changed.at(-1)?.[1] ?? tr.newDoc.length,
     filter: (from, to) => from < to && !changed.some(([a, b]) => from <= b && to >= a),
+  });
+}
+
+/** Update the range set once per batch. Updating once per paragraph leaves a
+ * separate chunk for each, making future edits walk thousands of tiny chunks. */
+function replaceBlocks(
+  all: RangeSet<Diagnostic>,
+  blocks: readonly BlockDiagnostics[],
+): RangeSet<Diagnostic> {
+  const ordered = [...blocks].sort((a, b) => a.from - b.from);
+  const first = ordered[0];
+  const last = ordered.at(-1);
+  if (!first || !last) return all;
+  const add = ordered.flatMap((block) => block.found.map((p) => p.diagnostic.range(p.from, p.to)));
+  if (!add.length && !all.size) return all;
+  return all.update({
+    filterFrom: first.from,
+    filterTo: last.to,
+    filter(from, to) {
+      // Only the last block starting at or before this mark can contain it.
+      // Keep marks in gaps, including blocks omitted because of a newer edit.
+      let low = 0;
+      let high = ordered.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if ((ordered[mid]?.from ?? Infinity) <= from) low = mid + 1;
+        else high = mid;
+      }
+      const block = ordered[low - 1];
+      return !block || to > block.to;
+    },
+    add,
+    sort: true,
   });
 }
 
@@ -123,13 +172,12 @@ const typing = (tr: Transaction) =>
 
 export const diagnosticField = StateField.define<DiagnosticState>({
   create() {
-    const base = {
+    return {
       all: RangeSet.empty as RangeSet<Diagnostic>,
       typingAt: null,
       display: { spelling: true, grammar: true },
       ignored: new Set<string>(),
     };
-    return { ...base, decorations: Decoration.none };
   },
   update(s, tr) {
     let { all, typingAt, display, ignored } = s;
@@ -140,17 +188,11 @@ export const diagnosticField = StateField.define<DiagnosticState>({
     }
     for (const e of tr.effects) {
       if (e.is(setBlockDiagnostics)) {
-        const { from, to, found } = e.value;
-        all = all.update({
-          filterFrom: from,
-          filterTo: to,
-          filter: (a, b) => a < from || b > to,
-          add: found.map((p) => p.diagnostic.range(p.from, p.to)),
-          sort: true,
-        });
+        all = replaceBlocks(all, e.value);
         dirty = true;
       } else if (e.is(setDisplay)) {
         display = e.value;
+        if (!display.spelling && !display.grammar) all = RangeSet.of<Diagnostic>([]);
         dirty = true;
       } else if (e.is(setIgnored)) {
         ignored = e.value;
@@ -174,11 +216,26 @@ export const diagnosticField = StateField.define<DiagnosticState>({
     if (next !== typingAt) dirty = true;
     typingAt = next;
     if (!dirty) return s;
-    const state = { all, typingAt, display, ignored };
-    return { ...state, decorations: decorate(state) };
+    return { all, typingAt, display, ignored };
   },
-  provide: (f) => EditorView.decorations.from(f, (s) => s.decorations),
 });
+
+const underlines = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = diagnosticMarks(view);
+    }
+    update(update: ViewUpdate) {
+      if (
+        update.viewportChanged ||
+        update.state.field(diagnosticField) !== update.startState.field(diagnosticField)
+      )
+        this.decorations = diagnosticMarks(update.view);
+    }
+  },
+  { decorations: (plugin) => plugin.decorations },
+);
 
 /** The diagnostics the writer can see (shown kinds, not ignored), in document order. */
 export function visibleDiagnostics(state: EditorState): Placed[] {
@@ -193,7 +250,12 @@ export function visibleDiagnostics(state: EditorState): Placed[] {
 
 /** The diagnostic at `pos`: the narrowest one around it, spelling first. */
 export function diagnosticAt(state: EditorState, pos: number): Placed | null {
-  const around = visibleDiagnostics(state).filter((p) => p.from <= pos && pos <= p.to);
+  const s = state.field(diagnosticField, false);
+  if (!s) return null;
+  const around: Placed[] = [];
+  for (let it = s.all.iter(pos); it.value && it.from <= pos; it.next()) {
+    if (visible(s, it.value)) around.push({ from: it.from, to: it.to, diagnostic: it.value });
+  }
   around.sort(
     (a, b) =>
       Number(a.diagnostic.kind === "grammar") - Number(b.diagnostic.kind === "grammar") ||
@@ -232,5 +294,5 @@ export function applySuggestion(view: EditorView, placed: Placed, replacement: s
 }
 
 export function diagnostics(): Extension {
-  return diagnosticField;
+  return [diagnosticField, underlines];
 }

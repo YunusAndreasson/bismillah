@@ -102,9 +102,9 @@ pub struct AppState {
     dialog_answer: Mutex<Option<Option<PathBuf>>>,
     /// The library folder, its listing and its watcher (library_commands.rs).
     shelf: Mutex<Shelf>,
-    /// The thread opening the remembered library at launch, until something waits for
-    /// it (`library_ready`).
-    restoring: Mutex<Option<std::thread::JoinHandle<()>>>,
+    /// Signals that the remembered library's listing is ready. Recursive watch
+    /// registration can continue on the worker after the editor opens.
+    restoring: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
     /// Bumped whenever the library changes, so a watcher of an older one is ignored.
     generation: AtomicU64,
     trash: Arc<dyn Trash>,

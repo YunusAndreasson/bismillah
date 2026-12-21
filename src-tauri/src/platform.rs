@@ -6,6 +6,17 @@ use std::path::Path;
 
 use crate::library::{LibraryError, Trash};
 
+/// Return unused pages after building the English dictionaries and search
+/// automata. Run once on the suggestion worker, never on a typing or idle timer.
+pub fn release_checker_scratch() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: glibc's thread-safe malloc_trim takes only a padding size. It
+    // releases free pages and does not invalidate any live allocation.
+    unsafe {
+        libc::malloc_trim(0);
+    }
+}
+
 /// Per-platform window setup after the main window is created, before its page runs.
 pub fn configure_main_window(window: &tauri::WebviewWindow) {
     #[cfg(target_os = "linux")]
@@ -498,7 +509,7 @@ pub fn cancel_dialogs() {
 
 /// No native caret blink (os/PLAN.md, *A calm shutdown and a quiet laptop*). WebKit
 /// blinks its own caret even where it is transparent, under the editor's drawn one, and
-/// each blink redraws the page and the compositor for as long as the stick is on. The
+/// each blink redraws the page and the compositor while the editor has focus. The
 /// editor's caret blinks and rests by itself; field carets stay steady. Not by turning
 /// blinking off: WebKitGTK then redraws without pause. Instead the longest cycle GTK
 /// takes, so a field caret turns over about every twelve days. Set on GTK's settings

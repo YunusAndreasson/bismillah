@@ -346,6 +346,28 @@ describe("spelling and grammar", () => {
     expect(after.find((d) => d.text === "mistaek")?.drawn).toBe(true);
   });
 
+  it("finishes a long paragraph and draws an offscreen issue after F7", async () => {
+    const doc =
+      "`" + "x".repeat(6100) + "`\n\n" + "A clean sentence.\n\n".repeat(100) + "I will recieve it.";
+    await open(folder.file("long.md", doc));
+    expect(await marks()).toEqual(["spelling:recieve"]);
+    expect(await browser.execute(() => document.querySelector(".cm-diag") === null)).toBe(true);
+    await press("F7");
+    await waitForMenu();
+    expect(await selected()).toBe("recieve");
+    await browser.waitUntil(
+      () =>
+        browser.execute(
+          () =>
+            document.querySelector('.cm-diag[aria-invalid="spelling"]')?.textContent === "recieve",
+        ),
+      { timeout: 5000 },
+    );
+    await press("Escape");
+    await waitForNoMenu();
+    expect(await docText()).toBe(doc);
+  });
+
   it("says so when the document has no issues", async () => {
     await open(folder.file("clean.md", "A clean sentence.\n"));
     await settled();

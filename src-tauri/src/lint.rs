@@ -153,6 +153,7 @@ impl Checking {
                     match ask {
                         Ask::Warm(dialect) => {
                             let _ = suggester.suggest("qxzvkj", Lang::En, dialect, ARABIC_BUDGET);
+                            crate::platform::release_checker_scratch();
                         }
                         Ask::Suggest {
                             word,

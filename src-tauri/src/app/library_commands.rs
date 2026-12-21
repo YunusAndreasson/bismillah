@@ -6,6 +6,7 @@
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
+use std::sync::mpsc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
@@ -22,8 +23,8 @@ pub enum Shelf {
     Ready {
         library: Library,
         tree: Tree,
-        /// `None` if the platform refused to watch (then focus checks still apply).
-        _watch: Option<Watch>,
+        /// Empty during restore and if the platform refused to watch.
+        watch: Option<Watch>,
     },
     /// The remembered folder is missing: a disk that isn't connected, a folder removed.
     Unavailable {
@@ -116,30 +117,35 @@ impl AppState {
     /// for the remembered library first, so it can never land after this one.
     pub(super) fn set_library(&self, folder: &Path) {
         self.library_ready();
-        self.open_library(folder);
+        self.open_library(folder, None);
     }
 
-    fn open_library(&self, folder: &Path) {
+    fn watch_library(&self, root: &Path, generation: u64) -> Option<Watch> {
+        let handle = self.handle.clone();
+        Watch::start(root, watch::listed, move |paths| {
+            if let Some(state) = handle.try_state::<AppState>() {
+                state.disk_changed(generation, &paths);
+            }
+        })
+        .map_err(|e| eprintln!("bismillah: can't watch the library: {e:?}"))
+        .ok()
+    }
+
+    fn open_library(&self, folder: &Path, restored: Option<mpsc::Sender<()>>) {
         let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
         let shelf = match Library::open(folder) {
             Ok(library) => {
                 self.remember(|m| m.library = Some(library.root().to_path_buf()));
                 match library.tree() {
-                    Ok(tree) => {
-                        let handle = self.handle.clone();
-                        let watch = Watch::start(library.root(), watch::listed, move |paths| {
-                            if let Some(state) = handle.try_state::<AppState>() {
-                                state.disk_changed(generation, &paths);
-                            }
-                        })
-                        .map_err(|e| eprintln!("bismillah: can't watch the library: {e:?}"))
-                        .ok();
-                        Shelf::Ready {
-                            library,
-                            tree,
-                            _watch: watch,
-                        }
-                    }
+                    Ok(tree) => Shelf::Ready {
+                        watch: if restored.is_some() {
+                            None
+                        } else {
+                            self.watch_library(library.root(), generation)
+                        },
+                        library,
+                        tree,
+                    },
                     Err(_) => Shelf::Unavailable {
                         path: library.root().to_path_buf(),
                     },
@@ -149,28 +155,53 @@ impl AppState {
                 path: folder.to_path_buf(),
             },
         };
+        let root = match &shelf {
+            Shelf::Ready { library, .. } => Some(library.root().to_path_buf()),
+            _ => None,
+        };
         *lock(&self.shelf) = shelf;
-        self.announce();
+        let Some(ready) = restored else {
+            self.announce();
+            return;
+        };
+
+        // Startup fetches this snapshot through library_get. Let it proceed before
+        // notify walks even the hidden folders and those beyond the listing cap.
+        let _ = ready.send(());
+        let Some(root) = root else { return };
+        let registered = self.watch_library(&root, generation);
+        {
+            let mut shelf = lock(&self.shelf);
+            if generation != self.generation.load(Ordering::SeqCst) {
+                return;
+            }
+            let Shelf::Ready { watch, .. } = &mut *shelf else {
+                return;
+            };
+            *watch = registered;
+        }
+        // A file could have changed since the listing or the document read, before
+        // its folder was watched. Reconcile both once, including on watch failure.
+        self.disk_changed(generation, &[root]);
     }
 
-    /// Opens the library remembered from the last run, if there was one, on a thread of
-    /// its own: listing and watching a large folder then overlaps the window's start
-    /// rather than holding it up (ARCHITECTURE.md §14). Whatever needs the library
-    /// waits for it (`library_ready`).
+    /// List the remembered folder alongside window creation (ARCHITECTURE.md §14).
+    /// Only the initial snapshot gates startup, even on a very large filesystem.
     pub fn restore_library(app: &AppHandle) {
         let state = app.state::<AppState>();
         let Some(root) = state.memory().library else {
             return;
         };
         let handle = app.clone();
+        let (ready, waiting) = mpsc::channel();
         let spawned = std::thread::Builder::new()
             .name("bismillah-library".into())
-            .spawn(move || handle.state::<AppState>().open_library(&root));
+            .spawn(move || handle.state::<AppState>().open_library(&root, Some(ready)));
         match spawned {
-            Ok(thread) => *lock(&state.restoring) = Some(thread),
+            Ok(_) => *lock(&state.restoring) = Some(waiting),
             Err(_) => {
                 if let Some(root) = state.memory().library {
-                    state.open_library(&root);
+                    state.open_library(&root, None);
                 }
             }
         }
@@ -180,8 +211,8 @@ impl AppState {
     /// there was none). The lock is held while waiting, so no caller gets past early.
     pub(super) fn library_ready(&self) {
         let mut restoring = lock(&self.restoring);
-        if let Some(thread) = restoring.take() {
-            let _ = thread.join();
+        if let Some(waiting) = restoring.take() {
+            let _ = waiting.recv();
         }
     }
 
@@ -362,7 +393,7 @@ impl AppState {
 
 /// The library for the Files panel. With `refresh`, it is listed again first (window focus,
 /// or the writer asked to try an unavailable folder again).
-/// Listing or joining the startup worker must not block GTK's main thread. Tauri's
+/// Listing or waiting for the initial snapshot must not block GTK's main thread. Tauri's
 /// async dispatch keeps this synchronous, mutex-protected operation off that thread.
 #[tauri::command(async)]
 pub fn library_get(state: State<'_, AppState>, refresh: bool) -> LibraryView {

@@ -202,7 +202,9 @@ describe("The panels", () => {
     const height = () =>
       browser.execute(() => document.querySelector(".panel")?.getBoundingClientRect().height);
     const empty = await height();
-    await search("spelling", "command:check.toggleSpelling");
+    // "spelling" is an exact alias for Show suggestions (ADR-0025).
+    await search("spelling", "command:check.suggestions");
+    expect((await panel())?.rows.map((row) => row.value)).toContain("command:check.toggleSpelling");
     expect((await panel())?.groups).toEqual(["Commands", "Settings"]);
     expect(await height()).toBe(empty);
     await search("zzzz", "action:create");
@@ -296,13 +298,14 @@ describe("The panels", () => {
     const file = join(root, "Qurʾān citations.markdown");
     // With text after the caret, Delete deletes text.
     await browser.keys("Home");
-    await browser.waitUntil(async () => !(await panel())?.keys.includes("trash"));
+    const offersTrash = async () => /\btrash\b/i.test((await panel())?.keys ?? "");
+    await browser.waitUntil(async () => !(await offersTrash()));
     await browser.keys("Delete");
     await browser.waitUntil(async () => (await panel())?.query === "uran");
     expect(existsSync(file)).toBe(true);
     await browser.keys("End");
     await browser.waitUntil(async () => (await selected()) === "file:Qurʾān citations.markdown");
-    await browser.waitUntil(async () => (await panel())?.keys.includes("trash") === true);
+    await browser.waitUntil(offersTrash);
     // Holding Delete past the last query character must never act on the result.
     await browser.execute(() => {
       document.querySelector(".panel-input")?.dispatchEvent(

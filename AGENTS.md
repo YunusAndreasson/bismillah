@@ -64,6 +64,7 @@ pnpm app:shot                    # specimen screenshots at 640/1280/1920/2560; -
 pnpm test:offline                # e2e suite with no network, under strace
 pnpm a11y                        # the accessibility tree (AT-SPI, as Orca reads it) in every screen
 pnpm perf                        # §14 budgets, editing/scrolling, Node word-count comparison; release build
+pnpm perf -- --parts restore --runs 3  # launch with 50,000 hidden folders and check external edits
 packaging/check.sh <package>     # a built package: files, desktop entry, Open with, --version, depends
 cargo test --workspace           # includes the checking fixtures (crates/bismillah-lint/tests/)
 cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check
@@ -178,8 +179,11 @@ Typing while opening a different document keeps the original editor and flushes
 the late edit to its own file. The disk-full retry is in `tests/e2e/open-race.e2e.ts`.
 Recovery offers are matched by token so an unrelated file with the same name
 cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
-The current gate covers 636 frontend and 264 Rust tests, all 35
-real-app suites and 25 visual checks.
+The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
+checker batch progress, viewport underlines, Linux caret repainting and memory.
+Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
+The current gate covers 644 frontend and 264 Rust tests, 35 end-to-end suites
+and 25 visual checks.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).
