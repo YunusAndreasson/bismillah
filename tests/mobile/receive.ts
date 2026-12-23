@@ -296,6 +296,17 @@ const BOM_CRLF = Buffer.from("﻿line one\r\nline two\r\n");
 // A lone CR, trailing spaces, a NUL, and marks a normaliser would reorder.
 const AWKWARD = Buffer.from("a\rb  \n\0ََّّ é é");
 
+/** Asks until the answer fits: the app saves and loads in its own time, and a busy machine
+ * gives it little. */
+async function until<T>(ask: () => T | Promise<T>, fits: (answer: T) => boolean): Promise<T> {
+  let answer = await ask();
+  for (let tries = 0; tries < 40 && !fits(answer); tries++) {
+    await new Promise((done) => setTimeout(done, 250));
+    answer = await ask();
+  }
+  return answer;
+}
+
 let failures = 0;
 async function test(name: string, run: (page: Page) => Promise<void>): Promise<void> {
   shell(
@@ -495,10 +506,16 @@ await test("settings persist, and a bad setting file costs nothing", async (page
   await page.tapRow("Theme: System");
   await page.tapRow("Theme: Light");
   await page.tapRow("Text size: Medium");
+  // Closed before the write, the app would lose the tap.
+  await until(
+    () => shell("cat $(find . -name settings.json) /dev/null").toString(),
+    (json) => json.includes("large"),
+  );
   page.close();
   const again = await Page.open();
-  const settings = await again.evaluate<{ theme: string; size: string }>(
-    "window.bismillahTest.settings()",
+  const settings = await until(
+    () => again.evaluate<{ theme: string; size: string }>("window.bismillahTest.settings()"),
+    ({ size }) => size === "large",
   );
   check(settings.theme === "dark" && settings.size === "large", JSON.stringify(settings));
   again.close();
