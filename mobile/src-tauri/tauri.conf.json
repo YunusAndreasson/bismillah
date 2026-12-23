@@ -8,7 +8,7 @@
   },
   "app": {
     "withGlobalTauri": false,
-    "windows": [{ "label": "main", "title": "bismillah" }],
+    "windows": [{ "label": "main", "title": "emotional" }],
     "security": {
       "csp": {
         "default-src": "'self'",

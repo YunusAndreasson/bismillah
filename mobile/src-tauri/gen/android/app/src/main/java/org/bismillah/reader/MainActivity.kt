@@ -37,7 +37,7 @@ class MainActivity : TauriActivity() {
     fun set(dark: Boolean) {
       runOnUiThread {
         // The page's surface-editor (src/styles/tokens.css), as in res/values*/themes.xml.
-        val colour = Color.parseColor(if (dark) "#151515" else "#f7f6f2")
+        val colour = Color.parseColor(if (dark) "#12151c" else "#f7f6f2")
         window.setBackgroundDrawable(ColorDrawable(colour))
         WindowCompat.getInsetsController(window, window.decorView).apply {
           isAppearanceLightStatusBars = !dark

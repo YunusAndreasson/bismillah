@@ -70,7 +70,7 @@ describe("the Settings panel's rows", () => {
   it("shows each row's value as Settings words it", () => {
     const shown = (id: string, s = DEFAULTS, c = context()) => shownValue(entry(id), s, c);
     expect(shown("measure")).toBe("Standard");
-    expect(shown("colours")).toBe("bismillah");
+    expect(shown("colours")).toBe("emotional");
     expect(shown("line")).toBe("1.6 (font default)");
     expect(shown("line", values({ line_height: 2 }))).toBe("2.0");
     expect(shown("size", values({ text_scale: 1.2 }))).toBe("120%");
@@ -168,10 +168,10 @@ describe("the Settings panel's rows", () => {
     ];
     expect(colourThemeName("night", themes)).toBe("Night ink (dark only)");
     expect(colourThemeName("paper", themes)).toBe("paper");
-    expect(colourThemeName("bad", themes)).toBe("bismillah");
+    expect(colourThemeName("bad", themes)).toBe("emotional");
     const colours = entry("colours");
     expect(colours.kind === "choice" && colours.options(context({ colours: themes }))).toEqual([
-      { value: "bismillah", label: "bismillah" },
+      { value: "bismillah", label: "emotional" },
       { value: "night", label: "Night ink (dark only)" },
       { value: "paper", label: "paper" },
     ]);

@@ -173,7 +173,7 @@ describe("library", () => {
     await press("Enter");
     await until(async () => (await docText()).startsWith("# Letter to Ḥasan"), "never opened");
     expect((await library()).active).toBe("Essays/2026/Letter to Ḥasan.md");
-    expect(await browser.getTitle()).toBe("Letter to Ḥasan.md — bismillah");
+    expect(await browser.getTitle()).toBe("Letter to Ḥasan.md — emotional");
     expect(
       await browser.execute(() => document.activeElement?.classList.contains("cm-content")),
     ).toBe(true);
@@ -219,7 +219,7 @@ describe("library", () => {
       "# Notes\n\nA list of things to read.\nMore.",
     );
     expect(existsSync(join(root, "Notes/notes.md"))).toBe(false);
-    expect(await browser.getTitle()).toBe("Reading list.md — bismillah");
+    expect(await browser.getTitle()).toBe("Reading list.md — emotional");
     expect((await library()).active).toBe("Notes/Reading list.md");
     await typeAtEnd(" Again.");
     await browser.execute(() => window.__bismillah?.flush());

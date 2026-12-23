@@ -1,4 +1,4 @@
-# The bismillah phone app — plan
+# The emotional phone app — plan
 
 An app that reads the stick's animated QR codes and feels like the stick's editor, because it shares the editor's code. It's built with Tauri 2 for Android first, then iOS (ADR-0022). Android development goes on against the emulator on the Linux machine, and iOS development on the author's Mac. The only real phone is the author's iPhone.
 
@@ -134,7 +134,7 @@ Add the receiving side to `bismillah-print`: fountain decoder, envelope, SHA-256
 - The `bom-crlf-many` vector had no BOM, so it was regenerated. The format didn't change.
 - **Settled in M3:** version 1 had no folder or place in a run, so M3 brought version 2 (`docs/print-format.md`).
 - **Measured in M3:** the `ur` decoder copies quadratically when it reassembles (see M3's result).
-- **Not fixed, for the author:** the print dialog says "Open bismillah Reader", while the app is called bismillah.
+- **Fixed 2026-12-23 (ADR-0026):** the print dialog and the phone's own label now both say *emotional*. They used to say "bismillah Reader" and *bismillah*.
 
 **Left for later:**
 - **Done in M3:** the library on `received/<sha256>`, a kill during a write, device-to-device transfer excluded and checked on the APK, and the bars following the theme.
@@ -267,6 +267,6 @@ The app makes fewer promises than the stick, and it says which:
 |---|---|---|
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |
-| The app's display name | *bismillah*, while the print dialog says "bismillah Reader". The bundle ID is settled: `org.bismillah.reader` | Before release |
+| The app's display name | *emotional* on Android, in the app and in the print dialog (ADR-0026). The iPhone's label is set in `gen/apple` and has to be checked on the Mac. The bundle ID is settled: `org.bismillah.reader` | Before release |
 | Where the TestFlight upload runs | From the author's Mac. A GitHub macOS runner was chosen before there was a Mac | M6 |
 | Which Android phone to test on | None for now: Android stays on the emulator, and M5's keyboard check waits for a real phone | Before Android ships |

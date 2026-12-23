@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=bismillah
+Name=emotional
 GenericName=Markdown Editor
 Comment=A calm, offline Markdown editor
 Exec=bismillah %f
@@ -8,6 +8,6 @@ Icon=bismillah
 Terminal=false
 Categories=Utility;TextEditor;
 MimeType=text/markdown;text/x-markdown;
-Keywords=markdown;writing;editor;arabic;
+Keywords=markdown;writing;editor;arabic;ink;bismillah;
 StartupNotify=true
 StartupWMClass=bismillah

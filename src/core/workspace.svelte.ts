@@ -976,7 +976,7 @@ export class Workspace {
   }
 
   async #setTitle(name: string | null): Promise<void> {
-    document.title = name ? `${name} — bismillah` : "bismillah";
+    document.title = name ? `${name} — emotional` : "emotional";
     await getCurrentWindow().setTitle(document.title);
   }
 

@@ -680,7 +680,7 @@
 .cm-editor .cm-basmallah-text::selection {
   color: transparent;
   /* WebKit lightens an opaque selection colour as if for a white page, which turns the
-     dark theme's green almost black; a hair of transparency makes it use the colour as is. */
+     dark theme's blue almost black; a hair of transparency makes it use the colour as is. */
   background-color: color-mix(in srgb, var(--selection-background) 99.6%, transparent);
 }
 /* The ink's box is the text's advance box: its baseline is the text's baseline, and the

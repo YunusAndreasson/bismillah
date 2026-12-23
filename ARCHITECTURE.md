@@ -1,4 +1,6 @@
-# bismillah — Architecture
+# emotional — Architecture
+
+emotional ink is what the writer sees; `bismillah` is its name in the code, on disk and on this page (ADR-0026).
 
 This document describes how bismillah is built and the contracts each part must keep. Product and visual decisions live in [DESIGN.md](DESIGN.md). Lasting decisions are recorded as ADRs in [docs/decisions/](docs/decisions/). If code and this document disagree, fix one of them in the same change.
 
@@ -394,11 +396,11 @@ so enlarged document text cannot increase the page width beyond the desktop wind
   - "Open with" from the file manager: a `.desktop` entry with `MimeType=text/markdown;text/x-markdown;` on Linux, and file associations in the bundle config elsewhere.
   - Dropping a file onto the window opens it; dropping a folder makes it the library.
   - File › Open… (`Mod-O`) and New file… (`Mod-N`) through the native dialogs, shown by Rust.
-  - On macOS, Finder's Open, a double-click and a drop on the Dock icon arrive as `RunEvent::Opened` (`platform::opened_file`): a running app opens the file; one that is starting opens it first, before the last document. `pnpm app:mac` builds `bismillah.app`, whose `Info.plist` declares `.md` and `.markdown` (`net.daringfireball.markdown`) as Editor documents (`tauri.macos.conf.json`).
+  - On macOS, Finder's Open, a double-click and a drop on the Dock icon arrive as `RunEvent::Opened` (`platform::opened_file`): a running app opens the file; one that is starting opens it first, before the last document. `pnpm app:mac` builds `emotional.app` (the binary inside is still `bismillah`), whose `Info.plist` declares `.md` and `.markdown` (`net.daringfireball.markdown`) as Editor documents (`tauri.macos.conf.json`).
   - A second launch hands its arguments to the running instance over `$XDG_RUNTIME_DIR/bismillah.sock` (on macOS, which has no `XDG_RUNTIME_DIR`, in the user's own `$TMPDIR`) and exits; the running app saves, opens the file and focuses its window.
   - Opening a file outside the current library opens its parent folder as the library, so path validation (§6) always has a root.
 - `bismillah folder/` (or a second launch with a folder) makes the folder the library; the last document opens only if it belongs to it. *Open folder…* shows the new library in Search, narrowed to files.
-- **Windows:** v1 has one main window. Size and maximised state are remembered (`state.rs`; the window starts hidden and is shown at its remembered size). The minimum window size is 480×360. The title shows `filename — bismillah`.
+- **Windows:** v1 has one main window. Size and maximised state are remembered (`state.rs`; the window starts hidden and is shown at its remembered size). The minimum window size is 480×360. The title shows `filename — emotional`.
 - **Native dialogs** for choosing a library folder and for "Save mine as…" (conflicts).
 - **Quitting** flushes pending saves first (§5.5), including from the window manager's close and from `Mod-Q`.
 

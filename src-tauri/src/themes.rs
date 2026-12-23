@@ -39,26 +39,26 @@ const ALIASES: &[(&str, &str)] = &[
 /// token a theme leaves out.
 const LIGHT: &[(&str, &str)] = &[
     ("surface-editor", "#f7f6f2"),
-    ("surface-panel", "#eeede8"),
-    ("text-primary", "#1e1e1e"),
-    ("text-secondary", "#62625e"),
-    ("syntax-marker", "#6b6b65"),
-    ("accent", "#1e6b4a"),
-    ("selection-background", "#d6eadf"),
-    ("border-control", "#808078"),
+    ("surface-panel", "#eeedea"),
+    ("text-primary", "#1b2338"),
+    ("text-secondary", "#5a606d"),
+    ("syntax-marker", "#636976"),
+    ("accent", "#24468f"),
+    ("selection-background", "#d9e2f5"),
+    ("border-control", "#787e8a"),
     ("diagnostic-spelling", "#9f3c36"),
     ("diagnostic-grammar", "#805d12"),
 ];
 
 const DARK: &[(&str, &str)] = &[
-    ("surface-editor", "#151515"),
-    ("surface-panel", "#202020"),
-    ("text-primary", "#d4d4d2"),
-    ("text-secondary", "#a2a29b"),
-    ("syntax-marker", "#94948d"),
-    ("accent", "#6fbf95"),
-    ("selection-background", "#23432f"),
-    ("border-control", "#74746e"),
+    ("surface-editor", "#12151c"),
+    ("surface-panel", "#1d2027"),
+    ("text-primary", "#d5d8de"),
+    ("text-secondary", "#9fa5b0"),
+    ("syntax-marker", "#9298a4"),
+    ("accent", "#86a6ec"),
+    ("selection-background", "#24355f"),
+    ("border-control", "#747b88"),
     ("diagnostic-spelling", "#f08b82"),
     ("diagnostic-grammar", "#d5b56a"),
 ];
@@ -712,7 +712,7 @@ mod tests {
     #[test]
     fn derives_the_code_ground_as_the_stylesheet_does() {
         // bismillah's own colours give tokens.css's values exactly.
-        for (variant, alpha) in [(Variant::Light, 0x0b), (Variant::Dark, 0x0f)] {
+        for (variant, alpha) in [(Variant::Light, 0x0b), (Variant::Dark, 0x0e)] {
             let palette = merged(variant, &BTreeMap::new());
             let (rgba, _) = code_ground(&palette).expect("ground");
             assert_eq!(rgba[3], alpha, "{variant:?}");

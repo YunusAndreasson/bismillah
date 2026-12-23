@@ -1,10 +1,8 @@
-# bismillah — Design
-
-Because everybody needs some time, one their own. Yeah, everybody needs some time all alone.
+# emotional — Design
 
 > A typewriter, with only the best of the computer.
 
-This document is the design foundation of bismillah. It defines what the product is, how it should look and behave, and how design work is judged. When a desi2zgn question is not answered here, decide in the spirit of this document and then add the answer here.
+This document is the design foundation of emotional ink. The app was called bismillah until 2026-12-23, and its command, folders and code keep that name (ADR-0026). It defines what the product is, how it should look and behave, and how design work is judged. When a design question is not answered here, decide in the spirit of this document and then add the answer here.
 
 The architecture that supports these decisions lives in [ARCHITECTURE.md](ARCHITECTURE.md). Decisions with lasting consequences are recorded in [docs/decisions/](docs/decisions/).
 
@@ -12,7 +10,7 @@ The architecture that supports these decisions lives in [ARCHITECTURE.md](ARCHIT
 
 ## 1. Purpose
 
-bismillah is a Markdown editor for people who want to write. It has no accounts, no subscriptions, no ads, no telemetry, no network features and no generative AI: nothing writes, rewrites or summarises for the writer, or does their thinking. Beyond typing, it offers two aids: **spelling** (English and Arabic) and **grammar suggestions** (English). Directories and filenames organise the writing, and YAML frontmatter is the only metadata.
+emotional ink is a Markdown editor for people who want to write. It has no accounts, no subscriptions, no ads, no telemetry, no network features and no generative AI: nothing writes, rewrites or summarises for the writer, or does their thinking. Beyond typing, it offers two aids: **spelling** (English and Arabic) and **grammar suggestions** (English). Directories and filenames organise the writing, and YAML frontmatter is the only metadata.
 
 Because the feature set is small, design is the product. Every pixel, word and interaction is held to a high standard.
 
@@ -33,7 +31,7 @@ Each principle states how it is judged. A principle that cannot be judged is dec
 | 7 | **Restraint in resources.** | Few dependencies, few fonts, no background work when idle. |
 | 8 | **Calm, not clever.** | No streaks, scores, celebrations, nudges or unsolicited prompts. |
 
-## 3. What bismillah will never have
+## 3. What emotional ink will never have
 
 Accounts or sign-in · sync services · telemetry, analytics or crash reporting · ads or upsells · generative AI or LLM features (grammar checking that only flags and suggests may use small local models, ADR-0004) · remote fonts, images or resources · auto-updaters that contact servers · engagement mechanics (streaks, goals that nag, badges) · a proprietary file format · prayer scheduling, Qur'an/hadith databases or religious-content classification (each is a separate product).
 
@@ -100,14 +98,14 @@ Hierarchy is built with spacing, placement, alignment and weight before colour. 
 - **Settings is Search narrowed to settings** (`Mod-,`; §6 below, ADR-0018): every setting is one row, listed under four sections with nothing typed and ranked by its name and other words with a query. Every change applies at once and is saved; there is no *Apply*, and the search field says **changes apply immediately**.
   - A **switch** shows *On* or *Off* and `Enter` changes it. A **choice** or a **size** shows its value and, in Settings, changes with `←` `→`; `Enter` opens it **in place**, under its row and the same accent edge, as segments or a stepper. Size steppers disable at their limits; a line height following the writing profile says **font default**, and *Reset* (or `Backspace`) returns to it. `Enter` or `Esc` closes the row; `↑` `↓` move on to the next. An opened choice or size shows its value in its control, not again at the row's end, and the key line says what that row's keys do (*← → change · Backspace reset · Enter or Esc done*).
   - A row that only applies with another is listed under it and indented, with nothing typed: *Focus on* and *Other text* under *Zuhd mode*, *Font name* under *Writing font*. Only rows with something to show open in place, even when asked by *Show in Settings*.
-  - Other rows open in place to show what they hold: *Font name* (only while *Another font* is chosen), *Keyboard shortcuts* (keybindings.toml's state, its problems by line, *Create keybindings.toml*) and, on the stick, *Keyboard* and *Time zone*. *Library folder* opens another folder. *Your settings*, *Unsaved text* and *Privacy* show their sentence under the row while it is highlighted. *About bismillah* is the last row.
+  - Other rows open in place to show what they hold: *Font name* (only while *Another font* is chosen), *Keyboard shortcuts* (keybindings.toml's state, its problems by line, *Create keybindings.toml*) and, on the stick, *Keyboard* and *Time zone*. *Library folder* opens another folder. *Your settings*, *Unsaved text* and *Privacy* show their sentence under the row while it is highlighted. *About emotional* is the last row.
   - A settings write failure appears under Search's field, in every scope, with **Try again**, which retries the current choices.
   - **Appearance:** Theme (System / Light / Dark) · Colours (§9.5) · High contrast · Writing font (with *Another font*, §8.2) · Text size · Line length · Line height · Fade the status line · Show the Basmallah opening.
   - **Writing:** Smart punctuation · Typewriter scrolling · Always show Markdown · Zuhd mode · Focus on · Other text (§11.1).
   - **Language & checking:** Check spelling · Grammar suggestions · English spelling.
   - **Files & privacy:** the library folder, keyboard shortcuts (§13), where the writer's own files are, how unsaved text is kept, the privacy statement in one sentence, and About.
 - **Problems are shown where they belong:** a theme file's in the opened Colours row, `keybindings.toml`'s in the opened Keyboard shortcuts row, each line by line in plain words. A notice in the notices row says only that something couldn't be used and offers **Show in Settings**, which opens Search narrowed to settings, its query cleared, with that row highlighted and opened.
-- **About bismillah** (Help menu, Search, and the last row of Settings): the name, one line on what it is, the version, the inspiration in two short paragraphs (§4), and what it is made with under which licence (fonts, the dictionary and checkers, the software), grouped and listed in `text-secondary`, each credit on one line (its name, then its role and licence, in one aligned column across the groups) when the window allows. It is wide (up to 56rem; paragraphs up to 44rem) rather than a narrow card (author's request, 2026-10-29). It opens at its start, with focus on *Close*, which stays visible while the credits scroll.
+- **About emotional** (Help menu, Search, and the last row of Settings): the name, one line on what it is, the version, the inspiration in two short paragraphs (§4), and what it is made with under which licence (fonts, the dictionary and checkers, the software), grouped and listed in `text-secondary`, each credit on one line (its name, then its role and licence, in one aligned column across the groups) when the window allows. It is wide (up to 56rem; paragraphs up to 44rem) rather than a narrow card (author's request, 2026-10-29). It opens at its start, with focus on *Close*, which stays visible while the credits scroll.
 - **Guide** (Help menu, `F1`, Search; Phase 6): the guide (`docs/guide.md`) opens in the writing surface as a sample, like any document but never saved (*Guide — changes aren't saved*), so the writer can try what it describes. `F1` opens it afresh. Its own vocabulary (the app's names) is ignored by the checker in the guide alone.
 - **Settings › Files & privacy** names the library, the settings folder and the recovery folder as text; nothing opens them in another app (ADR-0015).
 
@@ -137,7 +135,7 @@ Hierarchy is built with spacing, placement, alignment and weight before colour. 
 
 The prose column always has a deliberate, bounded measure. Wider windows add margin, not line length. Empty space is useful.
 
-bismillah is a desktop app (ADR-0009). The widths below are desktop windows: tiled halves, small laptops, large monitors. Pointer and keyboard are the only inputs, so there are no touch targets or gestures, but nothing may be reachable by hover alone. The minimum window size is 480×360.
+emotional ink is a desktop app (ADR-0009). The widths below are desktop windows: tiled halves, small laptops, large monitors. Pointer and keyboard are the only inputs, so there are no touch targets or gestures, but nothing may be reachable by hover alone. The minimum window size is 480×360.
 
 Layout responds to the **available content width in CSS pixels** (zoom included), not to the monitor's resolution.
 
@@ -155,7 +153,11 @@ Layout responds to the **available content width in CSS pixels** (zoom included)
 
 ### App icon
 
-A single text cursor, centred, in the light page colour (`#F7F6F2`) on the accent green (`#1E6B4A`), on a rounded tile (author's choice, 2026-11-03: "very clean like the single cursor centered inside the icon", replacing the bāʾ of 2026-10-19 everywhere). The cursor is 46% of the tile tall and 6.8% wide, with round ends, so it stays visible at 16 px. `fonts/tools/build_icon.py` draws `src-tauri/icons/source.svg`, the full tile Linux installs and the source of the PNG and ICO sizes, and `src-tauri/icons/macos.svg`, the same tile on Apple's icon grid (824 px in 1024) for `icon.icns`.
+One drop of blue ink (`#24468F`) on a rounded tile in the light page colour (`#F7F6F2`), with the one speck it threw (ADR-0026). It replaced the single caret on green of 2026-11-03 everywhere, and is as bare: flat, with no shading or grain. The drop is 45% of the tile across and never quite round, and the speck is gone at 16 px, where the drop alone has to carry the icon. `fonts/tools/build_ink.py` draws `src-tauri/icons/source.svg`, the full tile Linux installs and the source of the PNG and ICO sizes, and `src-tauri/icons/macos.svg`, the same tile on Apple's icon grid (824 px in 1024) for `icon.icns`.
+
+### Wordmark
+
+`e·mo·tion·al`: the word as it is said, in Bismillah Duo, with a dot of ink in `accent` where each part ends. The three dots differ in size and outline, as drops do, and sit at half the height of the small letters. The first screen and About show it (`src/ui/Wordmark.svelte`), and the heading around it carries the plain name for assistive technology. Everywhere else the name is set as text, always in lowercase: **emotional** as a label or title, **emotional ink** in a sentence.
 
 ### Window decorations
 
@@ -260,21 +262,21 @@ Primitive values (raw colours) feed **semantic tokens**. Components may use only
 
 | Token | Purpose | Light | Dark |
 |---|---|---|---|
-| `surface-editor` | Writing canvas; default overlay surface | `#F7F6F2` | `#151515` |
-| `surface-panel` | Library, grouped settings, hover fill | `#EEEDE8` | `#202020` |
+| `surface-editor` | Writing canvas; default overlay surface | `#F7F6F2` | `#12151C` |
+| `surface-panel` | Library, grouped settings, hover fill | `#EEEDEA` | `#1D2027` |
 | `surface-selected` | Search's highlighted row, opened setting, first-screen hover and inactive Find matches: `text-primary` 9% into `surface-editor` (high contrast: `surface-panel`) | derived | derived |
 | `surface-match` | What matched in Search: `text-primary` at 16% | derived | derived |
 | `border-subtle` | Search's edge and rules, not controls: `text-primary` 16% into `surface-editor` (high contrast: `border-control`) | derived | derived |
 | `scrim` | Behind Search and dialogs: `surface-editor` at 80% | derived | derived |
 | `shadow-overlay`, `shadow-popover` | Dialogs and Search; menus and tooltips. Black in every theme, so they never glow | 16%, 14% | 60%, 50% |
-| `surface-code` | Ground of rendered code: `text-primary` at the alpha that draws `surface-panel` on the editor, so a selection drawn behind the text shows through | `#1E1E1E` at 4.3 % | `#D4D4D2` at 5.9 % |
-| `text-primary` | Prose, primary labels | `#1E1E1E` | `#D4D4D2` |
-| `text-secondary` | Paths, supporting labels, inactive Zuhd text | `#62625E` | `#A2A29B` |
-| `syntax-marker` | Visible Markdown punctuation | `#6B6B65` | `#94948D` |
-| `text-faint` | The status line's routine parts (§12) and the Basmallah wordmark (§11.2): `text-secondary` 40 % of the way toward `surface-editor`, in any theme; `text-secondary` in high contrast | `#9E9D99` | `#6A6A65` |
-| `accent` | Caret, focus ring, active indicator (deep green) | `#1E6B4A` | `#6FBF95` |
-| `selection-background` | Selected text | `#D6EADF` | `#23432F` |
-| `border-control` | Boundaries needed to identify a control | `#808078` | `#74746E` |
+| `surface-code` | Ground of rendered code: `text-primary` at the alpha that draws `surface-panel` on the editor, so a selection drawn behind the text shows through | `#1B2338` at 4.3 % | `#D5D8DE` at 5.5 % |
+| `text-primary` | Prose, primary labels | `#1B2338` | `#D5D8DE` |
+| `text-secondary` | Paths, supporting labels, inactive Zuhd text | `#5A606D` | `#9FA5B0` |
+| `syntax-marker` | Visible Markdown punctuation | `#636976` | `#9298A4` |
+| `text-faint` | The status line's routine parts (§12) and the Basmallah wordmark (§11.2): `text-secondary` 40 % of the way toward `surface-editor`, in any theme; `text-secondary` in high contrast | `#999CA2` | `#676B75` |
+| `accent` | Caret, focus ring, active indicator (ink blue) | `#24468F` | `#86A6EC` |
+| `selection-background` | Selected text | `#D9E2F5` | `#24355F` |
+| `border-control` | Boundaries needed to identify a control | `#787E8A` | `#747B88` |
 | `diagnostic-spelling` | Spelling underline and detail | `#9F3C36` | `#F08B82` |
 | `diagnostic-grammar` | Grammar underline and detail | `#805D12` | `#D5B56A` |
 | `status-error` | Save failures, invalid input | = `diagnostic-spelling` | = `diagnostic-spelling` |
@@ -288,27 +290,27 @@ A softer `border-decorative` may be added for separators that carry no meaning. 
 
 | Foreground | on editor (L / D) | on panel (L / D) |
 |---|---|---|
-| `text-primary` | 15.42 / 12.30 | 14.22 / 10.98 |
-| `text-secondary` | 5.66 / 7.11 | 5.23 / 6.34 |
-| `syntax-marker` | 4.96 / 5.98 | 4.57 / 5.34 |
-| `text-faint` | 2.51 / 3.36 | — (drawn on the editor only) |
-| `accent` | 5.96 / 8.32 | 5.50 / 7.42 |
-| `border-control` | 3.68 / 3.88 | 3.39 / 3.46 |
-| `diagnostic-spelling` | 6.12 / 7.58 | 5.64 / 6.77 |
-| `diagnostic-grammar` | 5.56 / 9.26 | 5.13 / 8.26 |
-| `text-primary` on `selection-background` | 13.25 / 7.39 | — |
+| `text-primary` | 14.45 / 12.79 | 13.34 / 11.42 |
+| `text-secondary` | 5.83 / 7.38 | 5.39 / 6.59 |
+| `syntax-marker` | 5.09 / 6.31 | 4.70 / 5.63 |
+| `text-faint` | 2.54 / 3.42 | — (drawn on the editor only) |
+| `accent` | 8.27 / 7.55 | 7.64 / 6.74 |
+| `border-control` | 3.77 / 4.29 | 3.48 / 3.83 |
+| `diagnostic-spelling` | 6.12 / 7.58 | 5.65 / 6.77 |
+| `diagnostic-grammar` | 5.56 / 9.26 | 5.14 / 8.27 |
+| `text-primary` on `selection-background` | 12.01 / 8.41 | — |
 
-On a selected Search row, matched text uses primary ink even in a folder path (9.44:1 light, 6.77:1 dark). The surrounding path stays secondary. Control borders on that row reach 3.09:1 and 3.22:1. High-contrast dark uses `#1F5034` for selections so text over the translucent code background reaches 7.46:1.
+On a selected Search row, matched text uses primary ink even in a folder path (8.95:1 light, 6.95:1 dark). The surrounding path stays secondary. Control borders on that row reach 3.17:1 and 3.51:1. High-contrast dark uses `#28427F` for selections so text over the translucent code background reaches 7.74:1.
 
-The accent is a deep green, the project's identity colour, chosen in the 2026-10-18 interview.
+The accent is ink blue, the colour of the writer's pen and the project's identity colour since 2026-12-23 (ADR-0026). The neutrals lean towards it, so prose is blue-black ink on a warm page, and the dark theme is the same ink at night.
 
 ### 9.4 Rules
 
 - Meaningful normal-size text is **≥ 4.5:1** against its actual background. Main prose aims for **> 7:1** in the default themes. Markdown marks count as meaningful text.
 - Meaningful control boundaries and state indicators (focus included) are **≥ 3:1** against adjacent colours. A thin mark also needs enough size to be perceived.
 - **One deliberate exception:** the status line's routine parts (*Search*, file name, *Saved*, reading time) and the Basmallah wordmark are `text-faint`, about 2.5:1 in light themes, so they don't pull the eye from the writing (author's request, 2026-10-19: "dimmed even more"). A save failure is never faint: it is `status-error` at full contrast. Hover and keyboard focus raise *Search* to `text-primary`, and high contrast keeps `text-secondary`.
-- **Selected text is rendered in `text-primary`** (marks included), because `syntax-marker` falls to 4.29:1 (light) and 3.66:1 (dark) on the selection colour. Syntax styling never overrides selection readability. Find results also use primary ink, including in dimmed paragraphs.
-- Colour meanings are fixed: green means interaction, the diagnostic colours mean problems. Green and red can be confused under red-green colour blindness, so colour is never the only signal:
+- **Selected text is rendered in `text-primary`** (marks included), because `syntax-marker` falls to 4.24:1 (light) and 4.14:1 (dark) on the selection colour. Syntax styling never overrides selection readability. Find results also use primary ink, including in dimmed paragraphs.
+- Colour meanings are fixed: blue means interaction, the diagnostic colours mean problems. Colour is never the only signal:
   - spelling and grammar use different underline patterns and labels; normal-contrast strokes start at 1px for spelling and 1.5px for grammar, scale with writing size, and retain the heavier 1.5px / 2px strokes in high contrast
   - Search's highlighted row is a neutral fill, not a colour, and is exposed as selected to assistive technology. **A second deliberate exception** to the 3:1 above, for the benchmark (author's approval, ADR-0020, 2026-10-30): the fill is below it, so high contrast and forced colours add a leading edge bar.
 - Automated assertions check every semantic foreground/background pair, including selected and hover states.
@@ -317,10 +319,10 @@ The accent is a deep green, the project's identity colour, chosen in the 2026-10
 
 ### 9.5 Colour themes and high contrast (Phase 5)
 
-- **Colours** (Settings › Appearance) chooses a colour theme: **bismillah** (the colours above, the default) or another. **Theme** (System / Light / Dark) still chooses which variant shows; a theme without colours for that variant leaves it to bismillah's own.
+- **Colours** (Settings › Appearance) chooses a colour theme: **emotional** (the colours above, the default; its id is still `bismillah`) or another. **Theme** (System / Light / Dark) still chooses which variant shows; a theme without colours for that variant leaves it to emotional ink's own.
 - **Built-in themes** are *Sepia* (brown ink on warm paper) and *Slate* (cool grey), a deliberately small first set: the author plans a set of their own. They are theme files like the writer's (`src-tauri/themes/`), and `cargo test` holds each to the rules above, prose above 7:1.
-- **A theme is a file** of semantic token values (§9.2) for light and/or dark, nothing else (ADR-0005, ARCHITECTURE.md §8). The writer's go in `~/.config/bismillah/themes/` and apply as soon as they are saved. Green stays the interaction colour and the diagnostic colours stay problems: a theme changes shades, not meanings.
-- **Contrast is checked, not enforced.** A theme below a floor in §9.4 still applies, because it is the writer's choice; Settings lists each colour that falls short ("Dark: text-secondary is 2.2:1 on surface-editor, 1.9:1 on surface-panel…, and text needs 4.5:1."). A file that can't be read or sets no colour is listed with the reason and can't be chosen; if the chosen theme becomes unusable, bismillah's colours apply and a notice says so.
+- **A theme is a file** of semantic token values (§9.2) for light and/or dark, nothing else (ADR-0005, ARCHITECTURE.md §8). The writer's go in `~/.config/bismillah/themes/` and apply as soon as they are saved. Blue stays the interaction colour and the diagnostic colours stay problems: a theme changes shades, not meanings.
+- **Contrast is checked, not enforced.** A theme below a floor in §9.4 still applies, because it is the writer's choice; Settings lists each colour that falls short ("Dark: text-secondary is 2.2:1 on surface-editor, 1.9:1 on surface-panel…, and text needs 4.5:1."). A file that can't be read or sets no colour is listed with the reason and can't be chosen; if the chosen theme becomes unusable, emotional ink's colours apply and a notice says so.
 - **High contrast** (Settings › Appearance) is black and white, `#000` on `#FFF` and `#FFF` on `#000`, with every text pair at 7:1 or more, in both variants (`src/styles/tokens.css`, `tokens.test.ts`). It overrides any colour theme and temporarily uses Quiet for Zuhd’s other text. Turning it off restores the saved dimming preference.
 
 ## 10. Spacing
@@ -476,7 +478,7 @@ The table was chosen on 1.8M words of English and Islamic-studies prose (docs/sp
 | `check.next` / `check.previous` | Next / Previous issue | `F7` / `Shift-F7` |
 | `check.toggleSpelling` / `check.toggleGrammar` | Check spelling / Grammar suggestions | none (switches in the Edit menu, Commands and Settings) |
 | `app.settings` | Settings | `Mod-,` (Search, narrowed to settings) |
-| `app.about` | About bismillah | none (the Help menu, Commands, and Settings) |
+| `app.about` | About emotional | none (the Help menu, Commands, and Settings) |
 | `view.fullscreen` | Fullscreen | `F11` |
 | `editor.toggleTransliteration` | Transliteration mode | `Mod-Shift-T` |
 | `format.bold` / `italic` | Bold / Italic | `Mod-B` / `Mod-I` |
@@ -566,9 +568,9 @@ Every new or changed screen answers five questions before it merges:
 
 It is also checked against [docs/specimen.md](docs/specimen.md) at content widths of **640, 1280, 1920 and 2560 px**, in a short window, and at increased zoom, both in the real Tauri app and in the visual-regression suite.
 
-## 19. The bismillah stick
+## 19. The ink stick
 
-On the stick bismillah is the whole screen (os/PLAN.md). The same principles hold; these are the differences.
+On the stick emotional ink is the whole screen (os/PLAN.md). The same principles hold; these are the differences.
 
 - **First screens:** Setup, Unlock, Finish setup and the trouble screens share one frame: the ﷽ wordmark in `text-secondary` above one centred column, with *Power off* as a quiet button below. Wrong passphrases get a calm sentence, never a countdown or lockout.
 - **The lock view** is the Unlock screen titled *Locked*, drawn over everything. Focus starts in the passphrase field; nothing behind it takes keys.

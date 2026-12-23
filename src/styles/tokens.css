@@ -7,24 +7,24 @@
 :root {
   /* Primitives */
   --paper-50: #f7f6f2;
-  --paper-100: #eeede8;
-  --ink-900: #1e1e1e;
-  --ink-600: #62625e;
-  --ink-550: #6b6b65;
-  --ink-450: #808078;
-  --green-700: #1e6b4a;
-  --green-100: #d6eadf;
+  --paper-100: #eeedea;
+  --ink-900: #1b2338;
+  --ink-600: #5a606d;
+  --ink-550: #636976;
+  --ink-450: #787e8a;
+  --blue-700: #24468f;
+  --blue-100: #d9e2f5;
   --red-700: #9f3c36;
   --ochre-700: #805d12;
 
-  --charcoal-950: #151515;
-  --charcoal-900: #202020;
-  --mist-200: #d4d4d2;
-  --mist-400: #a2a29b;
-  --mist-500: #94948d;
-  --mist-600: #74746e;
-  --green-300: #6fbf95;
-  --green-900: #23432f;
+  --night-950: #12151c;
+  --night-900: #1d2027;
+  --mist-200: #d5d8de;
+  --mist-400: #9fa5b0;
+  --mist-500: #9298a4;
+  --mist-600: #747b88;
+  --blue-300: #86a6ec;
+  --blue-900: #24355f;
   --red-300: #f08b82;
   --ochre-300: #d5b56a;
 
@@ -63,12 +63,12 @@
   --surface-panel: var(--paper-100);
   /* Code's ground: text-primary at the alpha that draws surface-panel on the editor,
      translucent so a selection drawn behind the text still shows. */
-  --surface-code: #1e1e1e0b;
+  --surface-code: #1b23380b;
   --text-primary: var(--ink-900);
   --text-secondary: var(--ink-600);
   --syntax-marker: var(--ink-550);
-  --accent: var(--green-700);
-  --selection-background: var(--green-100);
+  --accent: var(--blue-700);
+  --selection-background: var(--blue-100);
   --border-control: var(--ink-450);
   --diagnostic-spelling: var(--red-700);
   --diagnostic-grammar: var(--ochre-700);
@@ -81,14 +81,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface-editor: var(--charcoal-950);
-    --surface-panel: var(--charcoal-900);
-    --surface-code: #d4d4d20f;
+    --surface-editor: var(--night-950);
+    --surface-panel: var(--night-900);
+    --surface-code: #d5d8de0e;
     --text-primary: var(--mist-200);
     --text-secondary: var(--mist-400);
     --syntax-marker: var(--mist-500);
-    --accent: var(--green-300);
-    --selection-background: var(--green-900);
+    --accent: var(--blue-300);
+    --selection-background: var(--blue-900);
     --border-control: var(--mist-600);
     --diagnostic-spelling: var(--red-300);
     --diagnostic-grammar: var(--ochre-300);
@@ -97,14 +97,14 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-editor: var(--charcoal-950);
-  --surface-panel: var(--charcoal-900);
-  --surface-code: #d4d4d20f;
+  --surface-editor: var(--night-950);
+  --surface-panel: var(--night-900);
+  --surface-code: #d5d8de0e;
   --text-primary: var(--mist-200);
   --text-secondary: var(--mist-400);
   --syntax-marker: var(--mist-500);
-  --accent: var(--green-300);
-  --selection-background: var(--green-900);
+  --accent: var(--blue-300);
+  --selection-background: var(--blue-900);
   --border-control: var(--mist-600);
   --diagnostic-spelling: var(--red-300);
   --diagnostic-grammar: var(--ochre-300);
@@ -123,8 +123,8 @@
   --text-primary: #000000;
   --text-secondary: #3d3d3d;
   --syntax-marker: #474747;
-  --accent: #0b4a2e;
-  --selection-background: #b5dcc6;
+  --accent: #12337a;
+  --selection-background: #bfd0f5;
   --border-control: #000000;
   --diagnostic-spelling: #a00000;
   --diagnostic-grammar: #6b4a00;
@@ -139,8 +139,8 @@
     --text-primary: #ffffff;
     --text-secondary: #c8c8c8;
     --syntax-marker: #b4b4b4;
-    --accent: #7fe0a8;
-    --selection-background: #1f5034;
+    --accent: #a9c1ff;
+    --selection-background: #28427f;
     --border-control: #ffffff;
     --diagnostic-spelling: #ff8f87;
     --diagnostic-grammar: #f0cc70;
@@ -155,8 +155,8 @@
   --text-primary: #ffffff;
   --text-secondary: #c8c8c8;
   --syntax-marker: #b4b4b4;
-  --accent: #7fe0a8;
-  --selection-background: #1f5034;
+  --accent: #a9c1ff;
+  --selection-background: #28427f;
   --border-control: #ffffff;
   --diagnostic-spelling: #ff8f87;
   --diagnostic-grammar: #f0cc70;

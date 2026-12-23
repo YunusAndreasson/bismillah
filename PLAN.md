@@ -1,4 +1,6 @@
-# bismillah — Roadmap
+# emotional — Roadmap
+
+*The app was called bismillah until 2026-12-23 (ADR-0026). Its code, folders and command still are, and so is it in everything written here before then.*
 
 What gets built, in what order, and how each phase is accepted. **The how lives elsewhere:** design in [DESIGN.md](DESIGN.md), architecture in [ARCHITECTURE.md](ARCHITECTURE.md), decisions in [docs/decisions/](docs/decisions/).
 

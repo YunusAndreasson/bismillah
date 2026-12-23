@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://bismillah.ink">
-    <img src="web/src/assets/stills/22-bismillah.jpg" alt="A child's hand writes Bismillah in pencil at the top of a blank lined notebook page, under a lamp at night: the poster of bismillah's short film." width="760">
+    <img src="web/src/assets/stills/22-bismillah.jpg" alt="A child's hand writes Bismillah in pencil at the top of a blank lined notebook page, under a lamp at night: the poster of the short film." width="760">
   </a>
 </p>
 
@@ -28,9 +28,9 @@
 
 <br>
 
-<img src=".github/readme/page.png" alt="bismillah in its light theme: the Basmallah in calligraphy above a page titled How will we think?, six short lines under it beginning Who remembers, when the page remembers for us?, and How will we think.md · Saved in the status line.">
+<img src=".github/readme/page.png" alt="emotional ink in its light theme: the Basmallah in calligraphy above a page titled How will we think?, six short lines under it beginning Who remembers, when the page remembers for us?, and How will we think.md · Saved in the status line.">
 
-bismillah is a free, open-source writing app in the spirit of the original iA
+emotional ink is a free, open-source writing app in the spirit of the original iA
 Writer: a typewriter, with only the best of the computer.
 
 ## Features
@@ -53,8 +53,8 @@ Writer: a typewriter, with only the best of the computer.
   or paragraph you're writing clear and quietens the rest.
 - **Keyboard first.** Every action has a shortcut and a place in Search
   (`Ctrl+K`), which finds files, commands and settings in one list.
-- **The bismillah stick.** A USB stick that starts a PC laptop straight into
-  bismillah, with no network, no other apps and your texts encrypted on it
+- **The ink stick.** A USB stick that starts a PC laptop straight into
+  emotional ink, with no network, no other apps and your texts encrypted on it
   ([os/README.md](os/README.md)). Its image isn't published yet.
 
 And just as deliberately, it has **no** accounts, subscriptions, ads, telemetry,
@@ -90,7 +90,7 @@ cd packaging/arch && makepkg -si
 ```
 
 That installs `bismillah` with its icon and desktop entry, so Markdown files offer
-*Open with › bismillah*. Start it from your launcher, or with
+*Open with › emotional*. Start it from your launcher, or with
 `bismillah [file | folder]`. Some GPU and driver combinations need
 `WEBKIT_DISABLE_DMABUF_RENDERER=1` in the environment. Elsewhere, run it from
 source (below). A signed macOS app ([ADR-0024](docs/decisions/0024-macos-release.md)) and
@@ -112,7 +112,7 @@ suites, and is the gate before every commit. The prerequisites are in
 
 ## Docs
 
-- [The guide](docs/guide.md): everything bismillah does, also inside the app
+- [The guide](docs/guide.md): everything emotional ink does, also inside the app
   (*Help › Guide*, `F1`)
 - [PRIVACY.md](PRIVACY.md): the files it keeps, and what it never does
 - [DESIGN.md](DESIGN.md): principles, typography, colour, interaction
@@ -124,7 +124,7 @@ suites, and is the gate before every commit. The prerequisites are in
 
 ## Inspiration
 
-bismillah is inspired by Islamic ethics: treating the writer's words as a trust
+emotional ink is inspired by Islamic ethics: treating the writer's words as a trust
 (*amanah*), respecting privacy, and practising restraint. These shape how the app
 saves, what it refuses to collect, and how little it asks of your attention. Read
 more in [DESIGN.md](DESIGN.md#4-islamic-principles-as-design-constraints).

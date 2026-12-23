@@ -25,7 +25,7 @@ describe("desktop basics", () => {
 
   it("names the open file in the window title", async () => {
     await open(folder.file("title.md", "text\n"));
-    expect(await browser.getTitle()).toBe("title.md — bismillah");
+    expect(await browser.getTitle()).toBe("title.md — emotional");
   });
 
   it("hands a file from a second launch to the running app, saving first", async () => {
@@ -38,7 +38,7 @@ describe("desktop basics", () => {
       timeout: 10_000,
       timeoutMsg: "the running app never opened the file",
     });
-    expect(await browser.getTitle()).toBe("second.md — bismillah");
+    expect(await browser.getTitle()).toBe("second.md — emotional");
     expect(folder.read("first.md").toString()).toBe("first\nedited");
   });
 

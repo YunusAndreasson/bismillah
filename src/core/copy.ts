@@ -25,7 +25,7 @@ export type KeyHint = readonly [key: string, action: string];
 const SAVE_REASONS: Record<SaveError["kind"], string> = {
   disk_full: "the disk is full",
   read_only_volume: "the disk is read-only",
-  permission_denied: "bismillah isn't allowed to write there",
+  permission_denied: "emotional ink isn't allowed to write there",
   removed: "the file was moved or deleted",
   unavailable: "its folder is no longer available",
   conflict: "the file changed on disk",
@@ -39,7 +39,7 @@ const SAVE_REASONS: Record<SaveError["kind"], string> = {
 
 const OPEN_REASONS: Record<OpenError["kind"], string> = {
   not_found: "it doesn't exist",
-  permission_denied: "bismillah isn't allowed to read it",
+  permission_denied: "emotional ink isn't allowed to read it",
   not_a_file: "it isn't a file",
   outside: "it leads outside the library",
   other: "of an input/output error",
@@ -50,7 +50,7 @@ const LIBRARY_REASONS: Record<Exclude<LibraryError["kind"], "invalid_name">, str
   invalid_path: "that isn't a place in the library",
   not_found: "it isn't there any more",
   exists: "something with that name is already there",
-  permission_denied: "bismillah isn't allowed to change that folder",
+  permission_denied: "emotional ink isn't allowed to change that folder",
   read_only_volume: "the disk is read-only",
   disk_full: "the disk is full",
   unavailable: "the library folder isn't available",
@@ -148,7 +148,7 @@ export const copy = {
   },
   /** The bismillah stick's first screens (os/PLAN.md, OS-2): setup, unlock, trouble. */
   appliance: {
-    wordmark: "bismillah",
+    wordmark: "emotional",
     powerOff: "Power off",
     restart: "Restart",
     poweringOff: "Powering off…",
@@ -202,7 +202,7 @@ export const copy = {
     },
     finish: {
       title: "Setup didn't finish",
-      hint: "Type the passphrase you chose, and bismillah completes the setup.",
+      hint: "Type the passphrase you chose, and emotional ink completes the setup.",
       submit: "Finish setup",
       working: "Finishing setup…",
       startOver: "Start over…",
@@ -218,11 +218,11 @@ export const copy = {
       body: "Your texts are not deleted, and nothing on this stick will change. Take the stick to the computer it was made on.",
     },
     twoSticks: {
-      title: "Two bismillah sticks are attached",
+      title: "Two ink sticks are attached",
       body: "Remove the one you didn't start from, then restart.",
     },
     notFound: {
-      title: "bismillah can't find this stick's texts",
+      title: "emotional ink can't find this stick's texts",
       body: "Nothing on this stick or this computer will change. Restart from the stick, or take it to the computer it was made on.",
     },
   },
@@ -233,14 +233,16 @@ export const copy = {
     batteryTitle: (percent: number, charging: boolean) =>
       `Battery ${String(percent)}%${charging ? ", charging" : ""}`,
     batteryLow: (percent: number) =>
-      `The battery is at ${String(percent)}%. Plug the computer in: at 3% bismillah saves and powers off.`,
+      `The battery is at ${String(percent)}%. Plug the computer in: at 3% emotional ink saves and powers off.`,
     powerFailed: "The stick didn't answer, so the computer is still on.",
     resuming: "Applying the keyboard layouts…",
     keyboardUnsaved: "Your text isn't saved yet, so the layouts weren't changed. Save first.",
     keyboardInvalid: "That keyboard layout isn't one this stick knows.",
   },
+  /** The name as it is said, with an ink dot between its parts (ADR-0026). */
+  wordmark: ["e", "mo", "tion", "al"],
   welcome: {
-    title: "bismillah",
+    title: "emotional",
     openFolder: "Open a folder…",
     open: "Open a file…",
     create: "New file…",
@@ -419,9 +421,9 @@ export const copy = {
     problem: (p: ShortcutProblem) => `Line ${p.line}: ${shortcutProblem(p)}`,
   },
   themes: {
-    builtin: "bismillah",
+    builtin: "emotional",
     unusableNotice: (id: string) =>
-      `The colour theme ${quote(id)} can't be used, so bismillah's own colours apply.`,
+      `The colour theme ${quote(id)} can't be used, so emotional ink's own colours apply.`,
     lightOnly: "light only",
     darkOnly: "dark only",
     hint: (folder: string) =>
@@ -447,7 +449,7 @@ export const copy = {
     whole: "whole document",
     selection: "selection",
     words: (n: number) => `${n.toLocaleString("en")} ${n === 1 ? "word" : "words"}`,
-    instruction: "Open bismillah Reader on your phone and point it at the code.",
+    instruction: "Open the emotional app on your phone and point it at the code.",
     time: (seconds: number) => {
       if (seconds < 60) return `About ${Math.max(5, Math.ceil(seconds / 5) * 5)} seconds.`;
       const minutes = Math.ceil(seconds / 60);
@@ -482,7 +484,8 @@ export const copy = {
     failed: "The code couldn't be made. Your document hasn't changed.",
   },
   about: {
-    title: "About bismillah",
+    title: "About emotional",
+    name: "emotional",
     tagline: "A calm Markdown editor. Just you and your words.",
     version: (v: string) => `Version ${v}`,
     /** The stick's system: its Debian snapshot ("20261021T083704Z") and commit. */
@@ -493,17 +496,17 @@ export const copy = {
     },
     inspiration: "Inspiration",
     inspirationText: [
-      "bismillah is inspired by Islamic ethics: the writer's words are a trust (amanah), their privacy is kept, and the tool practises restraint. These shape how it saves, what it refuses to collect, and how little it asks of your attention.",
+      "emotional ink is inspired by Islamic ethics: the writer's words are a trust (amanah), their privacy is kept, and the tool practises restraint. These shape how it saves, what it refuses to collect, and how little it asks of your attention.",
       "Zuhd (زهد) inspires a quieter space for writing. And the original iA Writer showed the way: a typewriter, with only the best of the computer.",
     ],
     licences: "Licences",
     licenceText:
-      "bismillah is free software: you may use, study, share and change it under the GNU General Public License, version 3 or later. It is made with:",
+      "emotional ink is free software: you may use, study, share and change it under the GNU General Public License, version 3 or later. It is made with:",
     fonts: "Fonts",
     language: "Spelling and grammar",
     software: "Software",
     installed:
-      "The fonts' and the dictionary's licences are installed with bismillah, in /usr/share/licenses/bismillah/.",
+      "The fonts' and the dictionary's licences are installed with emotional ink, in /usr/share/licenses/bismillah/.",
     close: "Close",
   },
   settings: {
@@ -518,7 +521,7 @@ export const copy = {
     stick: {
       keyboard: "Keyboard",
       keyboardHint:
-        "Up to four layouts. Applying them restarts bismillah, which saves first and comes back to where you were.",
+        "Up to four layouts. Applying them restarts emotional ink, which saves first and comes back to where you were.",
       layout: (n: number) => `Layout ${String(n)}`,
       noLayout: "None",
       switchKey: "Switch layouts with",
@@ -529,7 +532,7 @@ export const copy = {
         "grp:caps_toggle": "Caps Lock",
       } as Record<string, string>,
       apply: "Apply layouts",
-      applying: "Applying… bismillah restarts in a moment.",
+      applying: "Applying… emotional ink restarts in a moment.",
       timeZone: "Time zone",
       localClock: "This computer's clock keeps local time",
       localClockHint:
@@ -560,8 +563,8 @@ export const copy = {
       `Settings, shortcuts, colour themes and your dictionary are plain text files in ${config}/: settings.toml, keybindings.toml, themes/ and dictionary.txt. Changes made there apply as soon as they're saved.`,
     privacy: "Privacy",
     privacyText:
-      "bismillah has no networking features. What you write, your dictionary and these settings stay on this computer, and spelling and grammar are checked here too.",
-    about: "About bismillah",
+      "emotional ink has no networking features. What you write, your dictionary and these settings stay on this computer, and spelling and grammar are checked here too.",
+    about: "About emotional",
     spelling: "Check spelling",
     spellingHint: "English and Arabic. Qur’anic text and IJMES transliteration are never marked.",
     grammar: "Grammar suggestions",
@@ -637,7 +640,7 @@ function shortcutProblem(p: ShortcutProblem): string {
     case "not_text":
       return `the shortcut for ${label(p.command)} needs quotes, like "${shortcutLabel("Mod-d")}".`;
     case "unreadable":
-      return `${quote(p.shortcut)} isn't a shortcut bismillah can read.`;
+      return `${quote(p.shortcut)} isn't a shortcut emotional ink can read.`;
     case "kept":
       return `${shortcutLabel(p.shortcut)} is kept for ${p.shortcut === "F10" ? "the menu" : "the text"}, so ${label(p.command)} keeps its own shortcut.`;
     case "fixed":
@@ -659,7 +662,7 @@ function themeProblem(p: ThemeProblem): string {
     case "too_large":
       return "It's too large to be a theme.";
     case "schema":
-      return "It was made for another version of bismillah.";
+      return "It was made for another version of emotional ink.";
     case "unknown_key":
       return `${quote(p.key)} isn't something a theme sets, so it's ignored.`;
     case "wrong_type":
@@ -667,7 +670,7 @@ function themeProblem(p: ThemeProblem): string {
         ? `${quote("name")} needs to be text.`
         : `${quote(p.key)} needs to be a table of colours.`;
     case "invalid_colour":
-      return `${quote(p.key)} isn't a colour bismillah can read${p.value ? ` (${quote(p.value)})` : ""}; write it as #rrggbb.`;
+      return `${quote(p.key)} isn't a colour emotional ink can read${p.value ? ` (${quote(p.value)})` : ""}; write it as #rrggbb.`;
     case "no_colours":
       return "It sets no colours.";
     case "same_name":

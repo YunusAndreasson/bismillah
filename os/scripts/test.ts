@@ -1796,7 +1796,7 @@ async function startup(): Promise<void> {
     await sleep(500);
     const hidden = await vm.screen("pointer-after-keyboard");
     // The default arrow has both white ink and a black edge. Unlike a flat-patch
-    // assertion, this does not mistake a control's grey border or green focus ring
+    // assertion, this does not mistake a control's grey border or blue focus ring
     // for a cursor when the form's spacing changes. The moved pointer is the
     // positive control for this detector, on the same default dark screen.
     const hasCursor = (screen: Screen, left: number, top: number, size: number): boolean => {

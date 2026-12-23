@@ -430,7 +430,7 @@ describe("the stick's first screens", () => {
         "This stick's texts can't be opened",
         false,
       ],
-      [{ state: "not_found", reason: "two_sticks" }, "Two bismillah sticks are attached", true],
+      [{ state: "not_found", reason: "two_sticks" }, "Two ink sticks are attached", true],
     ] as const) {
       respond = (r) => (r.verb === "status" ? status(state, "default", "us") : { answer: "ok" });
       const session = await app();

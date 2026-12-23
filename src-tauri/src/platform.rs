@@ -25,10 +25,10 @@ pub fn configure_main_window(window: &tauri::WebviewWindow) {
     let _ = window;
 }
 
-/// The page under the light and dark themes (`--paper-50`, `--charcoal-950` in tokens.css):
+/// The page under the light and dark themes (`--paper-50`, `--night-950` in tokens.css):
 /// the window's own colour before the page paints, so it never flashes another one.
 #[cfg(any(target_os = "macos", test))]
-const PAGE: [(u8, u8, u8); 2] = [(0xf7, 0xf6, 0xf2), (0x15, 0x15, 0x15)];
+const PAGE: [(u8, u8, u8); 2] = [(0xf7, 0xf6, 0xf2), (0x12, 0x15, 0x1c)];
 
 /// macOS: the title bar's traffic lights follow the writer's theme, and the window is the
 /// page's colour from its first frame (DESIGN.md §7). The page keeps it current after
@@ -773,7 +773,7 @@ mod tests {
     #[test]
     fn paints_the_window_in_the_pages_own_colours() {
         let tokens = include_str!("../../src/styles/tokens.css");
-        for ((r, g, b), token) in PAGE.iter().zip(["--paper-50", "--charcoal-950"]) {
+        for ((r, g, b), token) in PAGE.iter().zip(["--paper-50", "--night-950"]) {
             assert!(
                 tokens.contains(&format!("{token}: #{r:02x}{g:02x}{b:02x};")),
                 "{token}"

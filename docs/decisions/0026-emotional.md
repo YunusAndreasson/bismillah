@@ -1,0 +1,34 @@
+# 0026 — The name emotional, and blue ink
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Replaces** the green accent (DESIGN.md §9, 2026-10-18) and the caret icon (§7, 2026-11-03)
+
+## Context
+
+The author renamed the app: what it stands for is writing that a person felt, set against text that was generated. Its image is ink. Ink runs, smudges and dries where the hand stopped, and generated text has never been wet.
+
+Some names are contracts rather than words. Settings, recovery copies, encrypted sticks and installed packages are found by the old name, and changing it there could cost a writer their text.
+
+## Decision
+
+**What people see is new.**
+
+- The app is **emotional** as a label or title, and **emotional ink** in a sentence, because "emotional couldn't start" reads as a feeling. Always lowercase.
+- The wordmark is `e·mo·tion·al`, the word as it is said, in Bismillah Duo, the app's typewriter face, with three dots of blue ink between its parts. No two dots are alike. Early Qurʾan scribes used coloured dots in the same way, to show how a word is pronounced.
+- The icon is one drop of blue ink on paper, with the one speck it threw.
+- The accent is ink blue, and the neutrals lean towards it: blue-black ink on the same warm page, and a blue-black night. DESIGN.md §9 has the values. `fonts/tools/build_ink.py` draws the dots and the icon.
+- The stick is **the ink stick**.
+
+**What the computer uses stays `bismillah`:** the command, the package and `--version`; the settings, data and recovery folders; the app identifiers and window class; the stick's partition labels, tokens and helper; the theme id, `BISMILLAH_*`, sockets, log prefixes, crate names and the repository. Nobody's settings, recovery copies or stick need to be moved.
+
+**The ﷽ stays.** The Basmallah opening and the stick's wordmark are what they were (ADR-0008), so a page still begins with the old name.
+
+Older ADRs and audits keep the name they were written with.
+
+## Consequences
+
+- One product has two names. `git grep bismillah` finds many correct uses, so a new visible sentence says emotional ink and a new path or label says bismillah.
+- The desktop entry keeps `bismillah` as a keyword, so a launcher still finds the app by the old name.
+- A colour theme of the writer's own keeps its colours. One that relied on the default green for a colour it left out now gets blue.
+- The macOS and iPhone labels can only be checked on the author's Mac.

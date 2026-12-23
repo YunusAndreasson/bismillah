@@ -86,7 +86,7 @@ describe("colour themes", () => {
     await change({ theme: "light", colour_theme: "sepia" });
     expect(await token("surface-editor")).toBe("rgb(244, 236, 221)");
     // Aliases follow their source: the focus ring is the theme's accent.
-    expect(await token("focus-ring")).toBe("rgb(29, 100, 71)");
+    expect(await token("focus-ring")).toBe("rgb(42, 74, 133)");
     await change({ theme: "dark" });
     expect(await token("surface-editor")).toBe("rgb(28, 24, 20)");
     await change({ theme: "light", colour_theme: "bismillah" });
@@ -131,7 +131,7 @@ describe("colour themes", () => {
       { timeout: 5000 },
     );
     await change({ theme: "dark", colour_theme: "night" });
-    expect(await token("surface-editor")).toBe("rgb(21, 21, 21)");
+    expect(await token("surface-editor")).toBe("rgb(18, 21, 28)");
     const notice = (await notices()).find((n) => n.message.includes("“night” can't be used"));
     expect(notice?.actions).toEqual(["Show in Settings", "OK"]);
     expect((await listed()).find((t) => t.id === "night")?.problems).toEqual([
@@ -156,8 +156,8 @@ describe("colour themes", () => {
     const slate = await browser.$(radio("Slate"));
     await slate.waitForDisplayed();
     // The checked radio holds the group's tab stop; arrows move the choice.
-    const bismillah = await browser.$(radio("bismillah"));
-    await bismillah.click();
+    const builtIn = await browser.$(radio("emotional"));
+    await builtIn.click();
     // Arrows move along the radios and Space chooses (the focus event that also chooses
     // never fires under Xvfb).
     await browser.keys(["ArrowRight"]);
@@ -375,7 +375,7 @@ describe("Settings and About", () => {
     const dialog = await browser.$(".about-dialog");
     await dialog.waitForDisplayed();
     const text = await dialog.getText();
-    expect(text).toContain("bismillah");
+    expect(text).toContain("emotional ink is inspired by");
     expect(text).toContain(`Version ${version}`);
     expect(text).toContain("amanah");
     expect(text).toContain("GNU General Public License, version 3 or later");

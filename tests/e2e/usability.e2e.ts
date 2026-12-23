@@ -29,7 +29,7 @@ describe("usability: feedback, discovery and escape routes", () => {
     await browser.saveScreenshot(`${shots}/after-welcome.png`);
     expect(await browser.$(".welcome .guide kbd").getText()).toBe("F1");
     await browser.$(".welcome .guide").click();
-    await browser.waitUntil(async () => (await browser.getTitle()) === "guide.md — bismillah");
+    await browser.waitUntil(async () => (await browser.getTitle()) === "guide.md — emotional");
     expect(await browser.$(".status").getText()).toContain("changes aren't saved");
   });
 

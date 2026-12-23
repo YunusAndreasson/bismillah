@@ -396,7 +396,7 @@ const STATES: State[] = [
     expect: (doc) => {
       // Named by its visible title, the app's name, and described by its one line.
       const dialog = find(doc, (n) => n.role === "dialog" && showing(n));
-      return dialog[0]?.name === "bismillah" && dialog[0].description
+      return dialog[0]?.name === "emotional" && dialog[0].description
         ? []
         : ["About isn't named by its title and described by its tagline"];
     },

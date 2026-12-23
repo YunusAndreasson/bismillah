@@ -2,6 +2,7 @@
   import { commandById, type CommandId } from "../core/commands.ts";
   import { shortcuts } from "../core/keybindings.svelte.ts";
   import { copy } from "../core/copy.ts";
+  import Wordmark from "./Wordmark.svelte";
 
   /**
    * The first screen when nothing is open (DESIGN.md §15): a simple choice, nothing
@@ -18,7 +19,7 @@
 </script>
 
 <div class="welcome">
-  <h1 class="title">{copy.welcome.title}</h1>
+  <h1 class="title" aria-label={copy.welcome.title}><Wordmark /></h1>
   <div class="actions">
     {#each actions as action (action.id)}
       <button type="button" onclick={() => run(action.id)}>

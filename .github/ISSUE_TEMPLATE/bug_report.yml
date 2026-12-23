@@ -34,7 +34,7 @@ body:
     id: version
     attributes:
       label: bismillah version
-      description: The output of `bismillah --version`, or Help › About bismillah. For the website, the page's address.
+      description: The output of `bismillah --version`, or Help › About emotional. For the website, the page's address.
       placeholder: bismillah 1.0.0
     validations:
       required: true

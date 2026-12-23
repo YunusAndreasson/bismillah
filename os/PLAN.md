@@ -1,4 +1,6 @@
-# bismillah OS — Roadmap
+# The ink stick — Roadmap
+
+*Called the bismillah stick until 2026-12-23 (ADR-0026). Its partitions, units, helper and image keep that name.*
 
 A bootable USB stick that starts straight into bismillah and nothing else: no network, no shell, the writer's texts encrypted, and the laptop it boots on left untouched. Later the same system installs to a laptop, and texts leave through animated QR codes.
 

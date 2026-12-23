@@ -49,7 +49,7 @@ describe("Print to phone", () => {
     const dialog = await open();
     const text = await dialog.getText();
     expect(text).toContain("whole document");
-    expect(text).toContain("bismillah Reader");
+    expect(text).toContain("the emotional app");
     expect(text).toMatch(/About \d+ (seconds|minutes)|About a minute/);
     await browser.waitUntil(async () => (await probe())?.status === "playing");
     const before = (await probe())?.shown ?? 0;
