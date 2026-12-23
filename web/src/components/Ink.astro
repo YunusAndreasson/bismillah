@@ -1,0 +1,85 @@
+---
+import letter from "../assets/photographs/letter.jpg";
+import { copy } from "../copy";
+import Once from "./Once.astro";
+import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
+
+const i = copy.ink;
+---
+
+<section>
+  <div class="paper">
+    <Photograph src={letter} alt={i.alt} widths={[960, 1440, 1920, 2560]} quality={74}
+      sizes="(aspect-ratio <= 1) 190vw, 100vw" />
+    <Once wide="/media/letter/v1" label={i.label} class="run" />
+  </div>
+  <div class="wrap">
+    <h2 data-lead={i.heading[0]}>{i.heading}</h2>
+    <p>{i.line}</p>
+    <Quote quote={copy.quotes.pens} />
+  </div>
+</section>
+
+<style>
+  section {
+    overflow: clip;
+    padding-block-end: var(--space);
+  }
+  .paper {
+    --shape: 1.776;
+    --look: 50% 50%;
+    position: relative;
+  }
+  .paper :global(img),
+  .paper :global(.run) {
+    object-fit: cover;
+    object-position: var(--look);
+  }
+  .paper :global(img) {
+    aspect-ratio: var(--shape);
+  }
+  .paper :global(.run) {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  /* The lower half of the photograph is black but for the drop, so the words stand in it
+     to the left of the drop. */
+  .wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--split);
+    column-gap: var(--split-gap);
+    margin-block-start: -20vw;
+  }
+  h2 {
+    grid-column: 1 / -1;
+    max-inline-size: 9.5em;
+    font-size: var(--size-statement);
+    font-weight: 440;
+    line-height: 1.04;
+  }
+  p {
+    margin-block-start: calc(2.2 * var(--copy-gap));
+    color: var(--secondary);
+    font: var(--prose);
+    text-wrap: balance;
+  }
+  .wrap > :global(figure) {
+    margin-block-start: calc(2.2 * var(--copy-gap));
+  }
+  @media (aspect-ratio <= 1) {
+    .paper {
+      --shape: 0.94;
+      --look: 66% 50%;
+    }
+    .wrap {
+      display: block;
+      margin-block-start: -8vw;
+    }
+    .wrap > :global(figure) {
+      margin-block-start: calc(1.6 * var(--group));
+    }
+  }
+</style>

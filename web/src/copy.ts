@@ -3,30 +3,57 @@
 const source = "https://github.com/YunusAndreasson/bismillah";
 
 export const copy = {
-  title: "bismillah: a writing app that never writes for you",
+  /** The name as it is said, with an ink dot between its parts (Wordmark.astro). */
+  wordmark: ["e", "mo", "tion", "al"],
+  title: "emotional: a writing app that never writes for you",
   description:
     "A free, offline writing app for English and Arabic. It never writes for you, and it never sends your words anywhere.",
   header: {
     app: "The app",
-    fonts: "Arabic",
     film: "The film",
     stick: "The stick",
-    explore: "See how it works",
+    explore: "Look inside",
     watch: "Watch the film",
-    what: ["A writing app that", "never", "writes for you."],
-    intro:
-      "For the essay or khutbah you want to think through yourself, in English, Arabic or both.",
-    /** What it costs and where it runs. The second is dropped once the stick is published (public/stick/current). */
-    facts: [
-      "Free and offline. Runs on PC laptops from a ",
-      { text: "USB stick", href: "#stick" },
-      ".",
+    what: ["In your", "own", "ink."],
+    // One line each in a window taller than it is wide.
+    intro: [
+      "For the letter you keep putting off.",
+      "This app never writes it for you,",
+      "and never sends it anywhere.",
     ],
-    pending: "The download isn’t ready yet.",
-    alt: "A woman in black, seen from behind, writes on her laptop at night. Cold light fills the windows of the flats across from her. Her page asks “How will we think?”",
+    alt: "A woman in black, seen from behind, sits at her laptop on a rainy night. Her left hand rests on a letter in blue ink that stops at a word she has scratched out. On the screen, under “To my son”, she types “I have started this letter four times.”",
+    /** What plays on the laptop, for the button that pauses it. */
+    letter: "her letter, as she types it",
   },
-  // From the page on her screen (src/content/her-page.md). Verbatim.
-  question: "Who thinks, when the machine writes our words?",
+  motion: { play: "Play", pause: "Pause" },
+  // The translations are ours. Where each was found is in GUIDELINES.md. The vowel marks
+  // are blue on the page, so check them with someone who reads Arabic before changing one.
+  quotes: {
+    heart: {
+      // Broken where a reader would breathe, in a window wide enough for it.
+      english: [
+        "“When a word leaves the heart,",
+        "it lands in the heart.",
+        "When it leaves the tongue,",
+        "it gets no further than the ears.”",
+      ],
+      arabic: "الْكَلِمَةُ إِذَا خَرَجَتْ مِنَ الْقَلْبِ وَقَعَتْ فِي الْقَلْبِ، وَإِذَا خَرَجَتْ مِنَ اللِّسَانِ لَمْ تُجَاوِزِ الْآذَانَ",
+      who: "ʿĀmir ibn ʿAbd Qays, seventh century",
+      where: "al-Jāḥiẓ, al-Bayān wa-l-tabyīn",
+    },
+    pens: {
+      english: ["“When pens weep, books smile.”"],
+      arabic: "بِبُكَاءِ الْأَقْلَامِ تَتَبَسَّمُ الْكُتُبُ",
+      who: "al-ʿAttābī, ninth century",
+      where: "Ibn al-Nadīm, al-Fihrist",
+    },
+  },
+  ink: {
+    heading: "Ink runs when you cry on it.",
+    line: "Generated text arrives all at once, already dry. Nothing happened to anyone while it was written.",
+    alt: "A letter in blue ink, very close. One word has come apart, and its ink has run down the paper into a drop that hangs from the edge.",
+    label: "the ink running down the letter",
+  },
   // Each caption says what its recording shows (scripts/site-demos.ts in the root), and each
   // `why` the reason for one small thing in the app (DESIGN.md §6, §9.2, §11, §11.3).
   tour: {
@@ -90,7 +117,7 @@ export const copy = {
       },
       files: {
         label: "Files",
-        line: "Find a draft by a few letters of its name. Each one is a plain Markdown file in your own folder, so you can still open it if you ever leave bismillah.",
+        line: "Find a draft by a few letters of its name. Each one is a plain Markdown file in your own folder, so you can still open it if you ever leave emotional ink.",
         why: [
           { keys: "hadith" },
           " finds ",
@@ -103,7 +130,7 @@ export const copy = {
   },
   lid: {
     heading: "Nobody has read it but you.",
-    line: "It can be clumsy, even wrong, while you work out what you think. bismillah has no account and no cloud, so your draft stays in the folder you chose until you share it yourself.",
+    line: "It can be clumsy, even wrong, while you work out what you think. emotional ink has no account and no cloud, so your draft stays in the folder you chose until you share it yourself.",
     proof: ["Anyone can check that in the ", { text: "source code", href: source }, "."],
     alt: "A hand lowers a laptop’s lid. The last of the screen’s light falls on the keys.",
   },
@@ -113,27 +140,6 @@ export const copy = {
     heading: "Some things should stay private for a lifetime.",
     line: "Someone could copy a lost stick today and try to open it decades from now. Its AES-256 encryption is expected to withstand even quantum computers, as long as your passphrase is a strong one.",
     alt: "The block of flats before dawn. Every window is dark except one, lit by a lamp behind its curtain.",
-  },
-  // From al-Fatiha.md in os/scripts/shots.ts. Keep the Arabic and transliteration verbatim.
-  specimen: {
-    heading: "Every mark stays where you put it.",
-    line: "One mark can change the meaning of a verse. bismillah saves your Arabic exactly as you typed or pasted it.",
-    arabic: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
-    latin: "al-ḥamdu li-llāhi rabbi al-ʿālamīn",
-    english: "Praise belongs to God, Lord of the worlds.",
-    // Names from Settings › Appearance.
-    label: "Writing font",
-    duo: "iA Writer Duo",
-    serif: "Source Serif",
-    pairing: "Arabic in Amiri",
-    // ../fonts/README.md: Bismillah Duo's ḥ is the font's h and dot, its ʿ half a ring accent.
-    made: [
-      "iA Writer Duo has neither ",
-      { word: "ʿ" },
-      " nor ",
-      { word: "ḥ" },
-      ". bismillah adds both, made from the font’s own ring and dot.",
-    ],
   },
   film: {
     label: ["Prompting is not thinking,", "writing is."],
@@ -162,7 +168,7 @@ export const copy = {
     },
     availability: "The download isn’t ready yet.",
     about: [
-      "Start it from the bismillah stick and writing is all it can do. With no browser and no internet connection, looking one thing up can’t cost you the evening.",
+      "Start it from the ink stick and writing is all it can do. With no browser and no internet connection, looking one thing up can’t cost you the evening.",
       "Your writing is encrypted on the stick. Shut down and take it out, and your laptop starts as usual, with nothing you wrote left on it.",
     ],
     steps: [
@@ -171,7 +177,7 @@ export const copy = {
         detail: "You’ll need at least 2\u00a0GB. Everything on the stick will be erased.",
       },
       {
-        title: "Put bismillah on it",
+        title: "Put emotional ink on it",
         detail: "",
       },
       {
@@ -213,7 +219,7 @@ export const copy = {
   ending: "These words are mine.",
 
   footer: {
-    label: "More about bismillah",
+    label: "More about emotional ink",
     links: [
       { text: "Guide", href: `${source}/blob/main/docs/guide.md` },
       { text: "App privacy", href: `${source}/blob/main/PRIVACY.md` },
@@ -245,14 +251,14 @@ export const copy = {
         items: [
           {
             q: "Why not Word or Google Docs?",
-            a: "Both can write for you now, and it’s hard to keep saying no. bismillah never offers. If you need comments or a co-author, stay with them.",
+            a: "Both can write for you now, and it’s hard to keep saying no. emotional ink never offers. If you need comments or a co-author, stay with them.",
           },
           {
             q: "What does it cost?",
             a: "Nothing. You supply the USB stick.",
           },
           {
-            q: "Can I use bismillah without a stick?",
+            q: "Can I use emotional ink without a stick?",
             a: [
               "Yes, if you build the app from its ",
               { text: "source code", href: source },
@@ -261,7 +267,7 @@ export const copy = {
           },
           {
             // PRIVACY.md describes the local grammar model.
-            q: "Does bismillah use AI?",
+            q: "Does emotional ink use AI?",
             a: "Only to check English grammar. A small model on your computer suggests corrections, and you decide which to take.",
           },
           {
@@ -307,8 +313,8 @@ export const copy = {
         label: "Privacy",
         items: [
           {
-            q: "Can bismillah read the files on my laptop?",
-            a: "When you start from the stick, bismillah can’t open your laptop’s drives.",
+            q: "Can emotional ink read the files on my laptop?",
+            a: "When you start from the stick, emotional ink can’t open your laptop’s drives.",
           },
           {
             q: "If someone finds my stick, can they read my writing?",

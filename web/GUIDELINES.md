@@ -151,6 +151,19 @@ No gradients, glows or neon. Light always comes from a real source: a lamp, a sc
   reads an editor as a person who changes their text, and the README calls it a writing app.
   "The editor" stays in the code and these notes.
 
+## Quotes
+
+Muslim writers on writing (the author, 2026-12-23), each found in a named book. The English is
+ours, and the Arabic is vowelled by us. A quote that can't be confirmed in a printed edition
+comes off the page.
+
+| In `copy.ts` | Whose words | Found in |
+|---|---|---|
+| `heart` | ʿĀmir ibn ʿAbd Qays, seventh century | [al-Jāḥiẓ, *al-Bayān wa-l-tabyīn* 1:88](https://shamela.ws/book/10614/83) |
+| `pens` | al-ʿAttābī, ninth century | [Ibn al-Nadīm, *al-Fihrist*](https://arabic-keyboard.info/books/ar/read-book/%D8%A7%D9%84%D9%81%D9%87%D8%B1%D8%B3%D8%AA) |
+
+The page doesn't say who wrote its own words.
+
 ## Pictures
 
 - The film’s poster is its own frame. Every other photograph is generated in the same world, at

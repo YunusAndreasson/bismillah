@@ -71,6 +71,8 @@ const documents: Record<string, string> = {
     "",
     "[^1]: From the manifesto, *How will we think?*",
   ].join("\n"),
+  // The letter on her laptop: a name for it, and nothing yet.
+  "To my son.md": "# To my son\n\n",
   "Draft.md": "# A draft\n\nThis is the sentence I wrote yesterday, before",
   "ḥadīth.md": "# Ḥadīth\n\nNotes for the essay.",
 };
@@ -115,16 +117,39 @@ class Reel {
     writeFileSync(join(this.dir, file), Buffer.from(await browser.takeScreenshot(), "base64"));
     this.frames.push(`file '${file}'\nduration ${seconds.toFixed(3)}`);
   }
-  /** The frame the page shows before anything plays. */
-  still(): void {
+  /** The frame the page shows before anything plays, or another one it needs. */
+  still(name = "still"): void {
     const last = String(this.frames.length - 1).padStart(3, "0");
-    cpSync(join(this.dir, `${last}.png`), join(this.dir, "still.png"));
+    cpSync(join(this.dir, `${last}.png`), join(this.dir, `${name}.png`));
+  }
+  /** Nobody is typing: the caret goes out and comes back, as many times as asked. */
+  async wait(blinks: number): Promise<void> {
+    for (let i = 0; i < blinks; i++) {
+      for (const hidden of [false, true]) {
+        await browser.execute((off: boolean) => {
+          window.__bismillah?.view.dom.toggleAttribute("data-caret-hidden", off);
+        }, hidden);
+        await browser.pause(60);
+        await this.frame(0.53);
+      }
+    }
+    await browser.execute(() => {
+      window.__bismillah?.view.dom.toggleAttribute("data-caret-hidden", false);
+    });
+    await browser.pause(60);
+  }
+  /** Backspace held down: slow for the first letters, then faster. */
+  async erase(count: number): Promise<void> {
+    for (let i = 0; i < count; i++) {
+      await browser.keys(Key.Backspace);
+      await this.frame(i === 0 ? 0.34 : 0.045);
+    }
   }
   /** Types at an uneven pace, as hands do, without chance: the same reel every run. */
-  async type(text: string): Promise<void> {
+  async type(text: string, pace = 1): Promise<void> {
     for (const [i, ch] of [...text].entries()) {
       await browser.keys(ch);
-      await this.frame(0.085 + 0.035 * ((i * 7) % 4) + (ch === " " ? 0.05 : 0));
+      await this.frame(pace * (0.085 + 0.035 * ((i * 7) % 4) + (ch === " " ? 0.05 : 0)));
     }
   }
   async press(seconds: number, ...keys: string[]): Promise<void> {
@@ -302,24 +327,42 @@ const demos: Record<string, () => Promise<void>> = {
     await reel.frame(1.6);
     reel.end();
   },
-  /** Her page at a larger text size, for the laptop in the photographs. */
+  /**
+   * The letter on her laptop, in a window the shape of each photograph's display
+   * (web/scripts/photographs.py, DISPLAYS). She begins, takes it back, and begins again.
+   */
   async hero() {
-    const reel = new Reel("hero");
-    for (const [width, height, scale, last] of [
-      [1040, 650, 1.2, "writing is."],
-      [532, 360, 0.9, "remembers for us?"],
-    ] as const) {
-      await open("How will we think.md", herPage.indexOf(last) + last.length);
-      await setViewport(browser, width, height);
-      await browser.execute(async (s: number) => {
+    // Large, because it is read across a room. No window is smaller than 480×360, so the
+    // phone's gets larger letters still, and room for them without the opening.
+    const [width, height, scale] = narrow ? [684, 360, 1.6] : [800, 433, 1.2];
+    await setViewport(browser, width, height);
+    await browser.execute(
+      async (s: number, opening: boolean) => {
+        window.__bismillah?.setBasmallah(opening);
         await window.__bismillah?.setScale(s);
-        const view = window.__bismillah?.view;
-        if (view) view.scrollDOM.scrollTop = 0;
-      }, scale);
-      await settle(browser);
-      await browser.pause(1500);
-      await reel.frame(1);
-    }
+      },
+      scale,
+      !narrow,
+    );
+    const letter = documents["To my son.md"] ?? "";
+    writeFileSync(join(library, "To my son.md"), letter);
+    await open("To my son.md", letter.length);
+    // She has been writing, so the status line and the scrollbar have already left
+    // (DESIGN.md §12).
+    await browser.keys(["a", Key.Backspace]);
+    await browser.pause(3000);
+    const reel = new Reel("hero");
+    await reel.frame(0.2);
+    reel.still("first");
+    await reel.wait(1);
+    await reel.type("I was wrong about");
+    await reel.wait(1);
+    await reel.erase("I was wrong about".length);
+    await reel.wait(2);
+    await reel.type("I have started this letter four times.", 0.8);
+    await reel.wait(3);
+    await reel.frame(0.5);
+    reel.still();
     reel.end();
   },
 };

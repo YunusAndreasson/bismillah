@@ -6,6 +6,7 @@
 #   scripts/media.sh loops        # the two tower loops in media/, and their first frames
 #   scripts/media.sh demos [name] # the app's recordings, from scripts/site-demos.ts in the
 #                                 # repository root (target/site/)
+#   scripts/media.sh letter       # the ink running down the letter (scripts/photographs.py)
 #
 # DRY=12 encodes only the first 12 seconds into $TMPDIR, to check the settings first.
 #
@@ -17,7 +18,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-what="${1:?usage: media.sh film [cut] | loops | demos}"
+what="${1:?usage: media.sh film [cut] | loops | demos [name] | letter}"
 dry="${DRY:-}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -99,17 +100,24 @@ demos() {
   local names=({,narrow/}{writing,zuhd,arabic,essays,suggestions,files})
   [ -n "${1:-}" ] && names=("$1" "narrow/$1")
   for name in "${names[@]}"; do
-    size=1920:1200
-    [[ "$name" == narrow/* ]] && size=960:1200
+    case "$name" in
+      # The letter on her laptop, in the shape of each photograph's display.
+      hero) size=1600:866 ;;
+      narrow/hero) size=1368:720 ;;
+      narrow/*) size=960:1200 ;;
+      *) size=1920:1200 ;;
+    esac
     [ -f "$src/$name/frames.txt" ] || {
       echo "no $src/$name: run scripts/headless.sh node scripts/site-demos.ts in the root" >&2
       exit 1
     }
-    out="public/media/demos/v1/$name"
+    out="public/media/demos/v2/$name"
     rm -rf "$out" && mkdir -p "$out"
     # Still text on a flat ground: few frames change, so a low CRF costs almost nothing.
+    # The app's ground, #12151c, falls between two of the film's colours, and one more red
+    # makes it the nearer one, so nothing shifts when the film starts over its still.
     ffmpeg -hide_banner -loglevel error -f concat -i "$src/$name/frames.txt" -an \
-      -vf "scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
+      -vf "lutrgb=r='min(val+1,255)',scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
       -c:v libx264 -preset slower -tune animation -crf 15 -profile:v high -level:v 4.2 \
       -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$out/h264.mp4"
     # One segment, for Safari, as with the loops.
@@ -117,12 +125,28 @@ demos() {
       -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
       -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
   done
-  du -sh public/media/demos/v1
+  du -sh public/media/demos/v2
+}
+
+letter() {
+  local out=public/media/letter/v1
+  rm -rf "$out" && mkdir -p "$out"
+  uv run --no-project --with pillow --with numpy --with scipy \
+    python -I scripts/photographs.py "$work/letter.mkv"
+  # One picture in which only the ink moves, so it costs little beyond its first frame.
+  ffmpeg -hide_banner -loglevel error -i "$work/letter.mkv" -an \
+    -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" "${x264[@]}" -crf 19 -g 250 \
+    -movflags +faststart "$out/h264.mp4"
+  ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
+    -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
+    -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
+  ls -l "$out"
 }
 
 case "$what" in
   film) film "${2:-}" ;;
   loops) loops ;;
   demos) demos "${2:-}" ;;
-  *) echo "usage: media.sh film [cut] | loops | demos" >&2 && exit 2 ;;
+  letter) letter ;;
+  *) echo "usage: media.sh film [cut] | loops | demos [name] | letter" >&2 && exit 2 ;;
 esac

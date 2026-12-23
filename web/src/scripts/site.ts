@@ -305,6 +305,19 @@ function ownCommand(stick: HTMLElement): void {
   for (const label of stick.querySelectorAll<HTMLElement>(".label")) label.hidden = true;
 }
 
+/** Gives a video the recording in a folder of public/media/, unless it has it already. Safari
+ * can't play a bare MP4 from here (AGENTS.md, Video and Range). */
+function load(video: HTMLVideoElement, base: string | undefined): void {
+  if (!base || video.dataset.loaded === base) return;
+  video.dataset.loaded = base;
+  const sources = [
+    [`${base}/index.m3u8`, HLS],
+    [`${base}/h264.mp4`, "video/mp4"],
+  ].map(([src, type]) => Object.assign(document.createElement("source"), { src, type }));
+  video.replaceChildren(...sources);
+  video.load();
+}
+
 /**
  * An app screen's recording. It plays once, over the still, when the visitor picks its tab
  * or presses its button, and rests on its last frame. With reduced motion only the button
@@ -318,25 +331,13 @@ function recording(panel: HTMLElement): { play: () => void; rest: () => void } |
   const first = word.textContent;
   const narrow = matchMedia("(width <= 40rem)");
 
-  const load = () => {
-    const base = narrow.matches ? video.dataset.narrow : video.dataset.wide;
-    if (!base || video.dataset.loaded === base) return;
-    video.dataset.loaded = base;
-    // Safari can't play a bare MP4 from here (AGENTS.md, Video and Range).
-    const sources = [
-      [`${base}/index.m3u8`, HLS],
-      [`${base}/h264.mp4`, 'video/mp4; codecs="avc1.64002a"'],
-    ].map(([src, type]) => Object.assign(document.createElement("source"), { src, type }));
-    video.replaceChildren(...sources);
-    video.load();
-  };
   const rest = () => {
     video.pause();
     video.hidden = true;
     word.textContent = first;
   };
   const play = () => {
-    load();
+    load(video, narrow.matches ? video.dataset.narrow : video.dataset.wide);
     video.currentTime = 0;
     video.play().catch(() => undefined);
   };
@@ -498,6 +499,78 @@ function gallery(dialog: HTMLDialogElement): void {
   }
 }
 
+/**
+ * A recording over a picture (Once.astro): it is fetched a window ahead, plays once when
+ * most of it is in view, and rests on its last frame, which is the picture under it. A press
+ * pauses it, or plays it again. With reduced motion only a press plays it.
+ */
+function once(root: HTMLButtonElement): void {
+  const video = root.querySelector("video");
+  if (!video) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const tall = matchMedia("(orientation: portrait)");
+  const fetch = () => {
+    video.preload = "auto";
+    load(video, tall.matches ? video.dataset.tall : video.dataset.wide);
+  };
+  const name = () => {
+    const word = video.paused || video.ended ? root.dataset.play : root.dataset.pause;
+    root.ariaLabel = `${word}: ${root.dataset.label}`;
+  };
+  const play = () => {
+    fetch();
+    if (video.ended) video.currentTime = 0;
+    video.play().catch(() => undefined);
+  };
+  for (const event of ["play", "pause", "ended"]) video.addEventListener(event, name);
+  video.addEventListener("playing", () => root.toggleAttribute("data-shown", true));
+  root.addEventListener("click", () => {
+    if (video.paused || video.ended) play();
+    else video.pause();
+  });
+  // The other window's recording has another shape.
+  tall.addEventListener("change", () => {
+    video.pause();
+    root.toggleAttribute("data-shown", false);
+  });
+  root.hidden = false;
+  name();
+  if (still.matches) return;
+
+  const near = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      near.disconnect();
+      fetch();
+      // Its first frame is there before the visitor is, so nothing changes under their eyes.
+      video.addEventListener(
+        "loadeddata",
+        () => {
+          const box = root.getBoundingClientRect();
+          if (box.top > innerHeight) root.toggleAttribute("data-shown", true);
+        },
+        { once: true },
+      );
+    },
+    { rootMargin: "100% 0px" },
+  );
+  near.observe(root);
+  let pause = 0;
+  const here = new IntersectionObserver(
+    ([entry]) => {
+      clearTimeout(pause);
+      if (!entry?.isIntersecting) return;
+      pause = window.setTimeout(() => {
+        here.disconnect();
+        play();
+      }, 700);
+    },
+    { threshold: 0.6 },
+  );
+  here.observe(root);
+}
+
+for (const root of document.querySelectorAll<HTMLButtonElement>("[data-once]")) once(root);
 const app = document.getElementById("app");
 if (app) tour(app);
 const dialog = document.querySelector("#app dialog");

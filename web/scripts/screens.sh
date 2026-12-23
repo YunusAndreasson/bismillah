@@ -16,7 +16,11 @@ for name in {,narrow/}{writing,zuhd,arabic,essays,suggestions,files}; do
   }
   cp "$site/$name/still.png" "$out/${name/\//-}.png"
 done
-cp "$site/hero/000.png" "$out/hero.png"
-cp "$site/hero/001.png" "$out/hero-phone.png"
+# The letter on her laptop, before she types and after.
+for shape in hero narrow/hero; do
+  name=hero$([[ "$shape" == narrow/* ]] && echo -phone || true)
+  cp "$site/$shape/first.png" "$out/$name.png"
+  cp "$site/$shape/still.png" "$out/$name-last.png"
+done
 cp ../os/out/shots/setup-passphrase.png "$out/setup-passphrase.png"
 echo "copied $(ls "$out" | wc -l) screens to $out/"

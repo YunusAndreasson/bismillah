@@ -1,19 +1,16 @@
 ---
-import hero from "../assets/photographs/hero.jpg";
-import portrait from "../assets/photographs/hero-phone.jpg";
 import Film from "../components/Film.astro";
+import Hero from "../components/Hero.astro";
+import Ink from "../components/Ink.astro";
 import Lid from "../components/Lid.astro";
-import Line from "../components/Line.astro";
-import Photograph from "../components/Photograph.astro";
-import Question from "../components/Question.astro";
 import Questions from "../components/Questions.astro";
+import Quote from "../components/Quote.astro";
 import Screens from "../components/Screens.astro";
-import Specimen from "../components/Specimen.astro";
 import Stick from "../components/Stick.astro";
 import Tower from "../components/Tower.astro";
+import Wordmark from "../components/Wordmark.astro";
 import { copy } from "../copy";
 import Base from "../layouts/Base.astro";
-import { available } from "../stick";
 
 const h = copy.header;
 ---
@@ -21,10 +18,9 @@ const h = copy.header;
 <Base title={copy.title}>
   <header>
     <nav class="wrap">
-      <a href="#" data-wordmark>bismillah</a>
+      <a href="#" data-wordmark aria-label={copy.wordmark.join("")}><Wordmark /></a>
       <div class="links">
         <a href="#app">{h.app}</a>
-        <a href="#fonts">{h.fonts}</a>
         <a href="#film">{h.film}</a>
         <a href="#questions">{copy.questions.heading}</a>
       </div>
@@ -32,27 +28,10 @@ const h = copy.header;
     </nav>
   </header>
   <main>
-    <section class="hero">
-      <div class="wrap">
-        <h1>{h.what[0]} <em>{h.what[1]}</em> {h.what[2]}</h1>
-        <p>{h.intro}</p>
-        <p class="facts">
-          <Line text={h.facts} />{!available && ` ${h.pending}`}
-        </p>
-        <div class="actions">
-          <a href="#app" class="primary">{h.explore}</a>
-          <a href="#film" class="watch">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
-            {h.watch}
-          </a>
-        </div>
-      </div>
-      <Photograph src={hero} portrait={portrait} alt={h.alt} eager quality={72} sizes="100vw"
-        widths={[960,1440,1920,2560,3344]} portraitWidths={[480,750,1080,1440,2048]} />
-    </section>
-    <Question />
+    <Hero />
+    <div class="voice wrap"><Quote quote={copy.quotes.heart} large /></div>
+    <Ink />
     <Screens />
-    <Specimen />
     <Film />
     <Lid />
     <Stick />
@@ -81,14 +60,12 @@ const h = copy.header;
     background: var(--page);
   }
   .links,
-  .actions,
   footer nav,
   a {
     display: flex;
     align-items: center;
   }
-  nav,
-  .actions {
+  nav {
     font: 400 var(--size-ui) / 1.3 var(--serif);
   }
   header nav {
@@ -100,7 +77,6 @@ const h = copy.header;
   }
   a {
     text-decoration: none;
-    gap: 0.65em;
     min-block-size: 44px;
 
     &:hover {
@@ -111,9 +87,7 @@ const h = copy.header;
     justify-self: start;
     display: block;
     min-block-size: 0;
-    white-space: nowrap;
     font: 595 1.5rem / 1.2 var(--font);
-    letter-spacing: -0.06em;
   }
   .links {
     gap: clamp(22px, 3vw, 54px);
@@ -125,62 +99,9 @@ const h = copy.header;
     white-space: nowrap;
   }
 
-  /* The blind in the photograph is as black as the page, so the words stand in front of it
-     and the picture reaches the bottom of the window. */
-  .hero {
-    overflow: clip;
-    text-align: center;
-  }
-  .hero .wrap {
-    position: relative;
-    z-index: 1;
-    inline-size: calc(100% - 2 * var(--gutter));
-    padding-block-start: clamp(12px, 2.4svh, 36px);
-  }
-  .hero :global(picture) {
-    display: block;
-    margin-block-start: -13vw;
-  }
-  h1 {
-    font-size: clamp(2rem, 3.75vw, 6rem);
-    font-weight: 445;
-    letter-spacing: -0.065em;
-    word-spacing: -0.13em;
-    line-height: 1.08;
-  }
-  em {
-    font-weight: 505;
-    color: var(--caret);
-  }
-  .hero p {
-    color: var(--secondary);
-    margin-block: 0.55em 0.35em;
-    font: var(--prose);
-    font-size: clamp(1.1875rem, 0.95rem + 0.5vw, 1.75rem);
-    line-height: 1.35;
-    text-wrap: balance;
-  }
-  .actions {
-    justify-content: center;
-    gap: 0.5em 2em;
-    flex-wrap: wrap;
-  }
-  /* What it is, in one group with the promise; what to do next stands apart. */
-  .hero .facts {
-    margin-block: 0 0.75em;
-    font: 400 var(--size-ui) / 1.45 var(--serif);
-    :global(a) {
-      color: inherit;
-
-      &:hover {
-        color: var(--caret);
-      }
-    }
-  }
-  .primary {
-    color: var(--caret);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
+  /* The first voice on the page has the whole width and nothing near it. */
+  .voice {
+    padding-block: clamp(104px, 21svh, 280px);
   }
   footer {
     display: flex;
@@ -218,10 +139,6 @@ const h = copy.header;
       font-family: var(--arabic);
     }
   }
-  svg {
-    inline-size: 1em;
-    fill: currentColor;
-  }
   .ending {
     padding-block: calc(1.3 * var(--space));
     font-size: var(--size-display);
@@ -237,36 +154,6 @@ const h = copy.header;
     }
   }
 
-  @media (orientation: landscape) and (width > 50rem) {
-    h1 {
-      white-space: nowrap;
-    }
-  }
-  @media (orientation: portrait) {
-    .hero .wrap {
-      padding-block-start: clamp(20px, 4svh, 72px);
-    }
-    .hero :global(picture) {
-      margin-block-start: -50vw;
-    }
-    h1 {
-      max-inline-size: 9em;
-      margin-inline: auto;
-      font-size: clamp(2.25rem, 11.2vw, 6.5rem);
-      line-height: 1.04;
-    }
-    .hero p {
-      max-inline-size: 19em;
-      margin-inline: auto;
-      margin-block: 0.8em 0.6em;
-    }
-  }
-  @media (orientation: portrait) and (width > 40rem) {
-    h1 {
-      max-inline-size: 13em;
-      font-size: 8.4vw;
-    }
-  }
   @media (width <= 50rem) {
     .links {
       display: none;

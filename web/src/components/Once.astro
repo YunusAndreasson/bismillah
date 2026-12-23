@@ -1,0 +1,50 @@
+---
+import { copy } from "../copy";
+
+/**
+ * A recording that plays once over its picture, when it comes into view (site.ts, once).
+ * It is a button, because anything that moves for more than five seconds needs a way to
+ * stop it: a press pauses it, and plays it again when it is done. Without the script, with
+ * reduced motion, or when it can't play, the picture under it stays as it is.
+ */
+interface Props {
+  /** The folder of its files in public/media/ (scripts/media.sh). */
+  wide: string;
+  /** The same for a window taller than it is wide. */
+  tall?: string;
+  /** What it shows, for the button's name. */
+  label: string;
+  class?: string;
+}
+
+const { wide, tall = wide, label, class: className } = Astro.props;
+---
+
+<button type="button" class={className} hidden data-once data-label={label} data-play={copy.motion.play}
+  data-pause={copy.motion.pause}>
+  <video muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"
+    data-wide={wide} data-tall={tall}></video>
+</button>
+
+<style>
+  button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: default;
+    outline-offset: -2px;
+  }
+  video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: inherit;
+    object-position: inherit;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  button:global([data-shown]) video {
+    opacity: 1;
+  }
+</style>

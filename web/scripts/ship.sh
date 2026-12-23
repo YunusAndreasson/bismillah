@@ -11,6 +11,13 @@ cd "$(dirname "$0")/.."
 
 URL="https://bismillah.ink"
 
+# The site is half remade for a new name and address (AGENTS.md, Status). Until its route is
+# emotional.ink, a deploy would put it on the old one.
+if ! grep -q '"pattern": "emotional.ink"' wrangler.jsonc; then
+  echo "The site is being remade for emotional.ink, and its route is still the old address: not shipping." >&2
+  exit 1
+fi
+
 if [[ -n "$(git status --porcelain -- .)" ]]; then
   echo "Uncommitted changes in web/: commit or stash them before shipping." >&2
   exit 1

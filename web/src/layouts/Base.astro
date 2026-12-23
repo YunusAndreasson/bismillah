@@ -9,7 +9,7 @@ interface Props {
   title?: string;
 }
 
-const { title = "bismillah" } = Astro.props;
+const { title = "emotional" } = Astro.props;
 
 const preview = await getImage({
   src: hero,
@@ -29,7 +29,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={copy.description} />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#060807" />
+    <meta name="theme-color" content="#06080d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={duoRegular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={serifRegular} as="font" type="font/woff2" crossorigin />
@@ -100,16 +100,19 @@ const previewUrl = new URL(preview.src, Astro.site).href;
   :root {
     color-scheme: dark;
     /* The photographs' black (scripts/photographs.py), so their edges disappear. */
-    --page: #060807;
+    --page: #06080d;
     /* The app's own canvas, the lit surface on the page. */
-    --surface: #151515;
-    --ink: #e2e2de;
-    --secondary: #a2a29b;
-    --rule: #272a29;
-    --caret: #6fbf95;
-    --selection: #23432f;
-    --shawl: #606c67;
-    --shawl-light: #aab4a7;
+    --surface: #12151c;
+    --ink: #e4e6ea;
+    --secondary: #a0a6b2;
+    --rule: #232936;
+    --caret: #86a6ec;
+    --selection: #24355f;
+    /* Ink as it is on paper: the wordmark's dots, the vowel marks and the last full stop.
+       Never text, which needs --caret. */
+    --wet: #4c74d9;
+    --shawl: #5c667a;
+    --shawl-light: #a9b3c6;
     --font: "Bismillah Duo", ui-monospace, monospace;
     --serif: "Bismillah Serif", Georgia, serif;
     --mono: "Bismillah Mono", ui-monospace, monospace;
@@ -119,9 +122,12 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     --size-page: clamp(1.0625rem, 0.875rem + 0.45vw, 1.3125rem);
     --size-prose: clamp(1.25rem, 1rem + 0.55vw, 1.5625rem);
     --size-title: clamp(2rem, 3.6vw, 4rem);
-    /* A promise under a photograph, then the first and last lines on black. */
+    /* A promise under a photograph, then the last line on black. */
     --size-statement: clamp(2.125rem, 5.4vw, 6.5rem);
     --size-display: clamp(2.375rem, 6.9vw, 8.5rem);
+    /* What someone else said: beside our own words, and alone on black. */
+    --size-quote: clamp(1.75rem, 1.1rem + 2vw, 3.25rem);
+    --size-voice: clamp(2rem, 1.1rem + 3.7vw, 5.75rem);
     --prose: 400 var(--size-prose) / 1.48 var(--serif);
     /* An aside, such as what kind of film it is. */
     --aside: italic 400 1.1875rem / 1.4 var(--serif);
@@ -161,7 +167,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
   /* Vowel marks in a colour of their own, as scribes wrote them (scripts/fonts.py). */
   @font-palette-values --marks {
     font-family: Amiri;
-    override-colors: 0 #e2e2de;
+    override-colors: 0 #4c74d9;
   }
   [lang="ar"] {
     font-family: var(--arabic);
@@ -206,11 +212,11 @@ const previewUrl = new URL(preview.src, Astro.site).href;
   [data-lead="E"] {
     --bearing: 0.089;
   }
+  [data-lead="I"] {
+    --bearing: 0.083;
+  }
   [data-lead="N"] {
     --bearing: 0.077;
-  }
-  [data-lead="Q"] {
-    --bearing: 0.052;
   }
   [data-lead="S"] {
     --bearing: 0.043;
@@ -278,8 +284,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
       opacity: 0;
     }
   }
-  [data-caret]::after,
-  [data-wordmark]::after {
+  [data-caret]::after {
     content: "";
     display: inline-block;
     inline-size: 2px;

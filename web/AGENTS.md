@@ -5,10 +5,13 @@ It is built with Astro 7, fully static, and served by Cloudflare as the `bismill
 Worker's static assets: files only, no Worker script. It lives at https://bismillah.ink
 (since 2026-11-08), its only address.
 
-**Status** The dark redesign (shipped 2026-12-23): night photographs, one
-dark theme, and the app shown in recordings of itself. In order: the hero, a line from her
-page, the app's six screens, the two languages, the film, the closing laptop, the stick, the
-tower before dawn, the questions and the last line. The film is optional and plays in place.
+**Status** The app is now called **emotional** (../docs/decisions/0026-emotional.md), and the
+site is being remade for it, in blue ink, for https://emotional.ink. The hero, the first quote and
+the running ink are new (2026-12-23). What stands under them, this guide, GUIDELINES.md and the
+address are still the ones of the dark redesign shipped that morning, so don't ship before they
+follow. In order: the hero, a quote, the running ink, the app's six screens, the film, the closing
+laptop, the stick, the tower before dawn, the questions and the last line. The film is optional and
+plays in place.
 The masthead keeps the stick in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands
 at build time. Test the published state in a separate build using a sample version.
@@ -59,14 +62,17 @@ Never publish an image or deploy the site as part of a design review.
   and base type, the caret, the reduced-motion rule, the link preview, and the Cloudflare
   Web Analytics beacon (installed by hand: the site is set to "JS snippet" in Cloudflare,
   so nothing is injected; its token is public).
-- `src/pages/index.astro` holds the masthead, the hero and the order of the page.
+- `src/pages/index.astro` holds the masthead and the order of the page. `Hero.astro` lays a
+  recording of the app on her laptop, and `Ink.astro` the film of the running ink over its first
+  frame. Both play once (`Once.astro`, `once` in `site.ts`); without scripts or with reduced motion
+  a still shows how they end. `Quote.astro` sets a quote from `copy.quotes`, `Wordmark.astro` the
+  name with its three ink dots (`src/ink.ts`, written by `../fonts/tools/build_ink.py`).
   `Photograph.astro` writes a picture's sizes, with a separate photograph for a portrait
-  window. `Question.astro` is the line on black. `Screens.astro` holds the tour, which
+  window. `Screens.astro` holds the tour, which
   stands still while the page scrolls through its screens (`tour` in `site.ts`),
   its recordings and the zoom dialog; `src/captures.ts` lists its screens, each from a wide
   window and a narrow one for phones. `Line.astro` marks up keys, filenames, transliteration
-  and links in captions, setup and answers. `Specimen.astro` shows the Arabic passage with a
-  choice of two Latin faces, whose radio buttons and CSS work with scripting off.
+  and links in captions, setup and answers.
   `Film.astro` holds the player. `Statement.astro` is the large promise under a photograph, `src/stick.ts` says
   whether a stick is published. `Lid.astro` and `Tower.astro` hold the two photographs that
   change with the scroll (CSS only; both are stills with reduced motion). `Commands.astro` is rendered only in published builds. `404.astro` handles unknown
@@ -78,7 +84,8 @@ Never publish an image or deploy the site as part of a design review.
 - `src/assets/scenes/` holds the generated photographs with blank displays and their prompts
   (PROMPTS.md), `src/assets/photographs/` the finished ones. `scripts/photographs.py` lays the
   real screens on them, matches their black to `--page`, fades their edges and makes the
-  tower's four frames. Run it after either folder changes, or when `--page` does.
+  tower's four frames and the film of the running ink (`scripts/media.sh letter` encodes it).
+  Run it after either folder changes, or when `--page` does.
 - `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.
