@@ -227,7 +227,23 @@ describe("document search and navigation", () => {
         expect(
           await browser.execute(() => {
             const panel = document.querySelector(".cm-search");
-            return panel ? panel.scrollWidth <= panel.clientWidth : false;
+            const field = (name: string) =>
+              panel?.querySelector(`input[name="${name}"]`)?.getBoundingClientRect();
+            const find = field("search");
+            const replace = field("replace");
+            const close = panel?.querySelector('[name="close"]')?.getBoundingClientRect();
+            return !!(
+              panel &&
+              find &&
+              replace &&
+              close &&
+              panel.scrollWidth <= panel.clientWidth &&
+              find.left === replace.left &&
+              find.width === replace.width &&
+              find.bottom < replace.top &&
+              close.width >= 24 &&
+              close.height >= 24
+            );
           }),
         ).toBe(true);
         if (width <= 1280)

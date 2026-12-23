@@ -31,6 +31,8 @@
   /* Interface type and spacing (DESIGN.md §8.1, §10) */
   --ui-font: system-ui, sans-serif;
   --ui-size: 14px;
+  --ui-detail: 13px;
+  --ui-caption: 12px;
   --ui-line: 1.45;
   --space-1: 4px;
   --space-2: 8px;

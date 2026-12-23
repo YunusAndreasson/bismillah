@@ -544,7 +544,7 @@
       }
       case "command":
         return item.command.toggle
-          ? k.toggle
+          ? k.toggle(item.command.toggle(context))
           : PANEL_COMMANDS.has(item.command.id)
             ? k.open
             : k.run;
@@ -553,7 +553,7 @@
       case "setting":
         switch (item.entry.kind) {
           case "switch":
-            return k.toggle;
+            return k.toggle(values[item.entry.key]);
           case "choice":
             return arrowsAdjust && atEnd ? k.choose : k.choose.slice(1);
           case "stepper":
@@ -788,7 +788,8 @@
                   {@render inlineAbout(isCurrent)}
                   {@const key = shortcut(item.command)}
                   <span class="value"
-                    >{#if on !== undefined}<span class="state">{on ? t.on : t.off}</span
+                    >{#if on !== undefined}<span class="state" class:enabled={on}
+                        >{on ? t.on : t.off}</span
                       >{/if}{#if key}<kbd>{key}</kbd>{/if}</span
                   >
                 {:else if item.kind === "setting"}
@@ -798,7 +799,9 @@
                   {@render inlineAbout(isCurrent)}
                   <!-- An opened choice or size shows its value in its control. -->
                   <span class="value" class:repeated={isOpen && adjustable(item.entry)}
-                    ><bdi>{shownValue(item.entry, values, settingsContext)}</bdi></span
+                    ><bdi class:enabled={item.entry.kind === "switch" && values[item.entry.key]}
+                      >{shownValue(item.entry, values, settingsContext)}</bdi
+                    ></span
                   >
                 {:else}
                   <span class="primary">{item.label}</span>
@@ -970,7 +973,11 @@
     padding: 1px var(--space-2);
     cursor: pointer;
   }
+  .panel-scope:hover {
+    background: var(--surface-selected);
+  }
   .panel-input {
+    caret-color: var(--accent);
     flex: 1;
     min-width: 0;
     font: inherit;
@@ -1036,8 +1043,8 @@
   .panel-group {
     padding: var(--space-3) var(--space-3) var(--space-1);
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--ui-caption);
+    font-weight: 600;
     scroll-margin-block: var(--space-2);
   }
   [role="group"]:first-child .panel-group {
@@ -1101,7 +1108,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--ui-detail);
   }
   /* The open document, as the tree marked it. */
   .primary.active {
@@ -1112,6 +1119,7 @@
   }
   .value {
     display: flex;
+    align-items: baseline;
     gap: var(--space-4);
     justify-content: flex-end;
     min-width: 0;
@@ -1128,6 +1136,31 @@
   }
   kbd {
     font: inherit;
+  }
+  .value kbd {
+    font-size: var(--ui-detail);
+    font-variant-numeric: tabular-nums;
+  }
+  .value bdi,
+  .value kbd {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Keep the word On beside the indicator in both scopes. The neutral row
+     fill is reserved for navigation, independent of the switch state. */
+  .value .enabled {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .enabled::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline-end: var(--space-2);
+    vertical-align: 0.12em;
+    background: var(--accent);
+    border-radius: 50%;
   }
   /* An opened row continues the highlighted one, under the same edge. */
   .panel-row.open {
@@ -1163,7 +1196,7 @@
     margin: 0;
     padding: var(--space-3) var(--panel-edge);
     border-block-start: 1px solid var(--border-subtle);
-    font-size: 13px;
+    font-size: var(--ui-detail);
     line-height: 1.4;
     color: var(--text-secondary);
     overflow: hidden;
@@ -1201,7 +1234,7 @@
     padding: var(--space-2) var(--panel-edge);
     border-block-start: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--ui-caption);
   }
   .hint + .hint {
     margin-inline-start: var(--space-2);

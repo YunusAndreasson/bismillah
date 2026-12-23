@@ -16,42 +16,107 @@
   background: var(--surface-editor);
 }
 
-/* Search and line navigation are editor panels, with interface typography rather
-   than the document's font. CodeMirror supplies keyboard handling and announcements. */
+/* The fields and their actions share columns. Options follow Previous in tab
+   order, moving to their own line before the fields get too short. */
 .cm-editor .cm-panels {
   font: var(--ui-size) / var(--ui-line) var(--ui-font);
   color: var(--text-primary);
   background: var(--surface-panel);
-  border-color: var(--border-control);
+  border-color: var(--border-subtle);
+  container-type: inline-size;
 }
 
 .cm-editor .cm-panels .cm-panel {
-  padding: var(--space-2) var(--space-8) var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-12) var(--space-3) var(--space-4);
+  max-inline-size: 64rem;
+  margin-inline: auto;
 }
 
-.cm-editor .cm-panels .cm-textfield,
-.cm-editor .cm-panels .cm-button {
+.cm-editor .cm-panel.cm-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1.45fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The editor has one caret. CodeMirror's multi-selection action would
+   silently select only the first match. Replace all remains available. */
+.cm-editor .cm-search button[name="select"],
+.cm-editor .cm-search br {
+  display: none;
+}
+
+.cm-editor .cm-search-options,
+.cm-editor .cm-goto-line form,
+.cm-editor .cm-panels .cm-panel label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  min-inline-size: 0;
+  font-size: inherit;
+}
+
+.cm-editor .cm-search-options {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--ui-detail);
+}
+
+.cm-editor .cm-search-options,
+.cm-editor .cm-search-feedback {
+  grid-column: 4;
+  padding-inline-start: var(--space-2);
+}
+
+@container (max-width: 56rem) {
+  .cm-editor .cm-panel.cm-search {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .cm-editor .cm-search-options,
+  .cm-editor .cm-search-feedback {
+    grid-column: 1 / -1;
+    padding-inline-start: 0;
+  }
+}
+
+.cm-editor .cm-goto-line form {
+  margin-block-end: var(--space-1);
+}
+
+.cm-editor .cm-goto-line label {
+  white-space: nowrap;
+}
+
+.cm-editor .cm-goto-line input {
+  inline-size: 12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-editor .cm-panels .cm-panel .cm-textfield,
+.cm-editor .cm-panels .cm-panel .cm-button {
   box-sizing: border-box;
+  min-inline-size: 0;
   max-inline-size: 100%;
+  margin: 0;
   padding: var(--space-1) var(--space-2);
   font: inherit;
   color: var(--text-primary);
   background: var(--surface-editor);
   border: 1px solid var(--border-control);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
-.cm-editor .cm-panels .cm-panel label {
-  font-size: inherit;
+.cm-editor .cm-search .cm-textfield {
+  inline-size: 100%;
 }
 
-/* The editor has one caret. CodeMirror's optional multi-selection action would
-   otherwise silently select only the first match. Replace all remains available. */
-.cm-editor .cm-search button[name="select"] {
-  display: none;
+.cm-editor .cm-panels .cm-textfield {
+  caret-color: var(--accent);
 }
 
-.cm-editor .cm-panels input[type="checkbox"] {
+.cm-editor .cm-panels .cm-search-options input[type="checkbox"] {
+  margin: 0;
   accent-color: var(--accent);
 }
 
@@ -60,7 +125,30 @@
   opacity: 1;
 }
 
-.cm-editor .cm-panels button {
+.cm-editor .cm-panels button,
+.cm-editor .cm-search-options label {
+  cursor: pointer;
+}
+
+.cm-editor .cm-panels .cm-panel :is(button[name="close"], .cm-dialog-close) {
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-2);
+  margin: 0;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  font: 1.25rem / 1 var(--ui-font);
+  border-radius: 4px;
+  color: var(--text-secondary);
+}
+
+.cm-editor .cm-panels .cm-panel button:hover {
+  color: var(--text-primary);
+  background: var(--surface-editor);
+  border-color: var(--accent);
+}
+
+.cm-editor .cm-panels .cm-panel button:active {
+  background: var(--selection-background);
   color: var(--text-primary);
 }
 
@@ -69,12 +157,13 @@
   outline-offset: 2px;
 }
 
-.cm-editor .cm-searchMatch {
-  background: var(--selection-background);
+.cm-editor .cm-content .cm-searchMatch {
+  background: var(--surface-selected);
   outline: 1px solid var(--border-control);
 }
 
-.cm-editor .cm-searchMatch-selected {
+.cm-editor .cm-content .cm-searchMatch-selected {
+  background: var(--selection-background);
   outline: 2px solid var(--accent);
 }
 
@@ -607,6 +696,7 @@
 }
 .cm-editor .cm-search-feedback,
 .cm-editor .cm-navigation-feedback {
+  font-size: var(--ui-detail);
   min-block-size: 1.5em;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
@@ -615,6 +705,6 @@
 .cm-editor .cm-navigation-feedback.invalid {
   color: var(--status-error);
 }
-.cm-editor .cm-panels input[aria-invalid="true"] {
+.cm-editor .cm-panels .cm-panel input[aria-invalid="true"] {
   border-color: var(--status-error);
 }

@@ -27,10 +27,10 @@
       </button>
     {/each}
   </div>
-  {#if !stick}<p class="hint">{copy.welcome.drop}</p>{/if}
   <button type="button" class="guide" onclick={() => run("app.guide")}>
     <span>{copy.welcome.guide}</span><kbd>{shortcuts.label("app.guide")}</kbd>
   </button>
+  {#if !stick}<p class="hint">{copy.welcome.drop}</p>{/if}
 </div>
 
 <style>
@@ -38,53 +38,57 @@
     box-sizing: border-box;
     height: 100%;
     display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--space-4);
-    padding: var(--space-6);
+    grid-template-columns: min(100%, 20rem);
+    place-content: safe center;
+    overflow: auto;
+    gap: var(--space-2);
+    padding: var(--space-4);
     color: var(--text-primary);
   }
   .title {
-    margin: 0;
-    font-size: 1rem;
+    margin: 0 var(--space-3) var(--space-2);
+    font-size: 1.25rem;
     font-weight: 600;
-    color: var(--text-secondary);
   }
   .actions {
     display: grid;
-    gap: var(--space-2);
-    min-width: 16rem;
+    gap: var(--space-1);
   }
   button {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-6);
+    gap: var(--space-4);
     font: inherit;
     color: var(--text-primary);
-    background: var(--surface-editor);
-    border: 1px solid var(--border-control);
+    background: var(--surface-panel);
+    border: 0;
     border-radius: 6px;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-3);
     cursor: pointer;
   }
-  button:hover {
-    background: var(--surface-panel);
+  .guide {
+    background: transparent;
+    color: var(--accent);
+  }
+  button:hover,
+  button:focus-visible {
+    background: var(--surface-selected);
+    color: var(--text-primary);
   }
   button:focus-visible {
     outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline-offset: 1px;
   }
-  kbd {
+  kbd,
+  .hint {
     font: inherit;
+    font-size: var(--ui-detail);
     color: var(--text-secondary);
   }
   .hint {
     margin: 0;
-    color: var(--text-secondary);
-  }
-  .guide {
-    border: 0;
-    color: var(--accent);
-    padding: var(--space-1) var(--space-2);
+    border-block-start: 1px solid var(--border-subtle);
+    padding: var(--space-3) var(--space-3) 0;
   }
 </style>

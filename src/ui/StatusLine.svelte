@@ -181,7 +181,7 @@
     min-width: 0;
     transition: opacity var(--motion-slow) ease-out;
   }
-  .quiet.faded:not(:focus-within) {
+  .quiet.faded:not(:focus-within, :hover) {
     opacity: 0;
   }
   .start {
@@ -201,8 +201,7 @@
     min-inline-size: 11ch;
     flex-shrink: 0;
   }
-  /* A quiet text button. Its hover boundary is drawn inside it, so the status line
-     keeps the height of one line of text. */
+  /* Shortcut hints float above their buttons without moving the writing surface. */
   .start :global(.panel-toggle) {
     position: relative;
     font: inherit;
@@ -220,6 +219,7 @@
     inset-block-end: 100%;
     inset-inline-start: 0;
     padding: var(--space-1) var(--space-2);
+    font-size: var(--ui-caption);
     color: var(--text-primary);
     background: var(--surface-panel);
     border: 1px solid var(--border-subtle);
@@ -238,9 +238,15 @@
       gap: var(--space-2);
     }
   }
+  /* Bring the whole group into reading contrast as the writer explores it.
+     Neither keyboard navigation nor pointing changes the line's geometry. */
+  .start:where(:hover, :focus-within) :global(.panel-toggle),
+  .info:hover {
+    color: var(--text-secondary);
+  }
   .start :global(.panel-toggle:hover) {
     color: var(--text-primary);
-    box-shadow: inset 0 0 0 1px var(--border-control);
+    background: var(--surface-panel);
   }
   .start :global(.panel-toggle:focus-visible) {
     color: var(--text-primary);

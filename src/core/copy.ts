@@ -240,11 +240,11 @@ export const copy = {
     keyboardInvalid: "That keyboard layout isn't one this stick knows.",
   },
   welcome: {
-    title: "Nothing open",
+    title: "bismillah",
     openFolder: "Open a folder…",
     open: "Open a file…",
     create: "New file…",
-    drop: "Or drop a Markdown file or folder here.",
+    drop: "Drop a Markdown file or folder here.",
     guide: "Guide",
   },
   library: {
@@ -308,7 +308,7 @@ export const copy = {
     noneYet: "None yet",
     /** Offered when a narrowed Search finds nothing. */
     searchEverything: "Search everything",
-    allFiles: (n: number) => `The first ${String(n)} files are listed. Type to find the others.`,
+    allFiles: (n: number) => `First ${String(n)} files shown. Search to find others.`,
     emptyFolder: (name: string) => `No Markdown files in ${quote(name)} yet.`,
     shortcuts: {
       none: "Not changed",
@@ -318,10 +318,10 @@ export const copy = {
     },
     /** The key line: each key, then what it does now. */
     keys: {
-      open: [["Enter", "Open"]] as KeyHint[],
-      show: [["Enter", "look inside"]] as KeyHint[],
-      run: [["Enter", "Run"]] as KeyHint[],
-      toggle: [["Enter", "on or off"]] as KeyHint[],
+      open: [["Enter", "open"]] as KeyHint[],
+      show: [["Enter", "browse"]] as KeyHint[],
+      run: [["Enter", "run"]] as KeyHint[],
+      toggle: (on: boolean): KeyHint[] => [["Enter", on ? "turn off" : "turn on"]],
       choose: [
         ["← →", "change"],
         ["Enter", "all choices"],
@@ -349,20 +349,19 @@ export const copy = {
         ["Esc", "done"],
       ] as KeyHint[],
       openedOther: [["Esc", "done"]] as KeyHint[],
-      rename: (key: string): KeyHint => [key, "Rename"],
-      trash: (key: string): KeyHint => [key, "Trash"],
+      rename: (key: string): KeyHint => [key, "rename"],
+      trash: (key: string): KeyHint => [key, "move to trash"],
     },
   },
   search: {
-    prompt: "Type text to find in this document.",
-    noMatches: "No matches. Try different text or turn off a search option.",
-    matchFound: "Match found. Enter for next · Shift+Enter for previous.",
-    invalidExpression:
-      "Invalid regular expression. Check the pattern or turn off Regular expression.",
+    prompt: "Find in this document",
+    noMatches: "No matches. Check the text or search options.",
+    matchFound: "Match found · Enter next · Shift+Enter previous",
+    invalidExpression: "Invalid regular expression. Check the pattern.",
   },
   navigation: {
-    hint: "Enter a line (12), relative move (+10 or -10), percentage (50%), or line:column (12:4; columns start at 0).",
-    invalid: "Enter a number, such as 12, +10, 50%, or 12:4. Your position hasn't changed.",
+    hint: "Line 12 · Offset +10 or -10 · 50% · Line:column 12:4 (columns start at 0)",
+    invalid: "Try 12, +10, 50% or 12:4. Your position hasn't changed.",
   },
   /** The bar over a selection (ADR-0019). */
   format: {
@@ -379,7 +378,7 @@ export const copy = {
       numbered: "Numbered list",
     },
     font: "Writing font",
-    fontHint: "Changes the writing font of every document, not only these words.",
+    fontHint: "Changes the writing font for all documents.",
   },
   checking: {
     spelling: "Possible spelling mistake",
@@ -540,18 +539,16 @@ export const copy = {
     },
     colours: "Colours",
     highContrast: "High contrast",
-    highContrastHint: "Black and white, with the most contrast. Used instead of the colours above.",
+    highContrastHint: "Overrides the colour theme with black and white.",
     customFont: "Font name",
-    customFontHint:
-      "Any font installed on this computer, by name. Letters it lacks come from iA Writer Duo.",
+    customFontHint: "Enter an installed font name. iA Writer Duo supplies missing letters.",
     customFontMissing: (name: string) =>
       `No installed font is called ${quote(name)}, so iA Writer Duo is used.`,
     customFontEmpty: "Type a font's name; until then iA Writer Duo is used.",
     customFontInvalid: "A font's name can't contain quotes, backslashes, “;”, “{” or “}”.",
     focusDimming: "Other text",
     dimmings: { quiet: "Quiet", faint: "Faint" },
-    focusDimmingHint:
-      "In Zuhd mode, the text outside the focus. Faint is harder to read; Quiet keeps every line easy to read.",
+    focusDimmingHint: "In Zuhd mode, Faint dims the surrounding text more than Quiet.",
     library: "Library folder",
     libraryNone: "No folder is open.",
     libraryUnavailable: (name: string) => `${quote(name)} isn't available.`,
@@ -568,7 +565,7 @@ export const copy = {
     spelling: "Check spelling",
     spellingHint: "English and Arabic. Qur’anic text and IJMES transliteration are never marked.",
     grammar: "Grammar suggestions",
-    grammarHint: "English only. A suggestion can be wrong; every change is yours to make.",
+    grammarHint: "English only. Changes require your approval.",
     dialect: "English spelling",
     dialects: {
       british: "British",
@@ -577,7 +574,7 @@ export const copy = {
       australian: "Australian",
       indian: "Indian",
     },
-    dialectHint: "A document whose frontmatter says lang: en-US or en-GB uses that instead.",
+    dialectHint: "Frontmatter overrides this setting with lang: en-US or lang: en-GB.",
     reset: "Reset",
     smaller: "Smaller",
     bigger: "Bigger",
@@ -598,19 +595,18 @@ export const copy = {
     lineHeight: "Line height",
     fadeChrome: "Fade the status line while typing",
     basmallah: "Show the Basmallah opening",
-    basmallahHint: "Shown above every document, centred. It is never part of the file.",
+    basmallahHint: "Centred above the text and excluded from the file.",
     smartPunctuation: "Smart punctuation",
     smartPunctuationHint:
       "Typed quotes, dashes and ellipses become “ ” ‘ ’ – — …, and « » in Arabic.",
     formatBar: "Formatting bar",
-    formatBarHint: "Shows the formatting bar above text you select.",
+    formatBarHint: "Appears above selected text.",
     typewriter: "Typewriter scrolling",
-    typewriterHint: "Keeps the line you're writing near the middle of the window.",
+    typewriterHint: "Keeps the current line near the centre of the window.",
     alwaysShowMarkdown: "Always show Markdown",
-    alwaysShowMarkdownHint:
-      "Every mark stays visible. Off: the text reads as rendered, and Markdown shows only in the paragraph you're writing.",
+    alwaysShowMarkdownHint: "When off, only the current block shows its Markdown marks.",
     zuhd: "Zuhd mode",
-    zuhdHint: "Focus on the current sentence or paragraph.",
+    zuhdHint: "Dims everything outside the current sentence or paragraph.",
     focusOn: "Focus on",
     granularities: { sentence: "Sentence", paragraph: "Paragraph" },
   },

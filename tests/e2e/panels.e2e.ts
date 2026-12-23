@@ -333,8 +333,13 @@ describe("The panels", () => {
     await browser.keys(["Control"]);
     await search("smart punctuation", "setting:smart");
     expect((await panel())?.rows[0]?.text).toMatch(/Smart punctuation\s*On/);
+    const enabled = () => browser.$(".panel-row.current .value .enabled").isExisting();
+    expect(await enabled()).toBe(true);
+    expect((await panel())?.keys).toBe("Enter turn off");
     await browser.keys("Enter");
     await browser.waitUntil(async () => /Off/.test((await panel())?.rows[0]?.text ?? ""));
+    expect(await enabled()).toBe(false);
+    expect((await panel())?.keys).toBe("Enter turn on");
     expect(await activeIs(".panel-input")).toBe(true);
     expect(await browser.execute(() => window.__bismillah?.status())).toBeTruthy();
   });
