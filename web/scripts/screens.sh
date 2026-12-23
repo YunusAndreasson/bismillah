@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
-# Copy the stick's real screens into the site (src/assets/screens/), from a run of
-# `pnpm os:shots` in the repository root (os/scripts/shots.ts: the stick in a VM, a
-# 2880×1800 screen at 2×). Run it again when the app's look changes; the copies are
-# committed (the site builds from web/ alone), like scripts/basmallah.sh's.
+# Copy the app's real screens into the site (src/assets/screens/): the stills of
+# scripts/site-demos.ts in the repository root (target/site/, the desktop app at 2×, in a
+# wide window and a narrow one),
+# and the stick's setup screen from `pnpm os:shots`. Run it again when the app's look
+# changes. The copies are committed, because the site builds from web/ alone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-shots=../os/out/shots
-mkdir -p src/assets/screens
-for name in {page,zuhd,arabic,suggestion,files}-{light,dark} setup-passphrase; do
-  [ -f "$shots/$name.png" ] || { echo "no $shots/$name.png: run pnpm os:shots first" >&2; exit 1; }
-  cp "$shots/$name.png" "src/assets/screens/$name.png"
+site=../target/site
+out=src/assets/screens
+mkdir -p "$out"
+for name in {,narrow/}{writing,zuhd,arabic,essays,suggestions,files}; do
+  [ -f "$site/$name/still.png" ] || {
+    echo "no $site/$name: run scripts/headless.sh node scripts/site-demos.ts in the root" >&2
+    exit 1
+  }
+  cp "$site/$name/still.png" "$out/${name/\//-}.png"
 done
-echo "copied $(ls src/assets/screens | wc -l) screens to src/assets/screens/"
+cp "$site/hero/000.png" "$out/hero.png"
+cp "$site/hero/001.png" "$out/hero-phone.png"
+cp ../os/out/shots/setup-passphrase.png "$out/setup-passphrase.png"
+echo "copied $(ls "$out" | wc -l) screens to $out/"

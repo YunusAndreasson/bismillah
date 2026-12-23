@@ -3,15 +3,9 @@
 // ADR-0017), on this site's own address (astro.config.mjs `site`), so the address
 // changes in one place at launch. Both are written here; with the script, a visitor
 // sees only their own computer's (site.ts). Without it, or on a phone or tablet, which
-// can't make a stick, both stay. Stick.astro places it twice, inside step 2 when the
-// steps stand one under another and under all three when they stand side by side;
-// CSS shows one, so `where` keeps the ids apart.
+// can't make a stick, both stay.
 import { copy } from "../copy";
 
-interface Props {
-  where: string;
-}
-const { where } = Astro.props;
 const s = copy.stick;
 const site = Astro.site;
 if (!site) throw new Error("Commands.astro: the commands need `site` in astro.config.mjs");
@@ -30,7 +24,7 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   {
     commands.map((c) => (
       <div class="for" data-os={c.os}>
-        <p class="label" id={`command-${c.os}-${where}`}>
+        <p class="label" id={`command-${c.os}`}>
           {c.label}
         </p>
         <div class="command" data-command>
@@ -40,7 +34,7 @@ const commands = (["unix", "windows"] as const).map((os) => ({
             hidden
             data-copy
             data-copied={s.copied}
-            aria-describedby={`command-${c.os}-${where}`}
+            aria-describedby={`command-${c.os}`}
           >
             {s.copy}
           </button>
@@ -61,8 +55,8 @@ const commands = (["unix", "windows"] as const).map((os) => ({
 
   .label,
   .details {
-    color: var(--page-secondary);
-    font: 400 var(--size-small) / 1.5 var(--ui);
+    color: var(--secondary);
+    font: 400 var(--size-small) / 1.5 var(--serif);
   }
 
   .label {
@@ -79,8 +73,8 @@ const commands = (["unix", "windows"] as const).map((os) => ({
     align-items: center;
     gap: 4px 12px;
     padding: 8px 8px 8px 16px;
-    background: var(--night);
-    color: var(--on-night);
+    background: var(--surface);
+    color: var(--ink);
     border: 1px solid var(--rule);
     font-size: var(--size-ui);
   }
@@ -92,7 +86,8 @@ const commands = (["unix", "windows"] as const).map((os) => ({
     flex: 1 1 33ch;
     min-inline-size: 0;
     padding-block: 10px;
-    font: 500 var(--size-ui) / 1.5 var(--mono);
+    font: 500 1rem / 1.5 var(--mono);
+    font-size-adjust: none;
     color: inherit;
     white-space: pre-wrap;
     text-wrap: balance;
@@ -109,13 +104,13 @@ const commands = (["unix", "windows"] as const).map((os) => ({
     border: 0;
     background: var(--caret);
     color: var(--page);
-    font: 500 var(--size-ui) / 1.4 var(--ui);
+    font: 400 var(--size-ui) / 1.4 var(--serif);
     cursor: pointer;
-  }
 
-  .command button:focus-visible {
-    outline-color: var(--page);
-    outline-offset: -5px;
+    &:focus-visible {
+      outline-color: var(--page);
+      outline-offset: -5px;
+    }
   }
 
   .details {

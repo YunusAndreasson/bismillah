@@ -10,26 +10,42 @@ const q = copy.questions;
 ---
 
 <section id="questions" class="wrap" aria-labelledby="questions-heading">
-  <h2 id="questions-heading">{q.heading}</h2>
+  <h2 id="questions-heading" data-lead={q.heading[0]}>{q.heading}</h2>
   <div>
     {
-      q.items.map((item) => (
-        <details>
-          <summary>{item.q}</summary>
-          <p><Line text={item.a} /></p>
-        </details>
+      q.groups.map(({ label, items }) => (
+        <section>
+          <h3>{label}</h3>
+          {items.map((item) => (
+            <details>
+              <summary>{item.q}</summary>
+              <p><Line text={item.a} /></p>
+            </details>
+          ))}
+        </section>
       ))
     }
   </div>
 </section>
 
 <style>
-  section {
+  #questions {
     display: grid;
-    grid-template-columns: 2fr 3fr;
-    column-gap: 5%;
-    padding-block-start: calc(0.5 * var(--space));
-    border-block-start: 1px solid var(--rule);
+    grid-template-columns: var(--split);
+    column-gap: var(--split-gap);
+    margin-block-start: var(--space);
+    scroll-margin-block-start: var(--group);
+  }
+  section + section {
+    margin-block-start: calc(1.5 * var(--group));
+  }
+  h3 {
+    padding-block-end: 0.75em;
+    border-block-end: 1px solid var(--rule);
+    color: var(--secondary);
+    font: var(--aside);
+    letter-spacing: normal;
+    word-spacing: normal;
   }
   h2 {
     align-self: start;
@@ -51,21 +67,18 @@ const q = copy.questions;
     text-wrap: pretty;
 
     &::after {
-      content: "+";
+      content: "+" / "";
       color: var(--caret);
     }
-    details[open] &::after {
-      content: "−";
+    details:open &::after {
+      content: "−" / "";
+    }
+    &:hover {
+      color: var(--caret);
     }
   }
-  details:first-child summary {
-    padding-block-start: 0;
-  }
-  summary:hover {
-    color: var(--caret);
-  }
   p {
-    color: var(--page-secondary);
+    color: var(--secondary);
     font: var(--prose);
     text-wrap: pretty;
     margin: -0.4em 2em 1.5em 0;
@@ -76,12 +89,12 @@ const q = copy.questions;
       position: sticky;
       inset-block-start: calc(var(--bar) + var(--group));
     }
-    details:first-child summary {
-      padding-block-start: 0.55em;
+    section:first-child h3 {
+      padding-block-start: 0.9em;
     }
   }
   @media (width <= 56.25rem) {
-    section {
+    #questions {
       grid-template-columns: 1fr;
       row-gap: var(--group);
     }

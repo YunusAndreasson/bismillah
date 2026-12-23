@@ -4,6 +4,8 @@
 #
 #   scripts/media.sh film [cut]   # the film, from the director project's master (default cut-v35)
 #   scripts/media.sh loops        # the two tower loops in media/, and their first frames
+#   scripts/media.sh demos [name] # the app's recordings, from scripts/site-demos.ts in the
+#                                 # repository root (target/site/)
 #
 # DRY=12 encodes only the first 12 seconds into $TMPDIR, to check the settings first.
 #
@@ -15,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-what="${1:?usage: media.sh film [cut] | loops}"
+what="${1:?usage: media.sh film [cut] | loops | demos}"
 dry="${DRY:-}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -92,8 +94,35 @@ loops() {
   done
 }
 
+demos() {
+  local name out size src=../target/site
+  local names=({,narrow/}{writing,zuhd,arabic,essays,suggestions,files})
+  [ -n "${1:-}" ] && names=("$1" "narrow/$1")
+  for name in "${names[@]}"; do
+    size=1920:1200
+    [[ "$name" == narrow/* ]] && size=960:1200
+    [ -f "$src/$name/frames.txt" ] || {
+      echo "no $src/$name: run scripts/headless.sh node scripts/site-demos.ts in the root" >&2
+      exit 1
+    }
+    out="public/media/demos/v1/$name"
+    rm -rf "$out" && mkdir -p "$out"
+    # Still text on a flat ground: few frames change, so a low CRF costs almost nothing.
+    ffmpeg -hide_banner -loglevel error -f concat -i "$src/$name/frames.txt" -an \
+      -vf "scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
+      -c:v libx264 -preset slower -tune animation -crf 15 -profile:v high -level:v 4.2 \
+      -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$out/h264.mp4"
+    # One segment, for Safari, as with the loops.
+    ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
+      -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
+      -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
+  done
+  du -sh public/media/demos/v1
+}
+
 case "$what" in
   film) film "${2:-}" ;;
   loops) loops ;;
-  *) echo "usage: media.sh film [cut] | loops" >&2 && exit 2 ;;
+  demos) demos "${2:-}" ;;
+  *) echo "usage: media.sh film [cut] | loops | demos" >&2 && exit 2 ;;
 esac

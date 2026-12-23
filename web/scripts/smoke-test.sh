@@ -15,7 +15,7 @@ if [[ "$home" != *"<title>bismillah"* ]]; then
   echo "$base/ served something other than the site" >&2
   exit 1
 fi
-# The tour and writing sample must precede the optional film in the static HTML.
+# The app's screens and the writing sample must precede the optional film in the static HTML.
 if [[ "$home" != *'id="app"'*'id="fonts"'*'id="film"'*'id="stick"'*'id="questions"'* ||
       "$home" == *' autoplay'* ]]; then
   echo "Missing or misordered sections, or unexpected autoplay" >&2
@@ -26,12 +26,16 @@ if [[ "$home" != *'lang="ar" dir="rtl"'* ||
   echo "Missing Arabic passage or font controls" >&2
   exit 1
 fi
-for screen in {page,zuhd,arabic,suggestion,files}-{light,dark}; do
+for screen in {,narrow-}{writing,zuhd,arabic,essays,suggestions,files} hero hero-phone; do
   if [[ "$home" != *"/_astro/$screen."* ]]; then
     echo "Missing $screen capture" >&2
     exit 1
   fi
 done
+if [[ "$home" != *'<footer'*'/docs/guide.md'*'/PRIVACY.md'* ]]; then
+  echo "Missing the footer's links" >&2
+  exit 1
+fi
 echo "ok  $base/"
 
 status="$(curl "${opts[@]}" --output /dev/null --write-out '%{http_code}' "$base/smoke-test-no-such-page")"
@@ -48,13 +52,15 @@ if [[ "$csp" != *"default-src 'self'"* ]]; then
 fi
 echo "ok  $base/ has its Content-Security-Policy"
 
-# The film's first files, as Safari, Chrome and Firefox ask for them.
+# The film's first files and a recording of the app, as Safari, Chrome and Firefox ask for them.
 for check in \
   "media/film/cut-v35/hls/master.m3u8 mpegurl" \
   "media/film/cut-v35/hls/1080p/init_0.mp4 video/mp4" \
   "media/film/cut-v35/hls/1080p/000.m4s video/" \
   "media/film/cut-v35/film-av1.mp4 video/mp4" \
-  "media/captions/cut-v35.en.vtt text/vtt"; do
+  "media/captions/cut-v35.en.vtt text/vtt" \
+  "media/demos/v1/writing/index.m3u8 mpegurl" \
+  "media/demos/v1/narrow/writing/h264.mp4 video/mp4"; do
   read -r path type <<<"$check"
   got="$(curl "${opts[@]}" --fail --head "$base/$path" | tr -d '\r' | grep -i '^content-type:' || true)"
   if [[ "$got" != *"$type"* ]]; then

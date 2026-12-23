@@ -8,7 +8,7 @@ const poster = await getImage({ src: notebook, format: "webp", width: 1080, qual
 const c = copy.film.controls;
 ---
 
-<section id="film" class="night">
+<section id="film">
   <div class="wrap">
     <div class="title">
       <p>{copy.film.kicker}</p>
@@ -98,15 +98,18 @@ const c = copy.film.controls;
   </div>
 </section>
 <style>
+  section {
+    margin-block-start: var(--space);
+    scroll-margin-block-start: var(--group);
+  }
   .wrap {
     display: grid;
-    grid-template-columns: 35% 1fr;
-    gap: 5%;
+    grid-template-columns: var(--split);
+    gap: var(--split-gap);
     align-items: center;
-    padding-block: clamp(56px, 6vw, 112px);
   }
   .title p {
-    font: var(--size-ui) var(--ui);
+    font: var(--aside);
     color: var(--shawl-light);
     margin-block-end: var(--copy-gap);
   }
@@ -114,6 +117,7 @@ const c = copy.film.controls;
     font: 400 clamp(min(2.25rem, 19vw), 4vw, 4.5rem) / 1.06 var(--serif);
     letter-spacing: -0.03em;
     word-spacing: normal;
+    text-box: trim-both cap alphabetic;
   }
   em {
     display: block;
@@ -168,32 +172,30 @@ const c = copy.film.controls;
     place-items: center;
     inline-size: var(--disc);
     block-size: var(--disc);
-    border: 1.5px solid var(--on-night);
+    border: 1.5px solid var(--ink);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--night) 55%, transparent);
-    color: var(--on-night);
+    background: alpha(from var(--page) / 55%);
+    color: var(--ink);
     transition:
       opacity 400ms ease-out,
       background-color 180ms ease-out;
+
+    svg {
+      inline-size: calc(var(--disc) / 3);
+      block-size: calc(var(--disc) / 3);
+      /* The triangle's weight sits left of its box, so nudge it to look centred. */
+      margin-inline-start: 4px;
+      fill: currentColor;
+    }
+    .hit:hover & {
+      background: alpha(from var(--page) / 80%);
+    }
+    .cinema:not([data-state]) & {
+      opacity: 0;
+    }
   }
 
-  .big-play svg {
-    inline-size: calc(var(--disc) / 3);
-    block-size: calc(var(--disc) / 3);
-    /* The triangle's weight sits left of its box, so nudge it to look centred. */
-    margin-inline-start: 4px;
-    fill: currentColor;
-  }
-
-  .hit:hover .big-play {
-    background: color-mix(in srgb, var(--night) 80%, transparent);
-  }
-
-  :is([data-state="playing"], [data-state="paused"]) .big-play {
-    opacity: 0;
-  }
-
-  [data-state="playing"][data-idle] .hit {
+  .cinema[data-idle]:has(:playing) .hit {
     cursor: none;
   }
   .controls {
@@ -205,17 +207,17 @@ const c = copy.film.controls;
     margin-inline: auto;
     color: var(--shawl-light);
     transition: opacity 180ms ease-out;
-  }
 
-  [data-state="playing"][data-idle] .controls {
-    opacity: 0;
-    transition-duration: 400ms;
+    .cinema[data-idle]:has(:playing) & {
+      opacity: 0;
+      transition-duration: 400ms;
+    }
   }
 
   /* Before the film plays and after it ends, the play button on the picture is the only
        one. The row below waits in its place, unseen, and shows when the keyboard reaches
        it: then only the film's length, ▶ 2:15. */
-  :is([data-state="idle"], [data-state="ended"]) .controls:not(:focus-within) {
+  [data-state] .controls:not(:focus-within) {
     opacity: 0;
     pointer-events: none;
   }
@@ -235,13 +237,13 @@ const c = copy.film.controls;
     font-size: var(--size-small);
 
     &[aria-pressed="true"] {
-      color: var(--caret-night);
+      color: var(--caret);
       text-decoration: underline;
       border-block-end: 2px solid currentColor;
     }
 
     &:is(:hover, :focus-visible) {
-      color: var(--on-night);
+      color: var(--ink);
     }
   }
 
@@ -255,16 +257,9 @@ const c = copy.film.controls;
     fill: currentColor;
   }
 
-  .icon-pause,
-  [data-state="playing"] .icon-play {
-    display: none;
-  }
-
-  [data-state="playing"] .icon-pause {
-    display: block;
-  }
-
-  [data-muted] .wave {
+  .cinema:not(:has(:playing)) .icon-pause,
+  .cinema:has(:playing) .icon-play,
+  .cinema:has(:muted) .wave {
     display: none;
   }
 
@@ -274,7 +269,7 @@ const c = copy.film.controls;
   }
 
   [data-state="idle"] .total {
-    color: var(--on-night);
+    color: var(--ink);
   }
 
   /* The timeline: a hairline, and the editor's green caret for the playhead. */
@@ -305,8 +300,8 @@ const c = copy.film.controls;
     margin-block-start: -8.5px;
     border: 0;
     border-radius: 0;
-    background: var(--caret-night);
-    box-shadow: 0 0 0 1px var(--night);
+    background: var(--caret);
+    box-shadow: 0 0 0 1px var(--page);
   }
 
   .position::-moz-range-thumb {
@@ -314,19 +309,19 @@ const c = copy.film.controls;
     block-size: 18px;
     border: 0;
     border-radius: 0;
-    background: var(--caret-night);
-    box-shadow: 0 0 0 1px var(--night);
+    background: var(--caret);
+    box-shadow: 0 0 0 1px var(--page);
   }
 
   /* Paused, the playhead waits like the caret on a page. Only where motion is allowed:
        the reduced-motion rule in Base.astro never reaches a slider's parts. Two rules: a
        selector one engine doesn't know would drop the other's. */
   @media (prefers-reduced-motion: no-preference) {
-    [data-state="paused"] .position::-webkit-slider-thumb {
+    .cinema:not([data-state]):has(:paused) .position::-webkit-slider-thumb {
       animation: caret-blink 1.2s steps(1, end) 4;
     }
 
-    [data-state="paused"] .position::-moz-range-thumb {
+    .cinema:not([data-state]):has(:paused) .position::-moz-range-thumb {
       animation: caret-blink 1.2s steps(1, end) 4;
     }
   }
@@ -345,7 +340,7 @@ const c = copy.film.controls;
   }
 
   @container player (inline-size <= 345px) {
-    :is([data-state="playing"], [data-state="paused"]) .total {
+    .cinema:not([data-state]) .total {
       display: none;
     }
   }
@@ -356,14 +351,13 @@ const c = copy.film.controls;
     display: grid;
     grid-template-rows: 1fr auto;
     align-items: center;
-    box-sizing: border-box;
     padding-inline: var(--gutter);
-    background: var(--night);
+    background: var(--page);
   }
 
   video::cue {
     font-family: var(--font);
-    color: var(--on-night);
-    background: var(--night);
+    color: var(--ink);
+    background: var(--page);
   }
 </style>

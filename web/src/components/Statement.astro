@@ -1,0 +1,39 @@
+---
+import type { ComponentProps } from "astro/types";
+import Line from "./Line.astro";
+
+// What a photograph above it says, at the size only the two promises about privacy have.
+interface Props {
+  heading: string;
+  lines: readonly ComponentProps<typeof import("./Line.astro").default>["text"][];
+}
+
+const { heading, lines } = Astro.props;
+---
+
+<div class="wrap">
+  <h2 data-lead={heading[0]}>{heading}</h2>
+  {lines.map((line) => <p><Line text={line} /></p>)}
+</div>
+
+<style>
+  /* The photograph fades to black above, which is space enough. */
+  h2 {
+    font-size: var(--size-statement);
+    font-weight: 440;
+    line-height: 1.08;
+    max-inline-size: 14em;
+  }
+  p {
+    max-inline-size: 58ch;
+    color: var(--secondary);
+    font: var(--prose);
+    text-wrap: pretty;
+  }
+  h2 + p {
+    margin-block-start: calc(2.2 * var(--copy-gap));
+  }
+  p + p {
+    margin-block-start: 0.65em;
+  }
+</style>

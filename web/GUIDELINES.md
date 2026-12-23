@@ -1,8 +1,7 @@
 # bismillah — design inspiration for the website
 
-Show the app at work. Morning light or a single evening lamp on a real writing surface sets the tone.
-The film gives us the writer, the words and the contrast between the city at night
-and her page. The homepage stands on its own for visitors who never play it.
+Show the app at work, at night. Every window across from her has the same cold light, and hers is the
+one screen with words on it. The homepage stands on its own for visitors who never play the film.
 
 Look at `moodboard.jpg` (the film in order) and `palette.jpg` first.
 
@@ -33,42 +32,52 @@ Everything in the film belongs to one of two worlds. Keep them apart on the site
 | Feeling     | Noise, pull, sameness                | Quiet, attention, one line at a time       |
 | In the film | The tower, the tablet, the dark chat | The editor, the ink, "Bismillah" in pencil |
 
-**In the film, the page is the light.** Keep the original light page and dark machine.
-On the homepage the writer can sit down in the morning or evening. In both, a
-single source lights the desk. Use the actual app theme that matches the site
-for the laptop, the tour, the details and their enlarged views.
+**In the film, the page is the light.** On the site everything is night, and the app's own charcoal
+screen is the brightest calm surface on the page. There is one theme, dark (the author, 2026-12-21).
 
 ## The homepage
 
-Start on warm paper or the app’s charcoal canvas. Give the app and its promise the first screen. Let visitors
-inspect Writing, Zuhd, Arabic, Suggestions and Files at their own pace. Pair each
-photograph with the relevant part of a real screenshot. Show the key and its
-effect or the file and its folder. Let readers open the full screenshot. Follow the
-transliteration example with the same passage in live type, so readers can try
-the app’s two English writing fonts. The film is a single dark interlude with the
-notebook as its poster. Return to the chosen canvas for the stick, questions and final line.
-No footer.
+A visitor should understand what the app is within the first screen: the promise, and her page
+readable on the laptop. Then one line from that page, alone. Then the app itself, large. Show a
+feature by recording it, from the real app, with nothing drawn over it. Never crop a screen so that
+a reader has to guess what it shows.
+
+Privacy is told by what the pictures hold back: her back, her sleeve, her hand on the lid. The two
+statements about it are plain and true. The desktop app saves ordinary files, so only the stick may
+be called encrypted, and only in terms the stick's own header bears out (LUKS2, AES-256). Never write
+"unbreakable", "forever" or "post-quantum cryptography" about what ships today.
+
+End on the tower before dawn, with one window lit, the questions and the final line. Under it, one quiet row of links: the guide, the app’s privacy
+page, the source code and contact (the author, 2026-12-22; it replaces “No footer”), and the fonts.
 
 ## Colour
 
-See `palette.jpg`. Each colour has a place in the story:
+See `palette.jpg` for the film's.
 
-- **The night** `#0A0D0C` and **the kitchen at night** `#0C1714`: the film’s world in either theme.
-- **Her shawl** `#606C67` for the timeline and **dawn paper** `#AAB4A7` for controls on dark.
-- **Linen** `#E9E9E1` surrounds a screen. Fine rules use `#D7D7CE`. Secondary copy uses `#555953`.
-- **The page** `#F7F6F2`, **ink** `#1E1E1E` and **the caret** `#1E6B4A`: her world, the product's own colours.
-  Use green for the caret, primary action, active controls and the italic word “never”. After the name on the night,
-  the logo's caret is the app's dark-theme green `#6FBF95` (the author's choice, 2026-10-29).
-- **End card** `#151515`: where the film closes.
+- **The page** `#060807`: the black the photographs are graded to, so that they have no edges.
+- **The app** `#151515`: its own canvas, for screens and the install command.
+- **Ink** `#E2E2DE`, secondary text `#A2A29B`, fine rules `#272A29`.
+- **The caret** `#6FBF95`: the caret, the way in, active controls and the italic word “never”.
+- **Her shawl** `#606C67` for the film's timeline and **dawn paper** `#AAB4A7` for its controls.
+- Warm light belongs to the film and to the one window before dawn. Skin is the only other warmth.
 
-- **Evening** uses the app’s charcoal `#151515`, raised surface `#202020`,
-  ink `#D4D4D2`, secondary text `#A2A29B` and accent `#6FBF95`.
+No gradients, glows or neon. Light always comes from a real source: a lamp, a screen, a window.
 
-Appearance follows the system until a visitor chooses Light or Dark in the
-masthead. Switching is immediate and keeps their place. Keep the film, captions
-and terminal legible against their own fixed dark backgrounds.
+## What belongs together
 
-No gradients, glows or neon. Light in the film always comes from a real source: a lamp, a screen, a window.
+(The author, 2026-12-22: consider how elements relate, by gestalt principles.)
+
+- **Nearness.** Three distances, tokens in `Base.astro`: `--copy-gap` between a heading and its text,
+  `--group` between the parts of a section, `--space` between sections. Nothing stands closer to
+  another section than to its own.
+- **One edge.** Everything starts at the left page margin. What the words are about stands to the right,
+  on the line `--split` sets, and ends at the right margin. The app’s screen may be wider. Only the hero
+  is centred, on the laptop. The verse runs from margin to margin, because Arabic starts at the right
+  one and Latin at the left.
+- **Alike means the same.** Green is for the caret, for what can be pressed and what is chosen, and for “never”. A
+  status, a number or a transliteration is never green. The two privacy promises look alike: a
+  photograph across the window with the statement under it.
+- **In groups.** The questions stand under three names, so that no list is longer than five.
 
 ## Type
 
@@ -76,27 +85,44 @@ No gradients, glows or neon. Light in the film always comes from a real source: 
   questions and last line. Give the name a heavier weight than the headlines.
   Tighten the display type, let it balance across lines and use the real italic
   for “never”. Keep the app’s letterforms and its marks for transliteration.
-- **Source Serif 4** sets the introduction, captions, explanations and answers.
-  Keep optical sizing on. Set the film title in the same face at display size,
+- **Source Serif 4** sets the introduction, captions, explanations and answers, and also
+  navigation and controls (2026-12-22, in place of the system’s sans, which was a different font
+  on every computer). Keep optical sizing on: its small sizes are drawn sturdier, so controls
+  need no second weight. Its italic sets asides, such as the names of the groups of questions.
+  Abbreviations in it are small capitals with old-style figures (`Line.astro`). Set the film title in the same face at display size,
   with “writing is.” in italic.
 - **Bismillah Mono** sets what someone types, including literal keys and the
-  install command. Use it for filenames and step numbers too. Use system sans
-  for navigation and controls.
+  install command. Use it for filenames and step numbers too. Beside the
+  serif it is set to the same height of letter (`font-size-adjust`).
 - **Amiri** sets the Arabic in the live sample. Preserve the wording and every
   mark from the app capture. Use Arabic language and direction, normal spacing
   and enough leading for the marks. Switching between Duo and Source Serif
   changes only the transliteration and English. Keep the controls in place.
+- The verse’s vowel marks are brighter than its letters, because its section is about them.
+  `scripts/fonts.py` gives Amiri’s marks a colour layer, and `@font-palette-values` sets it.
+- Headlines close up beside a comma, full stop or apostrophe: a fixed pitch leaves a hole there,
+  so `scripts/fonts.py` adds the kerning. The sample of the app’s font keeps it off, as the app does.
+- A headline’s first letter stands on the page’s edge (`data-lead` in `Base.astro`), and section
+  headings are measured from capitals to baseline (`text-box`), so spaces are what the tokens say.
+- The last line of the page names its fonts, each in itself.
 - The name is always lowercase: **bismillah**, as on the film's end card. In running text it is set
   plain, like any other word: no bold, italics or capitals (only where it is the phrase is it
   _Bismillah_: the boy's notebook and the link preview).
-- Use a fluid display size for the opening and one smaller step for section headings.
-  Keep paragraphs short and align photographs to a shared page margin.
-- Keep the heading, explanation and link close together. Leave more space between
-  consecutive examples than between a photograph and its text. On tablets, put each
-  setup photograph beside its instruction and let commands span the row below.
-- Keep the tour tabs together on one line at 320px and above at default text size.
-  Let them wrap when the reader enlarges the type. Changing examples should leave
-  the top of the screenshot in the same place.
+- Size says what a line is. The question and the last line are the largest, the two promises about
+  privacy under their photographs come next, and every section heading shares one size. The verse is
+  larger than all of them, because its marks are what that section is about.
+- Keep paragraphs short.
+- Say in the hero where bismillah runs and whether it can be had yet (the author, 2026-12-22, after
+  a comparison with bear.app).
+- The tour stands still while the page scrolls through its six screens, half a window each (the author,
+  2026-12-22). The names stand in a column beside the screen, joined by one line, and lead to a screen’s
+  place in the scroll. Nothing else moves from screen to screen. In a window too narrow or too short to
+  hold the tour, the screens follow one another under their names, with no list to press.
+- Beside each of the tour’s screens, in the margin under the names, one sentence in small italics gives
+  the reason for one small decision in the app (`why` in `copy.ts`; the author, 2026-12-22). In a narrow
+  window it stands under the caption. One note to a screen, and it says why, not only what. Check it
+  against the app and both recordings, wide and narrow. Never write that every detail is intended:
+  the notes show it.
 
 ## Words
 
@@ -109,9 +135,12 @@ No gradients, glows or neon. Light in the film always comes from a real source: 
   - I remember. I attend. I think.
   - These words are mine.
   - A thought I do not write is a thought I never had.
-- The fixed lines live in the film and the writing shown on the laptop. The homepage
-  closes with the film’s last words and a green caret. The former scrolling narrative
-  and machine interruption are retired.
+- The fixed lines live in the film and the writing shown on the laptop. The homepage sets one
+  of them alone after the hero and closes with the film’s last words and a green caret.
+- Each section gives a reason to use bismillah before it explains anything (the author, 2026-12-22:
+  "this is just not why anyone would use bismillah"). The reasons: you do your own thinking, nobody
+  else reads your drafts, your attention stays on the page, Arabic keeps every mark, and the stick
+  makes a laptop that only writes. Where a file is saved is a detail that supports one of them.
 - Short sentences. No marketing voice, no superlatives, no "revolutionary", no "AI-powered".
 - Words must not read as machine-made (the author, 2026-10-31); [ia.net](https://ia.net/writer) is the
   model. The answer, often in a word or two, and only what the reader wants to know: technical detail
@@ -124,13 +153,14 @@ No gradients, glows or neon. Light in the film always comes from a real source: 
 
 ## Pictures
 
-- The film’s poster is its own frame. For the app use original photography generated
-  in the same world, by daylight or lamplight. Favour real materials and small, credible
-  gestures. Use the same plain graphite laptop across the story. No logos.
-- Keep displays empty in generated photographs. Composite the matching real captures
-  with `scripts/laptop.py`. Use the original PNGs directly for the tour and enlarged
-  views. Check Arabic marks, physical perspective and phone crops.
-- See `src/assets/scenes/PROMPTS.md` and `src/assets/steps/PROMPTS.md`.
+- The film’s poster is its own frame. Every other photograph is generated in the same world, at
+  night, by the cold light of screens or a window. The flat is ordinary and slightly worn, and the
+  stick is a cheap one. Nothing cosy: no lamps, coffee, plants or styled objects. No logos.
+- Keep displays empty in generated photographs. `scripts/photographs.py` lays the real screens on
+  them. Use the original PNGs in the tour and the enlarged views.
+- See `src/assets/scenes/PROMPTS.md`.
+- In photographs the woman is a black shape, an edge of her niqab, a sleeve or a hand. Never her
+  eyes (the author, 2026-12-21). The film keeps its own frames.
 - People are always dressed modestly; the women wear niqab or hijab. Faces are rarely seen; hands, eyes and
   silhouettes carry the story.
 - Never use the usual "AI" imagery: brains, circuits, robots, sparkles, glowing particles.
@@ -139,8 +169,11 @@ No gradients, glows or neon. Light in the film always comes from a real source: 
 
 ## Motion and sound
 
-Natural scrolling. The tour responds to selection with a short fade. The last caret
-blinks four times and rests. Honour reduced motion. The film and its sound start only
+Natural scrolling: the page is never moved for the visitor. A recording plays once, when they stop at
+its screen or choose its name, and it rests on its last frame (the author, 2026-12-22). Scrolling past
+starts nothing. The tour and two photographs follow the scroll: the light on the keys goes out as the
+laptop leaves the window, and the tower's windows go dark until one is left. The last caret blinks four times and
+rests. With reduced motion everything is still until asked for. The film and its sound start only
 when requested.
 
 ## The questions

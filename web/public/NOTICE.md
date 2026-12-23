@@ -1,7 +1,8 @@
 # Website fonts
 
 Bismillah Duo and Bismillah Mono are modified versions of iA Writer Duo and
-iA Writer Mono. This site uses subsets with additional transliteration letters.
+iA Writer Mono. This site uses subsets with additional transliteration letters, and kerning for
+punctuation in Bismillah Duo.
 
 # iA Writer Typeface
 
@@ -19,7 +20,8 @@ Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘
 
 # Amiri
 
-This site uses a subset of Amiri for the Arabic in the writing sample.
+This site uses a subset of Amiri for the Arabic in the writing sample, with a colour
+layer for the vowel marks.
 
 Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).
 

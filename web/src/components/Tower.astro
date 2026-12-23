@@ -1,0 +1,74 @@
+---
+import night from "../assets/photographs/tower-1.jpg";
+import later from "../assets/photographs/tower-2.jpg";
+import late from "../assets/photographs/tower-3.jpg";
+import dawn from "../assets/photographs/tower-4.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+
+const t = copy.lifetime;
+const picture = {
+  widths: [960, 1440, 1920, 2400],
+  quality: 68,
+  sizes: "(aspect-ratio <= 1) 160vw, 100vw",
+};
+---
+
+<section>
+  <div class="tower">
+    <Photograph src={dawn} alt={t.alt} {...picture} />
+    {[late, later, night].map((photo) => (
+      <Photograph src={photo} alt="" class="lit" {...picture} />
+    ))}
+  </div>
+  <Statement heading={t.heading} lines={[t.line]} />
+</section>
+
+<style>
+  section {
+    margin-block-start: var(--space);
+  }
+  .tower {
+    position: relative;
+    overflow: clip;
+  }
+  .tower :global(img) {
+    aspect-ratio: 1.776;
+    object-fit: cover;
+    object-position: 74% 50%;
+  }
+  .tower :global(.lit) {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+  @media (aspect-ratio <= 1) {
+    .tower :global(img) {
+      aspect-ratio: 1.1;
+    }
+  }
+
+  /* The windows go dark in three groups as the visitor scrolls, until hers is left: the
+     top picture first, then the one under it. Otherwise the page shows only the last
+     picture, and loads no other. */
+  @media (prefers-reduced-motion: no-preference) {
+    .tower :global(.lit) {
+      --from: calc(70% - 7% * sibling-index());
+      display: block;
+      /* Longhands: the minifier would fold the timeline into the shorthand, which
+         browsers refuse. */
+      animation-name: dark;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover var(--from) cover calc(var(--from) + 3%);
+    }
+  }
+  @keyframes dark {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>

@@ -1,207 +1,167 @@
 ---
-import { readFile } from "node:fs/promises";
-import step1 from "../assets/scenes/drive.jpg";
-import evening from "../assets/steps/step-1.jpg";
-import step2 from "../assets/steps/step-2.jpg";
-import step3 from "../assets/steps/step-3.jpg";
+import palm from "../assets/photographs/palm.jpg";
+import setup from "../assets/screens/setup-passphrase.png";
 import { copy } from "../copy";
+import { available } from "../stick";
 import Commands from "./Commands.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 
 const s = copy.stick;
-const version = (await readFile("public/stick/current", "utf8")).trim();
-const available = version !== "none" && /^[a-zA-Z0-9-][a-zA-Z0-9.-]*$/.test(version);
-const steps = [
-  { ...s.steps[0], picture: step1, command: false },
-  { ...s.steps[1], picture: step2, command: true },
-  { ...s.steps[2], picture: step3, command: false },
-];
 ---
 
-<section class="stick wrap" id="stick" aria-labelledby="stick-heading">
-  <!-- What the stick does to a laptop, and what it promises: one paragraph in the
-       stick's README, so one group here, before the steps. -->
+<section id="stick" aria-labelledby="stick-heading">
   <div class="intro">
-    <h2 id="stick-heading">{s.heading}</h2>
-    <div>
+    <Photograph src={palm} alt={s.palm} widths={[640, 960, 1440, 1920, 2304]} quality={74}
+      sizes="(width <= 56.25rem) 100vw, 66vw" />
+    <div class="wrap">
+      <h2 id="stick-heading" data-lead={s.heading[0]}>{s.heading}</h2>
       {s.about.map((line) => <p>{line}</p>)}
       {!available && <p class="availability">{s.availability}</p>}
     </div>
   </div>
 
-  <!-- role="list": Safari drops the list's semantics once its markers are hidden. -->
-  <ol class="steps" role="list">
-    {
-      steps.map((step, i) => (
-        <li class="step">
-          <div class="head">
-            <span class="number" aria-hidden="true">
-              {i + 1}
-            </span>
+  <div class="making wrap">
+    <!-- role="list": Safari drops the list's semantics once its markers are hidden. -->
+    <ol role="list">
+      {
+        s.steps.map((step, i) => (
+          <li>
+            <span class="number" aria-hidden="true">{i + 1}</span>
             <h3>{step.title}</h3>
-          </div>
-          <Photograph
-            src={step.picture}
-            dark={i === 0 ? evening : undefined}
-            widths={[480, 720, 960, 1440]}
-            sizes="(width <= 35rem) 90vw, (width <= 56.25rem) 36vw, (min-width: 1645px) 480px, 30vw"
-            quality={80}
-            alt=""
-          />
-          <div class="body">
-            {step.detail && <p><Line text={step.detail} /></p>}
-            {step.command && !available && <p>{s.preview}</p>}
-            {step.command && available && (
-              <div class="paste">
-                {Object.entries(s.commands).map(([os, command]) => (
-                  <p data-os={os}><Line text={command.paste} /></p>
-                ))}
-              </div>
-              <div class="in-step">
-                <Commands where="step" />
-              </div>
-            )}
-          </div>
-        </li>
-      ))
-    }
-  </ol>
-
-  <!-- Side by side, the steps leave the command no room inside the second: it stands
-       under all three instead, on one line, the one thing left to do. -->
-  {available && <div class="under-steps">
-    <Commands where="row" />
-  </div>}
+            <div class="body">
+              {step.detail && <p><Line text={step.detail} /></p>}
+              {i === 1 && !available && <p>{s.preview}</p>}
+              {i === 1 && available && (
+                <Fragment>
+                  {Object.entries(s.commands).map(([os, command]) => (
+                    <p data-os={os}><Line text={command.paste} /></p>
+                  ))}
+                  <Commands />
+                </Fragment>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <figure>
+      <Photograph src={setup} alt={s.setup.alt} widths={[960, 1440, 1920, 2560]} quality={82}
+        sizes="(width <= 40rem) 220vw, (width <= 56.25rem) 160vw, 72vw" />
+      <figcaption>{s.setup.line}</figcaption>
+    </figure>
+  </div>
 </section>
 
 <style>
-  .stick {
-    padding-block: var(--space) calc(0.65 * var(--space));
-  }
-  .intro {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-    column-gap: 5%;
-    align-items: baseline;
-    margin-block-end: var(--group);
+  section {
+    margin-block-start: var(--space);
   }
   p {
-    color: var(--page-secondary);
+    color: var(--secondary);
     font: var(--prose);
-    max-inline-size: 61ch;
+    max-inline-size: 38ch;
     text-wrap: pretty;
   }
   p + p {
     margin-block-start: 0.65em;
   }
-  .availability {
-    color: var(--caret);
-    font: 550 var(--size-ui) / 1.5 var(--ui);
+  h2 + p {
+    margin-block-start: calc(1.5 * var(--copy-gap));
+  }
+  p + .availability {
+    margin-block-start: 1.25rem;
+    color: var(--ink);
+    font: var(--prose);
+  }
+  .intro {
+    position: relative;
+    display: grid;
+    align-items: center;
+  }
+  .intro .wrap,
+  .intro :global(picture) {
+    grid-area: 1 / 1;
+  }
+  .intro :global(picture) {
+    justify-self: end;
+    inline-size: 66vw;
+  }
+  .intro .wrap {
+    position: relative;
+  }
+  .intro .wrap > * {
+    max-inline-size: min(38ch, 30vw);
+  }
+  .making {
+    display: grid;
+    grid-template-columns: var(--split);
+    gap: var(--split-gap);
+    align-items: center;
+    margin-block-start: var(--group);
+  }
+  /* The middle of the screen, where the setup is. */
+  figure :global(img) {
+    aspect-ratio: 1.3;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  figcaption {
+    margin-block-start: 0.9em;
+    color: var(--secondary);
+    font: 400 var(--size-small) / 1.5 var(--serif);
   }
   ol {
     padding: 0;
     margin: 0;
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(20px, 2vw, 36px);
   }
   li {
-    display: flex;
-    flex-direction: column;
-    min-inline-size: 0;
-  }
-  .head {
-    display: flex;
-    gap: 0.6em;
-    margin-block: 0.9em 0.35em;
+    display: grid;
+    grid-template-columns: 2.2ch minmax(0, 1fr);
     align-items: baseline;
+    column-gap: 0.75em;
+    padding-block: clamp(18px, 1.8vw, 30px);
+  }
+  li + li {
+    border-block-start: 1px solid var(--rule);
   }
   .number {
-    color: var(--caret);
-    font: 565 var(--size-ui) / 1 var(--mono);
-    font-variant-numeric: slashed-zero tabular-nums;
+    color: var(--secondary);
+    font: 500 1.18em / 1 var(--mono);
   }
-  .number::before {
-    content: "0";
+  .body {
+    grid-column: 2;
+    margin-block-start: 0.35em;
   }
-  li :global(picture) {
-    order: -1;
-  }
-  li :global(img) {
-    border-radius: var(--radius);
-    aspect-ratio: 1.5;
-    object-fit: cover;
-  }
-  li p {
+  .body p {
+    max-inline-size: 46ch;
     font-size: clamp(1.1875rem, 1rem + 0.35vw, 1.375rem);
   }
-  h3 {
-    font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
-  }
-  .under-steps {
-    margin: 2em auto 0;
-    max-inline-size: 800px;
-  }
-  .in-step {
-    display: none;
+  .body :global(.commands) {
+    margin-block-start: 0.9em;
   }
   @media (width <= 56.25rem) {
-    .intro,
-    ol {
-      grid-template-columns: 1fr;
+    .intro .wrap,
+    .intro :global(picture) {
+      grid-area: auto;
     }
-    .intro {
-      row-gap: var(--copy-gap);
+    .intro :global(picture) {
+      inline-size: 100%;
     }
-    ol {
+    .intro .wrap > * {
+      max-inline-size: 38ch;
+    }
+    .making {
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--group);
     }
-    .under-steps {
-      display: none;
-    }
-    .in-step {
-      display: block;
-      margin-block-start: 1em;
-    }
   }
-
-  /* At tablet widths keep each instruction beside its photograph. */
-  @media (35rem < width <= 56.25rem) {
-    li {
-      display: grid;
-      grid-template-columns: 40% minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      align-content: center;
-      column-gap: var(--group);
-    }
-    li :global(picture) {
-      grid-row: 1 / 3;
-      align-self: center;
-    }
-    .head {
-      align-self: end;
-      margin-block-start: 0;
-    }
-    .body {
-      display: contents;
-    }
-    .body > p,
-    .paste {
-      grid-column: 2;
-    }
-    .in-step {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (width <= 35rem) {
-    ol {
-      gap: 2.25em;
-    }
-    .intro {
-      margin-block-end: 2em;
+  /* Only the form, so that a phone shows it at a readable size. */
+  @media (width <= 40rem) {
+    figure :global(img) {
+      aspect-ratio: 0.68;
     }
   }
 </style>

@@ -1,11 +1,15 @@
-import "./appearance";
-
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+const digits = new Intl.DurationFormat("en", {
+  minutes: "numeric",
+  minutesDisplay: "always",
+  seconds: "2-digit",
+  secondsDisplay: "always",
+});
 /** 0:42, the player's time. */
-const clock = (seconds: number) => {
-  const s = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0;
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const clock = (time: number) => {
+  const s = Number.isFinite(time) ? Math.round(time) : 0;
+  return digits.format({ minutes: Math.trunc(s / 60), seconds: s % 60 });
 };
 
 const HLS = "application/vnd.apple.mpegurl";
@@ -88,10 +92,13 @@ function film(root: HTMLElement): void {
     captions.hidden = true;
   }
 
-  const state = (next: "idle" | "playing" | "paused" | "ended") => {
-    root.dataset.state = next;
+  // The styles read :playing, :paused and :muted from the video itself. Only a film not yet
+  // begun and one that has ended need saying.
+  const state = (next?: "idle" | "ended") => {
+    if (next) root.dataset.state = next;
+    else delete root.dataset.state;
     play.ariaLabel =
-      (next === "playing" ? play.dataset.labelPause : play.dataset.labelPlay) ?? null;
+      (video.paused || next ? play.dataset.labelPlay : play.dataset.labelPause) ?? null;
   };
 
   // The playhead moves every frame while the film plays, so the caret glides.
@@ -130,7 +137,7 @@ function film(root: HTMLElement): void {
       await video.play();
     } catch (error) {
       if (error instanceof DOMException && error.name === "NotSupportedError") giveUp();
-      else state(video.currentTime > 0 ? "paused" : "idle");
+      else state(video.currentTime > 0 ? undefined : "idle");
     }
   };
 
@@ -154,7 +161,7 @@ function film(root: HTMLElement): void {
     root.toggleAttribute("data-idle", false);
     clearTimeout(rest);
     rest = window.setTimeout(() => {
-      if (root.dataset.state === "playing" && !controls.contains(document.activeElement)) {
+      if (!video.paused && !controls.contains(document.activeElement)) {
         root.toggleAttribute("data-idle", true);
       }
     }, 2500);
@@ -166,7 +173,7 @@ function film(root: HTMLElement): void {
     position.ariaValueText = `${clock(video.currentTime)} / ${total.textContent}`;
   });
   video.addEventListener("play", () => {
-    state("playing");
+    state();
     wake();
   });
   video.addEventListener("playing", () => {
@@ -175,7 +182,7 @@ function film(root: HTMLElement): void {
     frame = requestAnimationFrame(run);
   });
   video.addEventListener("pause", () => {
-    if (!video.ended) state("paused");
+    if (!video.ended) state();
     wake();
   });
   video.addEventListener("ended", () => {
@@ -195,7 +202,6 @@ function film(root: HTMLElement): void {
     video.muted = !video.muted;
   });
   video.addEventListener("volumechange", () => {
-    root.toggleAttribute("data-muted", video.muted);
     mute.ariaLabel = (video.muted ? mute.dataset.labelUnmute : mute.dataset.labelMute) ?? null;
   });
 
@@ -293,59 +299,180 @@ function computer(): "windows" | "unix" | null {
  * stay. */
 function ownCommand(stick: HTMLElement): void {
   const own = computer();
-  const boxes = [...stick.querySelectorAll<HTMLElement>("[data-os]")];
-  if (!own || !boxes.some((box) => box.dataset.os === own)) return;
+  const boxes = stick.querySelectorAll<HTMLElement>("[data-os]");
+  if (!own || !boxes.values().some((box) => box.dataset.os === own)) return;
   for (const box of boxes) box.hidden = box.dataset.os !== own;
   for (const label of stick.querySelectorAll<HTMLElement>(".label")) label.hidden = true;
 }
 
-/** Keep the static list until every tab has a corresponding panel. */
-function tour(list: HTMLElement): void {
-  const tabs: { tab: HTMLButtonElement; panel: HTMLElement }[] = [];
+/**
+ * An app screen's recording. It plays once, over the still, when the visitor picks its tab
+ * or presses its button, and rests on its last frame. With reduced motion only the button
+ * plays it. If it can't play, the still remains.
+ */
+function recording(panel: HTMLElement): { play: () => void; rest: () => void } | undefined {
+  const video = panel.querySelector("video");
+  const button = panel.querySelector<HTMLButtonElement>("[data-replay]");
+  const word = button?.querySelector<HTMLElement>("[data-again]");
+  if (!video || !button || !word) return undefined;
+  const first = word.textContent;
+  const narrow = matchMedia("(width <= 40rem)");
+
+  const load = () => {
+    const base = narrow.matches ? video.dataset.narrow : video.dataset.wide;
+    if (!base || video.dataset.loaded === base) return;
+    video.dataset.loaded = base;
+    // Safari can't play a bare MP4 from here (AGENTS.md, Video and Range).
+    const sources = [
+      [`${base}/index.m3u8`, HLS],
+      [`${base}/h264.mp4`, 'video/mp4; codecs="avc1.64002a"'],
+    ].map(([src, type]) => Object.assign(document.createElement("source"), { src, type }));
+    video.replaceChildren(...sources);
+    video.load();
+  };
+  const rest = () => {
+    video.pause();
+    video.hidden = true;
+    word.textContent = first;
+  };
+  const play = () => {
+    load();
+    video.currentTime = 0;
+    video.play().catch(() => undefined);
+  };
+  // The still stays until there is a frame to cover it with.
+  video.addEventListener("playing", () => {
+    video.hidden = false;
+    word.textContent = word.dataset.again ?? first;
+  });
+  // The other window's recording has another shape.
+  narrow.addEventListener("change", rest);
+  button.addEventListener("click", play);
+  button.hidden = false;
+  return { play, rest };
+}
+
+/**
+ * The app's screens. In a window that holds the whole tour, it stands still (Screens.astro)
+ * and the page's own scrolling goes through the screens; the names jump to a screen's place
+ * in the scroll. In any other window, and without the script, the screens follow one
+ * another. Either way a recording plays once, when the visitor stops at its screen.
+ */
+function tour(root: HTMLElement): void {
+  const stage = root.querySelector<HTMLElement>("section");
+  const list = root.querySelector<HTMLElement>('[role="tablist"]');
+  if (!stage || !list) return;
+  const screens: {
+    tab: HTMLButtonElement;
+    panel: HTMLElement;
+    demo: ReturnType<typeof recording>;
+    seen: boolean;
+  }[] = [];
   for (const tab of list.querySelectorAll("button")) {
     const panel = tab.ariaControlsElements?.[0];
     if (!(panel instanceof HTMLElement)) return;
-    tabs.push({ tab, panel });
+    screens.push({ tab, panel, demo: recording(panel), seen: false });
   }
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const roomy = matchMedia("(width > 62rem) and (height >= 42rem)");
+  root.style.setProperty("--screens", String(screens.length));
 
+  let current = -1;
   function select(index: number) {
-    tabs.forEach(({ tab, panel }, i) => {
-      const current = i === index;
-      tab.ariaSelected = String(current);
-      tab.tabIndex = current ? 0 : -1;
-      panel.hidden = !current;
+    if (index === current) return;
+    current = index;
+    screens.forEach(({ tab, panel, demo }, i) => {
+      tab.ariaSelected = String(i === index);
+      tab.tabIndex = i === index ? 0 : -1;
+      panel.hidden = i !== index;
+      if (i !== index) demo?.rest();
     });
   }
 
-  tabs.forEach(({ tab, panel }, i) => {
-    panel.role = "tabpanel";
-    panel.setAttribute("aria-labelledby", tab.id);
-    tab.addEventListener("click", () => select(i));
+  /** How far the tour has been held, and how much of that each screen gets. */
+  const held = () => {
+    const step = (root.offsetHeight - stage.offsetHeight) / (screens.length - 0.5);
+    return { step, offset: stage.getBoundingClientRect().top - root.getBoundingClientRect().top };
+  };
+  const follow = () => {
+    const { step, offset } = held();
+    select(Math.min(screens.length - 1, Math.max(0, Math.floor(offset / step))));
+  };
+
+  /** The recording of the screen in the middle of the window, unless it has played. */
+  const arrive = () => {
+    if (still.matches || document.querySelector("dialog:open")) return;
+    const middle = innerHeight / 2;
+    const screen = screens.find(({ panel }) => {
+      const box = panel.querySelector(".frame")?.getBoundingClientRect();
+      return box && box.height > 0 && box.top < middle && box.bottom > middle;
+    });
+    if (!screen || screen.seen) return;
+    screen.seen = true;
+    screen.demo?.play();
+  };
+  let pause = 0;
+  const wait = () => {
+    clearTimeout(pause);
+    pause = window.setTimeout(arrive, 450);
+  };
+
+  const go = (index: number) => {
+    const screen = screens[index];
+    if (!screen) return;
+    const { step } = held();
+    const start =
+      scrollY +
+      root.getBoundingClientRect().top -
+      Number.parseFloat(getComputedStyle(stage).insetBlockStart);
+    // At once: the tour stands still, so only the screen changes.
+    scrollTo({ top: start + (index ? (index + 0.25) * step : 0), behavior: "instant" });
+    select(index);
+    clearTimeout(pause);
+    screen.seen = true;
+    if (!still.matches) screen.demo?.play();
+  };
+
+  const arrange = () => {
+    const hold = roomy.matches;
+    root.toggleAttribute("data-held", hold);
+    list.hidden = !hold;
+    current = -1;
+    for (const { tab, panel } of screens) {
+      panel.role = hold ? "tabpanel" : null;
+      panel.ariaLabelledByElements = hold ? [tab] : null;
+      panel.hidden = false;
+    }
+    if (hold) follow();
+  };
+
+  list.ariaOrientation = "vertical";
+  screens.forEach(({ tab }, i) => {
+    tab.addEventListener("click", () => go(i));
     tab.addEventListener("keydown", (event) => {
-      let next: number;
-      switch (event.key) {
-        case "ArrowRight":
-          next = (i + 1) % tabs.length;
-          break;
-        case "ArrowLeft":
-          next = (i + tabs.length - 1) % tabs.length;
-          break;
-        case "Home":
-          next = 0;
-          break;
-        case "End":
-          next = tabs.length - 1;
-          break;
-        default:
-          return;
-      }
+      const last = screens.length - 1;
+      const next = {
+        ArrowDown: i === last ? 0 : i + 1,
+        ArrowUp: i === 0 ? last : i - 1,
+        Home: 0,
+        End: last,
+      }[event.key];
+      if (next === undefined) return;
       event.preventDefault();
-      select(next);
-      tabs[next]?.tab.focus();
+      go(next);
+      screens[next]?.tab.focus({ preventScroll: true });
     });
   });
-  select(0);
-  list.hidden = false;
+  roomy.addEventListener("change", arrange);
+  document.addEventListener(
+    "scroll",
+    () => {
+      if (roomy.matches) follow();
+      wait();
+    },
+    { passive: true },
+  );
+  arrange();
 }
 
 function gallery(dialog: HTMLDialogElement): void {
@@ -364,20 +491,15 @@ function gallery(dialog: HTMLDialogElement): void {
         Number(image.getAttribute("height")),
       );
       large.src = link.href;
-      large.dataset.dark = image.dataset.dark;
-      large.dataset.light = image.dataset.light;
       large.alt = image.alt;
       zoom.replaceChildren(large);
       dialog.showModal();
-      // Start on the subject, including right-aligned Arabic and Files on the left.
-      const centre = Number(link.dataset.centre ?? image.dataset.centre);
-      zoom.scrollTo(zoom.scrollWidth * centre - zoom.clientWidth / 2, 0);
     });
   }
 }
 
-const list = document.querySelector<HTMLElement>('#app [role="tablist"]');
-if (list) tour(list);
+const app = document.getElementById("app");
+if (app) tour(app);
 const dialog = document.querySelector("#app dialog");
 if (dialog instanceof HTMLDialogElement) gallery(dialog);
 const player = document.querySelector<HTMLElement>("[data-film]");

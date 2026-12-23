@@ -1,10 +1,13 @@
 ---
 import { copy } from "../copy";
+import Line from "./Line.astro";
 
 const sample = copy.specimen;
 ---
 
-<figure id="fonts" class="wrap" aria-label={sample.label}>
+<figure id="fonts" class="wrap" aria-labelledby="fonts-heading">
+  <h2 id="fonts-heading" data-lead={sample.heading[0]}>{sample.heading}</h2>
+  <p class="why">{sample.line}</p>
   <blockquote>
     <p lang="ar" dir="rtl">{sample.arabic}</p>
     <p class="translation" id="translation">
@@ -26,19 +29,60 @@ const sample = copy.specimen;
     </fieldset>
     <span>{sample.pairing}</span>
   </figcaption>
+  <p class="made"><Line text={sample.made} /></p>
 </figure>
 
 <style>
   figure {
-    border-block-start: 1px solid var(--rule);
-    padding-block: calc(0.65 * var(--space)) calc(0.8 * var(--space));
-    text-align: center;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: last baseline;
+    margin-block-start: var(--space);
+    scroll-margin-block-start: var(--group);
   }
-  blockquote {
-    margin: 0;
-  }
+  h2,
+  .why,
+  .made,
   [lang="ar"] {
-    font-size: clamp(2.375rem, 6vw, 6rem);
+    grid-column: 1 / -1;
+  }
+  .why,
+  .made {
+    max-inline-size: 58ch;
+    color: var(--secondary);
+    font: var(--prose);
+    text-wrap: pretty;
+  }
+  .why {
+    margin-block-start: calc(1.5 * var(--copy-gap));
+  }
+  .made {
+    margin-block-start: var(--group);
+
+    /* The two marks themselves, in the font that was missing them. */
+    :global(i) {
+      display: inline;
+      font: normal 500 1em / 1 var(--font);
+      font-size-adjust: 0.475;
+      color: var(--ink);
+    }
+  }
+  /* The verse, its translation and the fonts share the grid's lines. */
+  blockquote {
+    display: contents;
+  }
+  /* From one margin to the other, so it starts where Arabic starts and ends where the
+     Latin under it begins. */
+  [lang="ar"] {
+    margin-block-start: var(--group);
+    font-size: 15.4cqi;
+    line-height: 1.8;
+    text-align: center;
+    white-space: nowrap;
+    /* The marks are what this is about, so they are the brightest thing in the verse. */
+    color: var(--shawl-light);
+    font-palette: --marks;
   }
   .translation {
     --sample-size: clamp(1.125rem, 2.1vw, 2rem);
@@ -47,19 +91,22 @@ const sample = copy.specimen;
     letter-spacing: -0.035em;
     word-spacing: -0.06em;
     text-wrap: balance;
+    /* As the app sets it: every mark at its full width. */
+    font-kerning: none;
   }
   i,
   .translation span {
     display: block;
-    margin-inline: auto;
   }
   i {
-    color: var(--caret);
+    color: var(--secondary);
   }
   /* Both writing profiles pair with the same Arabic face in the app. */
   figure:has([value="serif"]:checked) .translation {
     font-family: var(--serif);
-    font-size: calc(1.125 * var(--sample-size));
+    /* The same height of letter, so only the face changes. */
+    font-size-adjust: 0.516;
+    font-kerning: normal;
     letter-spacing: normal;
     word-spacing: normal;
   }
@@ -71,10 +118,9 @@ const sample = copy.specimen;
     justify-content: center;
   }
   figcaption {
-    margin-block-start: var(--group);
     gap: 1.5em;
-    font: 500 var(--size-small) / 1.5 var(--ui);
-    color: var(--page-secondary);
+    font: 400 var(--size-ui) / 1.5 var(--serif);
+    color: var(--secondary);
   }
   fieldset {
     padding: 0;
@@ -87,6 +133,7 @@ const sample = copy.specimen;
   label {
     gap: 0.5em;
     font: 480 1rem / 1.4 var(--font);
+    font-size-adjust: 0.516;
     white-space: nowrap;
     min-block-size: 44px;
     cursor: pointer;
@@ -96,7 +143,8 @@ const sample = copy.specimen;
     word-spacing: -0.08em;
   }
   label:has([value="serif"]) {
-    font: 400 1.25rem / 1.2 var(--serif);
+    font: 400 1rem / 1.4 var(--serif);
+    font-size-adjust: 0.516;
   }
   input {
     inline-size: 1rem;
@@ -113,6 +161,15 @@ const sample = copy.specimen;
     border-inline-start: 1px solid var(--rule);
     padding-inline-start: 1.5em;
   }
+  @media (width <= 62rem) {
+    figure {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    figcaption {
+      justify-content: start;
+      margin-block-start: var(--copy-gap);
+    }
+  }
   /* Both faces get two lines per phrase on small screens so the font
      selector stays in place when a reader switches between them. */
   @media (width <= 31rem) {
@@ -128,17 +185,16 @@ const sample = copy.specimen;
     fieldset {
       column-gap: 0.875rem;
     }
-    label {
-      font-size: 0.875rem;
-    }
+    label,
     label:has([value="serif"]) {
-      font-size: 1.125rem;
+      font-size: 0.9375rem;
     }
   }
   @media (width <= 36rem) {
     figcaption {
-      flex-direction: column;
-      gap: 0;
+      flex-wrap: wrap;
+      justify-content: start;
+      gap: 0 1.5em;
     }
     figcaption span {
       border: 0;

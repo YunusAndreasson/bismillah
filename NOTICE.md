@@ -9,11 +9,11 @@ Copyright © 2026 Yūnus Andréasson. All rights reserved. They're here so the
 website builds from this repository; reusing them anywhere else needs permission.
 
 - `web/public/media/`: the short film *Prompting is not thinking, writing is.*,
-  its captions and the site's loops
+  its captions, the site's loops and its recordings of the app
 - `web/media/`, `web/moodboard.jpg`, `web/palette.jpg`: the film's frames, loops
   and poster, kept as the site's design brief
-- `web/src/assets/stills/`, `web/src/assets/scenes/`, `web/src/assets/steps/`,
-  `web/src/assets/laptop/`: the site's pictures
+- `web/src/assets/stills/`, `web/src/assets/scenes/`,
+  `web/src/assets/photographs/`: the site's pictures
 - `web/src/content/her-page.md`: the film's lines
 - `MANIFESTO.md`: the essay *How will we think?*
 

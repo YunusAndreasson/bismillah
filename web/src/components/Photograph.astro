@@ -1,45 +1,48 @@
 ---
-import { getImage, Picture } from "astro:assets";
+import { getImage } from "astro:assets";
 
 interface Props {
   src: ImageMetadata;
-  dark?: ImageMetadata | undefined;
+  /** Its own photograph for a window taller than it is wide. */
+  portrait?: ImageMetadata;
   widths: number[];
+  portraitWidths?: number[];
   quality: number;
   sizes: string;
   alt: string;
   eager?: boolean;
+  class?: string;
 }
 
-const { src, dark, widths, quality, sizes, alt, eager } = Astro.props;
-const options = {
+const {
+  src,
+  portrait,
   widths,
+  portraitWidths = widths,
   quality,
   sizes,
   alt,
-  loading: "lazy",
-  fetchpriority: eager ? "high" : "auto",
-} as const;
-const fallback =
-  dark &&
-  (await Promise.all(
-    [src, dark].map((photo) => getImage({ src: photo, widths, quality, format: "webp" })),
-  ));
+  eager,
+  class: className,
+} = Astro.props;
+const formats = ["avif", "webp"] as const;
+const candidates = async (photo: ImageMetadata, sized: number[]) =>
+  Promise.all(
+    formats.map(async (format) => ({
+      type: `image/${format}`,
+      srcset: (await getImage({ src: photo, widths: sized, quality, format })).srcSet.attribute,
+      width: photo.width,
+      height: photo.height,
+    })),
+  );
+const tall = portrait ? await candidates(portrait, portraitWidths) : [];
+const wide = await candidates(src, widths);
+const fallback = await getImage({ src, width: widths.at(-1), quality, format: "webp" });
 ---
 
-{dark && fallback ? (
-  <>
-    <!-- Keep both candidates inert until the saved preference is known. -->
-    <template data-photo>
-      <Picture src={src} formats={["avif", "webp"]} {...options} />
-      <Picture src={dark} formats={["avif", "webp"]} {...options} />
-    </template>
-    <noscript>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset={fallback[1]?.srcSet.attribute} sizes={sizes} />
-        <img src={fallback[0]?.src} srcset={fallback[0]?.srcSet.attribute} sizes={sizes}
-          width={src.width} height={src.height} alt={alt} loading={eager ? "eager" : "lazy"} />
-      </picture>
-    </noscript>
-  </>
-) : <Picture src={src} formats={["avif", "webp"]} {...options} />}
+<picture class={className}>
+  {tall.map((source) => <source media="(orientation: portrait)" sizes={sizes} {...source} />)}
+  {wide.map((source) => <source sizes={sizes} {...source} />)}
+  <img src={fallback.src} width={src.width} height={src.height} alt={alt}
+    loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding={eager ? "sync" : "async"} />
+</picture>

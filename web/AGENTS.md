@@ -5,11 +5,11 @@ It is built with Astro 7, fully static, and served by Cloudflare as the `bismill
 Worker's static assets: files only, no Worker script. It lives at https://bismillah.ink
 (since 2026-11-08), its only address.
 
-**Status** The product-first redesign (2026-12-20) awaits the author’s review.
-The homepage opens on the app in morning light or evening lamplight. Visitors choose among five real
-screens, see the writer at work and try the app’s writing fonts on the same passage.
-The film is optional and plays in place.
-The stick, questions and final line follow. The masthead keeps the stick in reach.
+**Status** The dark redesign (shipped 2026-12-23): night photographs, one
+dark theme, and the app shown in recordings of itself. In order: the hero, a line from her
+page, the app's six screens, the two languages, the film, the closing laptop, the stick, the
+tower before dawn, the questions and the last line. The film is optional and plays in place.
+The masthead keeps the stick in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands
 at build time. Test the published state in a separate build using a sample version.
 Never publish an image or deploy the site as part of a design review.
@@ -37,15 +37,17 @@ Never publish an image or deploy the site as part of a design review.
 - **Static by default.** No adapter, no Pages Functions or Worker script, no
   request-time code. Anything live runs in the browser. Adding `@astrojs/cloudflare`
   or a `functions/` folder is a decision: say why first.
-- Use Astro first. The client module `src/scripts/site.ts` enhances the tour, image
-  zoom, film player, closing caret and install commands. With scripting off the five
-  examples stack, each links to its full capture, and the video uses native controls.
+- Use Astro first. The client module `src/scripts/site.ts` enhances the tour, its
+  recordings, image zoom, film player, closing caret and install commands. With scripting
+  off the six screens stack as stills, each links to its full capture, and the film uses
+  native controls.
 - Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording and the
   source text in `src/content/her-page.md` used for the VM capture.
 - Use semantic colour and size tokens from `src/layouts/Base.astro`. Shared styles
   include the page width, typography, focus, hidden state and reduced motion.
   Use native CSS nesting and container queries where they improve clarity.
-- Let the page scroll naturally. No autoplay. Check keyboard, touch, reduced motion,
+- Let the page scroll naturally. A recording plays once, when the visitor stops at its screen
+  or chooses its name, and only from its button with reduced motion. Check keyboard, touch, reduced motion,
   JavaScript on and off, and the app’s capture quality on desktop and phone.
 - Prefer retrieval over memory for Astro and Cloudflare APIs, because both move fast
   (the `docs-lookup` skill and the `astro-docs` MCP; the global `wrangler` and
@@ -57,29 +59,27 @@ Never publish an image or deploy the site as part of a design review.
   and base type, the caret, the reduced-motion rule, the link preview, and the Cloudflare
   Web Analytics beacon (installed by hand: the site is set to "JS snippet" in Cloudflare,
   so nothing is injected; its token is public).
-- `public/appearance.js` reads a saved Light or Dark choice before first paint.
-  `Appearance.astro` and `src/scripts/appearance.ts` handle the masthead control,
-  System changes and paired images. System removes the local preference.
-  Check both themes with and without scripting. `Photograph.astro` pairs scenes,
-  `Capture.astro` pairs PNGs and `ZoomLink.astro` keeps direct links in sync.
-- `src/pages/index.astro` holds the masthead and hero. `Screens.astro` holds the
-  tabbed tour and shared zoom dialog. `src/captures.ts` pairs each tour entry
-  with its two real screenshots and zoom position. `Features.astro` shows details of
-  three of those captures over photographs. Its crop coordinates use the original
-  VM pixels. Check each crop when replacing a capture. `Line.astro` marks up keys,
-  filenames, transliteration and links in captions, setup and answers. `Specimen.astro` shows
-  the Arabic passage with a choice of two Latin faces. Its native radio buttons
-  and CSS work with scripting off. `Film.astro` holds the player. `Close.astro`
-  groups `Stick.astro`, `Questions.astro` and the ending. `Commands.astro` is
-  rendered only in published builds. `404.astro` handles unknown paths.
-- `src/assets/screens/` holds the real stick screens from `pnpm os:shots` in the
-  parent project, copied with `scripts/screens.sh`. Update `scripts/laptop.py` and
-  the tour’s focal points when screen geometry changes. The script composites the
-  real screens onto blank displays at double resolution in `src/assets/laptop/`.
-  The first step uses `src/assets/scenes/drive.jpg` or `src/assets/steps/step-1.jpg`. Steps two and three are in
-  `src/assets/steps/`. See the PROMPTS files in both directories. Step three uses
-  the real setup screen, composited with `scripts/screen.py`.
-- `public/media/`: the film as HLS and one AV1 file, the loops, and the captions, in
+- `src/pages/index.astro` holds the masthead, the hero and the order of the page.
+  `Photograph.astro` writes a picture's sizes, with a separate photograph for a portrait
+  window. `Question.astro` is the line on black. `Screens.astro` holds the tour, which
+  stands still while the page scrolls through its screens (`tour` in `site.ts`),
+  its recordings and the zoom dialog; `src/captures.ts` lists its screens, each from a wide
+  window and a narrow one for phones. `Line.astro` marks up keys, filenames, transliteration
+  and links in captions, setup and answers. `Specimen.astro` shows the Arabic passage with a
+  choice of two Latin faces, whose radio buttons and CSS work with scripting off.
+  `Film.astro` holds the player. `Statement.astro` is the large promise under a photograph, `src/stick.ts` says
+  whether a stick is published. `Lid.astro` and `Tower.astro` hold the two photographs that
+  change with the scroll (CSS only; both are stills with reduced motion). `Commands.astro` is rendered only in published builds. `404.astro` handles unknown
+  paths.
+- `src/assets/screens/`: the app's real screens. `scripts/headless.sh node
+  scripts/site-demos.ts` in the parent project records the desktop app, once wide and once
+  `narrow`; `scripts/screens.sh` copies the stills, and `scripts/media.sh demos` encodes the
+  recordings. The setup screen comes from the stick (`pnpm os:shots`).
+- `src/assets/scenes/` holds the generated photographs with blank displays and their prompts
+  (PROMPTS.md), `src/assets/photographs/` the finished ones. `scripts/photographs.py` lays the
+  real screens on them, matches their black to `--page`, fades their edges and makes the
+  tower's four frames. Run it after either folder changes, or when `--page` does.
+- `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.
 - `public/favicon.svg`: the app's icon (a single cursor), copied from `../src-tauri/icons/source.svg`.
@@ -98,7 +98,10 @@ Never publish an image or deploy the site as part of a design review.
   (processed and fingerprinted by Astro) or `public/`.
 - `scripts/ship.sh`, `scripts/smoke-test.sh`: deploying (see CI and deploy).
 - Run `scripts/fonts.sh` after changing the fonts or the Arabic in `src/copy.ts`.
-  It runs `scripts/fonts.py` with uv to subset the app’s masters in `../fonts/`.
+  It runs `scripts/fonts.py` with uv to subset the app’s masters in `../fonts/`, kern
+  punctuation in Duo’s headlines and give Amiri’s vowel marks a colour layer.
+  A new headline that starts with a letter missing from `[data-lead]` in `Base.astro` needs its
+  side bearing there.
   Commit the WOFF2 files in `src/assets/fonts/`. The attributions and licence
   are in `public/NOTICE.md`. A site build needs only the committed files.
 - Run `scripts/media.sh` and `scripts/basmallah.sh` by hand when the film or the
@@ -117,8 +120,11 @@ Never publish an image or deploy the site as part of a design review.
   project `bismillah-app` at bismillah-app.pages.dev, for that reason; it was deleted
   once bismillah.ink served, so the site has one address.
 - **Browsers:** current stable Chrome, Edge, Firefox and Safari, including iOS.
-  Vite targets `esnext` for JavaScript and CSS. Use features shipped across these
-  browsers without flags. Keep the engine-specific slider parts separate.
+  Vite targets `esnext` for JavaScript and CSS. Use the newest feature that all of these
+  ship without flags (check MDN's browser-compat-data), with no fallback for older
+  releases: scroll timelines, `sibling-index()`, `alpha()`, `:open`, `:playing`, invoker
+  commands. Three workarounds stay because a current engine still needs them: the
+  prefixed slider parts, hls.js (Firefox) and `webkitEnterFullscreen` (iPhone).
   TypeScript extends Astro’s strictest settings and checks JavaScript, erasable
   syntax and side-effect imports.
   Astro's `<Font />` and responsive image layouts write inline styles, which the CSP
@@ -136,8 +142,8 @@ Never publish an image or deploy the site as part of a design review.
   `current`).
 - **Video and Range:** static assets ignore `Range` and answer 200 with the whole file,
   and Safari won't play an MP4 that way, and no file may exceed 25 MiB. So the film is
-  HLS (Safari and Chrome natively; Firefox and Zen through hls.js), and each loop has a
-  one-segment HLS before its MP4s. The progressive AV1 file under 24 MiB is only the
+  HLS (Safari and Chrome natively; Firefox and Zen through hls.js), and each loop and
+  recording has a one-segment HLS before its MP4. The progressive AV1 file under 24 MiB is only the
   last resort, for a browser without H.264: Firefox reads ahead, lets the connection
   idle, Cloudflare drops it about 30 s later, and without `Range` Firefox can't resume,
   so the film stopped half a minute in (found live, 2026-11-03). `media-src` allows

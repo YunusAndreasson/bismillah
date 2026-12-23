@@ -1,0 +1,18 @@
+---
+import { copy } from "../copy";
+---
+
+<p class="wrap" data-lead={copy.question[0]}>{copy.question}</p>
+
+<style>
+  /* A line from the page on her screen, with the whole width to itself. */
+  p {
+    padding-block: clamp(104px, 19svh, 260px);
+    font-size: var(--size-display);
+    font-weight: 430;
+    line-height: 1.08;
+    letter-spacing: -0.06em;
+    word-spacing: -0.12em;
+    text-wrap: balance;
+  }
+</style>

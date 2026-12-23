@@ -1,0 +1,49 @@
+---
+import lid from "../assets/photographs/lid.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+
+const l = copy.lid;
+---
+
+<section>
+  <Photograph src={lid} alt={l.alt} widths={[960, 1440, 1920, 2560, 3200]} quality={78}
+    sizes="(width <= 50rem) 190vw, 100vw" />
+  <Statement heading={l.heading} lines={[l.line, l.proof]} />
+</section>
+
+<style>
+  section {
+    margin-block-start: var(--space);
+    overflow: clip;
+  }
+  section :global(img) {
+    aspect-ratio: 2.7;
+    object-fit: cover;
+    object-position: 100% 60%;
+  }
+  @media (width <= 62rem) {
+    section :global(img) {
+      aspect-ratio: 1.5;
+    }
+  }
+
+  /* The light on the keys goes out as she leaves. With reduced motion it stays on. */
+  @media (prefers-reduced-motion: no-preference) {
+    section :global(img) {
+      /* Longhands: the minifier would fold the timeline into the shorthand, which
+         browsers refuse. */
+      animation-name: goes-out;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: exit 5% exit 75%;
+    }
+  }
+  @keyframes goes-out {
+    to {
+      opacity: 0;
+    }
+  }
+</style>
