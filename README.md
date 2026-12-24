@@ -1,8 +1,8 @@
 <p align="center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
 
 <p align="center">
-  <a href="https://bismillah.ink">
-    <img src="web/src/assets/stills/22-bismillah.jpg" alt="A child's hand writes Bismillah in pencil at the top of a blank lined notebook page, under a lamp at night: the poster of the short film." width="760">
+  <a href="https://emotional.ink">
+    <img src="web/src/assets/photographs/pen.jpg" alt="The point of an old steel pen, very close, at night. It has rested on an empty sheet for so long that its ink has spread out around it like a lake, and a window is reflected there." width="760">
   </a>
 </p>
 
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bismillah.ink"><b>bismillah.ink</b></a> ·
+  <a href="https://emotional.ink"><b>emotional.ink</b></a> ·
   <a href="#install">Install</a> ·
   <a href="docs/guide.md">Guide</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
@@ -63,19 +63,19 @@ links never open. See [PRIVACY.md](PRIVACY.md).
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/readme/zuhd.png" alt="Zuhd mode in the manifesto's Attention section: the paragraph being written, beginning Fast forward into the digital era, in dark ink, and the paragraph and headings above it in grey."></td>
-    <td width="50%"><img src=".github/readme/arabic.png" alt="The dark theme, on a page titled al-Fātiḥa: a vocalised Arabic verse set right to left, its transliteration and translation, and an English line with the Arabic words كتاب and كتب in it."></td>
+    <td width="50%"><img src=".github/readme/zuhd.png" alt="Zuhd mode on a page about a father's radios. Only the paragraph being written is clear, “I turned one on last night. It was still tuned to his station.”, and everything above it is dimmed."></td>
+    <td width="50%"><img src=".github/readme/arabic.png" alt="A page titled Sundays: an English sentence with the Arabic for in God's safekeeping, فِي أَمَانِ اللَّهِ, in the middle of it, every vowel mark in place."></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Zuhd mode</b>, the paragraph you're writing</sub></td>
     <td align="center"><sub><b>Arabic and English</b>, every mark kept</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src=".github/readme/search.png" alt="Search open over a page and narrowed to Files: memo in the field finds Memory.md in the Manifesto folder, with Enter, F2, Delete, Tab and Esc explained along the bottom."></td>
-    <td width="50%"><img src=".github/readme/spelling.png" alt="A draft with sentance and teh underlined in red. The menu for teh says it isn't in the English dictionary and offers the, tea, tech, tee and tel, then Ignore and Add to dictionary."></td>
+    <td width="50%"><img src=".github/readme/search.png" alt="Search open over a page and narrowed to Files: ibr in the field finds To Ibrāhīm.md in the Letters folder, with its keys explained along the bottom."></td>
+    <td width="50%"><img src=".github/readme/spelling.png" alt="A note titled Ten past two, with remmeber underlined. Its menu says the word isn't in the English dictionary and offers remember and remembers, then Ignore and Add to dictionary."></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Search</b>, a file by four letters</sub></td>
+    <td align="center"><sub><b>Search</b>, a file by three letters</sub></td>
     <td align="center"><sub><b>Spelling</b>, every change yours to make</sub></td>
   </tr>
 </table>

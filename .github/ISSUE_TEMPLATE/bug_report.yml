@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in bismillah doesn't work the way it should.
+description: Something in emotional ink doesn't work the way it should.
 labels: [bug]
 body:
   - type: dropdown
@@ -8,7 +8,7 @@ body:
       label: Where
       options:
         - The desktop app
-        - The bismillah stick
+        - The ink stick
         - The website
         - The phone app
     validations:
@@ -17,7 +17,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: What you did, what you expected, and what bismillah did instead. If text was lost or changed, say so first.
+      description: What you did, what you expected, and what emotional ink did instead. If text was lost or changed, say so first.
     validations:
       required: true
   - type: textarea
@@ -33,7 +33,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: bismillah version
+      label: Version
       description: The output of `bismillah --version`, or Help › About emotional. For the website, the page's address.
       placeholder: bismillah 1.0.0
     validations:
@@ -42,14 +42,14 @@ body:
     id: system
     attributes:
       label: System
-      description: OS, desktop and how you installed bismillah (Arch package, built from source, the stick). For the stick, the laptop's model; for the website, the browser.
+      description: OS, desktop and how you installed emotional ink (Arch package, built from source, the stick). For the stick, the laptop's model; for the website, the browser.
       placeholder: Arch Linux, Hyprland, the Arch package
   - type: textarea
     id: logs
     attributes:
       label: Logs
       description: >
-        bismillah writes errors and warnings to standard error, which your desktop
-        session may keep in its journal. They never contain your documents, but
-        read them for file and folder names before you paste.
+        emotional ink writes errors and warnings to standard error, which your
+        desktop session may keep in its journal. They never contain your documents,
+        but read them for file and folder names before you paste.
       render: text
