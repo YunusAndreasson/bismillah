@@ -27,6 +27,9 @@ notify = "8.2"
 # Already in Tauri's tree (URL handling); NFD for the library's sort order, on a copy.
 icu_normalizer = "2"
 
+# A file's bytes as the editor's text and back, and the save errors, shared with the phone
+# (ADR-0027); the workspace crate.
+bismillah-text = { path = "../crates/bismillah-text", version = "1.0.0" }
 # Spelling and grammar (ADR-0004); the workspace crate, free of Tauri.
 bismillah-lint = { path = "../crates/bismillah-lint", version = "1.0.0" }
 # The stick's helper protocol and passphrase rules (os/PLAN.md, OS-2); the workspace crate.

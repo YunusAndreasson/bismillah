@@ -266,6 +266,7 @@ dependencies = [
  "bismillah-appliance",
  "bismillah-lint",
  "bismillah-print",
+ "bismillah-text",
  "gtk",
  "icu_normalizer",
  "libc",
@@ -328,6 +329,14 @@ dependencies = [
  "sha2 0.11.1",
  "thiserror 2.0.21",
  "ur",
+]
+
+[[package]]
+name = "bismillah-text"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
