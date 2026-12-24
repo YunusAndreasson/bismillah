@@ -22,6 +22,9 @@ Damn, the deadline is tomorrow.
 # Smart punctuation and its straight forms are both left alone.
 Typed with smart punctuation on, these should read: “quoted”, it’s, 10–12, a pause — then … and so on.
 Straight forms are deliberate: "quoted", it's, 10-12, a pause -- then ... done.
+I don’t know how to say this, so I’ll say it badly. We can’t, and she hasn’t.
+I don't know how to say this, so I'll say it badly. We can't, and she hasn't.
+I ⟦havn’t⟧ said it, and I ⟦havn't⟧ written it.
 
 # British by default; American spellings are flagged, and the other way round.
 The colour of the organisation's favourite theatre was grey.
