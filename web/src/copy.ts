@@ -33,7 +33,7 @@ export const copy = {
   typewriter: {
     heading: "A typewriter\nyou can download.",
     // What it does, before anything is shown of it.
-    line: "What you write stays on your computer. Spelling is checked offline, in English and Arabic. Zuhd mode, after the Arabic for restraint, lights only the paragraph you’re in.",
+    line: "Your writing stays on your computer. Spelling is checked there too, in English and Arabic. Zuhd mode (Arabic for restraint) dims everything but the paragraph you’re writing.",
     alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood is the type hammer of an old typewriter, over a ribbon soaked in blue ink.",
   },
   motion: { play: "Play", pause: "Pause" },
@@ -68,7 +68,7 @@ export const copy = {
     dots: {
       english: ["“The light of a text is its dots.”"],
       arabic: "نُورُ الْكِتَابِ الْعَجْمُ",
-      who: "Thābit ibn Maʿbad, eighth century",
+      who: "Thābit ibn Maʿbad, eighth century, on the dots of Arabic letters",
       where: "al-Khaṭīb al-Baghdādī, al-Jāmiʿ",
     },
     pens: {
@@ -115,7 +115,7 @@ export const copy = {
   ink: {
     name: "No AI writing",
     heading: "Ink runs when you cry on it.",
-    line: "Generated text is always dry. emotional ink never adds a word of its own, so everything on your page came from you.",
+    line: "emotional ink won’t finish your sentences, and there’s no button to ask it to.",
     alt: "A letter in blue ink, very close. One word has come apart, and its ink has run down the paper into a drop that hangs from the edge.",
     label: "the ink running down the letter",
   },
@@ -128,14 +128,14 @@ export const copy = {
   door: {
     name: "Dark mode",
     heading: "It won’t wake him.",
-    line: "You can hear a typewriter through a wall. emotional ink makes no sound, and in dark mode only the words are light.",
+    line: "The screen stays dark and the app makes no sound. A real typewriter would have woken him by now.",
     alt: "A boy’s room in the middle of the night. He is asleep in the foreground, turned away from us, under a blue blanket. His shirt for the morning hangs on the wardrobe. The door is ajar, and the light of a screen comes through the gap as one thin upright line and lies across the floor.",
   },
   // What the app does, each thing by its name (the author, 2026-12-24: a visitor shouldn’t have
   // to guess). The recordings show somebody’s pages (scripts/site-demos.ts in the root), and each
   // `why` gives the reason for one small thing (DESIGN.md §6, §9.2, §11).
   tour: {
-    heading: "Six things it does:",
+    heading: "Features",
     enlarge: "Enlarge screenshot",
     close: "Close screenshot",
     play: "Play",
@@ -143,75 +143,81 @@ export const copy = {
     states: {
       writing: {
         label: "Typewriter scrolling",
-        // Whose letter it is, because the page ends with it (Tracks.astro).
-        line: "A mother is writing to her son. The line she’s on stays where it is, and the page moves up behind it, as paper does in a typewriter.",
-        why: "The caret is blue because that’s where the ink comes out.",
+        line: "The line you’re writing stays put and the page moves, as on a typewriter.",
+        why: "A mouse click doesn’t move the page, or the text would jump away from the pointer.",
         alt: "A letter. The line being written is in the middle of the window, and under it the page is empty: “You said eight. At nine I rang Yusuf’s mother, and then I rang her again. By half past I had stopped pretending to read, and I stood at the window and counted the buses. The last one went by without stopping. For two hours I listened to the stairs. Then it was you, and I shouted. I said it badly. I was afraid for you, and the fear did the shouting.”",
       },
       zuhd: {
         label: "Zuhd mode",
-        line: "You keep going back to fix the last paragraph. Zuhd mode dims everything but the one you’re in. The rest can wait.",
+        line: "Dims everything but the paragraph you’re writing, so you stop going back to fix the last one.",
         why: "You can still read the dimmed text, because the next sentence often depends on the last.",
         alt: "A page called “Eleven radios”, about a father’s radios. Everything is dimmed but the end: “I turned one on last night. It was still tuned to his station.”",
       },
       suggestions: {
         label: "Offline spelling",
-        line: "At night, letters change places. The app underlines the slip, in English or Arabic, and you choose the fix. The dictionaries are on your computer, so your words stay there.",
+        line: "Underlines misspelled words in English and Arabic. The dictionaries come with the app, so your text isn’t sent anywhere to be checked.",
         why: "A word isn’t underlined while you’re typing it. You may not have finished.",
         alt: "A page called “Ten past two”: “He said his first word today. I’m writing it down so I remmeber.” The last word is underlined, and a menu offers “remember”.",
       },
       arabic: {
         label: "Arabic and English",
-        line: "Some things only come in your mother’s language. Arabic and English go on the same line, and every vowel mark stays where you put it.",
-        why: "Only the lines with vowel marks grow taller to make room for them. The other lines stay as they are.",
+        line: "Write both on the same line, each in its own direction. Vowel marks stay exactly where you typed them.",
+        why: "Lines with vowel marks grow a little taller to make room for them. The others don’t move.",
         alt: "A page called “Sundays”: “My mother never says goodbye on the phone. She says”, then in Arabic “in God’s safekeeping”, “and waits for me to hang up.”",
       },
       essays: {
         label: "Markdown",
         line: [
-          "Good for an argument with footnotes. You type ",
+          "Type ",
           { keys: "#" },
           " for a heading, ",
           { keys: "*" },
           " for italics and ",
           { keys: "[^1]" },
-          " for a note, and the app sets them for you.",
+          " for a footnote. The app formats as you type and saves plain text.",
         ],
         why: [
-          "You only see the ",
+          "The ",
           { keys: "[^1]" },
-          " while you’re there. When you move on, it shrinks to its number, and you can read the sentence straight through.",
+          " shrinks to its number when you move on, so you can read the sentence straight through.",
         ],
         alt: "A page called “Against writing”. A Bedouin’s saying, that one word in the blood of your heart is better than ten in your books, has a footnote. Under it: “But I only know that because somebody wrote it down.”",
       },
       files: {
         label: "Search",
-        line: "Type a few letters of a title and you’re back in that page, even in a letter you never sent.",
-        why: [
+        line: [
+          "Type a few letters of a title and press ",
+          { keys: "Enter" },
+          ". ",
           { keys: "ibr" },
           " finds ",
-          { file: "To Ibrāhīm.md" },
-          ". Accents and capitals don’t matter.",
+          { file: "To\u00a0Ibrāhīm.md" },
+          ".",
+        ],
+        why: [
+          "You can leave out the accents, since ",
+          { word: "ā" },
+          " and ",
+          { word: "ī" },
+          " aren’t on most keyboards.",
         ],
         alt: "Search, with “ibr” typed. It has found a letter called “To Ibrāhīm”.",
       },
     },
   },
   // The mode makes no claim to be what it is named after (DESIGN.md §11.1).
-  zuhd: { kicker: "Zuhd mode is named after a word that asks for more than a dimmed page:" },
-  // Where the page turns from what the app does to why anybody writes. The first quotation answers.
-  why: { kicker: "That’s the app. The words have to come from somewhere else:" },
+  zuhd: { kicker: "Zuhd mode only borrows the word. This is what it means." },
   // What the guide calls each of them (docs/guide.md in the root).
   also: {
-    heading: "And six smaller things:",
+    heading: "More features",
     items: [
       {
         name: "Plain files",
-        line: "Every page is a Markdown file in a folder you choose, and other programs can open it too.",
+        line: "Each page is an ordinary Markdown file in a folder you choose. Other apps can open it.",
       },
       {
         name: "Grammar suggestions",
-        line: "For English, checked on your computer. They leave your style alone.",
+        line: "English only, checked on your computer. It won’t comment on your style.",
       },
       {
         name: "Transliteration mode",
@@ -230,34 +236,34 @@ export const copy = {
       {
         name: "Smart punctuation",
         line: [
-          "Straight quotes curl as you type. ",
+          "Quotes curl and dashes join as you type. ",
           { keys: "Backspace" },
-          " gives you back what you typed.",
+          " puts back what you typed.",
         ],
       },
       {
         name: "Recovery copies",
-        line: "If a page can’t be saved, the app says so, and keeps a copy until it can.",
+        line: "If the computer crashes before your text is saved, it’s waiting when you open the file again.",
       },
       {
         // Everybody sees it in the recordings (ADR-0008).
         name: "The Basmallah",
-        line: "It stands at the top of every page, outside your text. You can turn it off.",
+        line: "At the top of every page, outside your text. You can turn it off.",
       },
     ],
   },
   // Al-Ghazālī gives the saying to al-Ḥasan, and Ibn al-Qayyim answers it (GUIDELINES.md). In
   // Arabic “the two” are the men, the scholar and the martyr.
   blood: {
-    kicker: "Scholars used to argue over what ink is worth:",
+    kicker: "Scholars argued over this for centuries.",
     heading: "Which weighs more,\na scholar’s ink\nor a martyr’s blood?",
-    line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case. Then he looked past the ink and the blood, at the two men:",
+    line: "In the fourteenth century Ibn al-Qayyim gave each side its say. Then he looked past the ink and the blood, at the two men.",
     alt: "An old book lying closed, seen from the edge of its pages. A blue stain and a red one have soaked into them side by side, equally deep.",
   },
   lid: {
     name: "Privacy",
     heading: "Nobody has read it but you.",
-    line: "A first draft can be clumsy, even wrong, while you work out what you think. emotional ink works offline, without an account or a cloud, and it reports nothing to anyone. What you write is a file in a folder you chose, and it stays there until you share it yourself.",
+    line: "emotional ink works offline and has no accounts. Your pages are files in a folder on your computer, and they stay there until you share them.",
     proof: ["The ", { text: "source code", href: source }, " is open, if you’d like to check."],
     alt: "A hand with a little ink beside one nail lowers a laptop’s lid. The last of the screen’s light falls on the keys.",
   },
@@ -285,21 +291,20 @@ export const copy = {
   charcoal: {
     kicker: "Ibn Taymiyya, Damascus, 1328",
     /** Over what he wrote himself. */
-    own: "On one of those sheets:",
+    own: "From one of those sheets",
     heading: "They took his ink,\nso he wrote in charcoal.",
-    line: "He was in prison. Some months before he died, his cell was emptied on the sultan’s orders, and he was left without a book, a sheet of paper, an inkwell or a pen. His student saw what he sent out after that:",
+    line: "He was in prison. Some months before he died, his books, paper, ink and pens were taken away on the sultan’s orders.",
     alt: "A sheet of rough paper on bare stone in blue half-light, covered in Arabic written in charcoal. Where the sheet ends the lines go on across the stone, as far as a small piece of charcoal.",
   },
   // The page turns to the visitor: how to get the app, and then the stick.
   download: {
     yours: "Now write yours.",
-    any: "Any pen will do. This one you download:",
+    any: "Any pen will do.",
     heading: "emotional ink",
-    about:
-      "It’s free, and there’s no account to make. It runs on Linux and Mac, beside your other programs.",
+    about: "It’s free, and you don’t need an account. It runs on Linux and Mac.",
     /** While there is no download (downloads.ts). */
     later: [
-      "The download isn’t ready yet. Until it is, you can build the app from its ",
+      "There’s no download yet. If you can’t wait, build it from the ",
       { text: "source code", href: source },
       ".",
     ],
@@ -308,11 +313,11 @@ export const copy = {
     heading: "Or turn your laptop\ninto a typewriter.",
     alt: "A hand holds a plain black USB stick the way one holds a pen, its metal plug just above a sheet of paper. There is a little blue ink on one finger.",
     about: [
-      "The ink stick is a USB stick with emotional ink on it and nothing else. Start your laptop from it, and there’s no browser and no internet connection, only the page.",
-      "Your writing is encrypted on the stick. Shut down and take it out, and your laptop starts as usual, with nothing you wrote left on it.",
+      "The ink stick is a USB stick with emotional ink on it and nothing else. Start your laptop from it and all you can do is write. It has no browser and doesn’t go online.",
+      "Your writing stays on the stick, encrypted. Take it out and the laptop is as you left it.",
     ],
     /** Said while there is no download, and after. */
-    later: "It will be free, but it isn’t ready yet either.",
+    later: "It isn’t ready yet either.",
     now: "It’s free, too.",
   },
   lamp: {
@@ -325,15 +330,15 @@ export const copy = {
   },
   shavings: {
     kicker: "Ibn al-Jawzī, Baghdad, 1201",
-    line: "It is said that the shavings of the pens he wrote the Prophet’s sayings with were gathered up. He asked that the water to wash his body when he died be heated over them. They were enough, and some were left over.",
+    line: "It is said that the shavings of the pens he wrote the Prophet’s sayings with were collected, and that he asked for the water that washed his body to be heated with them. They were enough, and some were left over.",
     source: "Ibn Khallikān, Wafayāt al-aʿyān",
     alt: "A curl of reed, shaved from a pen, floats in a dark basin of water. Its tip is blue, and the ink is coming loose. On the stone beside the basin lie the last of the shavings.",
   },
   // The one story the page tells to its end, and it is short: the letter from the first page of the
   // tour, when it is done. Who writes it stands over it, and the letter says the rest.
   tracks: {
-    // What a night in the app was for, and why a real typewriter comes back.
-    kicker: "A mother wrote all night in emotional ink. Two sentences are worth putting on paper:",
+    // Whose letter it is. It doesn’t name the app: a line that did sounded like an advertisement.
+    kicker: "A mother wrote to her son all\u00a0night and kept two sentences.",
     // In her own hand (Hers.astro).
     son: "To my son,",
     // A picture for each line (scripts/photographs.py), broken as on the letter.
@@ -347,7 +352,7 @@ export const copy = {
     // The words after it are in her hand (Hers.astro).
     // Her last typed line gives the next one its reason: the fear did the shouting, and these
     // words are hers. So nothing is argued here.
-    kicker: ["She writes the rest by hand, in her own ", { ink: "ink" }, ":"],
+    kicker: ["The rest she writes in her own ", { ink: "ink" }, "."],
     line: ["These words", "are mine."],
     after: "Eat something before you go.",
     // What he calls her. Her letter begins with him and ends with this.
@@ -411,7 +416,7 @@ export const copy = {
 
   // The dots divide the name as a dictionary does, and they are drops of ink. The saying is about
   // the dots that tell Arabic letters apart.
-  dots: { kicker: "The dots show how to say it. In Arabic, dots tell the letters apart:" },
+  dots: { kicker: "The dots mark the syllables." },
   footer: {
     label: "More about emotional ink",
     links: [

@@ -53,25 +53,25 @@ There is one theme, dark (the author, 2026-12-21), and since the new name its bl
 | Section | What it says |
 | --- | --- |
 | The pen | *In your own ink.* Under it what this is, in two sentences, the download, and which computers it is for. The pen has rested so long on an empty sheet that its ink has become a lake. |
-| The typewriter | With the first turn of the wheel the page stands still, and in the same lake the pen turns into the hammer of a typewriter. It types its own headline, and falls once for each letter: *A typewriter you can download.* Then three things by name: what one writes stays on one’s computer, offline spelling, and Zuhd mode. |
-| *Six things it does* | The tour, `#app`: typewriter scrolling, Zuhd mode, offline spelling, Arabic and English, Markdown, search. Each is a name, a recording of the app and one or two sentences. |
-| *And six smaller things* | Plain files, grammar suggestions, transliteration mode, smart punctuation, recovery copies, the Basmallah. A name and a sentence each, no pictures (`Also.astro`). |
-| The word *zuhd* | *Zuhd mode is named after a word that asks for more than a dimmed page.* Ibn Taymiyya’s sentence, read the way the mode shows a page: the half one is in is lit, and the other waits. |
+| The typewriter | With the first turn of the wheel the page stands still, and in the same lake the pen turns into the hammer of a typewriter. It types its own headline, and falls once for each letter: *A typewriter you can download.* Then three things by name: one’s writing stays on one’s computer, spelling is checked there too, and Zuhd mode. |
+| *Features* | The tour, `#app`: typewriter scrolling, Zuhd mode, offline spelling, Arabic and English, Markdown, search. Each is a name, a recording of the app and one or two sentences. |
+| *More features* | Plain files, grammar suggestions, transliteration mode, smart punctuation, recovery copies, the Basmallah. A name and a sentence each, no pictures (`Also.astro`). |
+| The word *zuhd* | *Zuhd mode only borrows the word. This is what it means.* Ibn Taymiyya’s sentence, read the way the mode shows a page: the half one is in is lit, and the other waits. |
 | The door | **Dark mode.** *It won’t wake him.* A boy is asleep, and all that comes through the gap of his door is one upright line of light. |
 | The lid | **Privacy**, `#privacy`. *Nobody has read it but you.* The laptop closes. |
 | The running ink | **No AI writing.** *Ink runs when you cry on it.* |
-| A quotation, alone | *That’s the app. The words have to come from somewhere else.* What leaves the heart lands in the heart. Here the page turns from what the app does to why anybody writes (`Why.astro`). |
+| A quotation, alone | What leaves the heart lands in the heart. Here the page turns from what the app does to why anybody writes, and no line of ours announces it (`Why.astro`). |
 | The stars | A night sky first, and then a typed page held up to the light: *An angry full stop goes right through the paper.* |
 | The film | Its still is the one picture with two people in it: *A mother teaches her son to write.* Optional, and it plays in place. |
-| The book | *Scholars used to argue over what ink is worth:* a scholar’s ink against a martyr’s blood. The only red on the site. *The better of the two is the truer one.* |
+| The book | *Scholars argued over this for centuries:* a scholar’s ink against a martyr’s blood. The only red on the site. *The better of the two is the truer one.* |
 | The shavings | What a life of writing leaves behind. They answer the book: a martyr is buried in his blood and isn’t washed, and this man’s washing water was heated with the shavings of his pens. The page leaves that to those who know it. |
 | Charcoal | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. |
 | The tower | The windows go dark until nobody is up. A thought came to a scholar, so he lit his lamp. One window is lit, goes out and is lit again. |
-| The tracks | The letter from the first page of the tour, when it is done. *A mother wrote all night in emotional ink. Two sentences are worth putting on paper.* The lake has dried, and her lamp lights the paper. The hammer falls once, and the full stop is there, on the paper and in the line on the page: *I said it badly.* Then day breaks from the right, and the visitor’s scrolling types the rest, a letter at a time: *I was afraid for you, and the fear did the shouting.* |
-| The shoe | First light, in a hall. The letter stands in one of his shoes, and one can read it, blot and all. *She writes the rest by hand, in her own ink,* as one scrolls: *These words are mine.* Then: *Eat something before you go.* And her name, as he calls her: *Mama.* |
-| The download | `#download`. *Now write yours. Any pen will do. This one you download:* and the name. What it costs, which computers it is for, and whether it is out. |
+| The tracks | The letter from the first page of the tour, when it is done. *A mother wrote to her son all night and kept two sentences.* The lake has dried, and her lamp lights the paper. The hammer falls once, and the full stop is there, on the paper and in the line on the page: *I said it badly.* Then day breaks from the right, and the visitor’s scrolling types the rest, a letter at a time: *I was afraid for you, and the fear did the shouting.* |
+| The shoe | First light, in a hall. The letter stands in one of his shoes, and one can read it, blot and all. *The rest she writes in her own ink,* as one scrolls: *These words are mine.* Then: *Eat something before you go.* And her name, as he calls her: *Mama.* |
+| The download | `#download`. *Now write yours. Any pen will do.* And the name. What it costs, which computers it is for, and whether it is out. |
 | The hand | `#stick`. *Or turn your laptop into a typewriter.* It holds the ink stick the way one holds a pen. The download comes first: with this picture over it, a reader thought that the app needed a stick. Under it how to make one, and the questions. |
-| The name | Large, with its dots. *The dots show how to say it. In Arabic, dots tell the letters apart.* “The light of a text is its dots.” |
+| The name | Large, with its dots. *The dots mark the syllables.* “The light of a text is its dots,” said of the dots on Arabic letters. |
 
 - **First clear, then moving.** Until 2026-12-24 the page told her whole night, from the pen to the shoe,
   with a line about her over every section. A visitor had to read half a night to learn what the page
@@ -81,10 +81,9 @@ There is one theme, dark (the author, 2026-12-21), and since the new name its bl
   stands before it but what this is. It has to stay short: people who scroll want to see the app next.
   The words don’t say “typewriter” until the picture does.
 - **A feature begins with its name** (`Feature.astro`, or the list in the tour), and then comes what it
-  is good for, in somebody’s life: letters that change places at night, a mother on the phone, a boy
-  asleep next door. One name is one thing, and it is the name the app and its guide use. A name that not
+  does (Words, below). One name is one thing, and it is the name the app and its guide use. A name that not
   everybody knows, such as Markdown, is explained by what one types.
-- The word *zuhd* is explained once, where it is first said: *after the Arabic for restraint*. The mode
+- The word *zuhd* is explained once, where it is first said: *Arabic for restraint*. The mode
   makes no claim to be what it is named after (`../DESIGN.md`, §11.1), and the line over the quotation
   says so.
 - **The visitor’s scrolling is the hand.** It turns the pen into a typewriter, types the headline, presses
@@ -227,14 +226,23 @@ a window, a screen, a lamp.
     attends, when the screen holds our eyes? Who thinks, when the machine writes our words? I
     remember. I attend. I think. A thought I do not write is a thought I never had.)
 - Claude drafts the rest and the author approves it (2026-12-23).
-- Say what it is and what it does, by name, and then what it is good for in somebody’s life. Never leave
-  a visitor guessing for the sake of a finer line (the author, 2026-12-24).
+- Say what it is and what it does, by name. Never leave a visitor guessing for the sake of a finer line
+  (the author, 2026-12-24).
 - Short sentences. No marketing voice, no superlatives, no “revolutionary”, no “AI-powered”.
 - Words must not read as machine-made (the author, 2026-10-31); [ia.net](https://ia.net/writer) is the
   model. The answer, often in a word or two, and only what the reader wants to know: technical detail
   stays in the README and PRIVACY.md (the author, 2026-10-31: “user doesn’t bother”). Never the author’s
   own equipment or anything else personal. Say no flatly, and let a dry line stand. Leave out lists of
   three, “it isn’t X, it’s Y”, sentences built alike one after another, and reassurance nobody asked for.
+- **Measured against iA Writer’s and Bear’s pages** (the author, 2026-12-24, on “Six things it does”).
+  Neither counts its features, and neither has a line that ends in a colon to announce the next one. We
+  had twelve. So a heading is a label or a claim and never a count, and nothing introduces a quotation.
+  A feature’s text says what the feature does, verb first, and stops: no scene before the fact (“At night,
+  letters change places”) and no neat last sentence (“The rest can wait”). The notes in the margin give
+  the real reason for a decision, from DESIGN.md, and never one made up for its charm (the caret is blue
+  “because that’s where the ink comes out”). What sounds like a person is a plain limit (“English only”),
+  owning up to what isn’t there yet, an exact key, and now and then a dry remark. Their sales words
+  (*beautiful, seamless, perfect, in flow*) sound as machine-made as our riddles did, so don’t borrow those.
 - In what a visitor reads, it is an **app**, never “the editor” (2026-10-29): a writer reads an editor as
   a person who changes their text, and the README calls it a writing app. “The editor” stays in the
   code and these notes.

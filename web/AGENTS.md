@@ -95,7 +95,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   line with its text as the description, and is uncovered from the left, the typed ones a letter at a time.
   `Feature.astro` is a feature's name beside the caret's line, over the headline of `Door.astro`,
   `Lid.astro` and `Ink.astro`. `Also.astro` lists the smaller things, `Zuhd.astro` lights one half of its
-  quotation at a time, as the mode does, and `Why.astro` turns the page from the app to writing.
+  quotation at a time, as the mode does, and `Why.astro`, one quotation and no words of ours, turns the
+  page from the app to writing.
   The pen and the letter in `Ink.astro` each hold a film of the ink moving over the picture, played once
   (`Once.astro`, `once` in `site.ts`); without scripts, with reduced motion or where it is refused, the
   picture shows how it ends (`before` in `Photograph.astro`).
