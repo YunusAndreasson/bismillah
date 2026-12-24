@@ -1,5 +1,6 @@
 ---
 import lamp from "../assets/photographs/lamp.jpg";
+import struck from "../assets/photographs/lamp-struck.jpg";
 import tracks from "../assets/photographs/tracks.jpg";
 import { copy } from "../copy";
 import Kicker from "./Kicker.astro";
@@ -7,13 +8,12 @@ import Shot from "./Shot.astro";
 import Words from "./Words.astro";
 
 // The typewriter once more, hours later. The lake of ink has dried, and all the light there is
-// comes from her lamp. As day breaks it dissolves into what it has written: the hole in the
-// paper lies where the hammer struck (scripts/photographs.py). What she says here she
-// finishes in Shoe.astro.
+// comes from her lamp. It strikes one key, the full stop, and as day breaks it dissolves into
+// what it has written (scripts/photographs.py). What she says here she finishes in Shoe.astro.
 const t = copy.tracks;
 ---
 
-<Shot src={tracks} from={{ src: lamp, alt: "" }} alt={t.alt} far>
+<Shot src={tracks} from={{ src: lamp, alt: "" }} struck={struck} alt={t.alt} far>
   <Kicker text={t.kicker} />
   <p data-lead={t.line[0]}><Words text={t.line} drop /></p>
   <p class="next">{t.next}</p>
@@ -27,19 +27,19 @@ const t = copy.tracks;
     font-size: clamp(1.25rem, 1rem + 0.9vw, 2.25rem);
     text-wrap: balance;
   }
-  /* The words stand over the typewriter while it writes them. Their full stop lands as the
-     hole appears, and then comes what she meant. */
+  /* The words stand over the typewriter while it writes them. Their full stop lands with the
+     hammer, and then comes what she meant. */
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
     p :global(svg) {
       animation-timeline: --dissolve;
-      animation-range: contain 40% contain 62%;
+      animation-range: contain 18.5% contain 26%;
     }
     .next {
       animation-name: arrives;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --dissolve;
-      animation-range: contain 64% contain 78%;
+      animation-range: contain 68% contain 82%;
     }
   }
   @keyframes arrives {

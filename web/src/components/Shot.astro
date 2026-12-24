@@ -19,12 +19,15 @@ interface Props {
       the same name are that shot's, and leave with it. Without them, this shot's own words
       stand over both. */
   from?: { src: ImageMetadata; alt: string };
+  /** The typewriter's hammer at the moment it strikes, late in the shot it hangs in. */
+  struck?: ImageMetadata;
   /** In a tall window it is seen from further away, because it is about a distance. */
   far?: boolean;
   eager?: boolean;
 }
 
-const { src, alt, before, film, from, far, eager } = Astro.props;
+const { src, alt, before, film, from, struck, far, eager } = Astro.props;
+const spoken = Astro.slots.has("from");
 const picture = {
   quality: 76,
   widths: [960, 1440, 1920, 2560],
@@ -32,17 +35,21 @@ const picture = {
 };
 ---
 
-<section class:list={{ dissolve: from, spoken: Astro.slots.has("from"), far }}>
+<section class:list={{ dissolve: from, spoken, far }}>
   <div class="shot">
     {from && (
       <div class="frame earlier">
-        <div class="page"><Photograph {...from} {...picture} /></div>
+        <div class="page">
+          <Photograph {...from} {...picture} />
+          {struck && !spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
+        </div>
         <div class="wrap"><slot name="from" /></div>
       </div>
     )}
     <div class="frame">
       <div class="page">
         <Photograph src={src} before={before} alt={alt} eager={eager} {...picture} />
+        {struck && spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
         {film && <Once film={film.folder} label={film.label} />}
       </div>
       <div class="wrap"><slot /></div>
@@ -84,6 +91,11 @@ const picture = {
     object-fit: cover;
     object-position: var(--look);
   }
+  .page :global(.struck) {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
   .wrap {
     position: relative;
     z-index: 2;
@@ -94,7 +106,7 @@ const picture = {
     :global(:is(a, p, h1, h2)) {
       pointer-events: auto;
     }
-    :global([data-lead]) {
+    :global(:is([data-lead], .written)) {
       inline-size: fit-content;
       /* The words stay in the sky, so in a low window they are smaller. */
       font-size: clamp(2.5rem, min(var(--lead, 6.4vw), 22svh - 5rem), 9rem);
@@ -104,7 +116,7 @@ const picture = {
       line-height: 1.04;
       text-box: normal;
     }
-    :global(p:not([data-lead], .kicker)) {
+    :global(p:not([data-lead], .kicker, .written)) {
       inline-size: fit-content;
       font: var(--prose);
       line-height: 1.35;
@@ -142,7 +154,7 @@ const picture = {
       grid-row: 1;
       padding-block-start: clamp(12px, 3svh, 64px);
 
-      :global([data-lead]) {
+      :global(:is([data-lead], .written)) {
         font-size: clamp(2rem, var(--fill, 15vw), 8rem);
       }
     }
@@ -189,7 +201,14 @@ const picture = {
         animation-name: leaves;
         animation-range: contain var(--leaves) contain var(--gone);
       }
+      /* The visitor's own scrolling strikes the key. */
+      .page :global(.struck) {
+        display: block;
+        animation-name: strikes;
+        animation-range: contain var(--strikes) contain calc(var(--strikes) + 0.5%);
+      }
       .earlier .page,
+      .page :global(.struck),
       &.spoken .wrap {
         /* Longhands: the minifier would fold the timeline into the shorthand, which
            browsers refuse. */
@@ -197,24 +216,31 @@ const picture = {
         animation-fill-mode: both;
         animation-timeline: --dissolve;
       }
+      /* It is up or it is down, never both. */
+      .page :global(.struck) {
+        animation-timing-function: step-end;
+      }
     }
     .dissolve.far {
-      --hold: 110svh;
-      --leaves: 18%;
+      --hold: 125svh;
+      --strikes: 18%;
+      --leaves: 30%;
+      --gone: 64%;
     }
     /* There are words to read before and after, so it takes longer. */
     .spoken {
-      --hold: 130svh;
-      --leaves: 28%;
-      --gone: 62%;
+      --hold: 150svh;
+      --leaves: 24%;
+      --gone: 54%;
+      --strikes: 86%;
 
       .wrap {
         animation-name: arrives;
-        animation-range: contain 48% contain 66%;
+        animation-range: contain 42% contain 57%;
       }
       .earlier .wrap {
         animation-name: fades;
-        animation-range: contain 24% contain 40%;
+        animation-range: contain 21% contain 35%;
       }
     }
   }
@@ -222,6 +248,11 @@ const picture = {
     to {
       opacity: 0;
       visibility: hidden;
+    }
+  }
+  @keyframes strikes {
+    from {
+      opacity: 0;
     }
   }
   @keyframes fades {

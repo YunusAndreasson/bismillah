@@ -87,7 +87,7 @@ export const copy = {
   },
   ink: {
     heading: "Ink runs when you cry on it.",
-    line: "Generated text arrives already dry. Nothing happened to anyone while it was written.",
+    line: "Generated text comes out dry. Nothing happened to anyone while it was written.",
     alt: "A letter in blue ink, very close. One word has come apart, and its ink has run down the paper into a drop that hangs from the edge.",
     label: "the ink running down the letter",
   },
@@ -104,7 +104,7 @@ export const copy = {
     },
     heading: "So she tries\nher father’s typewriter.",
     line: [
-      ["It has ", { ink: "ink" }, " too, and it waits."],
+      ["It has ", { ink: "ink" }, " too, but it waits."],
       "Nothing reaches the page until she presses a key.",
     ],
     alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood, the type hammer of an old typewriter hangs over the page, with a ribbon soaked in blue ink under it. Nothing touches the paper yet.",
@@ -119,6 +119,8 @@ export const copy = {
   // From the typewriter to the app: she needs something that waits like it and makes no noise.
   // The gap of his door is an upright line of light, and the text ends in the app's caret.
   door: {
+    // Why there is a letter to write to a boy in the next room. The letter itself says the rest.
+    kicker: "He went to bed without saying goodnight.",
     heading: "The typewriter\nwould wake her son.",
     lines: [
       "It’s a wonder it hasn’t already. So she opens her laptop.",
@@ -138,20 +140,20 @@ export const copy = {
     states: {
       writing: {
         label: "Afraid",
-        line: "The first line is the hardest, so she writes a bad one. Nothing here offers her a better one.",
+        line: "The first line is the hardest. She writes a bad one on purpose. Nothing here offers her a better one.",
         why: "The caret is blue because that’s where the ink comes out. Nothing else on the page is.",
         alt: "A page called “To my son”, with one line on it: “I don’t know how to say this, so I’ll say it badly.”",
       },
       zuhd: {
         label: "Restless",
-        line: "She keeps going back to fix the last paragraph. Zuhd mode dims everything but the part she’s in, so she can finish it.",
+        line: "She keeps going back to fix the last paragraph. Zuhd mode dims everything but the part she’s in, and at last she finishes it.",
         why: "Zuhd means restraint. You can still read the dimmed text, because the next sentence often depends on the last.",
         alt: "A page called “Eleven radios”, about a father’s radios. Everything is dimmed but the end: “I turned one on last night. It was still tuned to his station.”",
       },
       arabic: {
         label: "Homesick",
         line: "Some things only come in her mother’s language. She writes Arabic and English on the same line, and every mark stays where she put it.",
-        why: "Only the lines with vowel marks grow taller to make room for them. The rest of the page keeps its rhythm.",
+        why: "Only the lines with vowel marks grow taller to make room for them. The other lines stay as they are.",
         alt: "A page called “Sundays”: “My mother never says goodbye on the phone. She says”, then in Arabic “in God’s safekeeping”, “and waits for me to hang up. I wait too.”",
       },
       essays: {
@@ -182,15 +184,15 @@ export const copy = {
   // Al-Ghazālī gives the saying to al-Ḥasan, and Ibn al-Qayyim answers it (GUIDELINES.md). In
   // Arabic “the two” are the men, the scholar and the martyr.
   blood: {
-    // The scholars are her company through the night.
-    kicker: "The book on her desk",
+    // While the laptop is closed, she reads. The scholars are her company through the night.
+    kicker: "Her son goes back to bed. The book on her desk asks:",
     heading: "Which weighs more,\na scholar’s ink\nor a martyr’s blood?",
     line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case. Then he looked past the ink and the blood, at the two men:",
     alt: "An old book lying closed, seen from the edge of its pages. A blue stain and a red one have soaked into them side by side, equally deep.",
   },
   lid: {
     // Why she closes it, and the one time the boy is up before the morning.
-    kicker: "Her son gets up anyway, for a glass of water, so she closes the lid.",
+    kicker: "Her son gets up anyway, for a glass of water. She closes the lid.",
     heading: "Nobody has read it but you.",
     line: "It can be clumsy, even wrong, while you work out what you think. emotional ink has no account and no cloud. Your draft is a plain file in a folder you chose, and it stays there until you share it yourself.",
     proof: ["Anyone can check that in the ", { text: "source code", href: source }, "."],
@@ -220,7 +222,13 @@ export const copy = {
   charcoal: {
     kicker: "Ibn Taymiyya, Damascus, 1328",
     heading: "They took his ink,\nso he wrote in charcoal.",
-    line: "Some months before he died in prison, the sultan had his cell emptied. He was left without a book, a sheet of paper, an inkwell or a pen. Somehow he found paper, and he went on writing to his companions.",
+    line: "He was in prison. Some months before he died, his cell was emptied on the sultan’s orders, and he was left without a book, a sheet of paper, an inkwell or a pen. Somehow he found paper, and he went on writing to his companions.",
+    // After his words of thanks. This is where the night turns.
+    turn: [
+      "She has a book, paper, ",
+      { ink: "ink" },
+      " and a pen, and a son asleep in the next room. She opens the laptop and starts again.",
+    ],
     alt: "A sheet of rough paper on bare stone in blue half-light, covered in Arabic written in charcoal. Where the sheet ends the lines go on across the stone, as far as a small piece of charcoal.",
   },
   stick: {
@@ -237,31 +245,36 @@ export const copy = {
   },
 
   lamp: {
-    kicker: "Al-Bukhārī, ninth century",
+    // The window in the picture is hers, and the lamp in the story is his.
+    kicker:
+      "The last lamp in the building is hers. Al-Bukhārī had nights like this in the ninth century:",
     heading: "A thought came to him,\nso he lit the lamp.",
     line: "He would wake in the night, light the lamp, write down what had come to him and put the lamp out. Then he would wake again. It could happen close to twenty times before morning.",
     source: "Ibn Kathīr, al-Bidāya wa-l-nihāya",
     alt: "A block of flats at night. Every window is dark except one, lit by a lamp behind its curtain.",
   },
   shavings: {
-    kicker: "Ibn al-Jawzī, Baghdad, 1201",
-    line: "It is said that the shavings were gathered from the pens he wrote the Prophet’s sayings with. When he died, as he had asked, the water to wash his body was heated over them. They were enough, and some were left over.",
+    // What it said about the truer of the two goes for her as well.
+    kicker: "She thinks of her letter, and reads on:",
+    line: "It is said that the shavings were gathered from the pens Ibn al-Jawzī wrote the Prophet’s sayings with. When he died, in Baghdad in 1201, the water to wash his body was heated over them, as he had asked. They were enough, and some were left over.",
     source: "Ibn Khallikān, Wafayāt al-aʿyān",
     alt: "A curl of reed, shaved from a pen, floats in a dark basin of water. Its tip is blue, and the ink is coming loose. On the stone beside the basin lie the last of the shavings.",
   },
   // Her first line in the tour is “I don’t know how to say this, so I’ll say it badly.”
   tracks: {
-    // The lit window in the picture before this one. And why she can use the typewriter again.
-    kicker: "The last lamp in the building is hers. It’s nearly time to wake her son.",
+    // What the laptop was for, and why she can use the typewriter again.
+    kicker:
+      "Of all she wrote on the laptop, two sentences are left. It’s nearly time to wake her son for school, so she can type them on paper.",
     line: "I said it badly.",
     next: "I was afraid for you, and the fear did the shouting.",
-    alt: "The same sheet, as day breaks along its horizon. The lake of ink has dried to a pale stain. One typed line runs across it in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
+    alt: "The same sheet, as day breaks along its horizon. The lake of ink has dried to a pale stain. One typed line runs across it in blue, “I said it badly.”, and its full stop stands where the pen stood.",
   },
   // The film's last line, and fixed. The shouting was the fear's, and these words are hers, so
   // she writes them with the pen. The last thing she says is the kind of thing mothers say.
   shoe: {
-    kicker: ["She leaves it in his school shoe, signed in her own ", { ink: "ink" }, ":"],
-    line: "These words are mine.",
+    // The pen she began with. The words after it are in her hand (Hand.astro).
+    kicker: ["She picks up the pen again, and signs it in her own ", { ink: "ink" }, ":"],
+    line: ["These words", "are mine."],
     after: "Eat something before you go.",
     alt: "A pair of boy’s canvas shoes by the front door at first light, side by side, with his school bag behind them. Her letter stands in one of them. “To my son,” is written by hand. Then it is typed: “I said it badly. I was afraid for you, and the fear did the shouting.” The last two lines are by hand again, in blue ink: “These words are mine.” and “Eat something before you go.”",
   },

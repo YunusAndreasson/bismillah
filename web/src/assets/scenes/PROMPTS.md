@@ -11,7 +11,8 @@ The page is one night, and its pictures tell it in order: a pen rests too long o
 a letter is cried on, the pen turns into a typewriter over the same lake of ink, a page full of angry
 full stops is held up to a window, the light of a laptop falls through the door of a sleeping boy, a lamp
 is lit, by its light the typewriter comes back with one line typed across the first sheet, its full stop
-falls as day breaks, and the letter stands in the boy's shoe, with the blot from the beginning on it.
+falls as day breaks, and the letter stands in the boy's shoe, with the blot from the beginning on it,
+signed by hand.
 
 What worked:
 
@@ -24,7 +25,12 @@ What worked:
   take that thing from the edit and all the rest from the original (`ribbon.jpg`). That thing can be
   the light alone (`ribbon-lamp.jpg`).
 - Small words come out wrong. Photograph the thing blank, photograph the words alone from straight
-  above, and let `photographs.py` lay one on the other (`shoe.jpg`, `sheet.jpg`).
+  above, and let `photographs.py` lay one on the other (`shoe.jpg`, `sheet.jpg`, `hand.jpg`).
+- A thing that only moves a little needs no second photograph. The fallen hammer is the hanging one,
+  turned and lowered with its ribbon (`struck` in `photographs.py`), so every thread and rust spot is
+  the same and it reads as one movement.
+- Handwriting asked for as handwriting comes out as a font. Say who writes, at what hour, in what mood,
+  and how the pen runs dry (`hand.jpg`).
 - Tell it the story and what has just happened, not only what is in the frame.
 - Where words have to be right, draw them in the picture's perspective from real type, attach the
   drawing, and say that only its geometry counts (`tracks.jpg`, `charcoal.jpg`). Without a drawing it
@@ -355,7 +361,9 @@ Say in the report which plate and which lamp picture register best with the firs
 
 The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays the hole
 under the pen's point and the horizon on the pen's horizon, gives the line the pen's ink and its paper
-half of the light it had in the evening, and leaves the pen's lake under it, dried. The first attached image is `pen-early.jpg`, and the drawing
+half of the light it had in the evening, and leaves the pen's lake under it, dried. Two people took the
+hole for anger in a letter that says sorry, so the script closes it with the paper beside it and sets a
+full stop in ink there. The first attached image is `pen-early.jpg`, and the drawing
 was made with the pen's own camera, so the line lies on the sheet as she would have typed it.
 
 The house rule against lettering that can be read does not hold for the typed line in this picture. Its words are part of the story and have to be right.
@@ -440,3 +448,33 @@ The stain: under the end of the first typed line, about 15 by 18 millimetres. Th
 Nothing else is on the sheet: no other word, no crossing-out, no signature, no date, no lines, no logo.
 
 TASK: four takes, each with its own call. Check every letter of every word after each take. A take with one wrong, missing or doubled letter is thrown away and made again. Take 4 is the best of them, truer: the handwriting less even, the typing more worn. Save them as take-1.png to take-4.png.
+
+## hand.jpg
+
+What she writes with her pen. It is lifted off its paper and set large on the page, and small on the letter in
+the shoe, where it takes the place of the hand of `sheet.jpg`, which looked like a font at that size. From top
+to bottom: takes 8, 2 and 6. A second session asked for the same without the Arabic, and its hand was quicker
+and prettier, and could have been anyone’s. The attached image was `sheet.jpg`. The shared prompt was cut down to its
+first paragraph:
+
+THIS TASK is the one exception to the rule about lettering: every word here has to be read, and spelled exactly.
+
+A mother has been up all night with a letter to her twelve-year-old son. Near morning she takes her fountain pen and signs it with one line. Under it, when she has already put the cap back on, she thinks of something and writes one more. Those lines will stand very large on the last page of the site, lifted from the paper, in blue ink on black. They are the last thing a visitor sees, and the whole story leads up to them. Somebody has to believe at once that a hand wrote them, tonight, for one person.
+
+The attached picture is an earlier version of the letter. Its words are right. Its handwriting is what is wrong: it looks like a font that imitates handwriting. Every e is the same e, the letters are evenly spaced, the line is ruler-straight and the strokes all have one weight. Keep nothing of it but the words and the royal blue ink.
+
+WHAT THE HAND LOOKS LIKE
+An ordinary grown woman's quick everyday handwriting, the one she writes shopping lists and school notes in. She learned to write Arabic first and these letters second, at another school, in another country: so they are a little upright and careful, rounder than a native hand, more often unjoined, with a firm pressure and some strokes made in the unexpected direction. Joined up where the pen was in a hurry and broken where it was not: some letters are joined, some stand alone. No two e's are alike, nor two s's. Small letters differ in height, the spaces between the words are not equal, and the line drifts a little. It stands almost upright. A little tired. It can be read at once. It is not pretty: nothing of calligraphy, no flourish, no loops for show, no swash on the T, no underline.
+THE INK is what a wet fountain pen with a medium, slightly worn nib leaves: thinner on the upstrokes, broader where she pressed, pale and transparent where the pen hurried, dark where it slowed or changed direction, with a small pool where a stroke ended and the pen rested. One stroke has run a little dry. The full stop is a round, wet, dark drop: she stayed on it for a moment.
+
+HOW IT IS PHOTOGRAPHED
+Straight from above, perfectly flat, in even daylight, like a scan: plain smooth white writing paper, no texture, no lines, no folds, no shadow, no edge of the sheet, no desk, no pen, no hand. The one line of writing fills nine tenths of the width of a landscape picture and stands in its middle. Nothing else is in the picture.
+
+TASK: eight pictures, landscape, the largest size, each with its own call. Check every letter of every word after each one: a picture with a wrong, missing or doubled letter is thrown away and made again.
+take-1.png, take-2.png, take-3.png: the line  These words are mine.  Three different attempts at the hand. After each, say what still looks like a font, and mend it in the next.
+take-4.png: the best of them, truer.
+Then the same woman, the same pen and the same hand as in take-4 (attach it):
+take-5.png: the line  Eat something before you go.  written quicker, smaller and more carelessly than the line above it, rising a little towards its end.
+take-6.png: the same once more, better.
+take-7.png: the line  To my son,  written slowly, hours earlier, with a hesitation before the last word. It ends in a comma.
+take-8.png: the same once more, better.

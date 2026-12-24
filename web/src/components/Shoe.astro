@@ -1,12 +1,15 @@
 ---
+import mine from "../assets/photographs/hand-are-mine.png";
+import eat from "../assets/photographs/hand-eat.png";
+import words from "../assets/photographs/hand-these-words.png";
 import shoe from "../assets/photographs/shoe.jpg";
 import tall from "../assets/photographs/shoe-phone.jpg";
 import { copy } from "../copy";
+import Hand from "./Hand.astro";
 import Kicker from "./Kicker.astro";
-import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
-import Words from "./Words.astro";
 
+// The pen again. She signs what she typed, and the visitor's own scrolling writes it.
 const s = copy.shoe;
 ---
 
@@ -16,14 +19,18 @@ const s = copy.shoe;
     widths={[960, 1440, 1920, 2675]} portraitWidths={[480, 750, 1080, 1506]} />
   <div class="wrap">
     <Kicker text={s.kicker} />
-    <p data-lead={s.line[0]}><Words text={s.line} drop /></p>
-    <p class="after"><Line text={s.after} /></p>
+    <p class="signed">
+      <Hand src={words} text={s.line[0]} />
+      <Hand src={mine} text={s.line[1]} />
+    </p>
+    <p class="after"><Hand src={eat} text={s.after} /></p>
   </div>
 </section>
 
 <style>
   section {
     display: grid;
+    grid-template-columns: 100%;
     align-items: center;
     margin-block-start: var(--space);
     overflow: clip;
@@ -34,40 +41,44 @@ const s = copy.shoe;
   .wrap {
     position: relative;
   }
-  /* The door is dark and shut, and the last line stands in front of it. */
-  [data-lead] {
-    max-inline-size: 6.2em;
+  /* The door is dark and shut, and she writes the last lines in front of it. */
+  .signed,
+  .after {
+    --tall: 1.2em;
+    display: grid;
+    margin-inline-start: -0.06em;
     font-size: clamp(2.375rem, 6vw, 8.5rem);
-    font-weight: 440;
-    line-height: 1.06;
-    letter-spacing: -0.06em;
-    word-spacing: -0.12em;
   }
   /* She thinks of it when she has already signed. */
   .after {
-    margin-block-start: 1em;
-    font: italic 400 clamp(1.5rem, 2.2vw, 2.75rem) / 1.3 var(--serif);
-  }
-  /* Its full stop lands as the line comes into view, and has soaked in before the page ends. */
-  [data-lead] :global(svg) {
-    animation-timeline: view();
-    animation-range: entry 100% cover 45%;
+    --tall: 0.72em;
+    margin-block-start: 0.3em;
   }
   /* Day comes under the door. */
   @media (prefers-reduced-motion: no-preference) {
-    section :global(img) {
-      animation-name: dawn;
+    section > :global(picture img),
+    .wrap :global(.hand) {
+      /* Longhands: the minifier would fold the timeline into the shorthand, which
+         browsers refuse. */
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: view();
+    }
+    section > :global(picture img) {
+      animation-name: dawn;
       animation-range: entry 45% cover 46%;
     }
-    .after {
-      animation-name: arrives;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: cover 22% cover 33%;
+    /* The pen goes from left to right, one line after the other, as the page scrolls. */
+    .wrap :global(.hand) {
+      mask: linear-gradient(98deg, #000 45%, transparent 50%) no-repeat 0 0 / 240% 100%;
+      animation-name: writes;
+      animation-range: cover 12% cover 25%;
+    }
+    .signed :global(.hand + .hand) {
+      animation-range: cover 15.5% cover 26%;
+    }
+    .after :global(.hand) {
+      animation-range: cover 18% cover 28%;
     }
   }
   @keyframes dawn {
@@ -75,9 +86,9 @@ const s = copy.shoe;
       opacity: 0.22;
     }
   }
-  @keyframes arrives {
+  @keyframes writes {
     from {
-      opacity: 0;
+      mask-position: 100% 0;
     }
   }
   /* On a phone the letter comes closer, so that it can be read, and the words stand on the
@@ -87,7 +98,7 @@ const s = copy.shoe;
       --wide: clamp(100vw, 68svh, 130vw);
       align-items: start;
     }
-    section :global(img) {
+    section > :global(picture img) {
       inline-size: var(--wide);
       max-inline-size: none;
       margin-inline-start: max(100vw - var(--wide), 50vw - 0.55 * var(--wide));
@@ -97,12 +108,22 @@ const s = copy.shoe;
       align-content: end;
       block-size: calc(0.88 * var(--wide) - 7vw);
     }
-    [data-lead] {
-      max-inline-size: none;
+    .signed,
+    .after {
       font-size: clamp(2.375rem, 13vw, 8rem);
     }
     .after {
-      font-size: clamp(1.5rem, 4.4vw, 2.75rem);
+      --tall: 0.88em;
+    }
+    /* There is more page to scroll before the letter is in view. */
+    .wrap :global(.hand) {
+      animation-range: cover 20% cover 34%;
+    }
+    .signed :global(.hand + .hand) {
+      animation-range: cover 27% cover 38%;
+    }
+    .after :global(.hand) {
+      animation-range: cover 31% cover 44%;
     }
   }
 </style>

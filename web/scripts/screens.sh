@@ -17,6 +17,8 @@ for name in {,narrow/}{writing,zuhd,arabic,essays,suggestions,files}; do
   cp "$site/$name/still.png" "$out/${name/\//-}.png"
 done
 cp "$site/setup-passphrase.png" "$out/"
+# On a phone only the form's upper half, large enough to read.
+magick "$site/setup-passphrase.png" -crop 828x1100+1026+40 +repage -strip "$out/narrow-setup-passphrase.png"
 echo "copied $(ls "$out" | wc -l) screens to $out/"
 for name in readme:page zuhd:zuhd arabic:arabic files:search suggestions:spelling; do
   magick "$site/${name%:*}/still.png" -resize 1920x1200 -strip "../.github/readme/${name#*:}.png"

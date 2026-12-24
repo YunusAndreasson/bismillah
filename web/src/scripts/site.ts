@@ -495,6 +495,13 @@ function tour(root: HTMLElement): void {
       screens[next]?.tab.focus({ preventScroll: true });
     });
   });
+  // The keyboard brings the whole screen into the row. Chromium is content with its edge.
+  root.addEventListener("focusin", ({ target }) => {
+    if (!(target instanceof Element && target.matches(":focus-visible"))) return;
+    const panel = target.closest<HTMLElement>(".panel");
+    const row = panel?.parentElement;
+    if (panel && row) row.scrollTo({ left: panel.offsetLeft - row.offsetLeft });
+  });
   roomy.addEventListener("change", arrange);
   document.addEventListener(
     "scroll",

@@ -1,6 +1,7 @@
 ---
 import door from "../assets/photographs/door.jpg";
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Words from "./Words.astro";
@@ -15,6 +16,7 @@ const d = copy.door;
   <Photograph src={door} alt={d.alt} widths={[960, 1440, 1920, 2508]} quality={78}
     sizes="(aspect-ratio <= 1) 190vw, 100vw" />
   <div class="wrap">
+    <Kicker text={d.kicker} />
     <h2 data-lead={d.heading[0]}><Words text={d.heading} /></h2>
     {d.lines.map((line, i) => (
       <p><Line text={line} />{i === d.lines.length - 1 && <span data-caret />}</p>

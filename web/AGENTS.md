@@ -15,11 +15,11 @@ day, and keeps it. Until the domain is the author's, don't push either: the READ
 
 The page tells one story, a woman's night with a letter to her son: the pen and its lake of ink, a
 quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, the
-light in her sleeping son's door, six states with her pages in the app, the film, the book with its two
-stains, the pen shavings, the closing laptop, the charcoal letter, the stick, the tower before dawn, her
-typed line at daybreak, and the letter in her son's shoe, signed by hand with the last line. How to make
-the stick and the questions come after it (GUIDELINES.md, The story). The film is optional and plays in place. The masthead keeps the stick
-in reach.
+light in her sleeping son's door, six states with her pages in the app, the film, the closing laptop
+and the stick, the book with its two stains, the pen shavings, the charcoal letter, the tower before
+dawn, her typed line at daybreak, and the letter in her son's shoe, signed by hand with the last line.
+How to make the stick and the questions come after it (GUIDELINES.md, The story). The film is optional
+and plays in place. The masthead keeps the stick in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands
 at build time. Test the published state in a separate build using a sample version.
 Never publish an image or deploy the site as part of a design review.
@@ -80,9 +80,11 @@ Never publish an image or deploy the site as part of a design review.
   words stand in its black sky. `Hero.astro` is the pen. In `Ribbon.astro` the pen comes back with
   its own words (`slot="from"`) and dissolves into the typewriter while the page stands still, and
   in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into daybreak and
-  the full stop of her typed line (`from`, CSS only).
-  With reduced motion or in a low window nothing dissolves: an earlier shot with words stands
-  first, and one without them stays away.
+  the full stop of her typed line (`from`, CSS only). In both its hammer falls once (`struck`).
+  With reduced motion or in a low window nothing dissolves or falls: an earlier shot with words
+  stands first, and one without them stays away.
+  `Hand.astro` sets what she writes with her pen: “To my son,” in `Ribbon.astro`, and the last two
+  lines in `Shoe.astro`, which are written as one scrolls. Nothing else is set in her hand.
   `Ink.astro` lays its words under the letter. The pen and the letter each hold a film of the ink
   moving over the picture, played once (`Once.astro`, `once` in `site.ts`); without scripts, with
   reduced motion or where it is refused, the picture shows how it ends (`before` in
@@ -107,7 +109,7 @@ Never publish an image or deploy the site as part of a design review.
   `Film.astro` holds the player. `Statement.astro` is the large line under a photograph, with a
   quotation beside its text or a book under it. `Blood.astro`, `Charcoal.astro` and
   `Shavings.astro` each lay their words on the dark part of one photograph, and `Shoe.astro` the
-  last line. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
+  last lines. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
   only; with reduced motion every picture on the page is a still). `Stick.astro` tells what the
   stick is, and `Make.astro` how to make one. `src/stick.ts` says whether a stick is published,
   and `Commands.astro` is rendered only in published builds. `404.astro` handles unknown paths.
@@ -119,12 +121,14 @@ Never publish an image or deploy the site as part of a design review.
   scripts/site-setup.ts`, also in the parent project.
 - `src/assets/scenes/` holds the generated photographs and their prompts (PROMPTS.md),
   `src/assets/photographs/` the finished ones. `scripts/photographs.py` matches their black to
-  `--page`, fades their edges, evens out their ink and makes the stars, the tower's five frames and the
-  two films of moving ink (`scripts/media.sh ink` encodes them). Run it after changing a scene (with
-  the picture's name it writes only that one), or `--page`. The pen, the ribbon, the lamp and the tracks
-  have to lie on each other to the pixel, so write all four. Words that can be read in a picture (her
-  typed line, her letter, the charcoal one) were drawn first and photographed after the drawing
-  (PROMPTS.md).
+  `--page`, fades their edges, evens out their ink and makes the stars, the fallen hammer (`struck`),
+  the tower's five frames and the two films of moving ink (`scripts/media.sh ink` encodes them). Run it
+  after changing a scene (with the picture's name it writes only that one), or `--page`. The pen, the
+  ribbon, the lamp, the two of them struck and the tracks have to lie on each other to the pixel, so
+  write all six. Her hand (`hand.jpg`) is lifted off its paper twice: as transparent PNGs for
+  `Hand.astro` and, small, onto the letter in the shoe, so write `shoe` and `shoe-phone` with it. Words
+  that can be read in a picture (her typed line, her letter, the charcoal one) were drawn first and
+  photographed after the drawing (PROMPTS.md).
 - `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.

@@ -8,6 +8,8 @@
 # - the pen's ink spreads from its early photograph to its late one, and the letter's runs
 #   from its dry one to its wet one
 # - the tower gets the frames in between, in which its windows go dark a few at a time
+# - the typewriter's hammer falls, once by the window's light and once by her lamp's
+# - her handwriting leaves its paper, for the page and for the letter in the shoe
 #
 # With names, it writes only those pictures. With `pen` or `letter` and the name of an .mkv
 # file, it writes that ink moving, as lossless film for scripts/media.sh ink to encode.
@@ -29,6 +31,7 @@ from scipy.ndimage import (
     grey_closing,
     label,
     map_coordinates,
+    minimum_filter,
 )
 
 PAGE = np.array([6, 8, 13], float)
@@ -126,7 +129,10 @@ def finish(a: np.ndarray, scale: float, strength: float = 2.0, **edges: float) -
 
 
 def save(photo: Image.Image, name: str) -> None:
-    photo.save(f"{OUT}/{name}.jpg", quality=95, subsampling=0)
+    if photo.mode == "RGBA":
+        photo.save(f"{OUT}/{name}.png", optimize=True)
+    else:
+        photo.save(f"{OUT}/{name}.jpg", quality=95, subsampling=0)
     print(name, photo.size)
 
 
@@ -393,15 +399,76 @@ def letter() -> Letter:
     return Letter()
 
 
-def ribbon() -> Image.Image:
+def ribbon(strikes: bool = False) -> Image.Image:
     """The pen's photograph with a typewriter where the pen stood. Only what differs between
     the two originals is exchanged, so one can dissolve into the other while the lake lies
-    still."""
-    exchanged = grade(mirrored(), BLACK["ribbon"]) - grade(scene("pen-late"), BLACK["pen"])
-    return pen().still(pen().last + exchanged)
+    still, until the hammer strikes."""
+    exchanged = grade(mirrored(strikes), BLACK["ribbon"]) - grade(scene("pen-late"), BLACK["pen"])
+    state = pen().last + exchanged
+    if strikes:
+        h, w = state.shape[:2]
+        y, x = np.mgrid[0:h, 0:w].astype(float)
+        # The lake trembles, most of all near the hammer.
+        far = np.hypot(x - Pen.X, (y - Pen.Y - 26) * Pen.FLAT)
+        wet = np.zeros((h, w))
+        wet[pen().part] = pen().deep
+        sway = 15 * np.exp(-far / 330) * wet * smooth((y - 600) / 20)
+        state = struck(moved(state, y + 0.12 * sway * np.sin(far / 14), x + sway * np.sin(y / 3.4)))
+    return pen().still(state)
 
 
-def mirrored() -> np.ndarray:
+# Where the ribbon runs, its far edge and its near one, and the outline of the hammer: down its
+# left side, along its foot and up its right side.
+FAR = [(0, 477), (160, 484), (400, 492), (640, 504), (800, 516), (960, 532), (1040, 543)]
+FAR += [(1120, 554), (1157, 562), (1186, 575), (1222, 581), (1250, 577), (1290, 556)]
+FAR += [(1360, 533), (1440, 511), (1520, 490), (1600, 468), (1672, 450)]
+NEAR = [(0, 535), (160, 543), (400, 556), (640, 567), (800, 574), (880, 579), (960, 586)]
+NEAR += [(1040, 593), (1120, 603), (1200, 610), (1228, 607), (1280, 598), (1360, 586)]
+NEAR += [(1440, 574), (1520, 560), (1600, 546), (1672, 533)]
+LEFT = [(1552, 0), (1446, 150), (1370, 257), (1320, 342), (1272, 420), (1257, 447), (1235, 463)]
+LEFT += [(1160, 470), (1155, 476), (1143, 524), (1146, 530), (1158, 562)]
+FOOT = [(1179, 566), (1186, 575), (1222, 584), (1250, 580), (1267, 567)]
+RIGHT = [(1290, 556), (1293, 535), (1302, 510), (1324, 467), (1344, 432), (1401, 330), (1481, 215), (1640, 0)]
+# How far the hammer falls. The cloth gives way under it, and less the further away.
+FALL = 60.0
+DENT = np.exp(-np.clip(np.abs(np.arange(1672) - 1215.0) - 45, 0, None) / 170)
+DENT = np.minimum(FALL * gaussian_filter(DENT, 16), FALL - 1)
+
+
+def struck(a: np.ndarray) -> np.ndarray:
+    """The moment she presses the key. Hammer and ribbon are the photograph's own, further down.
+    What comes into view behind them is the paper beside the hammer and above the ribbon."""
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    far, near = (PchipInterpolator(*zip(*line, strict=True))(np.arange(w)) for line in (FAR, NEAR))
+
+    def side(line: list[tuple[int, int]]) -> np.ndarray:
+        ends, rows = zip(*sorted(line, key=lambda point: point[1]), strict=True)
+        return np.interp(np.arange(h), rows, ends)[:, None]
+
+    left, right = minimum_filter(side(LEFT), (11, 1)) - 7, side(RIGHT)
+    hidden = (x > left) * smooth((right + 3 - x) / 6)
+    behind = a * (1 - hidden[..., None]) + moved(a, y, 2 * left - x) * hidden[..., None]
+    horizon = Pen.HORIZON + 9
+    seen = np.where(np.abs(np.arange(w) - 1185) < 145, np.minimum(far, 538), far) - 4
+    down = far + DENT + 4
+    rows = np.where(y < horizon, y, horizon + (y - horizon) * (seen - horizon) / (down - horizon))
+    a, before = np.where((y < down)[..., None], moved(behind, rows, x), a), a
+
+    cloth = np.clip(y - DENT - far + 0.5, 0, 1) * np.clip(near - y + DENT + 1.5, 0, 1)
+    cloth = gaussian_filter(cloth, 0.6)[..., None]
+    a = a * (1 - cloth) + moved(before, y - DENT, x) * cloth
+    # The hammer turns around a point far to the right.
+    arm, turn = 1500.0, FALL / 1500
+    over, along = y - 576, x - 1215 - arm
+    ys = 576 + along * np.sin(turn) + over * np.cos(turn)
+    xs = 1215 + arm + along * np.cos(turn) - over * np.sin(turn)
+    steel = gaussian_filter(drawn(LEFT + FOOT + RIGHT, (w, h)), 0.8)
+    steel = map_coordinates(steel, [ys, xs], order=1, mode="nearest")[..., None]
+    return a * (1 - steel) + moved(before, ys, xs) * steel
+
+
+def mirrored(strikes: bool = False) -> np.ndarray:
     """In the original the lake still shows the pen that is gone, and ink runs down to it from
     the ribbon. Now it shows the ribbon, as ink would, and nothing touches the page before she
     presses the key."""
@@ -427,6 +494,9 @@ def mirrored() -> np.ndarray:
     over += [(1180, 573), (1150, 562), (1100, 551), (1040, 543), (960, 533), (860, 520)]
     cloth = gaussian_filter(a * drawn(under + over, (w, h))[..., None], (1.6, 2.6, 0))
     line = Pen.Y + 0.5
+    if strikes:
+        # Its near edge lies on the ink.
+        cloth, line = moved(cloth, y - DENT, x), line + 26
     cloth = moved(cloth, 2 * line - y, x + 1.2 * np.sin(y / 3))
     # Only where the ink is deep and shows nothing else, such as the window.
     deep = smooth((40 - gaussian_filter(ink.max(2), 2)) / 22) * smooth((719 - y) / 14)
@@ -437,7 +507,8 @@ def mirrored() -> np.ndarray:
 @cache
 def typed() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Her typed line, seen from where the pen was photographed: its sheet, how much ink there
-    is, where that is the ink of the line, and the hole of its full stop."""
+    is, where that is the ink of the line, and where its full stop is. In the photograph the full
+    stop went through the paper, as in her first try. She isn't angry any more, so it is ink."""
     sheet = grade(scene("tracks"), BLACK["tracks"]) - PAGE
     h, w = sheet.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
@@ -461,15 +532,26 @@ def typed() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     lost = np.clip(sheet[..., 0] / paper[..., 0], 0.02, 1)
     ink = np.clip(np.log(lost) / np.log(Pen.THROUGH[0]), 0, 1.15)
     line = smooth((y - 520) / 14) * smooth((668 - y) / 12) * smooth((1240 - x) / 20)
-    hole = smooth(1.6 - np.hypot((x - Pen.X) / 24, (y - Pen.Y - 1) / 8))
+    hole = smooth(1.9 - np.hypot((x - Pen.X) / 34, (y - Pen.Y + 1) / 11))
     letters = smooth(gaussian_filter(np.float64(ink > 0.2), 3) * 6)
     where = smooth((ink - 0.08) / 0.14) * letters * line * (1 - hole)
     written = paper * np.exp(np.log(Pen.THROUGH) * ink[..., None])
     sheet = sheet * (1 - where[..., None]) + (0.85 * written + 0.15 * sheet) * where[..., None]
-    return sheet, ink, where, hole
+
+    # The paper beside the hole closes it, and the full stop stands on it, round and a little
+    # frayed by the cloth, as the camera sees it from so low down.
+    whole = gaussian_filter(sheet * (1 - hole[..., None]), (3, 14, 0))
+    whole /= gaussian_filter(1 - hole, (3, 14))[..., None] + 1e-6
+    fibres = moved(sheet - gaussian_filter(sheet, (2.5, 6, 0)), y + 3, x + 96)
+    sheet = sheet * (1 - hole[..., None]) + (whole + fibres) * hole[..., None]
+    rough = np.random.default_rng(5).standard_normal((h, w))
+    rough = gaussian_filter(rough, (0.8, 2.2))
+    far = np.hypot((x - Pen.X) / 14, (y - Pen.Y - 2) / 4.6) + 0.07 * rough / rough.std()
+    stop = gaussian_filter(smooth((1.12 - far) / 0.24), 0.45)
+    return sheet, ink * (1 - hole), where, stop
 
 
-def lamp() -> Image.Image:
+def lamp(strikes: bool = False) -> Image.Image:
     """The typewriter hours later, by the light of her lamp. The lake has dried to the stain that
     `tracks` has, and her line is typed, all but its full stop. An edit of the ribbon's photograph
     has no lake, and an edit of that has the lamp's light. Edits have a fine swirling texture, so
@@ -509,14 +591,16 @@ def lamp() -> Image.Image:
     a *= coarse * (1 - near) + fine * near
     # It reaches a little further, because a phone shows only the right half of the picture.
     a *= 1 + 0.35 * smooth((x / w - 0.12) / 0.3)[..., None]
+    if strikes:
+        a = struck(a)
     return finish(PAGE + a, Ink.SIZE[0] / w, **Pen.EDGES)
 
 
 def tracks() -> Image.Image:
     """The pen's sheet at daybreak, in the same frame. The lake has dried. What she typed
-    crosses it, and its full stop has gone through where the pen stood. The dawn comes from a
-    second photograph of the same line."""
-    sheet, _, where, hole = typed()
+    crosses it, and its full stop stands where the pen stood. The dawn comes from a second
+    photograph of the same line."""
+    sheet, _, where, stop = typed()
     h, w = sheet.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
     horizon, then = Pen.HORIZON, pen().first - PAGE
@@ -525,7 +609,7 @@ def tracks() -> Image.Image:
     # The sky goes on behind the sheet's soft edge, so no dark line parts the two.
     was = then[:, 100:1000].mean((1, 2))
     sky *= (1 - smooth(was / was[480:500].mean() / 1.1))[:, None, None]
-    stain = pen().stain * (1 - hole) * (1 - 0.75 * where)
+    stain = pen().stain * (1 - 0.75 * np.maximum(where, stop)) + 0.95 * stop
     sheet = sheet * np.exp(np.log(Pen.THROUGH) * stain[..., None])
 
     # Half way back to the light the pen's paper had, taken from the left, where nothing stood
@@ -703,18 +787,58 @@ def lid() -> Image.Image:
     return finish(PAGE + np.concatenate([a[LOWER:], below]) * [0.95, 0.98, 1.07], 1.5, **LID)
 
 
-@cache
-def written() -> tuple[np.ndarray, np.ndarray]:
-    """Her letter from straight above: how much ink lies on it, and the hole the full stop made."""
+# What she writes by hand, in its scene: left, top, right, bottom.
+HAND = {
+    "hand-son": (57, 10, 1621, 372),
+    "hand-these-words": (45, 386, 952, 556),
+    "hand-are-mine": (960, 386, 1625, 556),
+    "hand-eat": (40, 576, 1636, 788),
+}
+
+
+def absorbed(box: tuple[int, int, int, int]) -> np.ndarray:
+    """How much of the light her ink took from the white paper. Blue ink takes the red first."""
+    red = np.asarray(scene("hand").crop(box), float)[..., 0]
+    return -np.log(np.clip(red / 254, 0.01, 1))
+
+
+def hand(name: str) -> Image.Image:
+    """Her handwriting without its paper, to stand on the page's black. Where the pen hurried it
+    is fainter, and where it rested the ink is as bright as it gets."""
+    lost = Image.fromarray(np.float32(absorbed(HAND[name])))
+    lost = lost.resize((round(lost.width * 1.6), round(lost.height * 1.6)), Image.Resampling.LANCZOS)
+    line = smooth((gaussian_filter(np.asarray(lost, float), 1.4) - 0.3) / 0.7)
+    rested = np.clip((gaussian_filter(np.asarray(lost, float), 2.4) - 0.6) / 2.4, 0, 1)
+    faint, full = np.array([76, 116, 217]), np.array([102, 140, 238])
+    a = faint + (full - faint) * rested[..., None]
+    return Image.fromarray(np.uint8(np.dstack([a, 255 * line * (0.78 + 0.22 * rested)])), "RGBA")
+
+
+def written() -> np.ndarray:
+    """Her letter from straight above: how much ink lies on it. The blot and the typed lines are
+    the sheet's own, and what stands above and below them is in her hand."""
     a = gaussian_filter(np.asarray(scene("sheet"), float), (0.6, 0.6, 0))
     clean = 1 - smooth(gaussian_filter(np.float64(a[..., 2] - a[..., 0] > 4), 3) * 6)
     clean[a.mean(2) < 120] = 0
     clean = clean[..., None]
     paper = gaussian_filter(a * clean, (50, 50, 0)) / (gaussian_filter(clean, (50, 50, 0)) + 1e-6)
     kept = np.clip(a / paper, 0.02, 1.3)
-    hole = smooth((0.5 - kept[..., 2]) / 0.2)
     ink = np.log(np.clip(kept[..., 0], 0.02, 1)) / np.log(Pen.THROUGH[0])
-    return np.clip(ink - 0.02, 0, 1) * (1 - clean[..., 0]) * (1 - hole), hole
+    ink = np.clip(ink - 0.02, 0, 1) * (1 - clean[..., 0])
+    # The one hole in that sheet becomes a full stop in ink, as in `typed`.
+    ink = np.minimum(ink, 0.75)
+    ink[:300] = ink[700:] = 0
+    for name, left, top, width in (
+        ("hand-son", 135, 160, 330),
+        ("hand-these-words", 146, 760, 313),
+        ("hand-are-mine", 474, 760, 229),
+        ("hand-eat", 138, 892, 610),
+    ):
+        lost = Image.fromarray(np.float32(absorbed(HAND[name]) / 1.9))
+        size = (width, round(width * lost.height / lost.width))
+        line = np.asarray(lost.resize(size, Image.Resampling.LANCZOS), float)
+        ink[top : top + size[1], left : left + width] = np.clip(line, 0, 1)
+    return ink
 
 
 Row = tuple[float, list[tuple[float, float]]]
@@ -748,11 +872,8 @@ def shoe(name: str, rows: list[Row], **edges: float) -> Image.Image:
         griddata(np.concatenate(here), np.concatenate(there), (x, y), fill_value=-99), 2, 0
     )
     sheet, paper = a[y0:y1, x0:x1], paper[y0:y1, x0:x1]
-    ink, hole = (
-        map_coordinates(gaussian_filter(layer, 0.55), [v, u], order=1) * paper for layer in written()
-    )
+    ink = map_coordinates(gaussian_filter(written(), 0.55), [v, u], order=1) * paper
     sheet *= np.exp(np.log(Pen.THROUGH) * np.clip(1.45 * ink, 0, 1.1)[..., None])
-    sheet += (PAGE - sheet) * 0.93 * hole[..., None]
     return finish(a, 1, **edges)
 
 
@@ -767,7 +888,9 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "letter-dry": lambda: letter().still(letter().first),
     "letter": lambda: letter().still(letter().last),
     "ribbon": ribbon,
+    "ribbon-struck": lambda: ribbon(strikes=True),
     "lamp": lamp,
+    "lamp-struck": lambda: lamp(strikes=True),
     "stars": stars,
     "sky": sky,
     "book": book,
@@ -781,6 +904,7 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     },
     "shavings": plain("shavings", 1.6, top=0.16, bottom=0.2),
     "tracks": tracks,
+    **{name: lambda name=name: hand(name) for name in HAND},
     "shoe": lambda: shoe(
         "shoe",
         [

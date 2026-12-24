@@ -26,7 +26,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
             <img id={`capture-${id}`} src={image.src} width={image.width} height={image.height}
               alt={alt} loading="lazy" decoding="async" />
           </picture>
-          <video hidden muted playsinline disablepictureinpicture preload="none" aria-hidden="true"
+          <video hidden muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"
             data-wide={demo(id)} data-narrow={demo(`narrow/${id}`)}></video>
           <a href={image.src} data-zoom={id} aria-label={`${tour.enlarge}: ${label}`}></a>
         </div>

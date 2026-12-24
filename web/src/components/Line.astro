@@ -20,6 +20,8 @@ const special = /(emotional ink|(?:\d+\s)?\b[A-Z]{2,}(?:-\d+)?\b)/;
 /** The last word takes the one before it along to a new line, so it never stands there
     alone. `text-wrap: pretty` does that too, but Firefox doesn’t have it. */
 const together = (end: string) => end.replace(/ (?=\S+$)/, "\u00a0");
+/** An Arabic name keeps its article: a word joiner after the hyphen of al-Bukhārī. */
+const named = (piece: string) => piece.replace(/(?<=\bal-)(?=\p{L})/giu, "\u2060");
 ---
 
 {
@@ -33,7 +35,7 @@ const together = (end: string) => end.replace(/ (?=\S+$)/, "\u00a0");
     }
     return part.split(special).map((piece, i, pieces) => {
       if (i % 2 === 0)
-        return at === parts.length - 1 && i === pieces.length - 1 ? together(piece) : piece;
+        return named(at === parts.length - 1 && i === pieces.length - 1 ? together(piece) : piece);
       return piece === "emotional ink" ? <Name /> : <span class="caps">{piece}</span>;
     });
   })

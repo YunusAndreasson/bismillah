@@ -1,4 +1,5 @@
 ---
+import form from "../assets/screens/narrow-setup-passphrase.png";
 import setup from "../assets/screens/setup-passphrase.png";
 import { copy } from "../copy";
 import { available } from "../stick";
@@ -38,8 +39,9 @@ const m = copy.make;
     }
   </ol>
   <figure>
-    <Photograph src={setup} alt={m.setup.alt} widths={[960, 1440, 1920, 2560]} quality={82}
-      sizes="(width <= 40rem) 220vw, (width <= 56.25rem) 160vw, 72vw" />
+    <Photograph src={setup} portrait={form} alt={m.setup.alt} quality={82}
+      widths={[960, 1440, 1920, 2560]} portraitWidths={[480, 828]}
+      sizes="(orientation: portrait) min(100vw, 28rem), (width <= 56.25rem) 125vw, 72vw" />
     <figcaption><Line text={m.setup.line} /></figcaption>
   </figure>
 </section>
@@ -118,10 +120,13 @@ const m = copy.make;
       gap: var(--group);
     }
   }
-  /* Only the form, so that a phone shows it at a readable size. */
-  @media (width <= 40rem) {
+  /* Only the upper half of the form, so that a phone shows it at a readable size. */
+  @media (orientation: portrait) {
+    figure {
+      max-inline-size: 28rem;
+    }
     figure :global(img) {
-      aspect-ratio: 0.68;
+      aspect-ratio: 828 / 1100;
     }
   }
 </style>
