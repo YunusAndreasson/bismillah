@@ -2,16 +2,18 @@
 
 The site of **emotional**, the writing app in the repo root ([../AGENTS.md](../AGENTS.md)).
 It is built with Astro 7, fully static, and served by Cloudflare as the `bismillah`
-Worker's static assets: files only, no Worker script. Its one address is https://emotional.ink.
+Worker's static assets: files only, no Worker script. Its one address is https://bismillah.ink for now,
+and will be https://emotional.ink.
 
 **Status** The app was called bismillah until 2026-12-23 (../docs/decisions/0026-emotional.md), and
-the site was remade that day for the new name and address, in blue ink. It has not been shipped
-since: https://bismillah.ink still serves the site from that morning. `pnpm ship` refuses until
-emotional.ink is on Cloudflare and takes mail. Before that ship, `Base.astro` needs the new
-address's own Web Analytics token (it still has the old one's). The ship moves the Worker to the
-new address and leaves the old one without a site, so the author redirects bismillah.ink the same
-day, and keeps it. Until the domain is the author's, don't push either: the README and
-../os/README.md give an install command that runs a script from it.
+the site was remade for the new name, in blue ink. It is shipped to the old address for now (the
+author, 2026-12-24), because emotional.ink isn't the author's yet. One commit put the address back,
+“web: serve the site from bismillah.ink for now”, and nothing on the site may name emotional.ink as an
+address meanwhile, neither for mail nor for the install commands. **To move:** once emotional.ink is on
+Cloudflare and takes mail, revert that commit, give `Base.astro` the new address's own Web Analytics
+token (it has the old one's), and ship. That moves the Worker and leaves the old address without a site,
+so the author redirects bismillah.ink the same day, and keeps it. Until the domain is the author's,
+don't push either: the README and ../os/README.md give an install command that runs a script from it.
 
 The page says first what this is, a typewriter one can download, and what it does, each thing by its
 name. Only then does it say why anybody writes. In order: the pen and its lake of ink, which turns into a
@@ -213,7 +215,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   "never"`), so Cloudflare serves `/about` from `about.html` with no redirect.
 - `wrangler.jsonc`: the `bismillah` Worker, assets only (`./dist`, no `main`), with
   `not_found_handling: "404-page"`, so an unknown path gets `404.html` with status 404.
-  `emotional.ink` is a custom domain in `routes`: `wrangler deploy` makes its DNS record
+  `bismillah.ink` is a custom domain in `routes`: `wrangler deploy` makes its DNS record
   and certificate in the account's zone. `workers_dev` and `preview_urls` are off, so
   that is the only address: a workers.dev one would be `<name>.<account>.workers.dev`,
   which names the account.
@@ -277,11 +279,11 @@ pnpm ship           # deploy to production, only when the author asks (see below
   every pull request that touches `web/`. It never deploys, so no Cloudflare credential
   lives in GitHub.
 - **Deploy**: `pnpm ship` from the author's machine is the only path. It refuses unless
-  emotional.ink is on Cloudflare and takes mail (wrangler uploads the site before it attaches
+  bismillah.ink is on Cloudflare and takes mail (wrangler uploads the site before it attaches
   a domain, so a deploy without the zone would end on the old address) and `web/` is clean and
   on main. Then it runs `pnpm verify`, `wrangler deploy` (the logged-in OAuth session, no API
   token) with the last site commit as the message, and the smoke test against
-  https://emotional.ink. Never run `wrangler deploy` directly,
+  https://bismillah.ink. Never run `wrangler deploy` directly,
   and ship only when the author asks.
 
 ## Dependencies

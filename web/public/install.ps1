@@ -1,7 +1,7 @@
 # Puts emotional on a USB stick, or updates an ink stick and keeps its texts.
 # On Windows 10 and 11, in PowerShell:
 #
-#   irm https://emotional.ink/install.ps1 | iex
+#   irm https://bismillah.ink/install.ps1 | iex
 #
 # It downloads the stick's image from the same site, checks every part against its
 # sha256, lists the USB disks and asks which one to use. It writes only to a disk that
@@ -17,7 +17,7 @@
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
-  $Base = 'https://emotional.ink/stick'
+  $Base = 'https://bismillah.ink/stick'
   if ($env:BISMILLAH_STICK_URL) { $Base = $env:BISMILLAH_STICK_URL }
   $Script = ($Base -replace '/stick$', '') + '/install.ps1'
 

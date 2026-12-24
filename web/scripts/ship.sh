@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-DOMAIN="emotional.ink"
+DOMAIN="bismillah.ink"
 URL="https://$DOMAIN"
 
 # The domain has to be in this Cloudflare account, and the contact address the site names

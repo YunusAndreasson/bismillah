@@ -449,7 +449,7 @@ export const copy = {
       { text: "Guide", href: `${source}/blob/main/docs/guide.md` },
       { text: "App privacy", href: `${source}/blob/main/PRIVACY.md` },
       { text: "Source code", href: source },
-      { text: "Contact", href: "mailto:contact@emotional.ink" },
+      { text: "Contact", href: "mailto:contact@bismillah.ink" },
     ],
     colophon: [
       "This page is set in the fonts you’ll write in: ",
@@ -511,7 +511,7 @@ export const copy = {
             q: "Who makes it?",
             a: [
               "Yunus Andreasson. Write to ",
-              { text: "contact@emotional.ink", href: "mailto:contact@emotional.ink" },
+              { text: "contact@bismillah.ink", href: "mailto:contact@bismillah.ink" },
               ", or find him on ",
               { text: "GitHub", href: "https://github.com/YunusAndreasson" },
               ".",

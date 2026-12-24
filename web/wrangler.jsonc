@@ -17,11 +17,11 @@
   },
 
   // The site's own address, and its only one. `wrangler deploy` creates the DNS record
-  // and certificate for a custom domain in the account's emotional.ink zone, which has
+  // and certificate for a custom domain in the account's bismillah.ink zone, which has
   // to exist first (scripts/ship.sh checks). workers.dev stays off, because its address
   // is <name>.<account>.workers.dev and names the account; per-version preview URLs
   // stay off too, as each would be another public copy of the site.
-  "routes": [{ "pattern": "emotional.ink", "custom_domain": true }],
+  "routes": [{ "pattern": "bismillah.ink", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false
 }

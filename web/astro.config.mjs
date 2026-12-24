@@ -5,7 +5,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   // The site's own address (wrangler.jsonc). Canonical URLs, the install commands
   // (Commands.astro) and a future sitemap come from it.
-  site: "https://emotional.ink",
+  site: "https://bismillah.ink",
   // Every page is a flat file (`about.html`, not `about/index.html`), and its URL
   // has no trailing slash. Cloudflare's assets layer serves `/about` from
   // `about.html` directly, so no URL ever answers with a redirect.
