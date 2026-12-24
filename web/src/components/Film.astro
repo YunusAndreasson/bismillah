@@ -1,10 +1,10 @@
 ---
 import { getImage } from "astro:assets";
-import notebook from "../assets/stills/22-bismillah.jpg";
+import ink from "../assets/stills/15-the-ink.jpg";
 import { copy } from "../copy";
 
-const film = "/media/film/cut-v35";
-const poster = await getImage({ src: notebook, format: "webp", width: 1080, quality: 82 });
+const film = "/media/film/cut-v36";
+const poster = await getImage({ src: ink, format: "webp", width: 1080, quality: 82 });
 const c = copy.film.controls;
 ---
 
@@ -29,7 +29,7 @@ const c = copy.film.controls;
         >
           <source src={`${film}/hls/master.m3u8`} type="application/vnd.apple.mpegurl" />
           <source src={`${film}/film-av1.mp4`} type='video/mp4; codecs="av01.0.08M.10, opus"' />
-          <track kind="captions" srclang="en" label={c.captionsTrack} src="/media/captions/cut-v35.en.vtt" />
+          <track kind="captions" srclang="en" label={c.captionsTrack} src="/media/captions/cut-v36.en.vtt" />
         </video>
         <!-- The whole picture plays the film; keyboard users have the play button below. -->
         <button class="hit" type="button" tabindex="-1" aria-hidden="true" hidden data-hit>
@@ -166,7 +166,7 @@ const c = copy.film.controls;
 
   /* So no one misses that this is a film: a large play button at the centre of the
        picture until it plays, and again when it ends. A thin ring on a translucent night,
-       so the notebook still shows through. */
+       so the picture still shows through. */
   .big-play {
     display: grid;
     place-items: center;
@@ -237,7 +237,7 @@ const c = copy.film.controls;
     font-size: var(--size-small);
 
     &[aria-pressed="true"] {
-      color: var(--caret);
+      color: var(--ink);
       text-decoration: underline;
       border-block-end: 2px solid currentColor;
     }
@@ -272,7 +272,7 @@ const c = copy.film.controls;
     color: var(--ink);
   }
 
-  /* The timeline: a hairline, and the editor's green caret for the playhead. */
+  /* The timeline: a hairline, and the editor's caret for the playhead. */
   .position {
     flex: 1;
     min-inline-size: 0;
