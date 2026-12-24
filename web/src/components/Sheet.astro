@@ -1,9 +1,5 @@
 ---
-import first from "../assets/screens/letter-first.png";
-import still from "../assets/screens/letter-still.png";
-import narrowFirst from "../assets/screens/narrow-letter-first.png";
-import narrowStill from "../assets/screens/narrow-letter-still.png";
-import { begins } from "../captures";
+import { begins, screen } from "../captures";
 import { copy } from "../copy";
 import Once from "./Once.astro";
 
@@ -17,17 +13,20 @@ import Once from "./Once.astro";
 const { sheet } = copy.typewriter;
 const portrait = "(orientation: portrait)";
 const pictures = [
-  { image: narrowFirst, media: `(scripting: enabled) and ${portrait}`, before: true },
-  { image: first, media: "(scripting: enabled)", before: true },
-  { image: narrowStill, media: portrait },
+  {
+    ...(await screen("narrow-letter-first")),
+    media: `(scripting: enabled) and ${portrait}`,
+    before: true,
+  },
+  { ...(await screen("letter-first")), media: "(scripting: enabled)", before: true },
+  { ...(await screen("narrow-letter-still")), media: portrait, before: undefined },
 ];
+const still = await screen("letter-still");
 ---
 
 <div class="sheet" data-rises>
   <picture>
-    {pictures.map(({ image, media, before }) => (
-      <source srcset={image.src} width={image.width} height={image.height} media={media} data-before={before} />
-    ))}
+    {pictures.map(({ src, before, ...source }) => <source srcset={src} data-before={before} {...source} />)}
     <img src={still.src} width={still.width} height={still.height} alt={sheet.alt} />
   </picture>
   <Once film="/media/demos/v2/letter" narrow="/media/demos/v2/narrow/letter" label={sheet.label} />

@@ -19,7 +19,7 @@ import Typed from "./Typed.astro";
 const { header: h, typewriter: t } = copy;
 ---
 
-<Shot src={ribbon} alt={t.alt} struck={struck} lake={lake}
+<Shot src={ribbon} alt={t.alt} struck={struck} lake={lake} writes={t.heading}
   from={{ src: pen, before: early, alt: h.alt, film: { folder: "/media/pen/v1", label: h.spreading }, eager: true }}>
   <Fragment slot="from">
     <Headline as="h1" text={h.what} drop />

@@ -155,8 +155,12 @@ function film(root: HTMLElement): void {
       video.pause();
       return;
     }
-    // A failed import still leaves the video’s native sources available.
-    if (attach) await attach().catch(() => undefined);
+    if (attach) {
+      root.toggleAttribute("data-waits", true);
+      // A failed import still leaves the video’s native sources available.
+      await attach().catch(() => undefined);
+      root.toggleAttribute("data-waits", false);
+    }
     try {
       await video.play();
     } catch (error) {
@@ -277,17 +281,14 @@ function film(root: HTMLElement): void {
 function command(box: HTMLElement): void {
   const code = box.querySelector("code");
   const button = box.querySelector<HTMLButtonElement>("[data-copy]");
-  const status = box.querySelector<HTMLElement>("[data-copy-status]");
-  if (!code || !button || !status || !navigator.clipboard) return;
+  if (!code || !button || !navigator.clipboard) return;
   const label = button.textContent;
   const copied = button.dataset.copied ?? label;
   button.hidden = false;
 
-  const say = (word: string, done = "") => {
-    button.textContent = word;
-    status.textContent = done;
-  };
-  const rest = settle(() => say(label), 2000);
+  const rest = settle(() => {
+    button.textContent = label;
+  }, 2000);
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText((code.textContent ?? "").trim());
@@ -296,7 +297,8 @@ function command(box: HTMLElement): void {
       // select by hand, and one click on it selects all of it.
       return;
     }
-    say(copied, copied);
+    button.textContent = copied;
+    button.ariaNotify(copied);
     rest.soon();
   });
 }
@@ -532,9 +534,21 @@ function tour(root: HTMLElement): void {
   arrange();
 }
 
+/** One of the tour's screens, enlarged. It grows out of its frame, and goes back into it. */
 function gallery(dialog: HTMLDialogElement): void {
   const zoom = dialog.querySelector(".zoom");
   if (!zoom) return;
+  let frame: Element | null | undefined;
+  const move = (change: () => void) => {
+    if (still.matches) change();
+    else document.startViewTransition(change);
+  };
+  // Escape, a press beside it and its button all ask first.
+  dialog.addEventListener("cancel", (event) => {
+    if (!event.cancelable) return;
+    event.preventDefault();
+    move(() => dialog.close());
+  });
   dialog.addEventListener("close", () => zoom.replaceChildren());
   for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")) {
     const image = document.getElementById(`capture-${link.dataset.zoom}`);
@@ -549,8 +563,13 @@ function gallery(dialog: HTMLDialogElement): void {
       );
       large.src = link.href;
       large.alt = image.alt;
-      zoom.replaceChildren(large);
-      dialog.showModal();
+      frame?.removeAttribute("data-enlarged");
+      frame = link.closest(".frame");
+      frame?.setAttribute("data-enlarged", "");
+      move(() => {
+        zoom.replaceChildren(large);
+        dialog.showModal();
+      });
     });
   }
 }

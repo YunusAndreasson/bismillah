@@ -82,12 +82,18 @@ sample version. Never publish an image or deploy the site as part of a design re
   Use native CSS nesting and container queries where they improve clarity.
 - **The shapes of window have names.** Each is defined once, on `:root` in `Base.astro`, and asked for with
   `@container style()`, because browsers have no `@custom-media` yet: `--window` (`wide` or `narrow`),
-  `--shots` (`dissolve`, or `follow` where nothing may move) and `--tour` (`held` or `row`).
+  `--shots` (`dissolve`, or `follow` where nothing may move) and `--tour` (`held`, `row`, or `follow`).
+  On paper both follow, so the sheet, the tour and the stills are printed one after the other.
   `(orientation: portrait)` alone is for what follows a photograph made for a tall window. The other widths
   are the tour's, which `site.ts` repeats, and what one component's own text needs.
 - **CSS decides the layout, never the script** (`scripting: enabled` says whether there is one). While the
   script held the tour, the page got 2,000 pixels shorter when it arrived, and Firefox lost the place of a
   link to the questions.
+- **On paper, and in a visitor's own colours** (`print` and `forced-colors: active`) a background isn't
+  there. So nothing may be said by one alone: the name's dots, the ink in a line of Arabic, the chosen
+  tab and the player's timeline each have a rule for it.
+- **What a mouse passes over changes only where there is one:** put `:hover` in `@media (hover: hover)`. A
+  finger would leave it that way.
 - **What scrolls sideways is `position: relative`.** Otherwise the hidden text of a name inside it isn't held
   by it, and the whole page becomes that wide, but only on a phone. So check phones in a phone's context
   (Playwright's `isMobile`), where `innerWidth` has to equal `clientWidth`, and not in a small window.
@@ -114,8 +120,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   words stand in its black sky. The scroll of the opening is measured in `svh`, from where the page begins to
   stand still. It is there twice, and both times one picture dissolves into another
   while the page stands still (`from`, CSS only). In `Opening.astro` the pen turns into the typewriter,
-  whose hammer falls once for each letter of the headline (`Typed.astro`; the count in `--letters` has to
-  match its text). Then (`.dives`) the camera goes down to the window that is reflected in the ink. The app in
+  whose hammer falls once for each letter of the headline (`Typed.astro`, `writes`). Then (`.dives`) the camera goes down to the window that is reflected in the ink. The app in
   its light theme (`Sheet.astro`, `data-rises`) lies exactly on that window and grows with it, until it stands
   in the middle of `lake.jpg`, the ink from above. `--x` and `--y` are the window’s place in `ribbon.jpg`, so
   measure them again if that picture changes. While it lasts the masthead has no ground of its own
@@ -153,10 +158,14 @@ sample version. Never publish an image or deploy the site as part of a design re
   a sentence, which `Line.astro` puts wherever a text says “emotional”. The drawings are in
   `src/ink.ts`, written by `../fonts/tools/build_ink.py`. `Quote.astro` sets a quotation from
   `copy.quotes`, and lets the ink run through its Arabic. `Photograph.astro` writes a picture's
-  sizes, with a separate photograph for a portrait window.
+  sizes, all of them AVIF, with a separate photograph for a portrait window. Its `sizes` are written by
+  hand, because `sizes="auto"` counts the box and not what a cut picture needs to fill it; only
+  `Hers.astro`, which cuts nothing, can use it.
   `Screens.astro` holds the tour, which stands still while the page scrolls through its screens
-  (`tour` in `site.ts`), its recordings and the zoom dialog; `src/captures.ts` lists its screens,
-  each from a wide window and a narrow one for phones. In a tall or narrow window the screens lie side by
+  (`tour` in `site.ts`), its recordings and the zoom dialog, which grows out of the screen's
+  frame (`gallery`, a view transition); `src/captures.ts` lists its screens,
+  each from a wide window and a narrow one for phones, as WebP that loses nothing.
+  In a tall or narrow window the screens lie side by
   side in a row one can swipe, under a list of their six names (CSS only). Until its recording plays, a
   screen shows the captured still, in which the feature can be seen. The first one shows how its recording
   begins, because the sheet has just become that page (`begins` in `src/captures.ts`).
@@ -229,9 +238,11 @@ sample version. Never publish an image or deploy the site as part of a design re
 - **Browsers:** current stable Chrome, Edge, Firefox and Safari, including iOS.
   Vite targets `esnext` for JavaScript and CSS. Use the newest feature that all of these
   ship without flags (check MDN's browser-compat-data), with no fallback for older
-  releases: scroll timelines, `sibling-index()`, `alpha()`, `:open`, `:playing`, invoker
-  commands. Three workarounds stay because a current engine still needs them: the
-  prefixed slider parts, hls.js (Firefox) and `webkitEnterFullscreen` (iPhone).
+  releases: scroll timelines, `sibling-index()`, typed `attr()`, `alpha()`, `:open`, `:playing`,
+  `:buffering`, invoker commands, view transitions, `ariaNotify()` (`src/dom.d.ts` has what TypeScript
+  doesn't know yet). A few prefixed things stay because a current engine still needs them: the
+  slider's parts, `-webkit-text-size-adjust` and `webkitEnterFullscreen` (iPhone) and
+  `-webkit-tap-highlight-color`; and hls.js (Firefox).
   TypeScript extends Astro’s strictest settings and checks JavaScript, erasable
   syntax and side-effect imports.
   Astro's `<Font />` and responsive image layouts write inline styles, which the CSP

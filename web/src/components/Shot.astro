@@ -30,9 +30,11 @@ interface Props {
   far?: boolean;
   /** The lake of ink from above, where the camera arrives. */
   lake?: ImageMetadata;
+  /** The line the hammer writes: it falls once for each letter. */
+  writes?: string;
 }
 
-const { src, alt, from, struck, far, lake } = Astro.props;
+const { src, alt, from, struck, far, lake, writes } = Astro.props;
 const { film, ...earlier } = from;
 const spoken = Astro.slots.has("from");
 const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
@@ -40,7 +42,7 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
 const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)" } : picture;
 ---
 
-<section class:list={["dissolve", { spoken, far, dives: lake }]}>
+<section class:list={["dissolve", { spoken, far, dives: lake }]} data-letters={writes?.length}>
   <div class="shot">
     <div class="frame earlier">
       <div class="page">
@@ -256,7 +258,7 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
       --gone: 44svh;
       --types: 45svh;
       --beat: 1.3svh;
-      --letters: 29;
+      --letters: attr(data-letters type(<integer>));
 
       .earlier .wrap {
         z-index: 3;

@@ -39,7 +39,6 @@ const commands = (["unix", "windows"] as const).map((os) => ({
           >
             {s.copy}
           </button>
-          <span class="visually-hidden" role="status" data-copy-status />
         </div>
       </div>
     ))
@@ -96,12 +95,20 @@ const commands = (["unix", "windows"] as const).map((os) => ({
 
   .command button {
     flex: none;
-    min-inline-size: 8ch;
+    display: grid;
+    align-content: center;
     block-size: var(--press);
     padding-inline: 16px;
     border: 0;
     background: var(--ink);
     color: var(--page);
+
+    /* Room for the longer of its two words, so that nothing moves. */
+    &::after {
+      content: attr(data-copied) / "";
+      block-size: 0;
+      visibility: hidden;
+    }
 
     &:focus-visible {
       outline-color: var(--page);

@@ -369,7 +369,8 @@ Natural scrolling: the page is never moved for the visitor.
   flash (WCAG 2.3.1, measured 2026-12-24). Measure it again if the picture changes.
 - With reduced motion everything is still until asked for, and a picture shows how its film ends. So
   does a phone that refuses to play it. The night ends over the last headline then, in one still picture.
-- The film and its sound start only when requested.
+- The film and its sound start only when requested. Its button breathes while the film is on its way.
+- An enlarged screen grows out of its frame, and goes back into it.
 
 ## The questions
 

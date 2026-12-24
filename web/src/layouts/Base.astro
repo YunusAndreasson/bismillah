@@ -192,6 +192,8 @@ const previewUrl = new URL(preview.src, Astro.site).href;
        (Screens.astro), lie in a row, or simply follow one another. */
     --tour: follow;
     scroll-padding-block-start: var(--bar);
+    /* An iPhone on its side would enlarge the text. Safari knows it only with its prefix. */
+    -webkit-text-size-adjust: 100%;
 
     @media (orientation: portrait), (width <= 50rem) {
       --window: narrow;
@@ -302,13 +304,16 @@ const previewUrl = new URL(preview.src, Astro.site).href;
       letter-spacing: -0.04em;
     }
     a {
-      color: inherit;
+      color: var(--link, inherit);
       text-underline-offset: 0.22em;
       text-decoration-thickness: 1px;
       text-decoration-color: var(--wet);
 
-      &:hover {
-        color: var(--caret);
+      /* Not after a finger, which would leave it there. */
+      @media (hover: hover) {
+        &:hover {
+          color: var(--caret);
+        }
       }
     }
     button {
@@ -317,6 +322,12 @@ const previewUrl = new URL(preview.src, Astro.site).href;
       letter-spacing: inherit;
       word-spacing: inherit;
       color: inherit;
+    }
+    /* A whole picture that can be pressed doesn't flash under the finger. */
+    [data-once],
+    [data-zoom],
+    [data-hit] {
+      -webkit-tap-highlight-color: transparent;
     }
     img {
       display: block;

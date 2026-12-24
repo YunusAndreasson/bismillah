@@ -46,8 +46,8 @@ const named = (piece: string) => piece.replace(/(?<=\bal-)(?=\p{L})/giu, "\u2060
     font-variant: all-small-caps oldstyle-nums;
     letter-spacing: 0.045em;
   }
-  a:not(:hover) {
-    color: var(--ink);
+  a {
+    --link: var(--ink);
   }
   .ink {
     color: var(--fresh);

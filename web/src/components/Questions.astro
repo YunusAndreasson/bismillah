@@ -58,7 +58,7 @@ const q = copy.questions;
     line-height: 1.42;
     letter-spacing: -0.025em;
     word-spacing: -0.06em;
-    text-wrap: pretty;
+    text-wrap: balance;
 
     &::after {
       content: "+" / "";
@@ -67,8 +67,10 @@ const q = copy.questions;
     details:open &::after {
       content: "−" / "";
     }
-    &:hover {
-      color: var(--caret);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--caret);
+      }
     }
   }
   .prose {

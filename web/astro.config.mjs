@@ -1,6 +1,6 @@
 // @ts-check
 import { satteri } from "@astrojs/markdown-satteri";
-import { defineConfig } from "astro/config";
+import { defineConfig, sharpImageService } from "astro/config";
 
 export default defineConfig({
   // The site's own address (wrangler.jsonc). Canonical URLs, the install commands
@@ -13,6 +13,9 @@ export default defineConfig({
   // Stylesheets are files, never inlined, so the CSP in public/_headers can allow only
   // the site's own (`style-src 'self'`).
   build: { format: "file", inlineStylesheets: "never" },
+  // A photograph is an AVIF (Photograph.astro), and a screen of the app a WebP that loses nothing
+  // (captures.ts): flat colours and sharp letters are a fifth of the PNG that way.
+  image: { service: sharpImageService({ webp: { lossless: true, effort: 6 } }) },
   markdown: {
     // Her page shows exactly as it was typed: no smart quotes, dashes or
     // ellipses added (AGENTS.md: save, and show, exactly what the writer typed).

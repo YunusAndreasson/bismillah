@@ -30,30 +30,22 @@ const {
   class: className,
   ...rest
 } = Astro.props;
-const candidates = async (photo: ImageMetadata, sized: number[], media?: string) =>
-  Promise.all(
-    ["avif", "webp"].map(async (format) => ({
-      type: `image/${format}`,
-      srcset: (await getImage({ src: photo, widths: sized, quality, format })).srcSet.attribute,
-      width: photo.width,
-      height: photo.height,
-      sizes,
-      media,
-    })),
-  );
-const moving = "(scripting: enabled) and (prefers-reduced-motion: no-preference)";
-const first = before ? await candidates(before, widths, moving) : [];
-const others = [
-  ...(portrait ? await candidates(portrait, portraitWidths, "(orientation: portrait)") : []),
-  ...(await candidates(src, widths)),
-];
-const fallback = await getImage({ src, width: widths.at(-1), quality, format: "webp" });
+const candidates = async (photo: ImageMetadata, widths: number[]) => {
+  const { src, srcSet } = await getImage({ src: photo, widths, quality, format: "avif" });
+  return {
+    src,
+    set: { srcset: srcSet.attribute, sizes, width: photo.width, height: photo.height },
+  };
+};
+const first = before && (await candidates(before, widths));
+const tall = portrait && (await candidates(portrait, portraitWidths));
+const picture = await candidates(src, widths);
 ---
 
 <picture {...rest} class={className}>
-  {first.map((source) => <source data-before {...source} />)}
-  {others.map((source) => <source {...source} />)}
-  <img src={fallback.src} width={src.width} height={src.height} alt={alt} loading={eager ? "eager" : "lazy"}
+  {first && <source data-before media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" {...first.set} />}
+  {tall && <source media="(orientation: portrait)" {...tall.set} />}
+  <img src={picture.src} {...picture.set} alt={alt} loading={eager ? "eager" : "lazy"}
     fetchpriority={eager ? "high" : undefined} decoding={eager ? "sync" : "async"} />
 </picture>
 

@@ -52,7 +52,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
   ))}
   </div>
   <dialog id="zoom" closedby="any" aria-labelledby="tour-title">
-    <button type="button" command="close" commandfor="zoom" aria-label={tour.close}>×</button>
+    <button type="button" command="request-close" commandfor="zoom" aria-label={tour.close}>×</button>
     <div class="zoom" tabindex="0"></div>
   </dialog>
 </section>
@@ -94,11 +94,14 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     text-align: start;
     color: var(--secondary);
 
-    &:is(:hover, [aria-selected="true"]) {
-      color: var(--ink);
-    }
     &[aria-selected="true"] {
+      color: var(--ink);
       border-color: var(--caret);
+    }
+    @media (hover: hover) {
+      &:hover {
+        color: var(--ink);
+      }
     }
     @media (forced-colors: active) {
       border-color: Canvas;
@@ -173,14 +176,24 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       display: grid;
 
       &::after {
-        content: attr(data-again);
+        content: attr(data-again) / "";
         block-size: 0;
         visibility: hidden;
       }
     }
-    &:hover {
-      color: var(--caret);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--caret);
+      }
     }
+  }
+  /* The enlarged screen, and the frame it comes from: one thing that grows. */
+  dialog,
+  :global(html:not(:has(dialog:open))) [data-enlarged] {
+    view-transition-name: screen;
+  }
+  :global(::view-transition-group(*)) {
+    animation-duration: 0.3s;
   }
   dialog {
     border: 0;
@@ -195,7 +208,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       background: var(--page);
     }
   }
-  [command="close"] {
+  [commandfor] {
     position: absolute;
     inset-block-start: 12px;
     inset-inline-end: 12px;
@@ -207,6 +220,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
   }
   :global(html:has(dialog:open)) {
     overflow: hidden;
+    scrollbar-gutter: stable;
   }
   .zoom {
     overflow: auto;

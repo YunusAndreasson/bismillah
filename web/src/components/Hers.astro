@@ -14,8 +14,7 @@ interface Props {
 const { src, text } = Astro.props;
 ---
 
-<Photograph class="hers" src={src} alt={text} widths={[480, 960, 1440]} quality={80}
-  sizes="(orientation: portrait) 92vw, 45vw" />
+<Photograph class="hers" src={src} alt={text} widths={[480, 960, 1440]} quality={80} sizes="auto" />
 
 <style>
   :global(.hers),
