@@ -539,7 +539,7 @@ function gallery(dialog: HTMLDialogElement): void {
 }
 
 /**
- * A film over its picture (Once.astro): it is fetched a window ahead, plays once when most of
+ * A film over its picture (Once.astro): it is fetched just before, plays once when most of
  * it is in view, and rests on its last frame. A press pauses it, or plays it again. With
  * reduced motion only a press plays it.
  */
@@ -581,7 +581,8 @@ function once(root: HTMLButtonElement): void {
       near.disconnect();
       fetch();
     },
-    { rootMargin: "100% 0px" },
+    // Not the second film for somebody who only looks at the first.
+    { rootMargin: "60% 0px" },
   );
   near.observe(root);
   let pause = 0;
