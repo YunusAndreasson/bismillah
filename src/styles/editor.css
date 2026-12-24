@@ -385,7 +385,8 @@
 
 /* Tables drawn as a grid (previewTables.ts), on the line rhythm: every row is one line
    high and the rule under the header stands in the delimiter row's line, drawn as a
-   background so it adds no height. Rows and columns are set apart by space alone. */
+   background so it adds no height. It's placed from below, since a heading can wrap. Rows
+   and columns are set apart by space alone. */
 .cm-editor .cm-table {
   padding-inline: var(--hang-gutter);
   cursor: text;
@@ -413,8 +414,8 @@
 .cm-editor .cm-table th {
   font-weight: 700;
   padding-block-end: var(--L);
-  background: linear-gradient(var(--text-secondary), var(--text-secondary)) 0 calc(1.5 * var(--L)) /
-    100% 1px no-repeat;
+  background: linear-gradient(var(--text-secondary), var(--text-secondary)) left 0 bottom
+    calc(0.5 * var(--L) - 1px) / 100% 1px no-repeat;
 }
 /* CodeMirror draws the selection; WebKit would fill selected cells with its own. */
 .cm-editor .cm-table::selection,
