@@ -157,7 +157,7 @@ export const copy = {
         label: "Typewriter scrolling",
         line: "The line you’re writing stays put and the page moves, as on a typewriter.",
         why: "A mouse click doesn’t move the page, or the text would jump away from the pointer.",
-        alt: "A letter. The line being written is in the middle of the window, and under it the page is empty: “You said eight. At nine I rang Yusuf’s mother, and then I rang her again. By half past I had stopped pretending to read, and I stood at the window and counted the buses. The last one went by without stopping. For two hours I listened to the stairs. Then it was you, and I shouted. I said it badly. I was afraid for you, and the fear did the shouting.”",
+        alt: "A letter. The line being written is in the middle of the window, and under it the page is empty: “I stood at the window and counted the buses. The last one went by without stopping. For two hours I listened to the stairs. Then it was you, and I shouted. I said it badly. I was afraid for you, and the fear did the shouting.”",
       },
       zuhd: {
         label: "Zuhd mode",

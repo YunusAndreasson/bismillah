@@ -7,8 +7,9 @@
  *   scripts/headless.sh node scripts/site-demos.ts [writing,zuhd,arabic,essays,suggestions,files,readme]
  *   scripts/headless.sh node scripts/site-demos.ts writing,zuhd,arabic,essays,suggestions,files narrow
  *
- * `narrow` records the same in a window near the app's smallest, into target/site/narrow/:
- * the site shows those on a phone, where a wide window's text would be too small to read.
+ * The window is no wider than its text needs, because the site shows it at about its own size and
+ * the text has to be as large there as in the app. `narrow` records the same in a window near the
+ * app's smallest, into target/site/narrow/, and the site shows those on a phone.
  *
  * One frame is taken after each key, so none is dropped, and frames.txt gives each its
  * time on screen at an ordinary typing pace (ffmpeg's concat format). Then, in web/:
@@ -29,24 +30,29 @@ const narrow = process.argv[3] === "narrow";
 const out = resolve(REPO, narrow ? "target/site/narrow" : "target/site");
 /** Her pages, one for each state the site names: tonight's letter to her son, and what she
  * wrote on five other nights. Each recording types what is missing. */
+const LETTER = "Letters/To my son.md";
 const documents: Record<string, string> = {
-  // A letter, begun badly on purpose. The rest is typed. The second paragraph is as long as it is
-  // so that the top of the window ends on an empty line, and cuts no line in half.
-  "Letters/To my son.md": [
+  // A letter, begun badly on purpose. The rest is typed. The paragraphs are as long as they are
+  // so that the top of either window ends on an empty line, and cuts no line in half.
+  [LETTER]: [
     "# To my son",
     "",
     "I don’t know how to say this, so I’ll say it badly.",
     "",
-    "You said eight. At nine I rang Yusuf’s mother, and then I rang her again. By half past I had stopped pretending to read, and I stood at the window and counted the buses. The last one went by without stopping.",
+    "You said eight. At nine I rang Yusuf’s mother, and then I rang her again. By half past I had stopped pretending to read, and put the book away.",
+    "",
+    "I stood at the window and counted the buses. The last one went by without stopping.",
   ].join("\n"),
-  // Restless: her father, whose typewriter she has. Paragraphs that were fine, and one that isn't finished. Their lengths leave an
-  // empty line at the top of either window once the last is typed, so no line is cut in half.
+  // Restless: her father, whose typewriter she has. Paragraphs that were fine, and one that isn't
+  // finished. They leave an empty line at the top of either window too, once the last is typed.
   "Eleven radios.md": [
     "# Eleven radios",
     "",
     "My father repaired radios in the kitchen after we had gone to bed. I could tell how late it was by the voices. First the news, and long after that the hiss he seemed to like best.",
     "",
     "When he died we found eleven of them, all working.",
+    "",
+    "My mother had known about two.",
     "",
     "My brother wanted to sell them, and I agreed. Then I drove home with all eleven.",
     "",
@@ -169,6 +175,8 @@ async function open(name: string, caret: number): Promise<void> {
       const hooks = window.__bismillah;
       await hooks?.open(path);
       if (!hooks) return;
+      // It shows while the page scrolls, and in a recording every key scrolls it.
+      hooks.view.scrollDOM.style.scrollbarWidth = "none";
       hooks.view.focus();
       hooks.view.dispatch({ selection: { anchor: at }, scrollIntoView: true });
     },
@@ -207,7 +215,7 @@ const demos: Record<string, () => Promise<void>> = {
   async writing() {
     const reel = new Reel("writing");
     await browser.execute(() => window.__bismillah?.setTypewriter(true));
-    await open("Letters/To my son.md", page("Letters/To my son.md").length);
+    await open(LETTER, page(LETTER).length);
     await reel.wait(1);
     await reel.paragraph();
     await reel.type(
@@ -351,7 +359,7 @@ try {
     hooks?.setTheme("dark");
     hooks?.setTypewriter(false);
   }, library);
-  await setViewport(browser, narrow ? 480 : 1200, narrow ? 600 : 750);
+  await setViewport(browser, narrow ? 480 : 960, 600);
   // Xvfb has no window manager to focus the window, and without focus there is no caret.
   const id = execFileSync("xdotool", ["search", "--onlyvisible", "--class", "bismillah"], {
     encoding: "utf8",
