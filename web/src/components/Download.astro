@@ -1,54 +1,70 @@
 ---
+import stick from "../assets/photographs/stick.jpg";
 import { copy } from "../copy";
-import { downloads, published } from "../downloads";
+import { downloads } from "../downloads";
+import { available } from "../stick";
 import Headline from "./Headline.astro";
-import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
-import Name from "./Name.astro";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+import Words from "./Words.astro";
 
-// The page turns to the visitor, and says how to get the app.
+// The page turns to the visitor, and says what this makes of a laptop. The stick, held as one holds
+// a pen, does it whole and the app does it in a window, so the two stand side by side.
 const d = copy.download;
+const ways = [
+  { ...d.stick, links: available ? [{ text: d.stick.make, href: "#make" }] : [] },
+  { ...d.app, links: downloads.map((link) => ({ ...link, download: true })) },
+];
 ---
 
-<section id="download" class="wrap">
-  <Headline text={d.yours} />
-  <Kicker text={d.any} />
-  <div class="split">
-    <h3><Name /></h3>
-    <div>
-      <p class="prose"><Line text={d.about} /></p>
-      {published
-        ? <p class="actions control">{downloads.map(({ text, href }) => <a href={href} download>{text}</a>)}</p>
-        : <p class="prose"><strong><Line text={d.later} /></strong></p>}
-    </div>
+<section>
+  <div class="wrap"><Headline text={d.yours} /></div>
+  <div class="laid">
+    <Photograph src={stick} alt={d.alt} />
+    <Statement heading={d.heading} />
+  </div>
+  <div class="wrap ways" id="download">
+    {ways.map(({ name, about, later, links }) => (
+      <div>
+        <h3><Words text={name} /></h3>
+        {about.map((line) => <p class="prose"><Line text={line} /></p>)}
+        {links.length > 0
+          ? <p class="actions control">{links.map(({ text, ...link }) => <a {...link}>{text}</a>)}</p>
+          : <p class="prose"><strong><Line text={later} /></strong></p>}
+      </div>
+    ))}
   </div>
 </section>
 
 <style>
   section {
+    --look: 100% 100%;
     /* A silence, before the page turns to the visitor. */
     margin-block-start: calc(1.5 * var(--silence));
-    scroll-margin-block-start: 22svh;
-
-    > :global(.kicker) {
-      margin-block: var(--under-headline) calc(2 * var(--group));
-    }
   }
-  /* The thing itself, by its name. */
+  .laid {
+    margin-block-start: var(--group);
+  }
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(1.6 * var(--group)) var(--split-gap);
+    margin-block-start: var(--under-headline);
+    /* The headline is still in view over what the link leads to. */
+    scroll-margin-block-start: min(38vw, 68svh);
+  }
   h3 {
-    font-size: var(--size-title);
-    font-weight: 465;
-    line-height: 1.13;
-    letter-spacing: -0.055em;
-    text-box: trim-both cap alphabetic;
+    margin-block-end: 0.5em;
   }
-  .split {
-    row-gap: calc(1.6 * var(--copy-gap));
-  }
-  /* Level with the first line about it. */
-  @media (orientation: landscape) and (width > 50rem) {
-    .split > div {
-      margin-block-start: -0.4em;
+  @media (orientation: portrait), (width <= 50rem) {
+    .laid {
+      --shape: 1.02;
+    }
+    .ways {
+      grid-template-columns: minmax(0, 1fr);
+      margin-block-start: calc(1.6 * var(--group));
+      scroll-margin-block-start: 30svh;
     }
   }
 </style>

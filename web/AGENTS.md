@@ -19,7 +19,7 @@ typewriter that types its own headline, the tour of six features, six smaller th
 dark mode at a sleeping boy's door, privacy and the closing laptop, the running ink, a quotation,
 the stars that are full stops, the film, the book with its two stains, the pen shavings, the charcoal
 letter, the tower before dawn, a mother's letter typed at daybreak and signed by hand in her son's shoe,
-the download, the stick, how to make one, the questions, and the name with its dots (GUIDELINES.md, The
+the download with the stick and the app side by side, how to make a stick, the questions, and the name with its dots (GUIDELINES.md, The
 page, in order). The film is optional and plays in place. The masthead keeps the download in reach.
 While `src/downloads.ts` is empty and `public/stick/current` reads `none`, the page says that neither
 is out yet, and omits the commands at build time. Test the published state in a separate build using a
@@ -46,8 +46,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   Words), for the author to review.
 - **Every quotation and story has its source** in GUIDELINES.md. Read the passage in Arabic
   before changing a word of one, and don't add one without it.
-- The name is always lowercase: “emotional” in a label or title, “emotional ink” in a sentence,
-  “the ink stick” for the stick. The Worker, the packages and the repository are still
+- The name is “emotional”, always lowercase and with its blue dots in every text (GUIDELINES.md, The
+  idea), and the stick is “the ink stick”. The Worker, the packages and the repository are still
   `bismillah`: never rename those (ADR-0026).
 - **Static by default.** No adapter, no Pages Functions or Worker script, no
   request-time code. Anything live runs in the browser. Adding `@astrojs/cloudflare`
@@ -118,7 +118,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the narrator, a line in
   italics over a headline, or the heading of a list. `Wordmark.astro` is the name as a drawing, large and with its dots explained in
   `Signature.astro`, and `Name.astro` the name in
-  a sentence, which `Line.astro` puts wherever a text says “emotional ink”. The drawings are in
+  a sentence, which `Line.astro` puts wherever a text says “emotional”. The drawings are in
   `src/ink.ts`, written by `../fonts/tools/build_ink.py`. `Quote.astro` sets a quotation from
   `copy.quotes`, and lets the ink run through its Arabic. `Photograph.astro` writes a picture's
   sizes, with a separate photograph for a portrait window.
@@ -134,7 +134,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   quotation beside them. A section with a photograph sets only how that is cut, where its words stand and
   what the scroll does to it. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
   only; with reduced motion every picture on the page is a still). `Download.astro` turns to the visitor and
-  offers the app, `Stick.astro` says what the stick is, and `Make.astro` how to make one. `src/downloads.ts`
+  offers the stick and the app, and `Make.astro` says how to make a stick. `src/downloads.ts`
   lists the app's packages (none yet), `src/stick.ts` says whether a stick is published, and
   `Commands.astro` is rendered only when one is. `404.astro` handles unknown paths.
 - `src/assets/screens/`: the app's real screens. `scripts/headless.sh node

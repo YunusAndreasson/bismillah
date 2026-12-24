@@ -17,15 +17,16 @@ Ink runs when you cry on it. It smudges, stains your fingers and dries where the
 Generated text arrives finished, and nothing happened to anyone while it was written. Blue ink on
 this site means that a person was there. Its opposite is the same cold light in every other window.
 
-- The app is **emotional**, at emotional.ink. A label or a title says “emotional”. In a sentence it is
-  “emotional ink”, because “emotional couldn’t start” reads as a feeling. The stick is “the ink
-  stick”. Always lowercase.
+- The app is **emotional**, at emotional.ink, and nothing longer (the author, 2026-12-24: one word is
+  easier to remember, and ink is all over the page already). Always lowercase. The blue dots are what
+  make it a name in a sentence. Where there is no colour, and the bare word would read as a feeling
+  (“emotional couldn’t start”), say “the app”. The stick is “the ink stick”.
 - The wordmark is **e·mo·tion·al**, a dictionary’s headword in a light book face, divided as it is
   said by three drops of ink, no two alike (`Wordmark.astro`; `../fonts/tools/build_ink.py` draws it for
   the app and the film too). Early scribes of the Qurʾan used coloured dots to show how a word is said.
-- In a sentence the name wears the same dots, tiny, and its *ink* is blue (`Name.astro`; the author,
-  2026-12-24). It is read out, found and copied as plain words.
-- **Blue is ink, and nothing else is blue.** The word *ink* is written in it in every headline, a link
+- In a sentence the name wears the same dots, as large and as blue as in the wordmark (`Name.astro`;
+  the author, 2026-12-24). It is read out, found and copied as the plain word.
+- **Blue is ink, and nothing else is blue.** The word *ink* is written in it in every headline and title, a link
   is underlined with it, the first headline ends in a drop of it, and whatever she puts on paper herself
   is in it, whole: by hand or struck through a ribbon. What the site says stays white. Beside
   *ink*, *blood* is the colour of old blood, once. Where they take a man’s ink, the word loses its own
@@ -69,8 +70,7 @@ There is one theme, dark (the author, 2026-12-21), and since the new name its bl
 | The tower | The windows go dark until nobody is up. A thought came to a scholar, so he lit his lamp. One window is lit, goes out and is lit again. |
 | The tracks | The letter from the first page of the tour, when it is done. *A mother wrote to her son all night and kept two sentences.* The lake has dried, and her lamp lights the paper. The hammer falls once, and the full stop is there, on the paper and in the line on the page: *I said it badly.* Then day breaks from the right, and the visitor’s scrolling types the rest, a letter at a time: *I was afraid for you, and the fear did the shouting.* |
 | The shoe | First light, in a hall. The letter stands in one of his shoes, and one can read it, blot and all. *The rest she writes in her own ink,* as one scrolls: *These words are mine.* Then: *Eat something before you go.* And her name, as he calls her: *Mama.* |
-| The download | `#download`. *Now write yours. Any pen will do.* And the name. What it costs, which computers it is for, and whether it is out. |
-| The hand | `#stick`. *Or turn your laptop into a typewriter.* It holds the ink stick the way one holds a pen. The download comes first: with this picture over it, a reader thought that the app needed a stick. Under it how to make one, and the questions. |
+| The download | *Now write yours.* And then what emotional is, over a hand that holds the ink stick the way one holds a pen: *Turn your laptop into a typewriter.* Under it, `#download`, the two ways to have that, side by side: the ink stick and the app, and whether each is out. Neither is the lesser one, so no “or” stands between them (the author, 2026-12-24). The app’s text says that it runs in a window beside other apps, because a reader who saw only this picture over it thought that the app needed a stick. Then how to make a stick, and the questions. |
 | The name | Large, with its dots. *The dots mark the syllables.* “The light of a text is its dots,” said of the dots on Arabic letters. |
 
 - **First clear, then moving.** Until 2026-12-24 the page told her whole night, from the pen to the shoe,

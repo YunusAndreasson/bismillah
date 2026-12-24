@@ -16,10 +16,10 @@ const q = copy.questions;
     {
       q.groups.map(({ label, items }) => (
         <div class="group">
-          <h3>{label}</h3>
+          <h3><Line text={label} /></h3>
           {items.map((item) => (
             <details>
-              <summary>{item.q}</summary>
+              <summary><span><Line text={item.q} /></span></summary>
               <p class="prose"><Line text={item.a} /></p>
             </details>
           ))}

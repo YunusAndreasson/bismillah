@@ -16,7 +16,7 @@ export type Text =
     )[];
 
 export const copy = {
-  /** The name alone. In a sentence it is “emotional ink” (Name.astro). */
+  /** Always lowercase. In a text it gets its blue dots (Line.astro, Name.astro). */
   name: "emotional",
   title: "emotional: a typewriter you can download",
   description:
@@ -31,7 +31,7 @@ export const copy = {
     what: "In your own ink.",
     // Each sentence stays whole on its line, where there is room.
     intro: [
-      "emotional ink is a free writing app for your computer.",
+      "emotional is a free writing app for your computer.",
       "It works offline, and it never writes a word for you.",
     ],
     /** Beside the button, while there is no download and after (downloads.ts). */
@@ -127,7 +127,7 @@ export const copy = {
   ink: {
     name: "No AI writing",
     heading: "Ink runs when you cry on it.",
-    line: "emotional ink won’t finish your sentences, and there’s no button to ask it to.",
+    line: "emotional won’t finish your sentences, and there’s no button to ask it to.",
     alt: "A letter in blue ink, very close. One word has come apart, and its ink has run down the paper into a drop that hangs from the edge.",
     label: "the ink running down the letter",
   },
@@ -275,7 +275,7 @@ export const copy = {
   lid: {
     name: "Privacy",
     heading: "Nobody has read it but you.",
-    line: "emotional ink works offline and has no accounts. Your pages are files in a folder on your computer, and they stay there until you share them.",
+    line: "emotional works offline and has no accounts. Your pages are files in a folder on your computer, and they stay there until you share them.",
     proof: ["The ", { text: "source code", href: source }, " is open, if you’d like to check."],
     alt: "A hand with a little ink beside one nail lowers a laptop’s lid. The last of the screen’s light falls on the keys.",
   },
@@ -308,29 +308,34 @@ export const copy = {
     line: "He was in prison. Some months before he died, his books, paper, ink and pens were taken away on the sultan’s orders.",
     alt: "A sheet of rough paper on bare stone in blue half-light, covered in Arabic written in charcoal. Where the sheet ends the lines go on across the stone, as far as a small piece of charcoal.",
   },
-  // The page turns to the visitor: how to get the app, and then the stick.
+  // The page turns to the visitor: what this makes of a laptop, and the two ways to have it.
+  // Neither is the lesser one (the author, 2026-12-24).
   download: {
     yours: "Now write yours.",
-    any: "Any pen will do.",
-    heading: "emotional ink",
-    about: "It’s free, and you don’t need an account. It runs on Linux and Mac.",
-    /** While there is no download (downloads.ts). */
-    later: [
-      "There’s no download yet. If you can’t wait, build it from the ",
-      { text: "source code", href: source },
-      ".",
-    ],
-  },
-  stick: {
-    heading: "Or turn your laptop\ninto a typewriter.",
+    heading: "Turn your laptop\ninto a typewriter.",
     alt: "A hand holds a plain black USB stick the way one holds a pen, its metal plug just above a sheet of paper. There is a little blue ink on one finger.",
-    about: [
-      "The ink stick is a USB stick with emotional ink on it and nothing else. Start your laptop from it and all you can do is write. It has no browser and doesn’t go online.",
-      "Your writing stays on the stick, encrypted. Take it out and the laptop is as you left it.",
-    ],
-    /** Said while there is no download, and after. */
-    later: "It isn’t ready yet either.",
-    now: "It’s free, too.",
+    stick: {
+      name: "The ink stick",
+      about: [
+        "A USB stick with emotional on it and nothing else. Start your laptop from it and all you can do is write. It has no browser and doesn’t go online.",
+        "Your writing stays on the stick, encrypted. Take it out and the laptop is as you left it.",
+      ],
+      /** While there is no stick to make (stick.ts), and then the link. */
+      later: "It isn’t ready yet.",
+      make: "Make one",
+    },
+    app: {
+      name: "The app",
+      about: [
+        "emotional in a window, beside your other apps. It runs on Linux and Mac. It’s free, and you don’t need an account.",
+      ],
+      /** While there is no download (downloads.ts). */
+      later: [
+        "There’s no download yet. If you can’t wait, build it from the ",
+        { text: "source code", href: source },
+        ".",
+      ],
+    },
   },
   lamp: {
     // The one of them whose story doesn’t say who he was.
@@ -387,7 +392,7 @@ export const copy = {
         detail: "You’ll need at least 2\u00a0GB. Everything on the stick will be erased.",
       },
       {
-        title: "Put emotional ink on it",
+        title: "Put emotional on it",
         detail: "",
       },
       {
@@ -430,7 +435,7 @@ export const copy = {
   // the dots that tell Arabic letters apart.
   dots: { kicker: "The dots mark the syllables." },
   footer: {
-    label: "More about emotional ink",
+    label: "More about emotional",
     links: [
       { text: "Guide", href: `${source}/blob/main/docs/guide.md` },
       { text: "App privacy", href: `${source}/blob/main/PRIVACY.md` },
@@ -462,7 +467,7 @@ export const copy = {
         items: [
           {
             q: "Why not Word or Google Docs?",
-            a: "Both can write for you now, and it’s hard to keep saying no. emotional ink never offers. If you need comments or a co-author, stay with them.",
+            a: "Both can write for you now, and it’s hard to keep saying no. emotional never offers. If you need comments or a co-author, stay with them.",
           },
           {
             q: "What does it cost?",
@@ -475,7 +480,7 @@ export const copy = {
           },
           {
             // PRIVACY.md describes the local grammar model.
-            q: "Does emotional ink use AI?",
+            q: "Does emotional use AI?",
             a: "Only to check English grammar. A small model on your computer suggests corrections, and you decide which to take.",
           },
           {
@@ -524,7 +529,7 @@ export const copy = {
         ],
       },
       {
-        label: "The ink stick",
+        label: ["The ", { ink: "ink" }, " stick"],
         items: [
           {
             q: "Do I need the stick?",
@@ -536,7 +541,7 @@ export const copy = {
           },
           {
             q: "Can it read the files on my laptop?",
-            a: "No. When you start from the stick, emotional ink can’t open your laptop’s drives.",
+            a: "No. When you start from the stick, emotional can’t open your laptop’s drives.",
           },
           {
             // LUKS2 with aes-xts-plain64 and a 512-bit key, which is AES-256.

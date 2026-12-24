@@ -1,5 +1,5 @@
 // The published stick's version, read at build time from public/stick/current ("none" until
-// an image is published). The stick's section and the steps after the story say whether it can
+// an image is published). The page says beside the app, and over the steps, whether it can
 // be had.
 import { readFile } from "node:fs/promises";
 

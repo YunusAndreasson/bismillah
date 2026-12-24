@@ -15,9 +15,9 @@ if [[ "$home" != *"<title>emotional: "* ]]; then
   echo "$base/ served something other than the site" >&2
   exit 1
 fi
-# In the static HTML the app and its privacy come before the film, the download before the stick,
+# In the static HTML the app and its privacy come before the film, the download before making a stick,
 # and the questions last.
-if [[ "$home" != *'id="app"'*'id="privacy"'*'id="film"'*'id="download"'*'id="stick"'*'id="make"'*'id="questions"'* ||
+if [[ "$home" != *'id="app"'*'id="privacy"'*'id="film"'*'id="download"'*'id="make"'*'id="questions"'* ||
       "$home" == *' autoplay'* ]]; then
   echo "Missing or misordered sections, or unexpected autoplay" >&2
   exit 1

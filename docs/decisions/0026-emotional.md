@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Replaces** the green accent (DESIGN.md §9, 2026-10-18) and the caret icon (§7, 2026-11-03)
+- **Amended:** 2026-12-24 (author's request: one word is easier to remember). The app is **emotional** in every sentence too. Until then a sentence said *emotional ink*.
 - **Amended:** 2026-12-24 (author's request: "something more refined"). The wordmark is a dictionary's headword in a light book face, drawn from outlines of Source Serif 4. It was set in Bismillah Duo, the app's typewriter face.
 
 ## Context
@@ -15,7 +16,7 @@ Some names are contracts rather than words. Settings, recovery copies, encrypted
 
 **What people see is new.**
 
-- The app is **emotional** as a label or title, and **emotional ink** in a sentence, because "emotional couldn't start" reads as a feeling. Always lowercase.
+- The app is **emotional**, always lowercase. Where it can be drawn, its blue dots mark it as a name. In plain text, a message in which the bare word would read as a feeling ("emotional couldn't start") says "the app".
 - The wordmark is `e·mo·tion·al`, the word as it is said and as a dictionary prints it, with three dots of blue ink between its parts. No two dots are alike. Early Qurʾan scribes used coloured dots in the same way, to show how a word is pronounced.
 - The icon is one drop of blue ink on paper, with the one speck it threw.
 - The accent is ink blue, and the neutrals lean towards it: blue-black ink on the same warm page, and a blue-black night. DESIGN.md §9 has the values. `fonts/tools/build_ink.py` draws the wordmark and the icon.
@@ -29,7 +30,7 @@ Older ADRs and audits keep the name they were written with.
 
 ## Consequences
 
-- One product has two names. `git grep bismillah` finds many correct uses, so a new visible sentence says emotional ink and a new path or label says bismillah.
+- One product has two names. `git grep bismillah` finds many correct uses, so a new visible sentence says emotional and a new path or label says bismillah.
 - The desktop entry keeps `bismillah` as a keyword, so a launcher still finds the app by the old name.
 - A colour theme of the writer's own keeps its colours. One that relied on the default green for a colour it left out now gets blue.
 - The macOS and iPhone labels can only be checked on the author's Mac.
