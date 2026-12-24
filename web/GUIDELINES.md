@@ -56,7 +56,7 @@ One woman, one night, one letter to her son. The page is that night, and it move
 | The ribbon | The pen again, an hour later. *To my son,* is all she has, and only the ink has moved. The page stands still, and in the same lake the pen turns into the hammer of a typewriter. She goes on with the same ink. |
 | The stars | A night sky turns out to be her page, held up to a window. Every star is a full stop that went through the paper. |
 | Six states | She begins badly, under the same three words. Then the app as others use it, restless, homesick, stubborn, tired or missing someone. |
-| The film | Hers, longer. Optional, and it plays in place. |
+| The film | Hers, longer. Its still is the one picture with two people in it: her hand over her son’s, as he learns to write. Optional, and it plays in place. |
 | The book | What ink weighs: a scholar’s against a martyr’s blood. The only red on the site. |
 | The lid | She closes it. Nobody has read it but her, and it stays there until she shares it herself. |
 | Charcoal, then the stick | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. Then what you gain by taking the rest away yourself. |
@@ -89,7 +89,7 @@ make the stick, the questions, and one quiet row of links.
   film would say it (`Kicker.astro`). Until then the page has only spoken of her.
 - The scholars’ quotations, their stories and the pictures beside them stay (the author, 2026-12-24:
   “they are stunning”).
-- The boy isn’t seen, and nothing says what the letter says.
+- Of the boy one sees a hand, in the film’s still, and his shoes. Nothing says what the letter says.
 
 Each section begins with a feeling, a person or a true story, and explains the app only after that.
 Show the app by recording it, with nothing drawn over it. Never crop a screen so that a reader has
@@ -127,8 +127,9 @@ red. No gradients, glows or neon. Light always comes from a real source: a windo
 - **Nearness.** Three distances, tokens in `Base.astro`: `--copy-gap` between a heading and its text,
   `--group` between the parts of a section, `--space` between sections. Nothing stands closer to
   another section than to its own.
-- **One edge.** Everything starts at the left page margin. What the words are about stands to the
-  right, on the line `--split` sets, and ends at the right margin. The app’s screen may be wider.
+- **One edge.** Everything starts at the left page margin. What the words are about stands to the right,
+  on the line `--split` sets, and ends at the right margin. The app’s screens and the film are wider,
+  and equally wide.
 - **Alike means the same.** Blue is ink (above). A button, a status, a number or a transliteration is
   never blue. What the site says is set in the typewriter’s face, and what someone else said in the
   book face.
@@ -232,9 +233,9 @@ way, and one that can’t be confirmed stays off the page.
 
 ## Pictures
 
-- The film’s poster is its own frame. Every other photograph is generated, in the same world: at night
-  or in the hour before dawn, in cold light from a window, a sky or a screen. Everything in it is old,
-  used and ordinary.
+- The film’s still is its own frame, and never a third pen (2026-12-24). Every other photograph is
+  generated, in the same world: at night or in the hour before dawn, in cold light from a window, a sky
+  or a screen. Everything in it is old, used and ordinary.
 - A picture has to work before its words are read. Take one out if it needs its caption, could sell a
   pen, or could be about creativity in general.
 - In photographs the woman is a black shape, an edge of her niqab, a sleeve or a hand. Never her eyes

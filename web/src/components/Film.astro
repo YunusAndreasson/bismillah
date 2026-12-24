@@ -1,11 +1,11 @@
 ---
 import { getImage } from "astro:assets";
-import ink from "../assets/stills/15-the-ink.jpg";
+import hands from "../assets/stills/21-guiding.jpg";
 import { copy } from "../copy";
 import Kicker from "./Kicker.astro";
 
 const film = "/media/film/cut-v36";
-const poster = await getImage({ src: ink, format: "webp", width: 1080, quality: 82 });
+const poster = await getImage({ src: hands, format: "webp", width: 1080, quality: 82 });
 const c = copy.film.controls;
 ---
 
@@ -105,7 +105,8 @@ const c = copy.film.controls;
   }
   .wrap {
     display: grid;
-    grid-template-columns: var(--split);
+    /* As wide as the tour's screens, which stand right above it. */
+    grid-template-columns: minmax(0, 1fr) 67%;
     gap: var(--split-gap);
     align-items: center;
   }
@@ -157,12 +158,13 @@ const c = copy.film.controls;
 
   .hit {
     display: grid;
-    place-items: center;
+    place-items: end;
+    padding: clamp(14px, 2.2vw, 40px);
   }
 
-  /* So no one misses that this is a film: a large play button at the centre of the
-       picture until it plays, and again when it ends. A thin ring on a translucent night,
-       so the picture still shows through. */
+  /* So no one misses that this is a film: a large play button until it plays, and again when
+     it ends. It stands in the dark corner, clear of the two hands, and of the name when the
+     film is over. */
   .big-play {
     display: grid;
     place-items: center;
