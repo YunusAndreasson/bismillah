@@ -1,5 +1,5 @@
 import type { ChildProcess } from "node:child_process";
-import { capabilities, freePort, startDriver } from "./driver.ts";
+import { capabilities, freePort, startDriver, stopDriver } from "./driver.ts";
 
 /**
  * WebdriverIO against the real app through tauri-driver (ADR-0009). Run it through
@@ -27,7 +27,7 @@ export const config: WebdriverIO.Config = {
   async beforeSession() {
     driver = await startDriver(port);
   },
-  afterSession() {
-    driver?.kill();
+  async afterSession() {
+    if (driver) await stopDriver(driver);
   },
 };

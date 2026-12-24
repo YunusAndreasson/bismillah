@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { browser, expect } from "@wdio/globals";
 import { remote } from "webdriverio";
-import { capabilities, freePort, REPO, startDriver } from "../driver.ts";
+import { capabilities, freePort, REPO, startDriver, stopDriver } from "../driver.ts";
 
 /**
  * The bismillah stick's screens (os/PLAN.md, OS-2 and OS-3) in the real app, against a
@@ -141,8 +141,8 @@ describe("the stick's first screens", () => {
     mkdirSync(join(scratch, "run"), { recursive: true, mode: 0o700 });
   });
 
-  after(() => {
-    driver.kill();
+  after(async () => {
+    await stopDriver(driver);
     for (const connection of events) connection.destroy();
     server.close();
     rmSync(scratch, { recursive: true, force: true });

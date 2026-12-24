@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
 import { createServer } from "node:net";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -64,6 +65,38 @@ export async function startDriver(
   }
   child.kill();
   throw new Error("tauri-driver did not start");
+}
+
+/** The processes that `pid` started, and theirs. */
+function started(pid: number): number[] {
+  const all = execFileSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" })
+    .trim()
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/).map(Number));
+  const under = (parent: number): number[] =>
+    all.flatMap(([child, of]) => (child && of === parent ? [child, ...under(child)] : []));
+  return under(pid);
+}
+
+/**
+ * Ends the driver and the app it opened. WebKitWebDriver ends the app itself, but only after
+ * it has answered that the session is closed. On a busy machine the driver is gone before
+ * that. The app then stays behind with an empty window, and since only one runs at a time,
+ * every later spec's app hands over to it and exits.
+ */
+export async function stopDriver(driver: ChildProcess): Promise<void> {
+  if (!driver.pid || driver.exitCode !== null || driver.signalCode !== null) return;
+  const left = started(driver.pid);
+  const gone = once(driver, "exit");
+  driver.kill();
+  await gone;
+  for (const pid of left) {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {
+      // It has ended already, as it should.
+    }
+  }
 }
 
 export function capabilities(args: string[] = []): WebdriverIO.Capabilities {
