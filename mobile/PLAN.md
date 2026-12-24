@@ -1,18 +1,33 @@
 # The emotional phone app — plan
 
-An app that reads the stick's animated QR codes and feels like the stick's editor, because it shares the editor's code. It's built with Tauri 2 for Android first, then iOS (ADR-0022). Android development goes on against the emulator on the Linux machine, and iOS development on the author's Mac. The only real phone is the author's iPhone.
+emotional on a phone: the same writing page, for texts written there and for those the stick prints as animated QR codes. It shares the desktop editor's code. It's built with Tauri 2 for Android first, then iOS (ADR-0022, ADR-0027). Android development goes on against the emulator on the Linux machine, and iOS development on the author's Mac. The only real phone is the author's iPhone.
 
 *Written 2026-10-31. Each milestone stops at its acceptance check for the author's review.*
 
 ## Where we are
 
-**M4 is built, and it's the last milestone the emulator can do (2026-11-01). It waits for the author's review of ADR-0023, and M3 for a look at the sheet.** Next is M6, which needs the author's Apple credentials. The phone work was committed on 2026-11-01, so a VM run can now do M4's early-boot check. M1 is built, and the author moved on from it on 2026-10-31. The iPhone build can wait (the author, 2026-10-31), and it's the only route to a real phone, so everything that needs one waits with it. The order is now **M1, M3, M4, then M6, M2, M5, M7**. The numbers stay as they were, because other documents cite them.
+**One can write on the phone now, as far as the Linux machine can show (M5, 2026-12-24).** The app opens on a page, keeps the writer's own texts beside the stick's prints, and saves as the desktop does ([ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), still *Proposed*). **It hasn't run on Android or on an iPhone yet:** the author asked that day to prepare the code and leave the emulator alone. What was checked instead, and how, is in M5's result.
+
+Next, in this order:
+
+1. **`pnpm mobile:test`** on the emulator, which runs the writing suite there for the first time.
+2. **M6,** the build on the author's iPhone. It needs the author's Apple credentials and their Mac.
+3. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
+4. **How a text leaves the phone,** which is the author's decision (*Open decisions*). Nobody else should write in the app before it's made.
+
+M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the sheet, which has changed since: it now lists the writer's own texts first. A VM run can now do M4's early-boot check.
+
+The order was M1, M3, M4, and then M6, M2, M5, M7, because the iPhone build is the only route to a real phone and the author let it wait (2026-10-31). M5's code came first after all, when the author asked for it, and M6 is still next. The numbers stay as they were, because other documents cite them.
 
 **The Mac is ready for M6 (2026-11-03).** `tauri ios init` made `gen/apple`, and the app's Rust library builds for the iPhone and the simulator. The simulator app itself waits for the iOS 27.2 simulator runtime (see *What the Mac has*).
 
 Keep this section current as milestones finish.
 
-**Running it:** `pnpm mobile:show` opens the installed app in an emulator with a window, `pnpm mobile:dev` builds and installs a debug build, `pnpm mobile:build` makes the release APK, and `pnpm mobile:shot <dir> <pages>` takes screenshots, and `pnpm mobile:test [shots-dir]` runs the suite for M1, M3 and M4 on the emulator. The emulator is driven with `adb` through `mobile/run.sh`, which finds the `bismillah` AVD by name because other sessions may have their own running. These commands are for Android on the Linux machine: `mobile/env.sh` points at its SDK and private Rust. On the Mac, iOS runs through the Tauri CLI from `mobile/`, as in `../node_modules/.bin/tauri ios build --debug --target aarch64-sim`.
+**Running it on the Linux machine, without Android:** `pnpm mobile:host` builds the debug app for this computer and runs both suites in it, out of sight, in a window as large as a phone's. `pnpm mobile:host receive` or `write` runs one of them, and `pnpm mobile:host shots <dir> [pages]` takes the app's screens and the specimen's first pages.
+
+**On the emulator:** `pnpm mobile:show` opens the installed app in an emulator with a window, `pnpm mobile:dev` builds and installs a debug build, `pnpm mobile:build` makes the release APK, `pnpm mobile:shot <dir> [pages]` takes the same screens there, and `pnpm mobile:test` installs a new debug build and runs both suites in it. **`mobile:shot` and `mobile:test` begin with an empty app, so the texts in it on that emulator are lost.** The emulator is driven with `adb` through `mobile/run.sh`, which finds the `bismillah` AVD by name because other sessions may have their own running. These commands are for Android on the Linux machine: `mobile/env.sh` points at its SDK and private Rust.
+
+**On the Mac,** iOS runs through the Tauri CLI from `mobile/`, as in `../node_modules/.bin/tauri ios build --debug --target aarch64-sim`.
 
 ## What the Linux machine has (checked 2026-10-31)
 
@@ -45,17 +60,21 @@ An Apple-silicon Mac (arm64). Here Rust comes from rustup in `~/.cargo`, so no p
 ```
 mobile/
   PLAN.md
+  host.sh                      the suites on this computer, without Android
+  run.sh, env.sh               the emulator's commands, and their toolchain
   index.html, vite.config.ts   the phone app's frontend entry
   src-tauri/                   crate bismillah-mobile; gen/android, gen/apple
   plugins/camera/              Kotlin, later Swift
-tests/mobile/                  the suite that drives the debug app on the emulator
+tests/mobile/                  receive.ts and write.ts, which drive the debug app through
+                               device.ts: on the emulator (emulator.ts) or here (host.ts)
 src/mobile/                    phone screens; imports src/editor, src/styles
 crates/bismillah-print/        gains the receiving side
+crates/bismillah-text/         a text's bytes and the save errors, shared with the desktop
 ```
 
 **Why a separate shell and not `#[cfg(mobile)]` inside `src-tauri`:** `src-tauri` carries the stick (`appliance.rs`), the native menu, the file watcher, the trash and GTK. Gating each of those is a risk to the code that protects the writer's files, and it would put phone code into the stick's build. A separate crate leaves the desktop app and the stick untouched. Code moves into a shared crate only when the phone needs it.
 
-**The seam in the editor:** none was needed. `src/editor` imports `core/ipc.ts` for types only, and `core/copy.ts` pulls in no IPC, so the phone runs the editor unchanged.
+**The seam in the editor:** `src/editor` imports `core/ipc.ts` for types only, and `core/copy.ts` pulls in no IPC, so the phone runs the desktop's editor. Reading needed no change in it. Writing needed four small ones: `createEditor` takes `extensions` from the app, `tablePosAt` is exported so that a tap on a drawn table finds its source, a quote's line says how wide its marks are (`--quote-hang`), and the rule under a table's header is placed from below. `DocumentSession` asks only for the fields it reads.
 
 **Its own Cargo workspace:** `mobile/src-tauri` keeps its own lockfile, so the phone's dependencies never enter the root `Cargo.lock`, which the stick's offline build vendors. Dependabot checks both workspaces. CI runs `cargo deny --locked --manifest-path mobile/src-tauri/Cargo.toml check` with the targets in the root `deny.toml`. Those are desktop targets. Tauri pulls in `reqwest` on mobile for its development proxy. Keep the release APK permission check in `mobile/run.sh`.
 
@@ -95,9 +114,9 @@ ADR-0022 is accepted here or rewritten. If the specimen can't be made right, the
 
 **How it differs from WebKitGTK:**
 - Glyphs and marks match in the Arabic, Uthmani, IJMES and mixed lines, in the screens compared.
-- A line can break next to a hidden Markdown mark: *trust* / `, and`, and a line that starts with a stray space after **mistakes**. CodeMirror's invisible `cm-widgetBuffer` images give Chrome a break opportunity. This needs a change in the shared editor. It was left for M3 and **is still open**.
-- The desktop's 56 px gutter took 27% of a phone's width, so the phone uses 20 px, at the author's request (`src/mobile/mobile.css`). List and quote markers now indent their own lines, and the reading view keeps no caret on the heading. A tapped heading would show its `#` cut off at the edge, which M5 must solve.
-- A table header that wraps has its rule running through the second line (*Line height*). This was left for M3 and **is still open**.
+- A line can break next to a hidden Markdown mark: *trust* / `, and`, and a line that starts with a stray space after **mistakes**. CodeMirror's invisible `cm-widgetBuffer` images give Chrome a break opportunity, although `editor.css` takes them out of the line. **Chrome has mended it since** (checked 2026-12-24, at every third width from 300 to 430 px): 149 and 159 no longer break there, 131 still does. A phone's WebView updates itself, so only old ones and this emulator's image still show it. Hiding the images altogether would mend those too, but CodeMirror measures them to find the caret.
+- The desktop's 56 px gutter took 27% of a phone's width, so the phone uses 20 px, at the author's request (`src/mobile/mobile.css`). List and quote markers now indent their own lines, and the reading view keeps no caret on the heading. **Solved in M5:** a tapped heading's `#` hangs in the margin as far as it goes, and the heading gives way for the rest.
+- A table header that wraps had its rule running through the second line (*Line height*). **Fixed in M5,** for the desktop too.
 
 **Network crates:** Tauri lists `reqwest` and `hyper` as dependencies on mobile, including iOS. Settled for Android on 2026-10-31: the release library has no `reqwest`, `hyper` or `rustls` symbols, no such crate paths in its strings, and imports no socket, connect or name-lookup call from libc. The same search does find `bismillah_print`, `tauri` and an imported `open`, so it can find things. Android refuses network access without `INTERNET` in any case. This covers the Rust library, not the WebView, whose limits are the CSP and the missing permission.
 
@@ -142,6 +161,8 @@ Add the receiving side to `bismillah-print`: fountain decoder, envelope, SHA-256
 ### M2 — The real camera on the iPhone
 
 *Later, after M6.* A Swift camera plugin feeding frames to the decoder. **This needs the iPhone and M6's build.** Choose the QR reader by bench test. Start with AVFoundation's own QR reader, which adds no dependency to audit, and check whether it keeps up with a moving code. The app needs a camera purpose string. Android's Kotlin plugin, with CameraX, waits until there's an Android phone to test it on. The stick's `FRAMES_PER_SECOND` and densities get tested here too: 6 fps today, against the research's higher settings.
+
+**The camera closes once a text is whole.** The stick shows its last code for as long as the writer leaves it there, and every frame of it is the whole text again. With the camera still open, each frame would turn the page back to the print and undo what the writer tapped meanwhile. A library run keeps the camera open, and its texts don't turn the page.
 
 **Accepted when:** a 50 KB chapter scans by hand from a real laptop screen in under 30 s, with exact bytes. The result is recorded for each density and frame rate, and this replaces the estimates in the research report.
 
@@ -215,6 +236,37 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 
 **Accepted when:** vocalised Arabic typed on the phone produces the expected bytes and marks stay intact, on the iPhone. **If this fails, the app ships as a reader with notes.**
 
+**Result, 2026-12-24: built, and not run on a phone or an emulator yet.** The decision is [ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), and how it looks and behaves is in DESIGN.md §20. It does more than this milestone asked for, because a writer can also begin a text on the phone. A copy says *Copy of …* instead of *Edited from exact*, so that the word *exact* never stands beside a text that isn't.
+
+| Check, on the Linux machine | State |
+|---|---|
+| Vocalised Arabic, mixed lines and unnormalised letters are on the disk as they were typed | Yes, through the app in WebKit's Linux port, and read back from outside it. In Chromium, with words composed as Android's keyboards do, the page holds the same text (versions 131 and 159, each as an old and as a new WebView) |
+| A copy keeps the BOM and CRLF, and the received text is still *Exact* | Yes |
+| Killed while writing | What was called *Saved* is there at the next start |
+| Words that can't be saved | They stay on the page, the quiet line says why, and nothing replaces them until they're saved. A read-only folder, a rename that can't happen and a killed write are unit tests in `writing.rs`, and a full disk is one in `store.rs`, which does the writing |
+| A print that arrives while somebody writes | Waits until their words are saved |
+| Removed and put back | Byte for byte |
+| Back in the app | The same text, at the same row |
+| A tap puts the caret where the finger is | Yes, on the first tap and later ones: in text, headings, quotes and tables |
+| Nothing is wider than the screen | Yes, at 320, 390 and 430 px in every text size. The test fails without the rule that prevents it |
+| The release APK | Builds with the new Kotlin and manifest, 27.7 MB for two architectures, without `INTERNET` and without backup. **It hasn't been installed** |
+
+**Found while building it:**
+- **The first tap put the caret at the start of the text.** CodeMirror leaves a finger's tap to the browser and reads the caret a moment later. In between, live preview showed the tapped block's Markdown, and drawing it put the old caret back. `page.ts` now reads the tap as the finger lifts.
+- **Search moved every row by 84 px** shortly after it opened, when the newest text arrived in its list. It's now brought up to date before it opens, which takes about a tenth of a second.
+- **An apostrophe within a word stays straight,** because Android's keyboards hold a word open until it's whole, and changing text under one that does loses what's typed next. Quotes and dashes around words are converted as on the desktop.
+- **Backspace took a letter with all its marks** where a keyboard sends it as a key, in WebViews from 126 on. Chrome deletes by whole letters there. `page.ts` hands such a deletion to the editor's own Backspace, so the last mark goes first, as on the desktop.
+- **How old a WebView the app should accept is open.** Its styles need 111. Below 126, which the emulator's is, CodeMirror reads the keyboard in another way. In the imitation, at the speed of a hand, words that were composed, corrected or opened again came out the same in both, and so did quotes, dashes and three dots.
+
+**What only a real phone can prove.** Go through it on the iPhone, and again on an Android phone:
+- Arabic with its marks, typed on the phone's own keyboard, gives the expected bytes. So does a word that was corrected, or taken from the suggestions.
+- One Backspace takes the last mark of a letter, and the next one the letter. In the imitation it does.
+- The caret is where the finger was. iOS likes to put it at the edge of a word.
+- The line being written stays above the keyboard, also when the phone is turned.
+- Words are on the disk after the app was left for another one and then ended.
+- Selecting, copying and pasting with the system's own handles, across Markdown that's out of sight, and *Copy the whole text* into another app.
+- VoiceOver and TalkBack read the page, the quiet line and Search.
+
 ### M6 — The iPhone
 
 *Later, when the author chooses. Its steps are ready. Question: does the app install on the author's iPhone, and is the specimen right in WKWebView?*
@@ -224,8 +276,9 @@ Every Tauri iOS command needs macOS, so iOS builds run on the author's Mac (see 
 1. **Commit the phone work.** Done on 2026-11-01. A runner builds a committed ref, so anything since needs committing before a build sees it.
 2. **Repeat the network check on the iOS binary.** On Android a missing permission refuses network access whatever the code does. iOS has no such switch, so *no network code* has to be true of the build itself. Android's release library passed (see *Network crates* under M0), and the iOS one needs the same inspection.
 3. **The Apple side, in the author's hands:** the author has an active Developer Program membership. They create the App Store Connect record for `org.bismillah.reader` and an API key with Admin access, and add the issuer, key ID, `.p8` and team ID as repository secrets. Tauri's automatic signing then needs `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_PATH` and `APPLE_DEVELOPMENT_TEAM`.
-4. **The build,** on the author's Mac. `gen/apple` was made there on 2026-11-03. `tauri ios build --export-method app-store-connect` builds the upload for TestFlight. The author chose a GitHub macOS runner when there was no Mac. Whether the upload now runs from the Mac or on a runner is open (*Open decisions*), and AGENTS.md's "no hosted CI" changes only if it's the runner.
-5. **The specimen,** compared with the desktop's and the Android emulator's screenshots, using photos or screenshots from the iPhone.
+4. **Backup.** iOS puts an app's folder into the phone's backup unless the app says otherwise (`isExcludedFromBackup`), and this one doesn't yet. ADR-0023 has the phone's key left out of it, as it is on Android. The writer's own texts are in the same folder, so decide both with *How a text written on the phone leaves it* (*Open decisions*).
+5. **The build,** on the author's Mac. `gen/apple` was made there on 2026-11-03, for iOS 15. The page's styles need 16.2 (`color-mix`), so raise that first. `tauri ios build --export-method app-store-connect` builds the upload for TestFlight. The author chose a GitHub macOS runner when there was no Mac. Whether the upload now runs from the Mac or on a runner is open (*Open decisions*), and AGENTS.md's "no hosted CI" changes only if it's the runner.
+6. **The specimen,** compared with the desktop's and the Android emulator's screenshots, using photos or screenshots from the iPhone.
 
 **Accepted when:**
 - One command puts a build on the author's iPhone through TestFlight.
@@ -243,13 +296,15 @@ One command, `gh workflow run mobile.yml`, builds both apps and uploads them to 
 
 A second way in, for books and paper only, marked *Read by camera, unverified*. It can't produce exact Arabic bytes (see the research report), so it can be dropped without harm. It also needs the author's ruling on ADR-0004 if the reader is a vision-language model.
 
-## What the emulator can and can't prove
+## What can be proved where
 
-| Can prove | Can't prove |
-|---|---|
-| The build, the WebView's typography, layout and touch targets | Camera speed and hand-held scanning |
-| Decoding from injected frames, storage, failure paths | Real keyboards: this image has no Play Store, so no Gboard, and `adb` can't produce real Arabic composition |
-| The permission check on the APK | Real performance and battery |
+| Linux machine (`mobile:host`) | Emulator (`mobile:test`) | Only a real phone |
+|---|---|---|
+| Every byte, kills and failing folders, through the real app and its files | The same on Android's own file system, with its build and permissions | Real keyboards: this image has no Play Store, so no Gboard, and `adb` can't produce real Arabic composition |
+| Layout and typography in WebKit, the iPhone's engine, in a window of a phone's size | The WebView's typography, the system bars, touch, and words composed as Android's keyboards do | How the iPhone's own WebKit differs (M6) |
+| Decoding from injected frames | The same | Camera speed and hand-held scanning, performance and battery |
+
+`mobile:host` isn't part of `pnpm verify`. A change in `src/editor`, `src/mobile` or `mobile/` has to pass it too.
 
 AGENTS.md's rule that mobile tooling doesn't apply still holds for the desktop app and the stick. It doesn't apply to `mobile/`.
 
@@ -257,14 +312,18 @@ AGENTS.md's rule that mobile tooling doesn't apply still holds for the desktop a
 
 The app makes fewer promises than the stick, and it says which:
 
-- **It can promise:** no network code in the app, no accounts, no telemetry, received text stored as untouched bytes, and no false *Exact*.
-- **It can't promise:** what the phone's keyboard sees, what the OS does outside the app, or anything after the writer shares a file onward.
+- **It can promise:** no network code in the app, no accounts, no telemetry, received text stored as untouched bytes, no false *Exact*, and the writer's own words on the disk as they were typed.
+- **It can't promise:** what the phone's keyboard sees, what the OS does outside the app, or that a text written on the phone outlives the phone.
 - **Android can prove offline** through the missing permission. iOS has no such switch, so there it rests on the app having no network code.
 
 ## Open decisions
 
 | Decision | Assumed until the author says otherwise | Needed by |
 |---|---|---|
+| How a text written on the phone leaves it: the share sheet, a folder in Files, or the phone's backup. ADR-0015 hands nothing to other apps, and backup is off on Android | Only by *Copy the whole text* | Before anybody but the author writes in it |
+| Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
+| Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
+| Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |
 | The app's display name | *emotional* on Android, in the app and in the print dialog (ADR-0026). The iPhone's label is set in `gen/apple` and has to be checked on the Mac. The bundle ID is settled: `org.bismillah.reader` | Before release |

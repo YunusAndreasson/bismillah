@@ -585,3 +585,14 @@ On the stick the app is the whole screen (os/PLAN.md). The same principles hold;
 - **Carets:** the editor's caret blinks and rests as on the desktop (§11); field carets, as on the unlock screen, are steady. Nothing on screen moves while the writer pauses, which also keeps the laptop cool and its fan quiet.
 - **The pointer** starts hidden, stays hidden for keyboard-only use, and returns when the mouse moves. It hides again while the writer types.
 
+## 20. On a phone
+
+The phone app (ADR-0022, ADR-0027) is the same writing page on a small screen. The principles hold, and these are the differences.
+
+- **The page** has a plain margin of 20px (12 or 32 by setting), because the desktop's gutter would take a quarter of the screen. A list or quote mark indents its own line. A heading's marks are in sight only while its line is written on, and hang in the margin as far as it goes.
+- **The quiet line** at the bottom is all the chrome there is: *Search* at the start, as on the desktop, then what's known about the text, and *New* at the end, which reads *Done* while the keyboard is up. The line stands on the keyboard. There is no tab bar, hamburger menu or floating button.
+- **Search is a sheet from the bottom,** with texts, commands and settings in one list. Rows are at least 48px high. A list that grows with the library shows five rows until it's asked for more, so the commands are never more than a flick away, and *Remove this text* comes last of them. A tap takes a setting to its next value. The sheet is up to date before it opens, so no row moves under a finger.
+- **The keyboard** comes only to a page or a field that was tapped, and never covers the line being written. Putting it away puts the pen down (§11): the caret goes, and the page reads as a whole.
+- **A tap** puts the caret where the finger is, and that block shows its Markdown. In a received text, which can't be written in, a tap changes nothing.
+- **The page changes in one step,** once the words on it are saved. If they can't be, it stays, and the quiet line says why until they are.
+- **Android's back gesture** closes a sheet or puts the keyboard away. Otherwise it leaves the app, as anywhere else.

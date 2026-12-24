@@ -95,7 +95,7 @@ bismillah/
 │  ├─ src/
 │  │  ├─ main.rs, lib.rs      app setup, navigation guard, window events (drop, close), menu commands
 │  │  ├─ app.rs               app state and the document, recovery and settings commands (§4)
-│  │  ├─ documents.rs         the save contract: decode/encode, atomic write, conflicts (§5)
+│  │  ├─ documents.rs         the save contract: atomic write, conflicts (§5)
 │  │  ├─ recovery.rs          the recovery journal (§5.7)
 │  │  ├─ settings.rs          settings.toml (§9)
 │  │  ├─ state.rs             remembered window size and last document
@@ -116,6 +116,9 @@ bismillah/
 │                             (UTF-16 ↔ chars ↔ bytes), segment (script runs, Qur'anic trigger,
 │                             transliteration), routing (lang:), english (Harper), arabic
 │                             (spellbook), personal; fixture suites in tests/
+├─ crates/bismillah-text/     a file's bytes as the editor's text and back, and the save errors, for
+│                             the desktop and the phone (§5.3)
+├─ mobile/                    the phone app's shell (§12.5), a Cargo workspace of its own; mobile/PLAN.md
 ├─ src/
 │  ├─ core/                   command registry, native menu, typed IPC bridge, workspace (open,
 │  │                          save, notices, library actions), save session, settings, copy (all
@@ -134,6 +137,7 @@ bismillah/
 │  │                          (folded frontmatter, images, addresses on hover), previewTables
 │  │                          (tables as grids, clicks and arrows into them);
 │  │                          wordCount
+│  ├─ mobile/                 the phone app's screens and state (§12.5); nothing else imports it
 │  ├─ ui/                     Svelte components: status line, notices, first screen, Search
 │  │                          (files, commands, settings) and a setting's controls, About, name
 │  │                          prompt, suggestions
@@ -209,7 +213,7 @@ ASCII and Arabic filename lengths, a rename-stage failure and retry, and cleanup
 
 ### 5.3 Preserving the file
 - Text is written back **byte-for-byte as edited**: no Unicode normalisation, no diacritic stripping, no punctuation or whitespace rewriting, no frontmatter rewriting.
-- **Line endings** (LF/CRLF) are detected on open and preserved on save. A UTF-8 BOM is preserved if present.
+- **Line endings** (LF/CRLF) are detected on open and preserved on save. A UTF-8 BOM is preserved if present. `crates/bismillah-text` does this for the desktop and the phone alike.
 - **Encoding:** UTF-8 only. A non-UTF-8 file opens read-only with a clear notice; it is never re-encoded silently.
 
 ### 5.4 External changes and conflicts
@@ -370,7 +374,7 @@ The editor and its live preview (ADR-0012) use this dialect:
 
 ## 12. Desktop platform
 
-bismillah is a desktop application only. It will never be a web or mobile app (ADR-0009).
+The desktop app and the stick are desktop only, never web or mobile (ADR-0009). The phone app is a separate shell (§12.5, ADR-0022).
 
 ### 12.1 Desktop-only frontend
 - The frontend targets the three Tauri webviews and nothing else. It uses `@tauri-apps/api` directly.
@@ -446,6 +450,19 @@ The stick runs this app with `--appliance` under cage, as its only program (os/P
 - **Time.** The clock uses the `time_zone` setting through `Intl`. The hardware clock is never written; `clock_keeps_local_time` corrects a host whose clock keeps local time.
 - **What the image holds.** Only what the system was seen to open, plus what a VM can't show (os/PLAN.md, OS-4; ADR-0014). The debug image's recorder (`bismillah-trace`, fanotify, built only with the helper crate's `trace` feature) writes every file opened during the VM scenarios to `os/mkosi/allowlist.txt`; `os/mkosi/allowlist-declared.txt` names the rest with reasons (keyboard layouts, fonts, the GPU families' drivers, udev's rules, systemd's early files); `prune.py` keeps those and the libraries they need, and removes everything else. Kernel modules are chosen by hardware class in `mkosi.conf`. The initrd keeps only what its boot runs (`initrd-keep.txt`). A file the app needs but no scenario opens is fixed by a new scenario step and a new trace (`os/scripts/trace.sh`), never by adding the path by hand.
 
+### 12.5 The phone app
+
+`mobile/src-tauri` (crate `bismillah-mobile`) and `src/mobile` are the phone's own shell (ADR-0022, ADR-0027). They share `src/editor`, the styles, the fonts, `bismillah-print` and `bismillah-text`, and import the modules of `src/core` that know nothing of the desktop. Neither `src-tauri` nor the rest of `src/` imports anything of theirs. mobile/PLAN.md holds the milestones, the toolchains and what only a real phone can prove.
+
+- **The writer's own texts** (`writing.rs`) are `writing/<id>.md` in the app's private folder. An ID is twelve hex digits that Rust makes from the clock, and every command checks it, so the page never names a path. `<id>.json` beside a text names the print it's a copy of. A save writes a temporary file, syncs it, renames it over the text and syncs the folder, so a kill leaves the old text or the new one. It uses the line endings and BOM that the text was opened with, as on the desktop (§5.3): the file on the disk can't say any more once its last line break is deleted, and an undo brings that back. A removed text moves to `removed/` with one rename and is deleted after 30 days.
+- **Received texts** (`store.rs`) stay under their digest and are never written again. *Exact* is worked out from the bytes at each opening.
+- **There is no recovery journal.** No other program can change these files, so there are no conflicts to rescue text from. A failed save keeps the page open and says so, the next edit tries again, and so do opening Search and coming back to the app.
+- **Changing the page** (`src/mobile/phone.svelte.ts`) goes through one gate: the next text is loaded, the words on this page are saved (`DocumentSession`, §5.1), and the page then changes in one synchronous step. A newer change overtakes a slower one, and a failed save stops it.
+- **An app out of sight can be ended without a word,** so the words and the place in them are written when the keyboard goes and when the page is hidden (`place.rs`).
+- **The keyboard** (`src/mobile/keyboard.ts`): Android makes the window smaller (`MainActivity.kt`), while iOS lays the keyboard over the page and moves the visual viewport. The page is sized to what is left in both.
+- **Taps** (`src/mobile/page.ts`): the browser puts a finger's caret down and CodeMirror hears of it a moment later. Showing the tapped block's Markdown in between would put the caret back where it was, so the tap is read as the finger lifts.
+- **Backspace** (`src/mobile/page.ts`): Chrome's EditContext, which CodeMirror uses in Android WebViews from 126 on, deletes a letter with all its marks when the keyboard sends a key. Such a deletion is answered with the editor's own Backspace, which takes the last mark first.
+
 ## 13. Testing strategy
 
 ### Code-quality gate
@@ -506,6 +523,7 @@ and the [Svelte plugin setup](https://sveltejs.github.io/eslint-plugin-svelte/us
 | Accessibility | `pnpm a11y` (`scripts/a11y.ts`, `a11y_tree.py`) | The tree Orca reads over AT-SPI, from a private accessibility bus inside the harness, in every screen and state: named controls and dialogs, Search named by its scope and its options, an opened setting's radio buttons, a failure as an alert, the first screen |
 | Performance | `pnpm perf` (`scripts/perf.ts`) | §14's budgets in the release build: launch to an editable caret, typing in a 1 MB document, synchronous edits, scrolling, idle CPU, memory; a separate Node comparison of word counting |
 | Package | `packaging/check.sh <package>` | §12.3 |
+| Phone app | `cargo test --manifest-path mobile/src-tauri/Cargo.toml`, `pnpm mobile:host`, and `pnpm mobile:test` on the emulator | Storage with failing disks; then prints and writing in the debug app, with the files on its disk compared byte for byte from outside it, kills and restarts included. `mobile:host` runs the app in WebKitGTK in a window as large as a phone's and needs no Android tools. The emulator adds the system bars, touch, and words composed as Android's keyboards do |
 | Supply chain | `cargo deny check`, `pnpm audit` | Banned crates, licences, advisories |
 
 All real-app runs go through `scripts/headless.sh` (private Xvfb, D-Bus, runtime, config and data directories), so they never touch the author's desktop, settings, recovery journal or trash (the freedesktop trash lives under the private data directory); the test harness refuses to start outside it. Rust unit tests use a stand-in trash in their scratch folder, never the system's; the one macOS test of the real Trash is ignored unless run by hand (`cargo test -- --ignored`), and leaves the Trash as it was. The library suite (`tests/e2e/library.e2e.ts`) works on a scratch copy of `tests/fixtures/library` and drives every library action from the keyboard, including attempts to leave the library through the IPC commands directly. File-safety e2e tests open real files with `test_open` and inject failures with `test_fault` (disk full, rename failure), both compiled into debug builds only and refused outside the harness. Native input that WebDriver can't produce (menus, accelerators, dead keys, layout switching, the clipboard) is driven with real X events (`xdotool`, raw XTEST via `spikes/webview/xtest.py`).

@@ -6,7 +6,7 @@
 
 **Status:** Phase 6 (personal 1.0) was built on 2026-10-19 and waits for the author's acceptance check ([PLAN.md](PLAN.md)): version 1.0.0, the polished local package (`packaging/check.sh`), the guide inside the app (Help › Guide, `F1`), the bāʾ icon, the accessibility audit (`pnpm a11y`), the measured performance budgets (`pnpm perf`), and the 1.0 audit (docs/audits/2026-10-19-personal-1.0.md). Phases 4 and 5 were built the same day and the author moved on; Phases 2 and 3 were accepted on 2026-10-18; Phase 1 was built that day and the author moved on; the earlier phases' manual checks are still listed in PLAN.md. Phase 0's spikes were accepted on 2026-10-18 ([docs/spikes/](docs/spikes/README.md)). Keep this file accurate as commands and layout change. bismillah has no published release yet and is installed only on the author's Linux machine. macOS and iOS development started on the author's Mac on 2026-11-03 (ARCHITECTURE.md §12.3, mobile/PLAN.md). There `pnpm verify` runs the checks natively, bundles the app, and then runs the whole gate again on Linux in a container (`scripts/linux.sh`, Docker Desktop with at least 6 CPUs and 8 GB), so commits can be made from either machine. A signed macOS `.dmg` for other writers is planned but not built (ADR-0024, PLAN.md *macOS release*). The repo is YunusAndreasson/bismillah on GitHub. Its CI (`.github/workflows/verify.yml`) runs the checks of `pnpm verify --fast`; the full `pnpm verify` stays the gate before every commit. The website that promotes the app lives in `web/`, with its own guide ([web/AGENTS.md](web/AGENTS.md)), tools, CI and deploy.
 
-**The phone app** (ADR-0022) reads the stick's animated QR codes: [mobile/PLAN.md](mobile/PLAN.md) says what's next, under *Where we are*. Read it first when asked to continue that work.
+**The phone app** (ADR-0022, ADR-0027) is the same writing page on a phone, which also reads the stick's animated QR codes: [mobile/PLAN.md](mobile/PLAN.md) says what's next, under *Where we are*. Read it first when asked to continue that work.
 
 **Working mode:** build each phase end to end (code, tests, specimen screenshots, docs) and stop at the phase's acceptance check for the author's review. Within a phase, proceed without asking about decisions already recorded in DESIGN.md, ARCHITECTURE.md or an ADR.
 
@@ -32,7 +32,7 @@ These five rules protect the people who write in bismillah. Each one is a promis
 
 ## Standing decisions
 
-- **The desktop app and the stick are desktop only, never web or mobile** (ADR-0009). The phone app is a separate shell in `mobile/` that shares `src/editor`, the styles and the fonts; phone code stays out of `src-tauri` and the rest of `src/` (ADR-0022). Write for the Tauri webviews and use Tauri APIs directly: persistence through Rust, no browser fallbacks or `isTauri()` guards, no responsive mobile layouts or touch handling. Follow desktop conventions (native menu, native dialogs, file opening, window state). Mobile, simulator and browser-automation tooling doesn't apply here; run the real app with `pnpm tauri dev` and test it with `tauri-driver`.
+- **The desktop app and the stick are desktop only, never web or mobile** (ADR-0009). The phone app is a separate shell in `mobile/` that shares `src/editor`, the styles, the fonts and the modules of `src/core` that know nothing of the desktop; phone code stays out of `src-tauri` and the rest of `src/` (ADR-0022). Write for the Tauri webviews and use Tauri APIs directly: persistence through Rust, no browser fallbacks or `isTauri()` guards, no responsive mobile layouts or touch handling. Follow desktop conventions (native menu, native dialogs, file opening, window state). Mobile, simulator and browser-automation tooling doesn't apply here; run the real app with `pnpm tauri dev` and test it with `tauri-driver`.
 - **No generative AI** (ADR-0004, author's decision 2026-10-18): nothing may write, rewrite or summarise the writer's text or do their thinking. Grammar checking smarter than a spell checker, including small local models, is fine when it only flags and suggests and the writer accepts each change.
 - **Extensibility is declarative themes only.** Loading user JavaScript would give it the app's full authority, so executable plugins wait for an ADR on isolation (ADR-0005).
 - **Live preview never renders raw HTML** (it shows as text), so a document can never run script (ADR-0012).
@@ -80,11 +80,13 @@ pnpm os:shots                    # the stick's real screens from a VM (2880×180
 pnpm os:installer && pnpm os:publish  # bismillah-install for each OS (--native: this machine's), then the downloadable bundle in os/out/publish (ADR-0017)
 os/scripts/trace.sh              # re-record the stick's allowlist (os/mkosi/allowlist.txt) from a traced VM run
 cd packaging/arch && makepkg -si # build the committed HEAD and install it on this machine
-pnpm mobile:dev                  # the phone app: debug build, installed and opened on the emulator (mobile/PLAN.md)
+pnpm mobile:host [receive|write] # the phone app's suites on this machine: no Android, no window (mobile/PLAN.md)
+pnpm mobile:host shots <dir>     # its screens in both themes, from the same window
+pnpm mobile:dev                  # the phone app: debug build, installed and opened on the emulator
 pnpm mobile:show                 # the installed phone app, on an emulator with a window
 pnpm mobile:build                # release APK, refused if it declares INTERNET
-pnpm mobile:shot <dir> <pages>   # the phone app's screens in both themes
-pnpm mobile:test [shots-dir]     # real frames through the debug app on the emulator, compared byte for byte
+pnpm mobile:shot <dir> [pages]   # its screens in both themes, on the emulator; clears the app's texts there
+pnpm mobile:test                 # the same suites on the emulator; clears the app's texts there
 ```
 
 TypeScript's strict compiler options and ESLint's type-aware checks cover the app,
@@ -184,13 +186,14 @@ cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
 The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
 checker batch progress, viewport underlines, Linux caret repainting and memory.
 Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
-The current gate covers 644 frontend and 264 Rust tests, 35 end-to-end suites
-and 25 visual checks.
+The current gate covers 690 frontend and 264 Rust tests, 35 end-to-end suites
+and 25 visual checks. The phone app adds 56 Rust tests and 40 in its debug app.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).
 - Editor or typography changes are checked against `docs/specimen.md`, including Arabic and mixed lines, **in the real Tauri app**, because each platform's webview renders differently.
 - UI changes pass the design review (run the `design-review` skill, or follow DESIGN.md §18): keyboard-only use, and contrast in both themes.
+- Changes in `src/editor`, `src/mobile`, `crates/bismillah-text` or `mobile/` also pass `pnpm mobile:host` and `cargo test --locked --manifest-path mobile/src-tauri/Cargo.toml`. The phone runs the desktop's editor, and neither is part of `pnpm verify`.
 - Docs updated where behaviour or decisions changed (DESIGN, ARCHITECTURE, PLAN, AGENTS, ADRs).
 
 ## Working style

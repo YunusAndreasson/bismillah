@@ -14,6 +14,10 @@
   - **Logs:** the app writes errors and warnings to its standard error output, which your desktop session may keep in its journal on your computer. They **never** contain your documents, their contents or the addresses of links in them.
 - **Never opens links.** Hovering a link shows its address; nothing follows it, and nothing is handed to a browser, mail app or file manager.
 
+## On a phone
+
+There is no phone app to download yet. The one being built keeps what you write in its own folder on the phone, which other apps can't read, and has no networking code. On Android it doesn't ask for the permission to use the internet, so the system refuses it any, and its texts are left out of the phone's backup, so they are nowhere else. The keyboard belongs to your phone and not to the app: what it suggests, learns or sends is up to whoever made it.
+
 ## What the app never does
 
 - No accounts, sign-in or sync.
