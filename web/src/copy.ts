@@ -156,7 +156,7 @@ export const copy = {
       },
       suggestions: {
         label: "Offline spelling",
-        line: "At ten past two in the morning, letters change places. The app underlines the slip, in English or Arabic, and you choose the fix. The dictionaries are on your computer, so your words stay there too.",
+        line: "At night, letters change places. The app underlines the slip, in English or Arabic, and you choose the fix. The dictionaries are on your computer, so your words stay there.",
         why: "A word isn’t underlined while you’re typing it. You may not have finished.",
         alt: "A page called “Ten past two”: “He said his first word today. I’m writing it down so I remmeber.” The last word is underlined, and a menu offers “remember”.",
       },

@@ -81,7 +81,7 @@ There is one theme, dark (the author, 2026-12-21), and since the new name its bl
   stands before it but what this is. It has to stay short: people who scroll want to see the app next.
   The words don’t say “typewriter” until the picture does.
 - **A feature begins with its name** (`Feature.astro`, or the list in the tour), and then comes what it
-  is good for, in somebody’s life: a hand that can’t spell at ten past two, a mother on the phone, a boy
+  is good for, in somebody’s life: letters that change places at night, a mother on the phone, a boy
   asleep next door. One name is one thing, and it is the name the app and its guide use. A name that not
   everybody knows, such as Markdown, is explained by what one types.
 - The word *zuhd* is explained once, where it is first said: *after the Arabic for restraint*. The mode
