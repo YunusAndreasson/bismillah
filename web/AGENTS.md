@@ -15,7 +15,8 @@ day, and keeps it. Until the domain is the author's, don't push either: the READ
 
 The page says first what this is, a typewriter one can download, and what it does, each thing by its
 name. Only then does it say why anybody writes. In order: the pen and its lake of ink, which turns into a
-typewriter that types its own headline, the tour of six features, six smaller things, what *zuhd* means,
+typewriter that types its own headline, the app’s own page, white, which rises out of that ink and becomes
+the first screen of the tour, the tour of six features, six smaller things, what *zuhd* means,
 dark mode at a sleeping boy's door, privacy and the closing laptop, the running ink, a quotation,
 the stars that are full stops, the film, the book with its two stains, the pen shavings, the charcoal
 letter, the tower before dawn, a mother's letter typed at daybreak and signed by hand in her son's shoe,
@@ -94,12 +95,20 @@ sample version. Never publish an image or deploy the site as part of a design re
   so nothing is injected; its token is public).
 - `src/pages/index.astro` holds the masthead and the order of the page.
   `Shot.astro` fills the window with the sheet of paper, always from the same camera, and the
-  words stand in its black sky. It is there twice, and both times one picture dissolves into another
+  words stand in its black sky. The scroll of the opening is measured in `svh`, from where the page begins to
+  stand still. It is there twice, and both times one picture dissolves into another
   while the page stands still (`from`, CSS only). In `Opening.astro` the pen turns into the typewriter,
-  whose hammer falls once for each letter of the headline (`Typed.astro`; the counts in `--types` and
-  `--letters` have to match its text). In `Tracks.astro` the typewriter, hours later in the light of a
+  whose hammer falls once for each letter of the headline (`Typed.astro`; the count in `--letters` has to
+  match its text). Then (`.dives`) the camera goes down to the window that is reflected in the ink. The app in
+  its light theme (`Sheet.astro`, `data-rises`) lies exactly on that window and grows with it, until it stands
+  in the middle of `lake.jpg`, the ink from above. `--x` and `--y` are the window’s place in `ribbon.jpg`, so
+  measure them again if that picture changes. While it lasts the masthead has no ground of its own
+  (`--opening` in `index.astro`). Where the tour is held, the sheet goes on to the place of its first screen
+  (`settle`, with `--wrap`, `--screen` and `--settle` from `Base.astro`) and its light goes out. The tour has
+  lain behind it all the time (`--lead` in `Screens.astro`). In `Tracks.astro` the typewriter, hours later in the light of a
   lamp, turns to daybreak while the rest of the letter is typed. With reduced motion or in a low window
-  nothing dissolves or falls: the pen and the typewriter follow each other, and the lamp stays away.
+  nothing dissolves or falls: the pen and the typewriter follow each other, and the sheet and the lamp stay
+  away.
   `Hers.astro` sets what the mother puts on paper herself, always in blue ink. Her hand: “To my son,” in
   `Tracks.astro`, and the last lines and her name in `Shoe.astro`, which are written as one scrolls. Her
   typewriter: the four lines in `Tracks.astro`. Nothing else is set like that. Each is a picture of the
@@ -109,8 +118,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   quotation at a time, as the mode does, and `Why.astro`, one quotation and no words of ours, turns the
   page from the app to writing.
   The pen and the letter in `Ink.astro` each hold a film of the ink moving over the picture, played once
-  (`Once.astro`, `once` in `site.ts`); without scripts, with reduced motion or where it is refused, the
-  picture shows how it ends (`before` in `Photograph.astro`).
+  (`Once.astro`, `once` in `site.ts`), and so does the sheet, once it has risen. Without scripts, with reduced
+  motion or where it is refused, the picture shows how it ends (`before` in `Photograph.astro`).
   `Sky.astro` shows the stars first and then the page they are holes in, one photograph over the
   other. The caret behind the typed headline is `caret` in `site.ts`.
   `Headline.astro` is every headline: a statement, or with `title` a section's plain heading, moved out by
@@ -126,7 +135,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   (`tour` in `site.ts`), its recordings and the zoom dialog; `src/captures.ts` lists its screens,
   each from a wide window and a narrow one for phones. In a narrow window the screens lie side by
   side in a row one can swipe, under a list of their six names (CSS only). Until its recording plays, a
-  screen shows the captured still, in which the feature can be seen.
+  screen shows the captured still, in which the feature can be seen. The first one shows how its recording
+  begins, because the sheet has just become that page (`begins` in `src/captures.ts`).
   `Line.astro` also marks up keys, filenames, transliteration and links in every running text, and
   keeps a last word from standing alone on its line.
   `Film.astro` holds the player. `Statement.astro` is what nearly every photograph says, under it or laid
@@ -139,7 +149,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   `Commands.astro` is rendered only when one is. `404.astro` handles unknown paths.
 - `src/assets/screens/`: the app's real screens. `scripts/headless.sh node
   scripts/site-demos.ts` in the parent project records the desktop app, once wide and once
-  `narrow`; `scripts/screens.sh` copies the stills, here and to the README's pictures
+  `narrow`, in windows no wider than the text needs (960 and 480 pixels), so that it is as large here as in
+  the app. The demo called `letter` is the sheet, in the light theme; `scripts/screens.sh` copies the stills, here and to the README's pictures
   (`../.github/readme/`), and `scripts/media.sh demos` encodes the recordings. The stick's setup screen comes from `scripts/headless.sh node
   scripts/site-setup.ts`, also in the parent project.
 - `src/assets/scenes/` holds the generated photographs and their prompts (PROMPTS.md),

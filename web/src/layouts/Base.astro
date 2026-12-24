@@ -150,6 +150,12 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     --split-gap: 5%;
     --gutter: clamp(20px, 5vw, 96px);
     --column: 1720px;
+    /* The width of the page, and in it that of an app's screen in the tour, for whoever has to
+       know both from outside (Shot.astro). In a container that is as wide as the window. */
+    --wrap: min(var(--column), 100cqi - 2 * var(--gutter));
+    --screen: min(0.67 * var(--wrap), (100svh - var(--bar) - 9rem) * 1.6);
+    /* The scroll in which the app's window goes from the ink to its place in the tour. */
+    --settle: 40svh;
     /* Space says what belongs together: --copy-gap between a heading and its text, --group
        between the parts of a section, --space between sections, and --silence round what
        should be heard alone. */
@@ -159,6 +165,8 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     --copy-gap: clamp(12px, 1.3vw, 20px);
     --under-headline: calc(2.2 * var(--copy-gap));
     --bar: clamp(76px, 4.75rem, 96px);
+    /* How much taller a phone's window gets when the browser puts its own bar away. */
+    --under: calc(100lvh - 100svh);
     /* What a finger can press. */
     --press: 44px;
     --radius: 10px;

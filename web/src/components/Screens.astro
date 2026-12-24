@@ -1,5 +1,5 @@
 ---
-import { captures } from "../captures";
+import { begins, captures } from "../captures";
 import { copy } from "../copy";
 import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
@@ -21,13 +21,17 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     ))}
   </div>
   <div class="panels">
-  {captures.map(({id, label, line, why, alt, image, narrow}) => (
+  {captures.map(({id, label, line, why, alt, image, narrow}, i) => (
     <div class="panel" id={`panel-${id}`}>
       <h3>{label}</h3>
       <div class="screen">
         <div class="frame">
           <picture>
             <source media="(width <= 40rem)" srcset={narrow.src} width={narrow.width} height={narrow.height} />
+            {!i && (
+              <source data-before media="(scripting: enabled) and (prefers-reduced-motion: no-preference)"
+                srcset={begins.src} width={begins.width} height={begins.height} />
+            )}
             <img id={`capture-${id}`} src={image.src} width={image.width} height={image.height}
               alt={alt} loading="lazy" decoding="async" />
           </picture>
@@ -58,12 +62,13 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
   /* The names and the screen they change, side by side, and both fit the window. */
   section {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(67%, (100svh - var(--bar) - 9rem) * 1.6);
+    grid-template-columns: minmax(0, 1fr) var(--screen);
     grid-template-rows: auto auto 1fr;
     align-items: start;
     gap: var(--group) var(--split-gap);
   }
   .tour {
+    container-type: inline-size;
     margin-block-start: var(--group);
   }
   .panels {
@@ -75,6 +80,15 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     overflow-anchor: none;
     --screens: 6;
     --step: 50svh;
+    --lead: 0px;
+    /* Where the tour begins, for a link to it and for the script. */
+    scroll-margin-block-start: calc(-1 * var(--lead));
+
+    /* It stands behind the ink already while the app's window comes to it (Shot.astro). */
+    @media (prefers-reduced-motion: no-preference) {
+      --lead: var(--settle);
+      margin-block-start: calc(1rem - max(100svh - var(--bar), 30rem) - var(--lead) - var(--under));
+    }
 
     section {
       position: sticky;
@@ -87,7 +101,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     &::after {
       content: "";
       display: block;
-      block-size: calc((var(--screens) - 0.5) * var(--step));
+      block-size: calc(var(--lead) + (var(--screens) - 0.5) * var(--step));
     }
   }
   /* One line ties the names together, and the blue part of it is the caret. */

@@ -13,6 +13,9 @@ const screen = (name: string) => {
   return image;
 };
 
+/** Where the first of them begins, for whoever has just seen her write its first line (Sheet.astro). */
+export const begins = screen("writing-first");
+
 /** In the order the tour names them. */
 export const captures = Object.entries(copy.tour.states).map(([id, state]) => ({
   id,

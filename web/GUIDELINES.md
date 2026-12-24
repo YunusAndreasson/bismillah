@@ -47,7 +47,8 @@ Everything in the film belongs to one of two worlds. The site keeps them apart t
 | Light       | Cold, many small lights, all alike        | One source, falling on one thing          |
 | Feeling     | Noise, pull, sameness                     | Quiet, attention, one line at a time      |
 
-There is one theme, dark (the author, 2026-12-21), and since the new name its black is a blue one.
+There is one theme, dark (the author, 2026-12-21), and since the new name its black is a blue one. The
+one white thing in all that dark is the app’s own page, at the start.
 
 ## The page, in order
 
@@ -55,6 +56,7 @@ There is one theme, dark (the author, 2026-12-21), and since the new name its bl
 | --- | --- |
 | The pen | *In your own ink.* Under it what this is, in two sentences, the download, and which computers it is for. The pen has rested so long on an empty sheet that its ink has become a lake. |
 | The typewriter | With the first turn of the wheel the page stands still, and in the same lake the pen turns into the hammer of a typewriter. It types its own headline, and falls once for each letter: *A typewriter you can download.* Then three things by name: one’s writing stays on one’s computer, spelling is checked there too, and Zuhd mode. |
+| The white page | The camera goes down to the window that is reflected in the ink, and that window becomes the app: a white page, a heading, *To my son*, and a caret. She types “You said eight”, takes it back, and writes the line every hard letter begins with: *I don’t know how to say this, so I’ll say it badly.* All round it, and behind the masthead, there is only ink. Then the light goes out, and in the dark the letter has grown. That dark page is the tour’s first screen already. |
 | *Features* | The tour, `#app`: typewriter scrolling, Zuhd mode, offline spelling, Arabic and English, Markdown, search. Each is a name, a recording of the app and one or two sentences. |
 | *More features* | Plain files, grammar suggestions, transliteration mode, smart punctuation, recovery copies, the Basmallah. A name and a sentence each, no pictures (`Also.astro`). |
 | The word *zuhd* | *Zuhd mode only borrows the word. This is what it means.* Ibn Taymiyya’s sentence, read the way the mode shows a page: the half one is in is lit, and the other waits. |
@@ -78,8 +80,10 @@ There is one theme, dark (the author, 2026-12-21), and since the new name its bl
   was for. The author asked for the features by name and for less of her. What is left of her
   story is its end, in two pictures, and one line says who she is. The old page is in git (2856865).
 - **The change from pen to typewriter is the first thing that happens** (the author loves it). Nothing
-  stands before it but what this is. It has to stay short: people who scroll want to see the app next.
-  The words don’t say “typewriter” until the picture does.
+  stands before it but what this is. It has to stay short: people who scroll want to see the app next,
+  and the app is what comes. The words don’t say “typewriter” until the picture does.
+- **Ink fills the window once**, round the white page, and never again. It is what somebody should
+  remember of the page’s colour, so nothing else may look like it.
 - **A feature begins with its name** (`Feature.astro`, or the list in the tour), and then comes what it
   does (Words, below). One name is one thing, and it is the name the app and its guide use. A name that not
   everybody knows, such as Markdown, is explained by what one types.
@@ -136,6 +140,23 @@ called encrypted, and only in terms the stick’s own header bears out (LUKS2, A
 Under the name stands one quiet row of links: the guide, the app’s privacy page, the source code
 and contact (the author, 2026-12-22), and the fonts.
 
+## Beside other pages
+
+(The author, 2026-12-24: “benchmark and raise the bar”, but without losing what is ours.) Eight brands
+that present what they make very well, each page measured in a window of 1440 by 900: Apple’s AirPods Pro,
+reMarkable, Teenage Engineering, Daylight, Linear, Light Phone, mymind and Leica.
+
+- **What they do and we didn’t:** the thing itself is large and early, in the first window at Linear, Apple,
+  reMarkable and Teenage Engineering. The app was the smallest and dimmest thing on our page. Now it comes
+  after the typewriter, white, and as large as it is.
+- mymind lets its colour fill the window once, and one remembers it. Ours did nowhere. Now it is ink.
+- Daylight’s page goes from day to night. Ours was dark from end to end, and has one bright page now.
+- **What we do and they don’t:** nobody else’s first window has such a mood, and nobody else tells a story or
+  quotes a scholar. Keep that. Our text is large everywhere, while more than half of Apple’s is
+  under 15 pixels.
+- What we leave to them: prices, badges, awards, comparison tables, a film behind every section, and
+  adjectives.
+
 ## Colour
 
 Tokens in `Base.astro`.
@@ -151,8 +172,9 @@ Tokens in `Base.astro`.
 | **Old blood** | `#B0473A` | One word |
 
 Skin and her lamp are the only warm things: one window in the tower, and then its light on her desk. The
-old blood on the book is the only red. No gradients, glows or neon. Light always comes from a real source:
-a window, a screen, a lamp.
+old blood on the book is the only red. The app’s page by day, `#F7F6F2`, is the only white, and it is in the
+recording of the app, not a token. No gradients, glows or neon. Light always comes from a real source: a
+window, a screen, a lamp.
 
 ## What belongs together
 
@@ -303,7 +325,10 @@ way, and one that can’t be confirmed stays off the page.
 - Never the usual “AI” imagery: brains, circuits, robots, sparkles, glowing particles. No quills, wax
   seals, candles, coffee or plants, and no logos.
 - No picture shows the app on a computer. A real screen laid on a photographed laptop looked fake (the
-  author, 2026-12-24), so the app is seen in the tour and nowhere else.
+  author, 2026-12-24), so the app is seen as itself, on the white page and in the tour. The white page is
+  no exception: it doesn’t pretend to lie in the photograph, it grows out of a reflection.
+- The app is shown at the size it has. Its recordings come from a window no wider than the text needs,
+  so that on a laptop a word is as large here as in the app.
 - Ink is the same blue in every picture (`blue` in `scripts/photographs.py`).
 - How they were made, with every prompt: `src/assets/scenes/PROMPTS.md`.
 
@@ -313,12 +338,13 @@ Natural scrolling: the page is never moved for the visitor.
 
 - What plays once: the wordmark’s dots soak in, the ink spreads under the pen, it runs down the
   letter, the caret behind the typed headline blinks four times and then stands there, and a
-  recording plays when they stop at its screen or choose its name (the author, 2026-12-22). Scrolling
-  past starts nothing. Until it plays, a screen shows the moment at which its feature can be seen:
+  recording plays when they stop at its screen or choose its name (the author, 2026-12-22). The first line
+  of the letter is typed when the white page is there. Scrolling past starts nothing. Until it plays, a screen shows the moment at which its feature can be seen:
   a reader who only scrolled by had seen none of them (2026-12-24). For the same reason a recording gets
   to its point at once, or within three seconds.
 - What follows the scroll: the pen that turns into a typewriter while the page stands still, and its
-  hammer, which is up or down and never in between, once for each letter of the headline, the tour, the
+  hammer, which is up or down and never in between, once for each letter of the headline, the camera that
+  goes down to the ink, the page that rises out of it and takes its place in the tour, the tour, the
   light that moves from one half of the zuhd quotation to the other, the light in the boy’s door, the light
   on the keys as the laptop leaves the window, the stars that turn out to be a page, the blue in a line of
   Arabic, the word that loses its ink, the tower’s windows going dark and the lamp that is lit twice, the

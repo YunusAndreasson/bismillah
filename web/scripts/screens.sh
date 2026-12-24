@@ -16,6 +16,14 @@ for name in {,narrow/}{writing,zuhd,arabic,essays,suggestions,files}; do
   }
   cp "$site/$name/still.png" "$out/${name/\//-}.png"
 done
+# The letter as the page first shows it, on white: before a word of it, and with its first line.
+# When the light goes out, it is as long as where the first recording in the tour begins.
+for name in {,narrow/}letter; do
+  for still in first still; do
+    cp "$site/$name/$still.png" "$out/${name/\//-}-$still.png"
+  done
+done
+cp "$site/writing/first.png" "$out/writing-first.png"
 cp "$site/setup-passphrase.png" "$out/"
 # On a phone only the form's upper half, large enough to read.
 magick "$site/setup-passphrase.png" -crop 828x1100+1026+40 +repage -strip "$out/narrow-setup-passphrase.png"

@@ -8,7 +8,8 @@ makes the tower's frames and the two films of ink that moves. Run it again after
 picture.
 
 The page begins with two of them, seen from one camera: a pen rests too long on an empty sheet, and
-turns into a typewriter over the same lake of ink. The light of a laptop falls through the door of a
+turns into a typewriter over the same lake of ink. Then the camera goes down to that ink, until it fills the
+window. The light of a laptop falls through the door of a
 sleeping boy, a letter is cried on, and a page full of angry full stops is held up to a window. Near the
 end a lamp is lit, by its light the typewriter comes back with one line typed across the first sheet,
 its full stop falls as day breaks, and the letter stands in the boy's shoe, with the blot from the
@@ -136,6 +137,33 @@ TASK 2: two takes of the same picture photographed from nothing, with the SECOND
 
 Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5. Ink is deep royal blue (hue about 222 degrees), never violet. Reject any take whose paper has a swirling, wormy or embossed texture.
 Say in the report, for each edit, honestly, whether the lake, the window and the horizon register with the original, and where the paper changed. Say which one you would dissolve to, and why.
+
+## lake.jpg
+
+Where the camera arrives when it goes down into the ink, and the one time that blue fills the window. This is
+take 3, in which the ink lies thinnest: the others were darker and wetter, and the first thing one saw in them
+was black. `photographs.py` deepens it, because as it came it looked like blue paint. The window that lies in
+it is covered by the app's page. The first attached image was the finished `ribbon.jpg`, and the second a rough
+drawing of the movement when half of it is done.
+
+THIS TASK: the camera goes down into the ink.
+
+The FIRST image is a photograph the page already uses: the type hammer of an old typewriter over a sheet of paper on which a pen has left a lake of wet blue ink. A window is reflected in the lake.
+On the page the camera now moves down into that reflected window. As it goes it rises over the lake, until it looks straight down on it, and the pale window turns into a page of white paper on which somebody types a letter. The SECOND image is a rough mock-up of that movement when it is half done. We lay the white page there ourselves: never draw it.
+What is missing is the place where the movement ends: the same lake of ink from straight above, very close, sharp and rich, filling the frame. It is the one moment in the whole film in which blue fills the screen.
+
+THE PICTURE. Nothing but ink, and the paper it has run into. No pen, no hammer, no ribbon, no hand, no page, no table.
+- The camera hangs straight above the sheet, a few centimetres away, with a macro lens. What lies in the plane of the paper is sharp from edge to edge.
+- The ink fills nearly the whole frame. Its shore is seen towards the corners and along parts of the edges, mostly left and below: long inlets and fine points where the ink ran along the fibres, and a pale fringe where only the water went. There one sees the paper, blue-grey in the night, every fibre of it.
+- From the shore inwards the ink becomes deeper step by step: a clear, luminous royal blue where it lies thin on the paper and the fibres still show through it, then a deep blue, then nearly black where it stands wet. The blue has to be the first thing one sees.
+- The middle, two thirds of the width and three quarters of the height, is calm and deep: that is where our page will lie. The window lies there on the still surface, four soft panes with the shadow of the bars between them, upright and level, pale and out of focus, no brighter than in the first image.
+- The wet surface is alive: a skin of light along the edge where the ink stands higher than the paper, one or two fibres that lie on it.
+- The light is that of the first image: a cold window at night, from the left. Honest and dim, but the blue is clear. Ink is royal blue, hue about 222 degrees, never violet, never turquoise.
+It must never look like paint, like smoke or dye in water, like a galaxy, a map, a coastline seen from a satellite, marble or a wallpaper. It is a drop of ink on letter paper, seen by somebody who has bent down very close to it.
+
+TASK: six takes, landscape 16:9, each with its own call, photographed from nothing.
+Take 1: as described. Take 2: closer, so that single fibres at the shore are as thick as a finger. Take 3: the ink lies thinner, and more of the frame is clear blue than black. Take 4: the shore comes in from the left and the right, and top and bottom are ink. Take 5: the best of the four, made truer. Take 6: an EDIT of take 5 from which the reflection of the window is gone: the middle is only still, deep ink, and nothing else in the picture changes by one pixel.
+Reject any take whose paper has a swirling, wormy or embossed texture. Say in the report which one you would let fill the largest screen there is, and why.
 
 ## sky.jpg
 

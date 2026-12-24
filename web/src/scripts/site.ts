@@ -330,12 +330,21 @@ function load(video: HTMLVideoElement, base: string | undefined): void {
     [`${base}/index.m3u8`, HLS],
     [`${base}/h264.mp4`, "video/mp4"],
   ].map(([src, type]) => Object.assign(document.createElement("source"), { src, type }));
+  // Without any of them play() never answers.
+  sources.at(-1)?.addEventListener("error", () => {
+    finish((video.closest("button") ?? video).parentElement);
+  });
   video.replaceChildren(...sources);
   video.load();
 }
 
 /** Whether a video was refused, as a phone saving its battery does, and not only stopped. */
 const refused = (error: unknown) => !(error instanceof DOMException && error.name === "AbortError");
+
+/** From here on the picture shows how the recording ends, not how it begins. */
+function finish(root: ParentNode | null): void {
+  for (const source of root?.querySelectorAll("[data-before]") ?? []) source.remove();
+}
 
 /**
  * An app screen's recording. Until it plays, and if it can't, the still shows what its name
@@ -362,12 +371,15 @@ function recording(panel: HTMLElement): { play: () => void; rest: () => void } |
     load(video, folder());
     video.currentTime = 0;
     video.play().catch((error: unknown) => {
-      if (refused(error)) rest();
+      if (!refused(error)) return;
+      finish(panel);
+      rest();
     });
   };
   // The still stays until there is a frame to cover it with.
   video.addEventListener("playing", () => {
     video.hidden = false;
+    finish(panel);
     word.textContent = word.dataset.again ?? first;
   });
   // The other window's recording has another shape.
@@ -414,10 +426,13 @@ function tour(root: HTMLElement): void {
     });
   }
 
-  /** How far the tour has been held, and how much of that each screen gets. */
+  /** How far the tour has been held, since the app's window came to its place in it (Shot.astro),
+   * how long that took, and how much of the way each screen gets. */
   const held = () => {
-    const step = (root.offsetHeight - stage.offsetHeight) / (screens.length - 0.5);
-    return { step, offset: stage.getBoundingClientRect().top - root.getBoundingClientRect().top };
+    const lead = -Number.parseFloat(getComputedStyle(root).scrollMarginBlockStart);
+    const step = (root.offsetHeight - stage.offsetHeight - lead) / (screens.length - 0.5);
+    const offset = stage.getBoundingClientRect().top - root.getBoundingClientRect().top - lead;
+    return { lead, step, offset };
   };
   const follow = () => {
     const { step, offset } = held();
@@ -427,6 +442,7 @@ function tour(root: HTMLElement): void {
   /** The recording of the screen in the middle of the window, unless it has played. */
   const arrive = () => {
     if (still.matches || document.querySelector("dialog:open")) return;
+    if (roomy.matches && held().offset < 0) return;
     const middle = innerHeight / 2;
     const screen = screens.find(({ panel }) => {
       const box = panel.querySelector(".frame")?.getBoundingClientRect();
@@ -442,11 +458,12 @@ function tour(root: HTMLElement): void {
   const go = (index: number) => {
     const screen = screens[index];
     if (!screen) return;
-    const { step } = held();
+    const { lead, step } = held();
     const start =
       scrollY +
       root.getBoundingClientRect().top -
-      Number.parseFloat(getComputedStyle(stage).insetBlockStart);
+      Number.parseFloat(getComputedStyle(stage).insetBlockStart) +
+      lead;
     // At once: the tour stands still, so only the screen changes.
     scrollTo({ top: start + (index ? (index + 0.25) * step : 0), behavior: "instant" });
     select(index);
@@ -488,6 +505,8 @@ function tour(root: HTMLElement): void {
   // The keyboard brings the whole screen into the row. Chromium is content with its edge.
   root.addEventListener("focusin", ({ target }) => {
     if (!(target instanceof Element && target.matches(":focus-visible"))) return;
+    // Nor does it know that the tour is still behind the ink.
+    if (roomy.matches && held().offset < 0) go(Math.max(current, 0));
     const panel = target.closest<HTMLElement>(".panel");
     const row = panel?.parentElement;
     if (panel && row) row.scrollTo({ left: panel.offsetLeft - row.offsetLeft });
@@ -536,9 +555,10 @@ function gallery(dialog: HTMLDialogElement): void {
 function once(root: HTMLButtonElement): void {
   const video = root.querySelector("video");
   if (!video) return;
+  const tall = matchMedia("(orientation: portrait)");
   const fetch = () => {
     video.preload = "auto";
-    load(video, video.dataset.folder);
+    load(video, (tall.matches && video.dataset.narrow) || video.dataset.folder);
   };
   const name = () => {
     const word = waits(video) ? root.dataset.play : root.dataset.pause;
@@ -548,11 +568,7 @@ function once(root: HTMLButtonElement): void {
     fetch();
     if (video.ended) video.currentTime = 0;
     video.play().catch((error: unknown) => {
-      if (!refused(error)) return;
-      // The picture shows how it would end.
-      for (const source of root.parentElement?.querySelectorAll("[data-before]") ?? []) {
-        source.remove();
-      }
+      if (refused(error)) finish(root.parentElement);
     });
   };
   for (const event of ["play", "pause", "ended"]) video.addEventListener(event, name);
@@ -565,9 +581,12 @@ function once(root: HTMLButtonElement): void {
   name();
   if (still.matches) return;
 
+  // What rises out of the ink (Shot.astro) is in the window all the time, but small and unseen.
+  const there = (entry: IntersectionObserverEntry | undefined) =>
+    entry?.isIntersecting && entry.boundingClientRect.width > 0.9 * root.offsetWidth;
   const near = new IntersectionObserver(
     ([entry]) => {
-      if (!entry?.isIntersecting) return;
+      if (!there(entry)) return;
       near.disconnect();
       fetch();
     },
@@ -575,18 +594,33 @@ function once(root: HTMLButtonElement): void {
     { rootMargin: "60% 0px" },
   );
   near.observe(root);
-  const stay = settle(() => {
+  const begin = () => {
     here.disconnect();
+    rising.abort();
     play();
-  }, 700);
+  };
+  const stay = settle(begin, 700);
   const here = new IntersectionObserver(
     ([entry]) => {
-      if (entry?.isIntersecting) stay.soon();
+      if (there(entry)) stay.soon();
       else stay.cancel();
     },
     { threshold: 0.6 },
   );
   here.observe(root);
+  // It is fetched on its way up, and begins the moment it is there.
+  const rising = new AbortController();
+  const rise = (type: "animationstart" | "animationend", task: () => void) =>
+    root.parentElement?.addEventListener(
+      type,
+      ({ animationName }) => {
+        const { bottom } = root.getBoundingClientRect();
+        if (animationName === "rise" && bottom > 0) task();
+      },
+      { signal: rising.signal },
+    );
+  rise("animationstart", fetch);
+  rise("animationend", begin);
 }
 
 /** The caret behind the typed headline (Typed.astro) waits once the last letter is there. */

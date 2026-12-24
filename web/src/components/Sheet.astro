@@ -1,0 +1,58 @@
+---
+import first from "../assets/screens/letter-first.png";
+import still from "../assets/screens/letter-still.png";
+import narrowFirst from "../assets/screens/narrow-letter-first.png";
+import narrowStill from "../assets/screens/narrow-letter-still.png";
+import { begins } from "../captures";
+import { copy } from "../copy";
+import Once from "./Once.astro";
+
+/**
+ * The app's own window as the page first shows it, a white sheet that rises out of the ink
+ * (Shot.astro). There is a heading on it and nothing else yet. When the sheet is there she types
+ * the first line (site.ts, once), and without the script it is written already. Where the tour
+ * comes next, the light goes out, and in the dark the letter is as long as where the tour's first
+ * recording begins.
+ */
+const { sheet } = copy.typewriter;
+const portrait = "(orientation: portrait)";
+const pictures = [
+  { image: narrowFirst, media: `(scripting: enabled) and ${portrait}`, before: true },
+  { image: first, media: "(scripting: enabled)", before: true },
+  { image: narrowStill, media: portrait },
+];
+---
+
+<div class="sheet" data-rises>
+  <picture>
+    {pictures.map(({ image, media, before }) => (
+      <source srcset={image.src} width={image.width} height={image.height} media={media} data-before={before} />
+    ))}
+    <img src={still.src} width={still.width} height={still.height} alt={sheet.alt} />
+  </picture>
+  <Once film="/media/demos/v2/letter" narrow="/media/demos/v2/narrow/letter" label={sheet.label} />
+  <div class="dark">
+    <img src={begins.src} width={begins.width} height={begins.height} alt="" loading="lazy" />
+  </div>
+</div>
+
+<style>
+  .sheet {
+    position: relative;
+    inline-size: var(--sheet);
+    aspect-ratio: var(--ratio);
+    border-radius: var(--radius);
+    overflow: clip;
+    pointer-events: auto;
+  }
+  /* As the frame of a screen in the tour, because it turns into one. */
+  .dark {
+    display: none;
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--rule);
+    border-radius: inherit;
+    background: var(--surface);
+    pointer-events: none;
+  }
+</style>

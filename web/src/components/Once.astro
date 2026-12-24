@@ -9,19 +9,21 @@ import { copy } from "../copy";
  * how it begins (Photograph.astro, before).
  */
 interface Props {
-  /** The folder of its files in public/media/ (scripts/media.sh). */
+  /** The folder of its files in public/media/ (scripts/media.sh), and of those for a window taller
+      than it is wide. */
   film: string;
+  narrow?: string;
   /** What it shows, for the button's name. */
   label: string;
 }
 
-const { film, label } = Astro.props;
+const { film, narrow, label } = Astro.props;
 ---
 
 <button type="button" hidden data-once data-label={label} data-play={copy.motion.play}
   data-pause={copy.motion.pause}>
   <video muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"
-    data-folder={film}></video>
+    data-folder={film} data-narrow={narrow}></video>
 </button>
 
 <style>

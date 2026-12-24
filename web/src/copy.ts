@@ -47,6 +47,11 @@ export const copy = {
     // What it does, before anything is shown of it.
     line: "Your writing stays on your computer. Spelling is checked there too, in English and Arabic. Zuhd mode (Arabic for restraint) dims everything but the paragraph you’re writing.",
     alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood is the type hammer of an old typewriter, over a ribbon soaked in blue ink.",
+    /** The app, on white paper, before the tour (Sheet.astro). */
+    sheet: {
+      alt: "The app: a white page with a heading, “To my son”, and one line under it: “I don’t know how to say this, so I’ll say it badly.”",
+      label: "the first line being typed",
+    },
   },
   motion: { play: "Play", pause: "Pause" },
   // A headline with a \n breaks there, where a reader would breathe (Words.astro).

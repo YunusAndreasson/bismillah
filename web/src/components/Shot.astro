@@ -8,6 +8,8 @@ import Photograph from "./Photograph.astro";
  * sky. The page stands still there twice, always seen from the same camera, while one shot
  * dissolves into the next: the pen into the typewriter, and the typewriter into the line it has
  * typed when day breaks. The point of the pen, the hammer and the full stop lie on the same spot.
+ * What is in the slot `into` rises out of the ink: the camera goes down to the window that is
+ * reflected there, and that window becomes the app's.
  */
 interface Props {
   src: ImageMetadata;
@@ -26,15 +28,19 @@ interface Props {
   struck: ImageMetadata;
   /** In a tall window it is seen from further away, because it is about a distance. */
   far?: boolean;
+  /** The lake of ink from above, where the camera arrives. */
+  lake?: ImageMetadata;
 }
 
-const { src, alt, from, struck, far } = Astro.props;
+const { src, alt, from, struck, far, lake } = Astro.props;
 const { film, ...earlier } = from;
 const spoken = Astro.slots.has("from");
 const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
+// The camera comes close to this one.
+const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)" } : picture;
 ---
 
-<section class:list={["dissolve", { spoken, far }]}>
+<section class:list={["dissolve", { spoken, far, dives: lake }]}>
   <div class="shot">
     <div class="frame earlier">
       <div class="page">
@@ -46,8 +52,16 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
     </div>
     <div class="frame">
       <div class="page">
-        <Photograph src={src} alt={alt} {...picture} />
-        {spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
+        <div class="camera">
+          <Photograph src={src} alt={alt} {...close} />
+          {spoken && <Photograph src={struck} alt="" class="struck" {...close} />}
+        </div>
+        {lake && (
+          <div class="into">
+            <Photograph src={lake} alt="" {...picture} />
+            <slot name="into" />
+          </div>
+        )}
       </div>
       <div class="wrap"><slot /></div>
     </div>
@@ -58,6 +72,8 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
   section {
     --size: calc(100svh - var(--bar));
     --least: 30rem;
+    --across: 1;
+    --down: 0.55;
   }
   .frame {
     position: relative;
@@ -68,23 +84,27 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
     overflow: clip;
   }
   .page {
-    --look: 100% 55%;
+    --look: calc(100% * var(--across)) calc(100% * var(--down));
     position: absolute;
     inset: 0;
-
-    /* However the window cuts the picture, it begins and ends in the page's black. */
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(var(--page), transparent 26%, transparent 76%, var(--page));
-      pointer-events: none;
-    }
   }
+  /* However the window cuts the picture, it begins and ends in the page's black. */
+  .earlier .page::after,
+  .camera::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--page), transparent 26%, transparent 76%, var(--page));
+    pointer-events: none;
+  }
+  .camera,
   .page :global(:is(picture, img)) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
+  }
+  .into {
+    display: none;
   }
   .page :global(.struck) {
     display: none;
@@ -126,30 +146,34 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
     }
   }
   @media (orientation: landscape) and (height < 43rem) {
-    .page {
-      --look: 100% 42%;
+    section {
+      --down: 0.42;
     }
   }
   @media (orientation: portrait) {
     section {
       --size: auto;
       --least: calc(100svh - var(--bar));
+      --across: 0.78;
+      --down: 1;
+    }
+    .far {
+      --across: 0.66;
     }
     .frame {
       grid-template-rows: auto 1fr;
     }
     .page {
-      --look: 78% 100%;
       grid-row: 2;
       position: relative;
       min-block-size: 96vw;
       margin-block-start: -16vw;
     }
     .far .page {
-      --look: 66% 100%;
       align-self: end;
       block-size: 112vw;
     }
+    .camera,
     .page :global(:is(picture, img)) {
       position: absolute;
     }
@@ -192,6 +216,7 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
         grid-template-rows: auto 1fr;
         block-size: var(--size);
         min-block-size: var(--least);
+        background: var(--page);
       }
       .frame {
         grid-area: 1 / 1 / span 2;
@@ -218,27 +243,219 @@ const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
       --gone: 54%;
     }
     /* It begins with the first turn of the wheel. Then the hammer writes a line, and falls once
-       for each of its letters (Opening.astro). */
+       for each of its letters (Opening.astro). All of it is measured in windows scrolled. */
     .spoken {
-      --hold: 140svh;
-      --leaves: 5%;
-      --gone: 30%;
-      --types: 29%;
+      view-timeline-inset: var(--bar) 0px;
+      --hold: 232svh;
+      --leaves: 12svh;
+      --gone: 44svh;
+      --types: 45svh;
+      --beat: 1.3svh;
       --letters: 29;
 
       .earlier .wrap {
         z-index: 3;
         animation: fade linear both;
         animation-timeline: var(--timeline);
-        animation-range: contain 2% contain 13%;
+        animation-range: contain 9svh contain 23svh;
       }
       .page :global(.struck) {
         opacity: 0;
         animation-name: falls;
         animation-fill-mode: none;
         animation-iteration-count: var(--letters);
-        animation-range: contain calc(var(--types) + 1%) contain calc(var(--types) + 1% + 1% * var(--letters));
+        animation-range: contain var(--types) contain calc(var(--types) + var(--beat) * var(--letters));
       }
+    }
+    /* Then the camera goes down to the window in the ink, rises over it, and looks straight at it.
+       What lies in that window grows with it to its own size, and the ink is all around, behind
+       the masthead too (index.astro). */
+    .dives {
+      --timeline: --opening;
+      view-timeline-name: --opening;
+      --sinks: 122svh;
+      --lands: 186svh;
+      --tall: max(100svh - var(--bar), 30rem);
+      padding-block-end: var(--under);
+
+      .shot {
+        block-size: var(--tall);
+        min-block-size: 0;
+        clip-path: inset(calc(-1 * var(--bar)) 0 calc(-1 * var(--under)));
+      }
+      .frame {
+        overflow: visible;
+      }
+      .page {
+        min-block-size: 0;
+        container-type: size;
+      }
+      /* The picture is brighter behind the masthead now than any words can stand on. */
+      .frame:not(.earlier) .page::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        block-size: calc(var(--tall) + var(--bar));
+        background: linear-gradient(var(--page), transparent 26%);
+        animation: appear linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain var(--sinks) contain 136svh;
+      }
+      .camera,
+      .into {
+        /* The photograph as large as it is drawn, and in it the middle of the window. */
+        --photo: max(100cqi, 100cqb * 2560 / 1441);
+        --x: calc((100cqi - var(--photo)) * var(--across) + 0.578 * var(--photo));
+        --y: calc((100cqb - var(--photo) * 1441 / 2560) * var(--down) + 0.392 * var(--photo));
+        --ratio: 1.6;
+        --sheet: min(67cqi, (var(--tall) - 7rem) * var(--ratio));
+        --aside: calc(var(--x) - 50cqi);
+        --below: calc(var(--y) - 100cqb + var(--tall) / 2);
+        /* How much smaller the window is there than the sheet, and how flat it lies. */
+        --small: calc(0.165 * var(--photo) / var(--sheet));
+        --flat: calc(0.06 * var(--photo) * var(--ratio) / var(--sheet));
+      }
+      .camera {
+        transform-origin: var(--x) var(--y);
+        animation:
+          dive cubic-bezier(0.6, 0.02, 0.75, 0.95) both,
+          vanish step-end both;
+        animation-timeline: var(--timeline);
+        animation-range:
+          contain var(--sinks) contain var(--lands),
+          contain 157svh contain 174svh;
+      }
+      .into {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: var(--tall);
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        /* Until then a press reaches the pen, which lies under it. */
+        pointer-events: none;
+      }
+      .into > :global(picture) {
+        position: absolute;
+        inset: calc(-1 * var(--bar)) 0 calc(-1 * var(--under));
+        block-size: auto;
+        animation:
+          appear linear both,
+          near ease-out both;
+        animation-timeline: var(--timeline);
+        animation-range:
+          contain 157svh contain 174svh,
+          contain 154svh contain var(--lands);
+      }
+      .into > :global([data-rises]) {
+        animation:
+          rise cubic-bezier(0.6, 0.02, 0.75, 0.95) both,
+          appear linear both;
+        animation-timeline: var(--timeline);
+        animation-range:
+          contain var(--sinks) contain var(--lands),
+          contain 141svh contain 161svh;
+      }
+      .frame:not(.earlier) .wrap {
+        animation: vanish linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain 119svh contain 128svh;
+      }
+    }
+    /* Where the tour stands still (Screens.astro), the sheet goes on to its place there. On the way
+       the ink sinks away and the light goes out. In the dark the letter has grown, and round it the
+       rest of the tour appears. */
+    .dives:has(+ :global([data-held])) {
+      --rests: 232svh;
+      --hold: calc(var(--rests) + var(--settle));
+
+      .shot {
+        z-index: 1;
+        animation: vanish linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain calc(var(--hold) - 7svh) contain var(--hold);
+      }
+      .into > :global(picture) {
+        animation:
+          appear linear both,
+          near ease-out both,
+          vanish linear forwards;
+        animation-timeline: var(--timeline);
+        animation-range:
+          contain 157svh contain 174svh,
+          contain 154svh contain var(--lands),
+          contain var(--rests) contain calc(var(--rests) + 24svh);
+      }
+      .into > :global([data-rises]) {
+        animation:
+          rise cubic-bezier(0.6, 0.02, 0.75, 0.95) both,
+          appear linear both,
+          settle ease-in-out forwards;
+        animation-timeline: var(--timeline);
+        animation-range:
+          contain var(--sinks) contain var(--lands),
+          contain 141svh contain 161svh,
+          contain var(--rests) contain calc(var(--hold) - 8svh);
+      }
+      :global([data-rises] > .dark) {
+        display: block;
+
+        &,
+        img {
+          animation: dusk linear both;
+          animation-timeline: var(--timeline);
+          animation-range: contain calc(var(--rests) + 4svh) contain calc(var(--rests) + 19svh);
+        }
+        img {
+          animation-name: appear;
+          animation-range: contain calc(var(--rests) + 17svh) contain calc(var(--rests) + 29svh);
+        }
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (orientation: portrait) {
+    .dives :is(.camera, .into) {
+      --ratio: 0.8;
+      --sheet: min(86cqi, (var(--tall) - 5rem) * var(--ratio));
+    }
+    /* Where the ink is bluest. */
+    .into > :global(picture) {
+      --look: 13% 50%;
+    }
+  }
+  @keyframes dive {
+    to {
+      translate: calc(-1 * var(--aside)) calc(-1 * var(--below));
+      rotate: -4deg;
+      scale: calc(1 / var(--small)) calc(1 / var(--flat));
+    }
+  }
+  @keyframes rise {
+    from {
+      visibility: hidden;
+      translate: var(--aside) var(--below);
+      rotate: 4deg;
+      scale: var(--small) var(--flat);
+    }
+  }
+  /* Evening light is blue before it is dark. */
+  @keyframes dusk {
+    from {
+      opacity: 0;
+      background: var(--wet);
+    }
+  }
+  @keyframes near {
+    to {
+      scale: 1.2;
+    }
+  }
+  @keyframes settle {
+    to {
+      translate: calc((var(--wrap) - var(--screen)) / 2)
+        calc(1rem + var(--screen) / 3.2 - var(--tall) / 2);
+      scale: calc(var(--screen) / var(--sheet));
     }
   }
   @keyframes falls {

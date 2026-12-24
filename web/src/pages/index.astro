@@ -81,6 +81,36 @@ const h = copy.header;
     z-index: 3;
     background: var(--page);
   }
+  /* While the camera goes down to the ink, the picture is behind the masthead too, until the page
+     scrolls on (Shot.astro, dives). */
+  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+    :global(body) {
+      timeline-scope: --opening;
+    }
+    header {
+      --timeline: --opening;
+      animation:
+        clear linear both,
+        cover linear forwards;
+      animation-timeline: var(--timeline);
+      animation-range:
+        contain 112svh contain 122svh,
+        exit 9svh exit 16svh;
+    }
+  }
+  @keyframes clear {
+    to {
+      background: transparent;
+    }
+  }
+  @keyframes cover {
+    from {
+      background: transparent;
+    }
+    to {
+      background: var(--page);
+    }
+  }
   .links,
   footer nav,
   a {

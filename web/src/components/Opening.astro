@@ -1,4 +1,5 @@
 ---
+import lake from "../assets/photographs/lake.jpg";
 import pen from "../assets/photographs/pen.jpg";
 import early from "../assets/photographs/pen-early.jpg";
 import ribbon from "../assets/photographs/ribbon.jpg";
@@ -8,15 +9,17 @@ import { published } from "../downloads";
 import Headline from "./Headline.astro";
 import Line from "./Line.astro";
 import Play from "./Play.astro";
+import Sheet from "./Sheet.astro";
 import Shot from "./Shot.astro";
 import Typed from "./Typed.astro";
 
 // What this is, twice: in words over the pen, and then without them. With the first scroll the
-// pen turns into the hammer of a typewriter, in the same lake of ink, and types the answer.
+// pen turns into the hammer of a typewriter, in the same lake of ink, and types the answer. Then
+// the window that is reflected in the ink becomes the app's, with the first line of a letter.
 const { header: h, typewriter: t } = copy;
 ---
 
-<Shot src={ribbon} alt={t.alt} struck={struck}
+<Shot src={ribbon} alt={t.alt} struck={struck} lake={lake}
   from={{ src: pen, before: early, alt: h.alt, film: { folder: "/media/pen/v1", label: h.spreading }, eager: true }}>
   <Fragment slot="from">
     <Headline as="h1" text={h.what} drop />
@@ -29,6 +32,7 @@ const { header: h, typewriter: t } = copy;
   </Fragment>
   <Headline text={t.heading}><Typed text={t.heading} /></Headline>
   <p class="prose line"><Line text={t.line} /></p>
+  <Sheet slot="into" />
 </Shot>
 
 <style>
@@ -74,20 +78,20 @@ const { header: h, typewriter: t } = copy;
     .line {
       animation: appear linear both;
       animation-timeline: var(--timeline);
-      animation-range: contain 60% contain 65%;
+      animation-range: contain 84svh contain 90svh;
     }
-    /* The keys come down once for every hundredth of the way (Shot.astro). */
+    /* One for each fall of the hammer (Shot.astro). */
     h2 :global(.typed > span) {
-      --struck: calc(var(--types) + 1% * sibling-index());
+      --struck: calc(var(--types) + var(--beat) * (sibling-index() - 1));
       animation-name: letter;
       animation-timing-function: step-end;
-      animation-range: contain var(--struck) contain calc(var(--struck) + 0.1%);
+      animation-range: contain var(--struck) contain calc(var(--struck) + 0.1svh);
     }
     /* What can't be seen can't be pressed. */
     .actions {
       animation-name: gone;
       animation-timing-function: step-end;
-      animation-range: contain 0% contain 13%;
+      animation-range: contain 0% contain 23svh;
     }
   }
   @keyframes letter {

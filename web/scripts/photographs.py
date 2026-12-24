@@ -43,6 +43,7 @@ BLACK = {
     "pen": 0,
     "ribbon": 0,
     "ribbon-dry": 0,
+    "lake": 0,
     "ribbon-lamp": 0,
     "tracks": 0,
     "tracks-dawn": 0,
@@ -944,6 +945,13 @@ def shoe(name: str, rows: list[Row], **edges: float) -> Image.Image:
     return finish(a, 1, **edges)
 
 
+def lake() -> Image.Image:
+    """Ink at night, and not blue paint: it is deeper, and the paper at its shore stays as it is."""
+    a = grade(scene("lake"), BLACK["lake"]) - PAGE
+    tone = gaussian_filter(a.mean(2) / 255, 3)
+    return finish(PAGE + a * (0.5 + 0.5 * smooth(tone / 0.55))[..., None], 1.55)
+
+
 def stick() -> Image.Image:
     """The dark goes on above the hand and to its left, so that words can stand beside it."""
     a = grade(scene("stick"), BLACK["stick"]) - PAGE
@@ -965,6 +973,7 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "letter": lambda: letter().still(letter().last),
     "ribbon": ribbon,
     "ribbon-struck": lambda: ribbon(strikes=True),
+    "lake": lake,
     "lamp": lamp,
     "lamp-struck": lambda: lamp(strikes=True),
     "stars": stars,

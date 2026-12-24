@@ -97,8 +97,8 @@ loops() {
 }
 
 demos() {
-  local name out size src=../target/site
-  local names=({,narrow/}{writing,zuhd,arabic,essays,suggestions,files})
+  local name out size ground src=../target/site
+  local names=({,narrow/}{letter,writing,zuhd,arabic,essays,suggestions,files})
   [ -n "${1:-}" ] && names=("$1" "narrow/$1")
   for name in "${names[@]}"; do
     case "$name" in
@@ -112,11 +112,13 @@ demos() {
     out="public/media/demos/v2/$name"
     rm -rf "$out" && mkdir -p "$out"
     # Still text on a flat ground: few frames change, so a low CRF costs almost nothing.
-    # No film can hold the app's ground, #12151c, exactly. Its two nearest colours are a little
-    # greyer and a little bluer, and this makes it the bluer one, so that the page doesn't turn
-    # grey as the film starts over its still.
+    # No film can hold the app's dark ground, #12151c, exactly. Its two nearest colours are a
+    # little greyer and a little bluer, and this makes it the bluer one, so that the page doesn't
+    # turn grey as the film starts over its still. Only the letter is on white.
+    ground="lutrgb=r='max(val-1,0)':b='min(val+1,255)',"
+    [[ "$name" == *letter ]] && ground=""
     ffmpeg -hide_banner -loglevel error -f concat -i "$src/$name/frames.txt" -an \
-      -vf "lutrgb=r='max(val-1,0)':b='min(val+1,255)',scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
+      -vf "${ground}scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
       -c:v libx264 -preset slower -tune animation -crf 15 -profile:v high -level:v 4.2 \
       -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$out/h264.mp4"
     # One segment, for Safari, as with the loops.

@@ -4,8 +4,8 @@
  * web/public/media/demos/). Runs headless, never on the author's desktop, and works on
  * a scratch copy of the documents.
  *
- *   scripts/headless.sh node scripts/site-demos.ts [writing,zuhd,arabic,essays,suggestions,files,readme]
- *   scripts/headless.sh node scripts/site-demos.ts writing,zuhd,arabic,essays,suggestions,files narrow
+ *   scripts/headless.sh node scripts/site-demos.ts [writing,zuhd,arabic,essays,suggestions,files,readme,letter]
+ *   scripts/headless.sh node scripts/site-demos.ts writing,zuhd,arabic,essays,suggestions,files,letter narrow
  *
  * The window is no wider than its text needs, because the site shows it at about its own size and
  * the text has to be as large there as in the app. `narrow` records the same in a window near the
@@ -119,14 +119,14 @@ class Reel {
     mkdirSync(this.dir, { recursive: true });
   }
   async frame(seconds: number): Promise<void> {
-    const file = `${String(this.frames.length).padStart(3, "0")}.png`;
-    writeFileSync(join(this.dir, file), Buffer.from(await browser.takeScreenshot(), "base64"));
-    this.frames.push(`file '${file}'\nduration ${seconds.toFixed(3)}`);
+    const png = Buffer.from(await browser.takeScreenshot(), "base64");
+    const name = `${String(this.frames.length).padStart(3, "0")}.png`;
+    writeFileSync(join(this.dir, name), png);
+    this.frames.push(`file '${name}'\nduration ${seconds.toFixed(3)}`);
   }
   /** The frame the page shows before anything plays, or another one it needs. */
-  still(name = "still"): void {
-    const last = String(this.frames.length - 1).padStart(3, "0");
-    cpSync(join(this.dir, `${last}.png`), join(this.dir, `${name}.png`));
+  still(name = "still", frame = this.frames.length - 1): void {
+    cpSync(join(this.dir, `${String(frame).padStart(3, "0")}.png`), join(this.dir, `${name}.png`));
   }
   /** Nobody is typing: the caret goes out and comes back, as many times as asked. */
   async wait(blinks: number): Promise<void> {
@@ -154,6 +154,13 @@ class Reel {
     for (const [i, ch] of [...text].entries()) {
       await browser.keys(ch);
       await this.frame(pace * (0.085 + 0.035 * ((i * 7) % 4) + (ch === " " ? 0.05 : 0)));
+    }
+  }
+  /** Takes letters back, faster than they were typed. */
+  async erase(letters: number): Promise<void> {
+    for (let i = 0; i < letters; i++) {
+      await browser.keys(Key.Backspace);
+      await this.frame(0.05);
     }
   }
   async press(seconds: number, ...keys: string[]): Promise<void> {
@@ -217,6 +224,7 @@ const demos: Record<string, () => Promise<void>> = {
     await browser.execute(() => window.__bismillah?.setTypewriter(true));
     await open(LETTER, page(LETTER).length);
     await reel.wait(1);
+    reel.still("first", 0);
     await reel.paragraph();
     await reel.type(
       "For two hours I listened to the stairs. Then it was you, and I shouted.",
@@ -338,6 +346,27 @@ const demos: Record<string, () => Promise<void>> = {
     await reel.frame(0.5);
     reel.still("last");
     reel.end();
+  },
+  /** How the page first shows the app (web/src/components/Opening.astro): a white sheet, and the
+   * letter before there is anything in it. She begins with what he did, and takes it back. */
+  async letter() {
+    writeFileSync(join(library, LETTER), "# To my son\n\n");
+    await browser.execute(() => window.__bismillah?.setTheme("light"));
+    await open(LETTER, "# To my son\n\n".length);
+    const reel = new Reel("letter");
+    await reel.wait(1);
+    reel.still("first", 0);
+    const reproach = "You said eight";
+    await reel.type(reproach, 0.8);
+    await reel.wait(1);
+    await reel.erase(reproach.length);
+    await reel.wait(1);
+    await reel.type("I don't know how to say this, so I'll say it badly.", 0.7);
+    await reel.wait(3);
+    await reel.frame(0.5);
+    reel.still();
+    reel.end();
+    await browser.execute(() => window.__bismillah?.setTheme("dark"));
   },
   /** The page at rest, with the status line under it. */
   async readme() {
