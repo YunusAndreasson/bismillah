@@ -2,7 +2,8 @@
 import night from "../assets/photographs/tower-1.jpg";
 import later from "../assets/photographs/tower-2.jpg";
 import late from "../assets/photographs/tower-3.jpg";
-import dawn from "../assets/photographs/tower-4.jpg";
+import asleep from "../assets/photographs/tower-4.jpg";
+import dawn from "../assets/photographs/tower-5.jpg";
 import { copy } from "../copy";
 import Photograph from "./Photograph.astro";
 import Statement from "./Statement.astro";
@@ -18,8 +19,8 @@ const picture = {
 <section>
   <div class="tower">
     <Photograph src={dawn} alt={t.alt} {...picture} />
-    {[late, later, night].map((photo) => (
-      <Photograph src={photo} alt="" class="lit" {...picture} />
+    {[asleep, late, later, night].map((photo) => (
+      <Photograph src={photo} alt="" class={photo === asleep ? "then asleep" : "then"} {...picture} />
     ))}
   </div>
   <Statement kicker={t.kicker} heading={t.heading} lines={[t.line]} source={t.source} />
@@ -38,7 +39,7 @@ const picture = {
     object-fit: cover;
     object-position: 74% 50%;
   }
-  .tower :global(.lit) {
+  .tower :global(.then) {
     display: none;
     position: absolute;
     inset: 0;
@@ -49,12 +50,12 @@ const picture = {
     }
   }
 
-  /* The windows go dark in three groups as the visitor scrolls, until hers is left: the
-     top picture first, then the one under it. Otherwise the page shows only the last
-     picture, and loads no other. */
+  /* The windows go dark in three groups as the visitor scrolls, the top picture first, then
+     the one under it, until nobody is up. Then one lamp is lit, put out and lit again, as in
+     the story under it. Otherwise the page shows only the last picture, and loads no other. */
   @media (prefers-reduced-motion: no-preference) {
-    .tower :global(.lit) {
-      --from: calc(70% - 7% * sibling-index());
+    .tower :global(.then) {
+      --from: calc(64% - 6% * sibling-index());
       display: block;
       /* Longhands: the minifier would fold the timeline into the shorthand, which
          browsers refuse. */
@@ -63,6 +64,23 @@ const picture = {
       animation-fill-mode: both;
       animation-timeline: view();
       animation-range: cover var(--from) cover calc(var(--from) + 3%);
+    }
+    .tower :global(.asleep) {
+      animation-name: lamp;
+      animation-range: cover 53% cover 63%;
+    }
+  }
+  @keyframes lamp {
+    0%,
+    45%,
+    80% {
+      opacity: 1;
+    }
+    5%,
+    40%,
+    85%,
+    100% {
+      opacity: 0;
     }
   }
   @keyframes dark {

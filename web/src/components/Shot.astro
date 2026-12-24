@@ -97,7 +97,7 @@ const picture = {
     :global([data-lead]) {
       inline-size: fit-content;
       /* The words stay in the sky, so in a low window they are smaller. */
-      font-size: clamp(2.5rem, min(6.4vw, 22svh - 5rem), 9rem);
+      font-size: clamp(2.5rem, min(var(--lead, 6.4vw), 22svh - 5rem), 9rem);
       font-weight: 440;
       letter-spacing: -0.065em;
       word-spacing: -0.13em;

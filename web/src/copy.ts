@@ -91,26 +91,21 @@ export const copy = {
     alt: "A letter in blue ink, very close. One word has come apart, and its ink has run down the paper into a drop that hangs from the edge.",
     label: "the ink running down the letter",
   },
-  // From her pen to the app: the opening shot comes back and turns into a typewriter's. The
+  // From her pen to the typewriter: the opening shot comes back and turns into its hammer. The
   // pen's ink ran on while she hesitated, and the typewriter's doesn't. Here the word ink is
   // in ink in the sentences too, once on each side. Each sentence stays whole on its line,
-  // where there is room. The tour's first page begins with the same three words.
+  // where there is room. The tour's first page begins with the same three words, and its
+  // second page is about her father.
   ribbon: {
     pen: {
       line: "To my son,",
       since: ["She got that far an hour ago.", ["Only the ", { ink: "ink" }, " has moved since."]],
       alt: "The pen again, still resting where it was.",
     },
-    heading: "So she tries\nthe typewriter.",
-    lines: [
-      [
-        ["It has ", { ink: "ink" }, " too, and it waits."],
-        "Nothing reaches the page until she presses a key.",
-      ],
-      [
-        "emotional ink is a writing app that works the same way.",
-        "No word gets into your text unless you put it there.",
-      ],
+    heading: "So she tries\nher father’s typewriter.",
+    line: [
+      ["It has ", { ink: "ink" }, " too, and it waits."],
+      "Nothing reaches the page until she presses a key.",
     ],
     alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood, the type hammer of an old typewriter hangs over the page, with a ribbon soaked in blue ink under it. Nothing touches the paper yet.",
   },
@@ -121,11 +116,21 @@ export const copy = {
     line: "Hold the page up to a window and you can see where it hurt.",
     alt: "What looks like a night sky is a typed page held up to the light. Every star is a full stop that went through the paper, and three in a row are the dots of an unfinished sentence.",
   },
-  // Six states people write in, and what the app does in each. A recording shows somebody's
-  // page (scripts/site-demos.ts in the root), and each `why` the reason for one small thing in
-  // the app (DESIGN.md §6, §9.2, §11).
+  // From the typewriter to the app: she needs something that waits like it and makes no noise.
+  // The gap of his door is an upright line of light, and the text ends in the app's caret.
+  door: {
+    heading: "The typewriter\nwould wake her son.",
+    lines: [
+      "It’s a wonder it hasn’t already. So she opens her laptop.",
+      "emotional ink is a writing app that waits the way the typewriter does, and nobody hears it. No word gets into your text unless you put it there.",
+    ],
+    alt: "A boy’s room in the middle of the night, seen from beside his bed. The door is ajar, and the light of a screen comes through the gap as one thin upright line. It falls across the floor, past a sock, and over the blanket he is asleep under.",
+  },
+  // Six states she writes in, tonight and on other nights, and what the app does in each. The
+  // recordings show her pages (scripts/site-demos.ts in the root), and each `why` the reason
+  // for one small thing in the app (DESIGN.md §6, §9.2, §11).
   tour: {
-    heading: "Write while you still feel it.",
+    heading: "Tonight, and five other nights",
     enlarge: "Enlarge screenshot",
     close: "Close screenshot",
     play: "Play",
@@ -133,37 +138,37 @@ export const copy = {
     states: {
       writing: {
         label: "Afraid",
-        line: "The first line is the hardest. Write a bad one. Nothing here will offer you a better one.",
+        line: "The first line is the hardest, so she writes a bad one. Nothing here offers her a better one.",
         why: "The caret is blue because that’s where the ink comes out. Nothing else on the page is.",
         alt: "A page called “To my son”, with one line on it: “I don’t know how to say this, so I’ll say it badly.”",
       },
       zuhd: {
         label: "Restless",
-        line: "You keep going back to fix the last paragraph. Zuhd mode dims everything but the part you’re in, so you can finish it.",
-        why: "You can still read the dimmed text, because the next sentence often depends on the last.",
+        line: "She keeps going back to fix the last paragraph. Zuhd mode dims everything but the part she’s in, so she can finish it.",
+        why: "Zuhd means restraint. You can still read the dimmed text, because the next sentence often depends on the last.",
         alt: "A page called “Eleven radios”, about a father’s radios. Everything is dimmed but the end: “I turned one on last night. It was still tuned to his station.”",
       },
       arabic: {
         label: "Homesick",
-        line: "Some things only come in your mother’s language. Write Arabic and English on the same line, and every mark stays where you put it.",
+        line: "Some things only come in her mother’s language. She writes Arabic and English on the same line, and every mark stays where she put it.",
         why: "Only the lines with vowel marks grow taller to make room for them. The rest of the page keeps its rhythm.",
         alt: "A page called “Sundays”: “My mother never says goodbye on the phone. She says”, then in Arabic “in God’s safekeeping”, “and waits for me to hang up. I wait too.”",
       },
       essays: {
         label: "Stubborn",
-        line: "You’ve had this argument in your head for years. Put it on the page with its footnote, and see if it holds.",
+        line: "She’s had this argument in her head for years. On the page, with its footnote, she can see if it holds.",
         why: "A footnote shrinks to its number when you move on, so you can read the sentence straight through.",
         alt: "A page called “Against writing”. A Bedouin’s saying, that one word in the blood of your heart is better than ten in your books, has a footnote. Under it: “But I only know that because somebody wrote it down.”",
       },
       suggestions: {
         label: "Tired",
-        line: "At two in the morning your hands can’t spell. It underlines the slip, in English or Arabic, and you choose the fix.",
+        line: "It’s ten past two, and her hands can’t spell. The app underlines the slip, in English or Arabic, and she chooses the fix.",
         why: "A word isn’t underlined while you’re typing it. You may not have finished.",
-        alt: "A page called “Ten past two”: “She said her first word today. I’m writing it down so I remmeber.” The last word is underlined, and a menu offers “remember”.",
+        alt: "A page called “Ten past two”: “He said his first word today. I’m writing it down so I remmeber.” The last word is underlined, and a menu offers “remember”.",
       },
       files: {
         label: "Missing someone",
-        line: "You wrote to him once and never sent it. Type a few letters of his name. Every word is still there.",
+        line: "She wrote to her brother once and never sent it. She types a few letters of his name, and every word is still there.",
         why: [
           { keys: "ibr" },
           " finds ",
@@ -174,15 +179,18 @@ export const copy = {
       },
     },
   },
-  // Al-Ghazālī gives the saying to al-Ḥasan, and Ibn al-Qayyim answers it (GUIDELINES.md).
+  // Al-Ghazālī gives the saying to al-Ḥasan, and Ibn al-Qayyim answers it (GUIDELINES.md). In
+  // Arabic “the two” are the men, the scholar and the martyr.
   blood: {
+    // The scholars are her company through the night.
+    kicker: "The book on her desk",
     heading: "Which weighs more,\na scholar’s ink\nor a martyr’s blood?",
-    line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case, and then he chose neither:",
+    line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case. Then he looked past the ink and the blood, at the two men:",
     alt: "An old book lying closed, seen from the edge of its pages. A blue stain and a red one have soaked into them side by side, equally deep.",
   },
   lid: {
     // Why she closes it, and the one time the boy is up before the morning.
-    kicker: "Her son gets up for a glass of water, so she closes the lid.",
+    kicker: "Her son gets up anyway, for a glass of water, so she closes the lid.",
     heading: "Nobody has read it but you.",
     line: "It can be clumsy, even wrong, while you work out what you think. emotional ink has no account and no cloud. Your draft is a plain file in a folder you chose, and it stays there until you share it yourself.",
     proof: ["Anyone can check that in the ", { text: "source code", href: source }, "."],
@@ -243,8 +251,8 @@ export const copy = {
   },
   // Her first line in the tour is “I don’t know how to say this, so I’ll say it badly.”
   tracks: {
-    // The lit window in the picture before this one.
-    kicker: "The last lamp in the building is hers.",
+    // The lit window in the picture before this one. And why she can use the typewriter again.
+    kicker: "The last lamp in the building is hers. It’s nearly time to wake her son.",
     line: "I said it badly.",
     next: "I was afraid for you, and the fear did the shouting.",
     alt: "The same sheet, as day breaks along its horizon. The lake of ink has dried to a pale stain. One typed line runs across it in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
@@ -252,7 +260,7 @@ export const copy = {
   // The film's last line, and fixed. The shouting was the fear's, and these words are hers, so
   // she writes them with the pen. The last thing she says is the kind of thing mothers say.
   shoe: {
-    kicker: ["At the bottom, in her own ", { ink: "ink" }, ":"],
+    kicker: ["She leaves it in his school shoe, signed in her own ", { ink: "ink" }, ":"],
     line: "These words are mine.",
     after: "Eat something before you go.",
     alt: "A pair of boy’s canvas shoes by the front door at first light, side by side, with his school bag behind them. Her letter stands in one of them. “To my son,” is written by hand. Then it is typed: “I said it badly. I was afraid for you, and the fear did the shouting.” The last two lines are by hand again, in blue ink: “These words are mine.” and “Eat something before you go.”",

@@ -7,14 +7,15 @@ const tour = copy.tour;
 const demo = (name: string) => `/media/demos/v2/${name}`;
 ---
 
-<div class="tour" id="app">
+<div class="tour" data-tour>
 <section class="wrap" aria-labelledby="tour-title">
-  <h2 id="tour-title" data-lead={tour.heading[0]}>{tour.heading}</h2>
+  <h2 id="tour-title">{tour.heading}</h2>
   <div class="tabs" hidden aria-labelledby="tour-title" role="tablist">
     {captures.map(({id, label}) => (
       <button type="button" id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`}>{label}</button>
     ))}
   </div>
+  <div class="panels">
   {captures.map(({id, label, line, why, alt, image, narrow}) => (
     <div class="panel" id={`panel-${id}`}>
       <h3>{label}</h3>
@@ -40,6 +41,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       <p class="why"><Line text={why} /></p>
     </div>
   ))}
+  </div>
   <dialog id="zoom" closedby="any" aria-labelledby="tour-title">
     <button type="button" command="close" commandfor="zoom" aria-label={tour.close}>×</button>
     <div class="zoom" tabindex="0"></div>
@@ -48,7 +50,8 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
 </div>
 
 <style>
-  /* The list and the screen it changes, side by side, and both fit the window. */
+  /* The list and the screen it changes, side by side, and both fit the window. Over the list
+     stands what the pages have in common, in the voice of the other small lines about her. */
   section {
     display: grid;
     grid-template-columns: minmax(0, 1fr) min(67%, (100svh - var(--bar) - 9rem) * 1.6);
@@ -56,8 +59,19 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     align-items: start;
     gap: var(--group) var(--split-gap);
   }
+  h2 {
+    max-inline-size: 14em;
+    color: var(--shawl-light);
+    font: var(--aside);
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-box: normal;
+  }
   .tour {
-    scroll-margin-block-start: 1rem;
+    margin-block-start: var(--group);
+  }
+  .panels {
+    display: contents;
   }
   /* In a window that holds the whole tour, it stands still while the page scrolls past, and
      each screen has half a window of that scroll (site.ts, tour). */
@@ -245,23 +259,36 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       inline-size: max(1000px, min(98vw, 153.6dvh));
     }
   }
-  /* Too narrow for two columns, the screens follow one another. */
+  /* Too narrow for two columns, the screens lie side by side, and the next one looks in from
+     the edge of the window. */
   @media (width <= 62rem) {
+    .tour {
+      margin-block-start: calc(2 * var(--group));
+    }
     section {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
-      row-gap: calc(2 * var(--group));
+    }
+    .panels {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: min(100% - 1.5rem, 104svh);
+      gap: 1rem;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule) transparent;
     }
     .panel {
-      grid-column: 1;
+      grid-column: auto;
+      scroll-snap-align: start;
     }
     h3 {
       margin-block-start: 0;
-    }
-  }
-  @media (width <= 62rem) and (orientation: landscape) {
-    section {
-      max-inline-size: 104svh;
     }
   }
   @media (width <= 40rem) {

@@ -27,12 +27,12 @@ import { capabilities, freePort, REPO, startDriver } from "../tests/driver.ts";
 
 const narrow = process.argv[3] === "narrow";
 const out = resolve(REPO, narrow ? "target/site/narrow" : "target/site");
-/** The pages people are writing, one for each state the site names, and what else is in
- * the folder. Each recording types what is missing. */
+/** Her pages, one for each state the site names: tonight's letter to her son, and what she
+ * wrote on five other nights. Each recording types what is missing. */
 const documents: Record<string, string> = {
   // Afraid: an empty page.
   "Letters/Untitled.md": "",
-  // Restless: paragraphs that were fine, and one that isn't finished. Their lengths leave an
+  // Restless: her father, whose typewriter she has. Paragraphs that were fine, and one that isn't finished. Their lengths leave an
   // empty line at the top of either window once the last is typed, so no line is cut in half.
   "Eleven radios.md": [
     "# Eleven radios",
@@ -58,10 +58,10 @@ const documents: Record<string, string> = {
     "",
     "[^1]: Ibn ʿAbd al-Barr, *Jāmiʿ bayān al-ʿilm*, on the scholars who disliked writing.",
   ].join("\n"),
-  // Tired.
-  "Ten past two.md": "# Ten past two\n\nShe said her first word today.",
-  // Missing someone: a list for an ordinary day, and the letter that was never sent. The
-  // verse is al-Khansāʾ's, for her brother Ṣakhr.
+  // Tired: her son, years ago.
+  "Ten past two.md": "# Ten past two\n\nHe said his first word today.",
+  // Missing someone: a list for an ordinary day, and the letter to her brother, which can't be
+  // sent. The verse is al-Khansāʾ's, for her own brother, Ṣakhr.
   "Monday.md": ["# Monday", "", "- Bread and lemons", "- Ring the school", "- Shoes"].join("\n"),
   "Letters/To Ibrāhīm.md": [
     "# To Ibrāhīm",

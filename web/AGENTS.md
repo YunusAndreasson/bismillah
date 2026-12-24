@@ -14,11 +14,11 @@ day, and keeps it. Until the domain is the author's, don't push either: the READ
 ../os/README.md give an install command that runs a script from it.
 
 The page tells one story, a woman's night with a letter to her son: the pen and its lake of ink, a
-quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, six
-states with the app's screens, the film, the book with its two stains, the pen shavings, the closing
-laptop, the charcoal letter, the stick, the tower before dawn, her typed line at daybreak, and the
-letter in her son's shoe, signed by hand with the last line. How to make the stick and the questions come after
-it (GUIDELINES.md, The story). The film is optional and plays in place. The masthead keeps the stick
+quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, the
+light in her sleeping son's door, six states with her pages in the app, the film, the book with its two
+stains, the pen shavings, the closing laptop, the charcoal letter, the stick, the tower before dawn, her
+typed line at daybreak, and the letter in her son's shoe, signed by hand with the last line. How to make
+the stick and the questions come after it (GUIDELINES.md, The story). The film is optional and plays in place. The masthead keeps the stick
 in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands
 at build time. Test the published state in a separate build using a sample version.
@@ -79,8 +79,8 @@ Never publish an image or deploy the site as part of a design review.
   `Shot.astro` fills the window with the sheet of paper, always from the same camera, and the
   words stand in its black sky. `Hero.astro` is the pen. In `Ribbon.astro` the pen comes back with
   its own words (`slot="from"`) and dissolves into the typewriter while the page stands still, and
-  in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into her typed
-  line at daybreak (`from`, CSS only).
+  in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into daybreak and
+  the full stop of her typed line (`from`, CSS only).
   With reduced motion or in a low window nothing dissolves: an earlier shot with words stands
   first, and one without them stays away.
   `Ink.astro` lays its words under the letter. The pen and the letter each hold a film of the ink
@@ -88,7 +88,8 @@ Never publish an image or deploy the site as part of a design review.
   reduced motion or where it is refused, the picture shows how it ends (`before` in
   `Photograph.astro`).
   `Sky.astro` shows the stars first and then the page they are holes in, one photograph over the
-  other.
+  other. `Door.astro` introduces the app beside her son's door, and its text ends in the caret
+  (`caret` in `site.ts`).
   `Words.astro` sets what is said in large letters, a line or more for each phrase, with *ink* in
   ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the small line in
   italics over a headline. `Wordmark.astro` is the name as a drawing, and `Name.astro` the name in
@@ -98,8 +99,9 @@ Never publish an image or deploy the site as part of a design review.
   sizes, with a separate photograph for a portrait window.
   `Screens.astro` holds the tour, which stands still while the page scrolls through its screens
   (`tour` in `site.ts`), its recordings and the zoom dialog; `src/captures.ts` lists its screens,
-  each from a wide window and a narrow one for phones. A recording nobody has seen yet shows its
-  first frame (`first.webp` beside it), and the captured screen once it has played.
+  each from a wide window and a narrow one for phones. In a narrow window the screens lie side by
+  side in a row one can swipe (CSS only). A recording nobody has seen yet shows its first frame
+  (`first.webp` beside it), and the captured screen once it has played.
   `Line.astro` also marks up keys, filenames, transliteration and links in every running text, and
   keeps a last word from standing alone on its line.
   `Film.astro` holds the player. `Statement.astro` is the large line under a photograph, with a
@@ -117,7 +119,7 @@ Never publish an image or deploy the site as part of a design review.
   scripts/site-setup.ts`, also in the parent project.
 - `src/assets/scenes/` holds the generated photographs and their prompts (PROMPTS.md),
   `src/assets/photographs/` the finished ones. `scripts/photographs.py` matches their black to
-  `--page`, fades their edges, evens out their ink and makes the stars, the tower's four frames and the
+  `--page`, fades their edges, evens out their ink and makes the stars, the tower's five frames and the
   two films of moving ink (`scripts/media.sh ink` encodes them). Run it after changing a scene (with
   the picture's name it writes only that one), or `--page`. The pen, the ribbon, the lamp and the tracks
   have to lie on each other to the pixel, so write all four. Words that can be read in a picture (her

@@ -9,9 +9,9 @@ picture.
 
 The page is one night, and its pictures tell it in order: a pen rests too long on an empty sheet,
 a letter is cried on, the pen turns into a typewriter over the same lake of ink, a page full of angry
-full stops is held up to a window, a lamp is lit, by its light the typewriter comes back, her typed line
-crosses the first sheet as day breaks, and the letter stands in a boy's shoe, with the blot from the
-beginning on it.
+full stops is held up to a window, the light of a laptop falls through the door of a sleeping boy, a lamp
+is lit, by its light the typewriter comes back with one line typed across the first sheet, its full stop
+falls as day breaks, and the letter stands in the boy's shoe, with the blot from the beginning on it.
 
 What worked:
 
@@ -179,6 +179,33 @@ TASK: four EDITS of the FIRST image, each made from the original in a separate c
 No new holes. No fibres that look like legs. Never violet.
 Say in the report for each edit whether the holes register with the original and how many of the larger holes lie on a line, and which one you would take.
 
+## door.jpg
+
+The bridge from the typewriter to the app, and the one picture in which one sees whom she writes to. The
+line of light is what the app's caret looks like, and the caret comes right after it. Two ideas, four
+takes of each. This is the first take of the first idea. Codex threw it away because the line leans by
+less than half a degree, so `photographs.py` sets it upright, and gives the light the caret's blue. In
+the rival, one saw the end of a bed and a football, and had to guess that somebody was asleep. A
+telephone shows the right half of the same picture.
+
+The first image is `shoe.jpg` and the second `lid.jpg`:
+
+THIS TASK: a shot that is missing from the film. The FIRST image is the end of the same film, the hall of their flat in the morning. The SECOND is her hand on her laptop, for the light and the grade.
+
+The story: a mother shouted at her twelve-year-old son. She was afraid for him. Now it is the middle of the night and he is asleep. In the next room she has hammered an angry letter on her father's old typewriter, and it is a wonder that it hasn't woken him. So she has opened her laptop instead, because nobody hears that. We are in his room. The page says beside this picture: “The typewriter would wake her son.”
+
+WHAT ONE SEES, IN HALF A SECOND: a dark bedroom, a door left ajar, one thin upright line of light, and somebody small asleep.
+
+1. THE LINE OF LIGHT. The camera stands inside the dark room, low, beside his bed, about as high as the mattress, looking across him to the door. The door is almost closed. Between its edge and the frame is a gap as wide as a thumb, and through it comes the only light there is: the cold, pale blue light of a laptop screen in the next room. So one sees a thin, straight, perfectly upright line of light in the dark, about half as high as the picture. It is the brightest thing in the picture and the first thing one sees. It is quiet, it has clean edges, it doesn't glow, and nothing can be seen through it. It stands between 66 and 70 percent of the width.
+2. WHAT IT FALLS ON. From the gap a narrow band of the same light lies across the old floorboards, widens a little as it comes nearer, crosses one boy's sock that lies where he dropped it, climbs the side of the bed and passes over the blanket. Everything outside the band is almost black, and one can still just feel the room in it.
+3. THE BOY. He is only a shape: somebody small, curled up on his side with his back to us, entirely under a thick old wool blanket pulled up to his ears. A little dark, untidy hair on the pillow is all there is of him: no face, no skin, no arm, no foot. The blanket has the soft weight of a real one, with a worn satin edge. He sleeps safely. The band of light crosses the blanket and just doesn't reach the pillow, because somebody took care of that.
+4. THE ROOM. It belongs to a boy in a poor, clean, old flat. An ordinary flat painted door, an old round handle, a skirting board with a chip in it. At most one thing that says a boy of twelve lives here, hardly visible: a football against the wall. No posters, no toys in a row, no lamp, no window in the picture, no screen, no pictures on the wall, no stars on the ceiling.
+5. FRAMING. Landscape 16:9. The left 48 percent of the frame is only dark wall and dark air, nearly black, because words stand there. The bed and the boy lie along the bottom right, low, so that the door has the height of the picture to itself.
+It must feel like love and like silence. Never uncanny, never a thriller: no figure in the gap, no shadow of anybody, no open darkness that something could come out of. One wants to lower one's voice.
+
+TASK: four takes in landscape 16:9, each with its own call, photographed from nothing, each from a slightly different height and distance. Do not edit one into the next: edits leave a swirling, wormy texture that no camera makes. Reject and repeat every take in which the line isn't upright and clean, a face, an arm or a foot shows, or somebody stands in the door. Save them as take-1.png to take-4.png.
+Then the same photograph for a telephone, portrait 9:16: the upper 45 percent almost black, for words; the line of light in the middle of the height, right of the centre; the band on the floor; the sleeping boy along the bottom. Save it as phone-1.png. Then make it once more, better, as phone-2.png.
+
 ## book.jpg
 
 The first image is a take of the same idea from a round that also tried two drops on paper and
@@ -293,6 +320,9 @@ Idea B (takes 3, 4): close on the little heap, sharp, every curl separate, ink o
 Idea C (takes 5, 6): your own. Beat A and B.
 
 ## ribbon-dry.jpg and ribbon-lamp.jpg
+
+Her line lies on the sheet under the ribbon already, all but its full stop. `photographs.py` takes it from
+`tracks.jpg`, because somebody saw a full stop fall where there were no words.
 
 Somebody who read the page noticed that the typewriter came back over a lake that was still wet, in
 the window's cold light, right after the words had said that her lamp was lit. So here it is hours

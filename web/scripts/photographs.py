@@ -46,6 +46,7 @@ BLACK = {
     "letter": 0,
     "book": 0,
     "lid": 0,
+    "door": 0,
     "charcoal": 10,
     "palm": 0,
     "tower-night": 2,
@@ -189,6 +190,8 @@ class Pen(Ink):
     BOX = (440, 540, 1672, 790)
     # The point of the nib, and how much the low camera flattens the paper there.
     X, Y, FLAT = 1207.0, 644.0, 5.4
+    # The far edge of the sheet.
+    HORIZON = 433.0
     # What a film of this ink lets through, of red, green and blue.
     THROUGH = np.array([0.17, 0.28, 0.84])
 
@@ -431,11 +434,46 @@ def mirrored() -> np.ndarray:
     return ink + cloth * (0.3 * deep * near)[..., None]
 
 
+@cache
+def typed() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Her typed line, seen from where the pen was photographed: its sheet, how much ink there
+    is, where that is the ink of the line, and the hole of its full stop."""
+    sheet = grade(scene("tracks"), BLACK["tracks"]) - PAGE
+    h, w = sheet.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    # It was photographed from a hair higher up. Its horizon and the hole go where the pen's
+    # horizon and its point are.
+    horizon = Pen.HORIZON
+    sheet = moved(sheet, 440 + (y - horizon) * (646 - 440) / (Pen.Y - horizon), x)
+    # The far edge of the sheet is as soft as the pen's was.
+    then = pen().first - PAGE
+    near = smooth((470 - y) / 40)[..., None]
+    sheet = sheet * (1 - near) + gaussian_filter(sheet, (10, 0, 0)) * near
+    edge, was = (rows[:, 100:1000].mean((1, 2)) for rows in (sheet, then))
+    edge, was = edge / edge[480:500].mean(), was / was[480:500].mean()
+    edge = np.where(np.arange(h) < 480, np.clip(was / np.maximum(edge, 0.01), 0, 1.6), 1)
+    sheet *= edge[:, None, None]
+
+    # The ink of the line, as strong as in the first picture. How much of it lies on the paper
+    # is what the red has lost.
+    paper = grey_closing(gaussian_filter(sheet, (0.6, 0.6, 0)), size=(35, 61, 1))
+    paper = gaussian_filter(paper, (7, 12, 0)) + 1e-3
+    lost = np.clip(sheet[..., 0] / paper[..., 0], 0.02, 1)
+    ink = np.clip(np.log(lost) / np.log(Pen.THROUGH[0]), 0, 1.15)
+    line = smooth((y - 520) / 14) * smooth((668 - y) / 12) * smooth((1240 - x) / 20)
+    hole = smooth(1.6 - np.hypot((x - Pen.X) / 24, (y - Pen.Y - 1) / 8))
+    letters = smooth(gaussian_filter(np.float64(ink > 0.2), 3) * 6)
+    where = smooth((ink - 0.08) / 0.14) * letters * line * (1 - hole)
+    written = paper * np.exp(np.log(Pen.THROUGH) * ink[..., None])
+    sheet = sheet * (1 - where[..., None]) + (0.85 * written + 0.15 * sheet) * where[..., None]
+    return sheet, ink, where, hole
+
+
 def lamp() -> Image.Image:
     """The typewriter hours later, by the light of her lamp. The lake has dried to the stain that
-    `tracks` has. An edit of the ribbon's photograph has no lake, and an edit of that has the
-    lamp's light. Edits have a fine swirling texture, so only their light is used: the paper and
-    everything on it are the photograph's own."""
+    `tracks` has, and her line is typed, all but its full stop. An edit of the ribbon's photograph
+    has no lake, and an edit of that has the lamp's light. Edits have a fine swirling texture, so
+    only their light is used: the paper and everything on it are the photograph's own."""
     a, dry, lit = (
         grade(scene(name), BLACK[name]) - PAGE for name in ("ribbon", "ribbon-dry", "ribbon-lamp")
     )
@@ -453,7 +491,15 @@ def lamp() -> Image.Image:
     left = (np.abs((x - 540) % 880 - 440) + 40).astype(int)
     paper = gaussian_filter(dry, (4, 4, 0)) + fibres[y.astype(int), left]
     a = a * (1 - soaked[..., None]) + paper * soaked[..., None]
-    a *= np.exp(np.log(Pen.THROUGH) * (pen().stain * (1 - front))[..., None])
+    _, ink, where, _ = typed()
+    # Specks in that sheet's paper, and one below the line, are no letters.
+    where = where * smooth((602 + 0.09 * (x - 100) - y) / 6)
+    parts, _ = label(where > 0.3)
+    letters = np.bincount(parts.ravel()) > 60
+    letters[0] = False
+    where = where * gaussian_filter(np.float64(binary_dilation(letters[parts], iterations=3)), 1)
+    ink = pen().stain * (1 - 0.75 * where) + ink * where
+    a *= np.exp(np.log(Pen.THROUGH) * (ink * (1 - front))[..., None])
     # The lamp's light, coarse on the paper and fine on the steel.
     coarse, fine = (
         (gaussian_filter(lit, (blur, blur, 0)) + 0.4) / (gaussian_filter(dry, (blur, blur, 0)) + 0.4)
@@ -470,39 +516,17 @@ def tracks() -> Image.Image:
     """The pen's sheet at daybreak, in the same frame. The lake has dried. What she typed
     crosses it, and its full stop has gone through where the pen stood. The dawn comes from a
     second photograph of the same line."""
-    sheet, sky = (grade(scene(name), BLACK[name]) - PAGE for name in ("tracks", "tracks-dawn"))
+    sheet, _, where, hole = typed()
     h, w = sheet.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    # Both were photographed from a hair higher up. Their horizon and the hole go where the
-    # pen's horizon and its point are.
-    horizon = 433.0
-    sheet = moved(sheet, 440 + (y - horizon) * (646 - 440) / (Pen.Y - horizon), x)
+    horizon, then = Pen.HORIZON, pen().first - PAGE
+    sky = grade(scene("tracks-dawn"), BLACK["tracks-dawn"]) - PAGE
     sky = moved(sky, np.minimum(y, horizon - 16) + 12, x)
-    # The far edge of the sheet is as soft as the pen's was.
-    then = pen().first - PAGE
-    near = smooth((470 - y) / 40)[..., None]
-    sheet = sheet * (1 - near) + gaussian_filter(sheet, (10, 0, 0)) * near
-    edge, was = (rows[:, 100:1000].mean((1, 2)) for rows in (sheet, then))
-    edge, was = edge / edge[480:500].mean(), was / was[480:500].mean()
-    edge = np.where(np.arange(h) < 480, np.clip(was / np.maximum(edge, 0.01), 0, 1.6), 1)
-    sheet *= edge[:, None, None]
-    # The sky goes on behind that softness, so no dark line parts the two.
-    sky *= (1 - smooth(was / 1.1))[:, None, None]
-
-    # The ink of the line, as strong as in the first picture. How much of it lies on the paper
-    # is what the red has lost.
-    paper = grey_closing(gaussian_filter(sheet, (0.6, 0.6, 0)), size=(35, 61, 1))
-    paper = gaussian_filter(paper, (7, 12, 0)) + 1e-3
-    lost = np.clip(sheet[..., 0] / paper[..., 0], 0.02, 1)
-    ink = np.clip(np.log(lost) / np.log(Pen.THROUGH[0]), 0, 1.15)
-    line = smooth((y - 520) / 14) * smooth((668 - y) / 12) * smooth((1240 - x) / 20)
-    hole = smooth(1.6 - np.hypot((x - Pen.X) / 24, (y - Pen.Y - 1) / 8))
-    letters = smooth(gaussian_filter(np.float64(ink > 0.2), 3) * 6)
-    typed = (smooth((ink - 0.08) / 0.14) * letters * line * (1 - hole))[..., None]
-    written = paper * np.exp(np.log(Pen.THROUGH) * ink[..., None])
-    sheet = sheet * (1 - typed) + (0.85 * written + 0.15 * sheet) * typed
-    stain = pen().stain * (1 - hole) * (1 - 0.75 * typed[..., 0])
-    sheet *= np.exp(np.log(Pen.THROUGH) * stain[..., None])
+    # The sky goes on behind the sheet's soft edge, so no dark line parts the two.
+    was = then[:, 100:1000].mean((1, 2))
+    sky *= (1 - smooth(was / was[480:500].mean() / 1.1))[:, None, None]
+    stain = pen().stain * (1 - hole) * (1 - 0.75 * where)
+    sheet = sheet * np.exp(np.log(Pen.THROUGH) * stain[..., None])
 
     # Half way back to the light the pen's paper had, taken from the left, where nothing stood
     # on it. The dawn lights the far edge, and most of all the side it comes from.
@@ -552,6 +576,19 @@ def sky() -> Image.Image:
     return finish(a * (1 - blot) + (paper + np.roll(grains, 140, 0)) * blot, 1.6, **SKY)
 
 
+def door() -> Image.Image:
+    """The line of light leaned by less than half a degree. The app's caret comes after it, so
+    it stands upright, and is as blue as that."""
+    a = grade(scene("door"), BLACK["door"]) - PAGE
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    a = moved(a, y, x + (y - 350) * 4 / 563)
+    # What little light there is reaches a little further into the room.
+    tone = a.max(2, keepdims=True) / 255 + 1e-6
+    a *= np.minimum(tone ** (0.84 - 1), 2.2) * [0.76, 0.87, 1.02]
+    return finish(PAGE + a, 1.5, top=0.12, bottom=0.14, left=0.3)
+
+
 @cache
 def tower() -> list[np.ndarray]:
     """Night and dawn are one photograph and its edit, registered to the pixel. In between the
@@ -565,6 +602,17 @@ def tower() -> list[np.ndarray]:
     lit[round(0.352 * h) : round(0.452 * h), round(0.601 * w) : round(0.698 * w)] = 1
     lit = soft(lit, 3)
     dawn = dawn * (1 - lit) + night * lit
+
+    # And the same building with her lamp out. The folds of her curtain stay, in the grey that
+    # the curtains round it have.
+    top, bottom, left, right = (round(v) for v in (0.352 * h, 0.452 * h, 0.601 * w, 0.698 * w))
+    window = night[top:bottom, left:right] - PAGE
+    tone = window.mean(2)
+    folds = np.clip(tone / (gaussian_filter(tone, 14) + 2), 0.5, 1.5)
+    grey = (dawn[round(0.36 * h) : round(0.44 * h), round(0.53 * w) : round(0.58 * w)] - PAGE).mean((0, 1))
+    asleep = dawn.copy()
+    asleep[top:bottom, left:right] = PAGE + grey * folds[..., None]
+    asleep = dawn * (1 - lit) + asleep * lit
 
     # One cell for each flat, cut along the pillars and floors.
     columns = [0, 0.105, 0.206, 0.304, 0.411, 0.511, 0.599, 0.703, 0.802, 0.899, 1]
@@ -582,7 +630,7 @@ def tower() -> list[np.ndarray]:
                     ] = 1
         dark = soft(dark, 5)
         frames.append(night * (1 - dark) + dawn * dark)
-    return [*frames, dawn]
+    return [*frames, asleep, dawn]
 
 
 def book() -> Image.Image:
@@ -724,11 +772,12 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "sky": sky,
     "book": book,
     "lid": lid,
+    "door": door,
     "charcoal": charcoal,
     "palm": plain("palm", 1.5, top=0.1, bottom=0.14, left=0.2),
     **{
         f"tower-{i + 1}": lambda i=i: finish(tower()[i], 1.5, 1.6, top=0.14, bottom=0.2)
-        for i in range(4)
+        for i in range(5)
     },
     "shavings": plain("shavings", 1.6, top=0.16, bottom=0.2),
     "tracks": tracks,

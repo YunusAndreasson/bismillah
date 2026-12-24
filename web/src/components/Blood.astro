@@ -1,6 +1,7 @@
 ---
 import book from "../assets/photographs/book.jpg";
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Quote from "./Quote.astro";
@@ -10,7 +11,10 @@ const b = copy.blood;
 ---
 
 <section>
-  <h2 class="wrap" data-lead={b.heading[0]}><Words text={b.heading} /></h2>
+  <div class="wrap question">
+    <Kicker text={b.kicker} />
+    <h2 data-lead={b.heading[0]}><Words text={b.heading} /></h2>
+  </div>
   <Photograph src={book} alt={b.alt} widths={[960, 1440, 1920, 2675]} quality={74}
     sizes="(aspect-ratio <= 1) 170vw, 100vw" />
   <div class="wrap answer">
@@ -26,14 +30,16 @@ const b = copy.blood;
     margin-block-start: calc(1.4 * var(--space));
     overflow: clip;
   }
-  h2 {
+  .question {
     position: relative;
     z-index: 1;
+    margin-block-end: -4vw;
+  }
+  h2 {
     max-inline-size: none;
     font-size: var(--size-statement);
     font-weight: 440;
     line-height: 1.04;
-    margin-block-end: -4vw;
   }
   section :global(img) {
     aspect-ratio: 1.776;
@@ -55,10 +61,12 @@ const b = copy.blood;
     text-wrap: pretty;
   }
   @media (aspect-ratio <= 1), (width <= 46rem) {
+    .question {
+      margin-block-end: -14vw;
+    }
     h2 {
       /* Its longest line just fits a phone. */
       font-size: min(var(--size-statement), (100vw - 2 * var(--gutter)) / 11);
-      margin-block-end: -14vw;
     }
     section :global(img) {
       aspect-ratio: 1.02;

@@ -22,8 +22,9 @@ const t = copy.tracks;
 <style>
   /* She types on, in the same letters as the line above. */
   [data-lead] + .next:not([data-lead]) {
-    margin-block-start: 0.9em;
+    margin-block-start: 0.7em;
     font-family: var(--font);
+    font-size: clamp(1.25rem, 1rem + 0.9vw, 2.25rem);
     text-wrap: balance;
   }
   /* The words stand over the typewriter while it writes them. Their full stop lands as the

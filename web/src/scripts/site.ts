@@ -373,8 +373,9 @@ function recording(
 /**
  * The app's screens. In a window that holds the whole tour, it stands still (Screens.astro)
  * and the page's own scrolling goes through the screens; the names jump to a screen's place
- * in the scroll. In any other window, and without the script, the screens follow one
- * another. Either way a recording plays once, when the visitor stops at its screen.
+ * in the scroll. In a narrow window they lie side by side, and in a low one, or in a wide one
+ * without the script, they follow one another. Either way a recording plays once, when the
+ * visitor stops at its screen.
  */
 function tour(root: HTMLElement): void {
   const stage = root.querySelector<HTMLElement>("section");
@@ -435,7 +436,8 @@ function tour(root: HTMLElement): void {
     const middle = innerHeight / 2;
     const screen = screens.find(({ panel }) => {
       const box = panel.querySelector(".frame")?.getBoundingClientRect();
-      return box && box.height > 0 && box.top < middle && box.bottom > middle;
+      if (!box?.height || box.top > middle || box.bottom < middle) return false;
+      return roomy.matches || (box.left >= 0 && box.left < innerWidth / 2);
     });
     if (!screen || screen.seen) return;
     screen.seen = true;
@@ -500,7 +502,8 @@ function tour(root: HTMLElement): void {
       if (roomy.matches) follow();
       wait();
     },
-    { passive: true },
+    // In the capturing phase it hears the row of screens scroll as well.
+    { capture: true, passive: true },
   );
   arrange();
 }
@@ -589,22 +592,24 @@ function once(root: HTMLButtonElement): void {
   here.observe(root);
 }
 
-/** The caret at the end of a line (Ribbon.astro) starts to wait when the words have arrived. */
+/** The caret at the end of a line (Door.astro) starts to wait when the visitor gets there. */
 function caret(line: HTMLElement): void {
-  const section = line.closest("section");
-  const waits = (event: AnimationEvent) => {
-    if (event.animationName !== "arrives") return;
-    line.dataset.caret = event.type === "animationend" ? "waits" : "";
-  };
-  section?.addEventListener("animationstart", waits);
-  section?.addEventListener("animationend", waits);
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      seen.disconnect();
+      line.dataset.caret = "waits";
+    },
+    { rootMargin: "0px 0px -25% 0px" },
+  );
+  seen.observe(line);
 }
 
 for (const root of document.querySelectorAll<HTMLButtonElement>("[data-once]")) once(root);
 for (const line of document.querySelectorAll<HTMLElement>("[data-caret]")) caret(line);
-const app = document.getElementById("app");
-if (app) tour(app);
-const dialog = document.querySelector("#app dialog");
+const screens = document.querySelector<HTMLElement>("[data-tour]");
+if (screens) tour(screens);
+const dialog = document.querySelector("[data-tour] dialog");
 if (dialog instanceof HTMLDialogElement) gallery(dialog);
 const player = document.querySelector<HTMLElement>("[data-film]");
 if (player) film(player);
