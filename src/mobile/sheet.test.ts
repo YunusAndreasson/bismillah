@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { arrived, arrivedAt, matchingSections, next, pathParts, type Row } from "./sheet.ts";
+import {
+  arrivedAt,
+  dated,
+  firstRows,
+  matchingSections,
+  next,
+  pathParts,
+  type Row,
+} from "./sheet.ts";
 
 const matching = (list: Row[], query: string) =>
   matchingSections(list, query).flatMap((group) => group.rows);
@@ -47,13 +55,32 @@ describe("the sheet's list", () => {
 
   it("does not let a damaged timestamp break the sheet", () => {
     for (const ms of [Number.NaN, Number.MAX_SAFE_INTEGER, Infinity]) {
-      expect(arrived(ms)).toBe("");
+      expect(dated(ms)).toBe("");
       expect(arrivedAt(ms)).toBe("Date unknown");
     }
   });
 
   it("finds nothing rather than something near", () => {
     expect(matching(rows, "zzz")).toEqual([]);
+  });
+
+  it("finds a row by its other words, which it doesn't show", () => {
+    const remove = { ...row("r", "Commands", "Remove this text"), aliases: ["delete"] };
+    expect(matching([...rows, remove], "delete")).toEqual([remove]);
+  });
+
+  it("shows the first of many texts, and never leaves out a command or a setting", () => {
+    const shown = (section: Row["section"], count: number) =>
+      firstRows(
+        section,
+        Array.from({ length: count }, (_, i) => row(`${i}`, section, `${i}`)),
+      ).map((r) => r.id);
+    expect(shown("Texts", 7)).toEqual(["0", "1", "2", "3", "4"]);
+    // "All 6" would stand where the sixth can.
+    expect(shown("Texts", 6)).toHaveLength(6);
+    expect(shown("Removed", 7)).toHaveLength(5);
+    expect(shown("Commands", 12)).toHaveLength(12);
+    expect(shown("Settings", 12)).toHaveLength(12);
   });
 
   it("steps through a setting's values and wraps", () => {
@@ -84,8 +111,8 @@ describe("the sheet's list", () => {
   });
 
   it("shows a date only when it knows one", () => {
-    expect(arrived(null)).toBe("");
-    expect(arrived(0)).toBe("");
-    expect(arrived(Date.UTC(2026, 9, 31, 12))).toBe("31 Oct 2026");
+    expect(dated(null)).toBe("");
+    expect(dated(0)).toBe("");
+    expect(dated(Date.UTC(2026, 9, 31, 12))).toBe("31 Oct 2026");
   });
 });

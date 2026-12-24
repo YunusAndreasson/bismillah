@@ -6,15 +6,25 @@
  */
 .cm-editor .cm-content {
   --hang-gutter: var(--phone-margin) !important;
+  /* The marks of an Arabic heading hang past the right edge while they're out of sight, and
+     the page could be dragged sideways to them. */
+  overflow-x: clip;
 }
 
 .cm-editor .cm-line.cm-hang:not(.cm-h1, .cm-h2, .cm-h3, .cm-h4, .cm-h5, .cm-h6) {
   padding-inline-start: calc(var(--hang-gutter) + var(--hang) + var(--shift));
 }
 
+/* A heading's marks are in sight only while its line is written on. They hang in the margin
+   as far as it goes, and the heading gives way for the rest. */
+.cm-editor
+  .cm-line.cm-hang:is(.cm-h1, .cm-h2, .cm-h3, .cm-h4, .cm-h5, .cm-h6):not(:has(.cm-md-hidden)) {
+  padding-inline-start: max(var(--hang-gutter), calc(var(--hang) + var(--space-2)));
+}
+
 .cm-editor .cm-line.cm-hang.cm-md-quote {
   --line-start: calc(
-    var(--hang-gutter) + var(--hang) + var(--shift, 0px) - var(--quote-bar-width) / 2
+    var(--hang-gutter) + var(--quote-hang) + var(--shift, 0px) - var(--quote-bar-width) / 2
   );
 }
 
@@ -35,9 +45,12 @@
   --doc-scale: 1.15;
 }
 
+/* The part of the screen that the keyboard leaves free (keyboard.ts). */
 #app {
   display: flex;
   flex-direction: column;
+  block-size: var(--page-size, 100%);
+  translate: 0 var(--page-start, 0px);
 }
 
 #page {
@@ -61,8 +74,11 @@
   padding-block-end: env(safe-area-inset-bottom);
   color: var(--text-secondary);
 }
+:root[data-keyboard] .quiet {
+  padding-block-end: 0;
+}
 
-.quiet .search {
+.quiet button {
   flex: none;
   min-block-size: 48px;
   padding-inline: var(--space-3);
@@ -70,6 +86,16 @@
   background: none;
   color: inherit;
   font: inherit;
+}
+
+.quiet .end {
+  margin-inline: auto calc(-1 * var(--space-3));
+}
+
+/* A tap is answered by what it does, and in the sheet by the row's own ground. */
+.quiet button,
+.sheet button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 #status {
@@ -95,14 +121,22 @@
 .sheet {
   position: fixed;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: calc(100% - var(--page-start, 0px) - var(--page-size, 100%));
   display: flex;
   flex-direction: column;
-  max-block-size: 80dvh;
+  max-block-size: calc(0.8 * var(--page-size, 100%));
   padding-block-end: env(safe-area-inset-bottom);
   background: var(--surface-editor);
   box-shadow: var(--shadow-overlay);
   color: var(--text-primary);
+}
+
+/* Above the keyboard there's room for a few rows only, so it takes all of it. */
+.sheet:has(input:focus) {
+  max-block-size: var(--page-size, 100%);
+}
+:root[data-keyboard] .sheet {
+  padding-block-end: 0;
 }
 
 .sheet .field {
@@ -116,6 +150,7 @@
   flex: 1;
   min-inline-size: 0;
   min-block-size: 48px;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
@@ -178,7 +213,7 @@
   overflow-wrap: anywhere;
 }
 
-.sheet .folder {
+.sheet .above {
   display: block;
   color: var(--text-secondary);
   font-size: var(--ui-size);
@@ -188,6 +223,10 @@
   flex: none;
   color: var(--text-secondary);
   font-size: var(--ui-size);
+}
+
+.sheet li .more {
+  color: var(--text-secondary);
 }
 
 .sheet .nothing {
