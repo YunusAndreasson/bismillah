@@ -145,7 +145,7 @@ export const copy = {
   door: {
     name: "Dark mode",
     heading: "It won’t wake him.",
-    line: "The screen stays dark and the app makes no sound. A real typewriter would have woken him by now.",
+    line: "The screen stays dark and emotional makes no sound. A real typewriter would have woken him by now.",
     alt: "A boy’s room in the middle of the night. He is asleep in the foreground, turned away from us, under a blue blanket. His shirt for the morning hangs on the wardrobe. The door is ajar, and the light of a screen comes through the gap as one thin upright line and lies across the floor.",
   },
   // What the app does, each thing by its name (the author, 2026-12-24: a visitor shouldn’t have
@@ -191,7 +191,7 @@ export const copy = {
           { keys: "*" },
           " for italics and ",
           { keys: "[^1]" },
-          " for a footnote. The app formats as you type and saves plain text.",
+          " for a footnote. emotional formats as you type and saves plain text.",
         ],
         why: [
           "The ",
@@ -336,7 +336,7 @@ export const copy = {
     app: {
       name: "The app",
       about: [
-        "emotional in a window, beside your other apps. It runs on Linux and Mac. It’s free, and you don’t need an account.",
+        "emotional runs on Linux and Mac, in a window beside your other apps. It’s free, and you don’t need an account.",
       ],
       /** While there is no download (downloads.ts). */
       later: [
@@ -392,7 +392,7 @@ export const copy = {
     later: "How you’ll make an ink stick",
     now: "How to make an ink stick",
     setup: {
-      line: "The first time it starts, you choose your passphrase.",
+      line: "The first time emotional starts, you choose your passphrase.",
       alt: "The stick’s setup, step 2 of 3: “Choose a passphrase”, with two fields and a button that suggests one.",
     },
     steps: [
@@ -484,8 +484,8 @@ export const copy = {
           },
           {
             // ARCHITECTURE.md §12: Windows builds come later.
-            q: "Which computers does it run on?",
-            a: "Linux and Mac. There’s no app for Windows yet, but a Windows laptop can start from the ink stick.",
+            q: "Which computers does emotional run on?",
+            a: "Linux and Mac. There’s no app for Windows yet, but a Windows laptop can start emotional from the ink stick.",
           },
           {
             // PRIVACY.md describes the local grammar model.
@@ -494,7 +494,7 @@ export const copy = {
           },
           {
             // Only the stick encrypts (GUIDELINES.md, Privacy).
-            q: "Does it encrypt my files?",
+            q: "Are my files encrypted?",
             a: "No. They’re ordinary files, so whoever can open your computer can open them. On the ink stick, everything is encrypted.",
           },
           {
@@ -524,7 +524,7 @@ export const copy = {
           },
           {
             q: "Are the pictures made with AI?",
-            a: "Yes, and so are the film and the handwriting. The app still never writes for you.",
+            a: "Yes, and so are the film and the handwriting. emotional still never writes for you.",
           },
           {
             // ADR-0026.

@@ -26,6 +26,9 @@ this site means that a person was there. Its opposite is the same cold light in 
   the app and the film too). Early scribes of the Qurʾan used coloured dots to show how a word is said.
 - In a sentence the name wears the same dots, as large and as blue as in the wordmark (`Name.astro`;
   the author, 2026-12-24). It is read out, found and copied as the plain word.
+- **What runs is emotional** (the author, 2026-12-24). Where a sentence says that the software runs, starts,
+  formats or makes a sound, its subject is the name with its dots, and not “it”, “the app” or “the ink
+  stick”. Ink runs on this page too, when one cries on it, so the two must never be taken for each other.
 - **Blue is ink, and nothing else is blue.** The word *ink* is written in it in every headline and title, a link
   is underlined with it, the first headline ends in a drop of it, and whatever she puts on paper herself
   is in it, whole: by hand or struck through a ribbon. What the site says is white by night, and by day
