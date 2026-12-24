@@ -300,7 +300,7 @@ const ALL: readonly Command[] = [
     section: "Help",
     key: "F1",
     aliases: ["help", "manual", "documentation", "how to", "shortcuts"],
-    description: "How emotional ink works, in a document you can try things in.",
+    description: "How the app works, in a document you can try things in.",
     run: (c) => c.openGuide(),
   },
   {

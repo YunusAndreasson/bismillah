@@ -375,7 +375,7 @@ describe("Settings and About", () => {
     const dialog = await browser.$(".about-dialog");
     await dialog.waitForDisplayed();
     const text = await dialog.getText();
-    expect(text).toContain("emotional ink is inspired by");
+    expect(text).toContain("emotional is inspired by");
     expect(text).toContain(`Version ${version}`);
     expect(text).toContain("amanah");
     expect(text).toContain("GNU General Public License, version 3 or later");

@@ -86,7 +86,7 @@ export function nameParts(name: string): { stem: string; ending: string } {
 
 const refusals: Record<ReceiveError, string> = {
   damaged: "These codes didn't make a whole text, so nothing was stored. Show the print again.",
-  version: "These codes are from another version of emotional ink, so nothing was stored.",
+  version: "These codes are from another version of the app, so nothing was stored.",
   too_long: "This text is too long for this app, so nothing was stored.",
   not_stored: "This phone couldn't confirm the text was stored. Show the print again.",
   other_key:

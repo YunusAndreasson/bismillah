@@ -25,7 +25,7 @@ export type KeyHint = readonly [key: string, action: string];
 const SAVE_REASONS: Record<SaveError["kind"], string> = {
   disk_full: "the disk is full",
   read_only_volume: "the disk is read-only",
-  permission_denied: "emotional ink isn't allowed to write there",
+  permission_denied: "the app isn't allowed to write there",
   removed: "the file was moved or deleted",
   unavailable: "its folder is no longer available",
   conflict: "the file changed on disk",
@@ -39,7 +39,7 @@ const SAVE_REASONS: Record<SaveError["kind"], string> = {
 
 const OPEN_REASONS: Record<OpenError["kind"], string> = {
   not_found: "it doesn't exist",
-  permission_denied: "emotional ink isn't allowed to read it",
+  permission_denied: "the app isn't allowed to read it",
   not_a_file: "it isn't a file",
   outside: "it leads outside the library",
   other: "of an input/output error",
@@ -50,7 +50,7 @@ const LIBRARY_REASONS: Record<Exclude<LibraryError["kind"], "invalid_name">, str
   invalid_path: "that isn't a place in the library",
   not_found: "it isn't there any more",
   exists: "something with that name is already there",
-  permission_denied: "emotional ink isn't allowed to change that folder",
+  permission_denied: "the app isn't allowed to change that folder",
   read_only_volume: "the disk is read-only",
   disk_full: "the disk is full",
   unavailable: "the library folder isn't available",
@@ -202,7 +202,7 @@ export const copy = {
     },
     finish: {
       title: "Setup didn't finish",
-      hint: "Type the passphrase you chose, and emotional ink completes the setup.",
+      hint: "Type the passphrase you chose to complete the setup.",
       submit: "Finish setup",
       working: "Finishing setup…",
       startOver: "Start over…",
@@ -222,7 +222,7 @@ export const copy = {
       body: "Remove the one you didn't start from, then restart.",
     },
     notFound: {
-      title: "emotional ink can't find this stick's texts",
+      title: "The app can't find this stick's texts",
       body: "Nothing on this stick or this computer will change. Restart from the stick, or take it to the computer it was made on.",
     },
   },
@@ -233,7 +233,7 @@ export const copy = {
     batteryTitle: (percent: number, charging: boolean) =>
       `Battery ${String(percent)}%${charging ? ", charging" : ""}`,
     batteryLow: (percent: number) =>
-      `The battery is at ${String(percent)}%. Plug the computer in: at 3% emotional ink saves and powers off.`,
+      `The battery is at ${String(percent)}%. Plug the computer in: at 3% the app saves and powers off.`,
     powerFailed: "The stick didn't answer, so the computer is still on.",
     resuming: "Applying the keyboard layouts…",
     keyboardUnsaved: "Your text isn't saved yet, so the layouts weren't changed. Save first.",
@@ -421,7 +421,7 @@ export const copy = {
   themes: {
     builtin: "emotional",
     unusableNotice: (id: string) =>
-      `The colour theme ${quote(id)} can't be used, so emotional ink's own colours apply.`,
+      `The colour theme ${quote(id)} can't be used, so the app's own colours apply.`,
     lightOnly: "light only",
     darkOnly: "dark only",
     hint: (folder: string) =>
@@ -494,17 +494,17 @@ export const copy = {
     },
     inspiration: "Inspiration",
     inspirationText: [
-      "emotional ink is inspired by Islamic ethics: the writer's words are a trust (amanah), their privacy is kept, and the tool practises restraint. These shape how it saves, what it refuses to collect, and how little it asks of your attention.",
+      "emotional is inspired by Islamic ethics: the writer's words are a trust (amanah), their privacy is kept, and the tool practises restraint. These shape how it saves, what it refuses to collect, and how little it asks of your attention.",
       "Zuhd (زهد) inspires a quieter space for writing. And the original iA Writer showed the way: a typewriter, with only the best of the computer.",
     ],
     licences: "Licences",
     licenceText:
-      "emotional ink is free software: you may use, study, share and change it under the GNU General Public License, version 3 or later. It is made with:",
+      "emotional is free software: you may use, study, share and change it under the GNU General Public License, version 3 or later. It is made with:",
     fonts: "Fonts",
     language: "Spelling and grammar",
     software: "Software",
     installed:
-      "The fonts' and the dictionary's licences are installed with emotional ink, in /usr/share/licenses/bismillah/.",
+      "The fonts' and the dictionary's licences are installed with the app, in /usr/share/licenses/bismillah/.",
     close: "Close",
   },
   settings: {
@@ -519,7 +519,7 @@ export const copy = {
     stick: {
       keyboard: "Keyboard",
       keyboardHint:
-        "Up to four layouts. Applying them restarts emotional ink, which saves first and comes back to where you were.",
+        "Up to four layouts. Applying them restarts the app, which saves first and comes back to where you were.",
       layout: (n: number) => `Layout ${String(n)}`,
       noLayout: "None",
       switchKey: "Switch layouts with",
@@ -530,7 +530,7 @@ export const copy = {
         "grp:caps_toggle": "Caps Lock",
       } as Record<string, string>,
       apply: "Apply layouts",
-      applying: "Applying… emotional ink restarts in a moment.",
+      applying: "Applying… The app restarts in a moment.",
       timeZone: "Time zone",
       localClock: "This computer's clock keeps local time",
       localClockHint:
@@ -561,7 +561,7 @@ export const copy = {
       `Settings, shortcuts, colour themes and your dictionary are plain text files in ${config}/: settings.toml, keybindings.toml, themes/ and dictionary.txt. Changes made there apply as soon as they're saved.`,
     privacy: "Privacy",
     privacyText:
-      "emotional ink has no networking features. What you write, your dictionary and these settings stay on this computer, and spelling and grammar are checked here too.",
+      "emotional has no networking features. What you write, your dictionary and these settings stay on this computer, and spelling and grammar are checked here too.",
     about: "About emotional",
     spelling: "Check spelling",
     spellingHint: "English and Arabic. Qur’anic text and IJMES transliteration are never marked.",
@@ -638,7 +638,7 @@ function shortcutProblem(p: ShortcutProblem): string {
     case "not_text":
       return `the shortcut for ${label(p.command)} needs quotes, like "${shortcutLabel("Mod-d")}".`;
     case "unreadable":
-      return `${quote(p.shortcut)} isn't a shortcut emotional ink can read.`;
+      return `${quote(p.shortcut)} isn't a shortcut the app can read.`;
     case "kept":
       return `${shortcutLabel(p.shortcut)} is kept for ${p.shortcut === "F10" ? "the menu" : "the text"}, so ${label(p.command)} keeps its own shortcut.`;
     case "fixed":
@@ -660,7 +660,7 @@ function themeProblem(p: ThemeProblem): string {
     case "too_large":
       return "It's too large to be a theme.";
     case "schema":
-      return "It was made for another version of emotional ink.";
+      return "It was made for another version of the app.";
     case "unknown_key":
       return `${quote(p.key)} isn't something a theme sets, so it's ignored.`;
     case "wrong_type":
@@ -668,7 +668,7 @@ function themeProblem(p: ThemeProblem): string {
         ? `${quote("name")} needs to be text.`
         : `${quote(p.key)} needs to be a table of colours.`;
     case "invalid_colour":
-      return `${quote(p.key)} isn't a colour emotional ink can read${p.value ? ` (${quote(p.value)})` : ""}; write it as #rrggbb.`;
+      return `${quote(p.key)} isn't a colour the app can read${p.value ? ` (${quote(p.value)})` : ""}; write it as #rrggbb.`;
     case "no_colours":
       return "It sets no colours.";
     case "same_name":

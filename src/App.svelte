@@ -147,7 +147,7 @@
         if (workspace.testMode && workspace.editor) installTestHooks(workspace.editor, workspace);
       } catch (error) {
         console.error("bismillah: couldn't start", error);
-        failure = "emotional ink couldn't start. Please restart it.";
+        failure = "The app couldn't start. Please restart it.";
       }
     })();
     return () => {

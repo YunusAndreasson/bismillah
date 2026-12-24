@@ -191,13 +191,13 @@ export function resolve(file: KeybindingsFile, commands: readonly Command[] = CO
 /** The starting file *Create keybindings.toml* writes: every command, commented out. */
 export function template(commands: readonly Command[] = COMMANDS): string {
   const lines = [
-    "# Keyboard shortcuts for emotional ink.",
+    "# Keyboard shortcuts for emotional.",
     "#",
     "# To change a command's shortcut, remove the # at the start of its line and edit",
     '# the shortcut. A command not listed here keeps its own; "" leaves it without one.',
     `# Write shortcuts as the menus show them: ${shortcutLabel("Mod-Shift-t")}, ${shortcutLabel("Alt-f")}, F11. A shortcut`,
     `# needs ${shortcutLabel("Mod-x").slice(0, -2)} or ${shortcutLabel("Alt-x").slice(0, -2)} with a letter, digit or punctuation key, or a function key.`,
-    "# Keys that edit or move through text stay with the text. emotional ink applies",
+    "# Keys that edit or move through text stay with the text. The app applies",
     "# this file as soon as it is saved.",
     "schema = 1",
   ];

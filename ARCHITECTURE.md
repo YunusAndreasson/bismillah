@@ -1,6 +1,6 @@
 # emotional — Architecture
 
-emotional ink is what the writer sees; `bismillah` is its name in the code, on disk and on this page (ADR-0026).
+*emotional* is what the writer sees; `bismillah` is its name in the code, on disk and on this page (ADR-0026).
 
 This document describes how bismillah is built and the contracts each part must keep. Product and visual decisions live in [DESIGN.md](DESIGN.md). Lasting decisions are recorded as ADRs in [docs/decisions/](docs/decisions/). If code and this document disagree, fix one of them in the same change.
 

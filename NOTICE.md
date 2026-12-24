@@ -1,6 +1,6 @@
 # Notices
 
-emotional ink's code and documentation are under the GNU General Public License,
+The code and documentation of emotional are under the GNU General Public License,
 version 3 or later ([LICENSE](LICENSE)). These parts of the repository are not.
 
 ## The film, the site's pictures and the author's writing
@@ -17,7 +17,7 @@ website builds from this repository; reusing them anywhere else needs permission
 - `web/src/content/her-page.md`: the film's lines
 - `MANIFESTO.md`: the essay *How will we think?*
 
-The licence grants no right to use the names emotional, emotional ink or bismillah, or the icon (a
+The licence grants no right to use the names emotional, emotional.ink or bismillah, or the icon (a
 drop of blue ink, `src-tauri/icons/` and `web/public/favicon.svg`) as the mark of another
 product (GPL-3.0, section 7(e)).
 

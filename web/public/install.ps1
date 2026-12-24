@@ -1,4 +1,4 @@
-# Puts emotional ink on a USB stick, or updates an ink stick and keeps its texts.
+# Puts emotional on a USB stick, or updates an ink stick and keeps its texts.
 # On Windows 10 and 11, in PowerShell:
 #
 #   irm https://emotional.ink/install.ps1 | iex
@@ -119,10 +119,10 @@ public static class BismillahVolume {
       }
     }
     if ($disk.LogicalSectorSize -ne 512) {
-      Stop-Install "Disk $($disk.Number) has $($disk.LogicalSectorSize)-byte sectors; emotional ink needs a stick with 512-byte sectors."
+      Stop-Install "Disk $($disk.Number) has $($disk.LogicalSectorSize)-byte sectors; emotional needs a stick with 512-byte sectors."
     }
     if ($disk.Size -lt $RawSize) {
-      Stop-Install ('Disk {0} is too small ({1:N1} GB). emotional ink needs {2:N1} GB or more.' -f $disk.Number, ($disk.Size / 1e9), ($RawSize / 1e9))
+      Stop-Install ('Disk {0} is too small ({1:N1} GB). emotional needs {2:N1} GB or more.' -f $disk.Number, ($disk.Size / 1e9), ($RawSize / 1e9))
     }
     if ($letters.Count -gt 0) { Say "Its drives: $($letters -join ', ')" }
     return $disk
@@ -203,7 +203,7 @@ public static class BismillahVolume {
     if ($action -eq 'update') {
       Say "This rewrites the system on disk $($disk.Number): $name ($shown). The texts stay."
     } else {
-      Say "This ERASES everything on disk $($disk.Number): $name ($shown), and puts emotional ink on it."
+      Say "This ERASES everything on disk $($disk.Number): $name ($shown), and puts emotional on it."
     }
     $typed = Read-Host "Type the stick's name to confirm ($name)"
     if ($typed.Trim() -ne $name) { Stop-Install "That isn't the name. Nothing was written." }
@@ -228,7 +228,7 @@ public static class BismillahVolume {
       } else {
         & $exe install $dir $raw --size $disk.Size | Out-Null
         $ok = $LASTEXITCODE -eq 0
-        $failed = 'Writing failed, so emotional ink isn''t on the stick. Run the command again.'
+        $failed = 'Writing failed, so emotional isn''t on the stick. Run the command again.'
       }
     } finally {
       foreach ($lock in $locks) { $lock.Dispose() }

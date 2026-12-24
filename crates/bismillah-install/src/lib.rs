@@ -183,7 +183,7 @@ pub fn install(
     let needed = (image.layout.last() + 1 + sectors + 1) * SECTOR;
     if disk.size < needed.max(m.raw_size) {
         return Err(Error::Refused(format!(
-            "{} is too small: it has {} MB, and emotional ink needs {} MB",
+            "{} is too small: it has {} MB, and emotional needs {} MB",
             disk.name,
             disk.size / 1_000_000,
             needed.max(m.raw_size).div_ceil(1_000_000)
@@ -221,7 +221,7 @@ pub fn install(
         patches.push((from, vec![0; ((sectors + 1) * SECTOR) as usize]));
     }
 
-    log(&format!("writing emotional ink to {}", disk.name));
+    log(&format!("writing emotional to {}", disk.name));
     let mut written = Sha256::new();
     let mut shown = progress(log, "writing", m.raw_size);
     bundle

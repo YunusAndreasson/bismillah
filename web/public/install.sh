@@ -1,5 +1,5 @@
 #!/bin/sh
-# Puts emotional ink on a USB stick, or updates an ink stick and keeps its texts.
+# Puts emotional on a USB stick, or updates an ink stick and keeps its texts.
 # On macOS and Linux:
 #
 #   curl -fsSL https://emotional.ink/install.sh | sh
@@ -204,8 +204,8 @@ main() {
       macos-*) choose_macos ;;
     esac
   fi
-  [ "$sector" = 512 ] || die "$dev has $sector-byte sectors; emotional ink needs a stick with 512-byte sectors."
-  [ "$size" -ge "$raw_size" ] || die "$dev is too small ($shown). emotional ink needs $((raw_size / 1000000 + 1)) MB or more."
+  [ "$sector" = 512 ] || die "$dev has $sector-byte sectors; emotional needs a stick with 512-byte sectors."
+  [ "$size" -ge "$raw_size" ] || die "$dev is too small ($shown). emotional needs $((raw_size / 1000000 + 1)) MB or more."
   # A stick without a model name is confirmed by its device name.
   [ -n "$model" ] || model=${dev##*/}
   say ""
@@ -229,7 +229,7 @@ main() {
   if [ "$action" = update ]; then
     say "This rewrites the system on $dev: $model ($shown). The texts stay."
   else
-    say "This ERASES everything on $dev: $model ($shown), and puts emotional ink on it."
+    say "This ERASES everything on $dev: $model ($shown), and puts emotional on it."
   fi
   ask "Type the stick's name to confirm ($model):"
   [ "$answer" = "$model" ] || die "That isn't the name. Nothing was written."
@@ -240,7 +240,7 @@ main() {
       die "The update didn't finish. Run the command again to finish it; your texts are untouched."
   else
     as_root "$tool" install "$dir" "$raw" --size "$size" >/dev/null ||
-      die "Writing failed, so emotional ink isn't on the stick. Run the command again."
+      die "Writing failed, so emotional isn't on the stick. Run the command again."
   fi
   sync
   case $platform in macos-*) diskutil eject "$dev" >/dev/null 2>&1 || true ;; esac

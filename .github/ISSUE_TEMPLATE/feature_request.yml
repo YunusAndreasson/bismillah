@@ -1,18 +1,18 @@
 name: Feature request
-description: Something emotional ink should do, or do differently.
+description: Something the app should do, or do differently.
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: >
-        emotional ink is small on purpose. Accounts, sync, telemetry, generative
+        emotional is small on purpose. Accounts, sync, telemetry, generative
         AI, networking and engagement mechanics are out for good (DESIGN.md §3), so
         requests for them are closed.
   - type: textarea
     id: problem
     attributes:
       label: The problem
-      description: What you were writing, and where emotional ink got in the way. A real situation helps more than a feature name.
+      description: What you were writing, and where the app got in the way. A real situation helps more than a feature name.
     validations:
       required: true
   - type: textarea

@@ -1,6 +1,6 @@
 # Security policy
 
-emotional ink promises that a writer's text stays on their computer and is saved
+emotional promises that a writer's text stays on their computer and is saved
 exactly as typed. A hole in it is a way to read someone's writing, send it
 somewhere, or lose it, so please report one privately.
 
@@ -25,7 +25,7 @@ published, only the latest of each gets fixes.
 
 ## What counts as a security issue
 
-Because emotional ink promises local-only, private writing, these are security
+Because the app promises local-only, private writing, these are security
 issues here, even where another editor would call them bugs:
 
 - any way the app makes a network request or loads remote content
@@ -49,6 +49,6 @@ In scope:
 
 Out of scope: vulnerabilities in WebKitGTK, Tauri, Debian's packages or a
 laptop's firmware themselves (report those to their projects, and tell us if
-emotional ink should work around one), and the attacks the stick doesn't claim to
+the app should work around one), and the attacks the stick doesn't claim to
 stop, listed under
 [What the stick promises, and what it doesn't](os/README.md#what-the-stick-promises-and-what-it-doesnt).

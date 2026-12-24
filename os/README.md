@@ -1,6 +1,6 @@
 # The ink stick
 
-A USB stick that starts a laptop straight into emotional ink and nothing else. The stick has no network, no shell and no other program. Your texts are encrypted on it, and the laptop it boots on is left untouched. You don't change the laptop's firmware settings: Secure Boot stays on.
+A USB stick that starts a laptop straight into emotional and nothing else. The stick has no network, no shell and no other program. Your texts are encrypted on it, and the laptop it boots on is left untouched. You don't change the laptop's firmware settings: Secure Boot stays on.
 
 This folder builds it. The plan and each phase's results are in [PLAN.md](PLAN.md), and the decisions are in [ADR-0013](../docs/decisions/0013-appliance-os.md) and [ADR-0014](../docs/decisions/0014-stick-stays-on-debian.md). The security audit is [docs/audits/2026-10-22-stick-1.0.md](../docs/audits/2026-10-22-stick-1.0.md).
 

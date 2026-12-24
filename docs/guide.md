@@ -1,9 +1,9 @@
 ---
-title: The emotional ink guide
+title: The guide to emotional
 lang: en
 ---
 
-# The emotional ink guide
+# The guide
 
 This is a calm Markdown editor. It keeps your writing in plain files on your own computer, sets it in carefully chosen type, and stays out of the way. Everything it does is in this guide.
 
@@ -17,7 +17,7 @@ Your writing lives in **Markdown files** (ending in `.md` or `.markdown`) in a f
 - *Open…* (`Ctrl+O`) opens one file. A file from outside the library makes its folder the library.
 - *New file…* (`Ctrl+N`) asks where to save a new file, starting in the folder of the open document, or of the file you have highlighted in Search. It never replaces a file that is already there.
 
-When nothing is open, emotional ink offers those three: open a folder, open a file, or start a new one. A quiet *Guide* button opens this guide.
+When nothing is open, the app offers those three: open a folder, open a file, or start a new one. A quiet *Guide* button opens this guide.
 
 ### Saving
 
@@ -29,11 +29,11 @@ Your text is saved **exactly as you typed it**: line endings, vocalisation, punc
 
 ### When saving fails
 
-If a save fails, because the disk is full, say, or the folder has gone, a notice above the text says what happened, and the status line keeps saying *Not saved* until a save succeeds. When a recovery copy has been made, the notice says so. If recovery also fails, your text stays in the window: emotional ink refuses to replace or close it until a durable copy exists. Use *Save elsewhere…* to keep it in another file. A sudden power loss can still lose edits that have not reached the disk or recovery.
+If a save fails, because the disk is full, say, or the folder has gone, a notice above the text says what happened, and the status line keeps saying *Not saved* until a save succeeds. When a recovery copy has been made, the notice says so. If recovery also fails, your text stays in the window: the app refuses to replace or close it until a durable copy exists. Use *Save elsewhere…* to keep it in another file. A sudden power loss can still lose edits that have not reached the disk or recovery.
 
 - *Try again* saves again; *Save elsewhere…* saves the text to another file.
-- If another program changes the file while you are editing it, emotional ink shows both possibilities: *Keep mine* saves your text over theirs, *Load theirs* replaces your text with the file as it is now (yours stays in recovery), and *Save mine as…* keeps both. A file changed elsewhere while you have no unsaved changes simply reloads.
-- If emotional ink or your computer stops before your text is saved, the text is waiting the next time you open that file: *Restore* puts it back, *Discard* lets it go. Other files with waiting text are mentioned when emotional ink starts. You can open that recovery even if its original file or folder has gone. After *Restore*, use *Save it again* to recreate a missing file or *Save elsewhere…* to choose another location; opening recovery does not create files or folders.
+- If another program changes the file while you are editing it, the app shows both possibilities: *Keep mine* saves your text over theirs, *Load theirs* replaces your text with the file as it is now (yours stays in recovery), and *Save mine as…* keeps both. A file changed elsewhere while you have no unsaved changes simply reloads.
+- If the app or your computer stops before your text is saved, the text is waiting the next time you open that file: *Restore* puts it back, *Discard* lets it go. Other files with waiting text are mentioned when the app starts. You can open that recovery even if its original file or folder has gone. After *Restore*, use *Save it again* to recreate a missing file or *Save elsewhere…* to choose another location; opening recovery does not create files or folders.
 
 ## Writing
 
@@ -61,7 +61,7 @@ Select some words and a small bar appears above them: bold, italic, strikethroug
 
 ### Links and images
 
-Hover over a link or an image to see its address. Links never open: emotional ink works without a network.
+Hover over a link or an image to see its address. Links never open: the app works without a network.
 
 An image shows below its line when it is a file inside your library. Images from the web are never loaded: a quiet note shows their address instead.
 
@@ -71,7 +71,7 @@ The `#` of a heading, the `>` of a quotation and the marks of a list hang in the
 
 ## Arabic, Qur’anic text and transliteration
 
-Arabic is as much at home in emotional ink as English. Each line takes its direction from its first letter, so an Arabic paragraph reads from the right:
+Arabic is as much at home here as English. Each line takes its direction from its first letter, so an Arabic paragraph reads from the right:
 
 > بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
 
@@ -205,7 +205,7 @@ surface-editor = "#16181c"
 text-primary = "#d8d6d0"
 ```
 
-A theme sets only colours, for light, dark or both: `surface-editor`, `surface-panel`, `text-primary`, `text-secondary`, `syntax-marker`, `accent`, `selection-background`, `border-control`, `diagnostic-spelling`, `diagnostic-grammar`, `status-error` and `focus-ring`. Anything it leaves out keeps emotional ink’s colour. Settings lists any colour that is hard to read on its background, or anything in the file that can’t be used, in plain words.
+A theme sets only colours, for light, dark or both: `surface-editor`, `surface-panel`, `text-primary`, `text-secondary`, `syntax-marker`, `accent`, `selection-background`, `border-control`, `diagnostic-spelling`, `diagnostic-grammar`, `status-error` and `focus-ring`. Anything it leaves out keeps the app’s own colour. Settings lists any colour that is hard to read on its background, or anything in the file that can’t be used, in plain words.
 
 ### Keyboard shortcuts
 
@@ -274,12 +274,12 @@ Changes apply everywhere as soon as you save the file, and an empty shortcut lea
 
 ## On the ink stick
 
-The ink stick starts a computer straight into emotional ink, with your texts encrypted on the stick. Your passphrase opens them; nothing else runs, and nothing leaves the stick.
+The ink stick starts a computer straight into emotional, with your texts encrypted on the stick. Your passphrase opens them; nothing else runs, and nothing leaves the stick.
 
 - **Lock** hides your texts until you type the passphrase again. Closing the lid, and *Suspend*, lock before the computer sleeps.
 - **Power off** (`Ctrl`+`Q`), **Restart** and **Suspend** are in the File menu and Search. Each saves first.
-- The **battery** and the **clock** are at the end of the status line. At 10% emotional ink tells you; at 3% it saves and powers off. That narrows the chance of losing what you just typed, but a battery can still die suddenly, so save as you would anywhere.
-- **Settings › This stick** has your keyboard layouts (up to four, and the key that switches between them), the time zone, and a correction for computers whose clock keeps local time, as Windows sets it. Applying layouts restarts emotional ink, which saves first and comes back to where you were.
+- The **battery** and the **clock** are at the end of the status line. At 10% the app tells you; at 3% it saves and powers off. That narrows the chance of losing what you just typed, but a battery can still die suddenly, so save as you would anywhere.
+- **Settings › This stick** has your keyboard layouts (up to four, and the key that switches between them), the time zone, and a correction for computers whose clock keeps local time, as Windows sets it. Applying layouts restarts the app, which saves first and comes back to where you were.
 - The library is always the `Texts` folder on the stick.
 
 ## Your privacy

@@ -2,7 +2,7 @@
 
 > A typewriter, with only the best of the computer.
 
-This document is the design foundation of emotional ink. The app was called bismillah until 2026-12-23, and its command, folders and code keep that name (ADR-0026). It defines what the product is, how it should look and behave, and how design work is judged. When a design question is not answered here, decide in the spirit of this document and then add the answer here.
+This document is the design foundation of emotional. The app was called bismillah until 2026-12-23, and its command, folders and code keep that name (ADR-0026). It defines what the product is, how it should look and behave, and how design work is judged. When a design question is not answered here, decide in the spirit of this document and then add the answer here.
 
 The architecture that supports these decisions lives in [ARCHITECTURE.md](ARCHITECTURE.md). Decisions with lasting consequences are recorded in [docs/decisions/](docs/decisions/).
 
@@ -10,7 +10,7 @@ The architecture that supports these decisions lives in [ARCHITECTURE.md](ARCHIT
 
 ## 1. Purpose
 
-emotional ink is a Markdown editor for people who want to write. It has no accounts, no subscriptions, no ads, no telemetry, no network features and no generative AI: nothing writes, rewrites or summarises for the writer, or does their thinking. Beyond typing, it offers two aids: **spelling** (English and Arabic) and **grammar suggestions** (English). Directories and filenames organise the writing, and YAML frontmatter is the only metadata.
+emotional is a Markdown editor for people who want to write. It has no accounts, no subscriptions, no ads, no telemetry, no network features and no generative AI: nothing writes, rewrites or summarises for the writer, or does their thinking. Beyond typing, it offers two aids: **spelling** (English and Arabic) and **grammar suggestions** (English). Directories and filenames organise the writing, and YAML frontmatter is the only metadata.
 
 Because the feature set is small, design is the product. Every pixel, word and interaction is held to a high standard.
 
@@ -31,7 +31,7 @@ Each principle states how it is judged. A principle that cannot be judged is dec
 | 7 | **Restraint in resources.** | Few dependencies, few fonts, no background work when idle. |
 | 8 | **Calm, not clever.** | No streaks, scores, celebrations, nudges or unsolicited prompts. |
 
-## 3. What emotional ink will never have
+## 3. What the app will never have
 
 Accounts or sign-in · sync services · telemetry, analytics or crash reporting · ads or upsells · generative AI or LLM features (grammar checking that only flags and suggests may use small local models, ADR-0004) · remote fonts, images or resources · auto-updaters that contact servers · engagement mechanics (streaks, goals that nag, badges) · a proprietary file format · prayer scheduling, Qur'an/hadith databases or religious-content classification (each is a separate product).
 
@@ -135,7 +135,7 @@ Hierarchy is built with spacing, placement, alignment and weight before colour. 
 
 The prose column always has a deliberate, bounded measure. Wider windows add margin, not line length. Empty space is useful.
 
-emotional ink is a desktop app (ADR-0009). The widths below are desktop windows: tiled halves, small laptops, large monitors. Pointer and keyboard are the only inputs, so there are no touch targets or gestures, but nothing may be reachable by hover alone. The minimum window size is 480×360.
+emotional is a desktop app (ADR-0009). The widths below are desktop windows: tiled halves, small laptops, large monitors. Pointer and keyboard are the only inputs, so there are no touch targets or gestures, but nothing may be reachable by hover alone. The minimum window size is 480×360.
 
 Layout responds to the **available content width in CSS pixels** (zoom included), not to the monitor's resolution.
 
@@ -159,7 +159,7 @@ One drop of blue ink (`#24468F`) on a rounded tile in the light page colour (`#F
 
 `e·mo·tion·al`, drawn as a dictionary prints a headword: the word in a light book face, divided as it is said, with a dot of ink in `accent` where each part ends. The three dots differ in size and outline, as drops do, and sit at half the height of the small letters. The letters are outlines of Source Serif 4 at weight 350 and optical size 40, a cut no bundled font has, so the word is one drawing in `text-primary` and is never set as type (`fonts/tools/build_ink.py`, ADR-0026).
 
-The first screen and About show it at one size, 42px, about as wide as the ﷽ above a page (`src/ui/Wordmark.svelte`), and the heading around it carries the plain name for assistive technology. Everywhere else the name is set as text, always in lowercase: **emotional** as a label or title, **emotional ink** in a sentence.
+The first screen and About show it at one size, 42px, about as wide as the ﷽ above a page (`src/ui/Wordmark.svelte`), and the heading around it carries the plain name for assistive technology. Everywhere else the name is set as text, always in lowercase: **emotional**. Text has no blue dots to mark it as a name, so a message in which the bare word would read as a feeling (“emotional couldn't start”) says “the app”.
 
 ### Window decorations
 
@@ -321,10 +321,10 @@ The accent is ink blue, the colour of the writer's pen and the project's identit
 
 ### 9.5 Colour themes and high contrast (Phase 5)
 
-- **Colours** (Settings › Appearance) chooses a colour theme: **emotional** (the colours above, the default; its id is still `bismillah`) or another. **Theme** (System / Light / Dark) still chooses which variant shows; a theme without colours for that variant leaves it to emotional ink's own.
+- **Colours** (Settings › Appearance) chooses a colour theme: **emotional** (the colours above, the default; its id is still `bismillah`) or another. **Theme** (System / Light / Dark) still chooses which variant shows; a theme without colours for that variant leaves it to the app's own.
 - **Built-in themes** are *Sepia* (brown ink on warm paper) and *Slate* (cool grey), a deliberately small first set: the author plans a set of their own. They are theme files like the writer's (`src-tauri/themes/`), and `cargo test` holds each to the rules above, prose above 7:1.
 - **A theme is a file** of semantic token values (§9.2) for light and/or dark, nothing else (ADR-0005, ARCHITECTURE.md §8). The writer's go in `~/.config/bismillah/themes/` and apply as soon as they are saved. Blue stays the interaction colour and the diagnostic colours stay problems: a theme changes shades, not meanings.
-- **Contrast is checked, not enforced.** A theme below a floor in §9.4 still applies, because it is the writer's choice; Settings lists each colour that falls short ("Dark: text-secondary is 2.2:1 on surface-editor, 1.9:1 on surface-panel…, and text needs 4.5:1."). A file that can't be read or sets no colour is listed with the reason and can't be chosen; if the chosen theme becomes unusable, emotional ink's colours apply and a notice says so.
+- **Contrast is checked, not enforced.** A theme below a floor in §9.4 still applies, because it is the writer's choice; Settings lists each colour that falls short ("Dark: text-secondary is 2.2:1 on surface-editor, 1.9:1 on surface-panel…, and text needs 4.5:1."). A file that can't be read or sets no colour is listed with the reason and can't be chosen; if the chosen theme becomes unusable, the app's own colours apply and a notice says so.
 - **High contrast** (Settings › Appearance) is black and white, `#000` on `#FFF` and `#FFF` on `#000`, with every text pair at 7:1 or more, in both variants (`src/styles/tokens.css`, `tokens.test.ts`). It overrides any colour theme and temporarily uses Quiet for Zuhd’s other text. Turning it off restores the saved dimming preference.
 
 ## 10. Spacing
@@ -572,7 +572,7 @@ It is also checked against [docs/specimen.md](docs/specimen.md) at content width
 
 ## 19. The ink stick
 
-On the stick emotional ink is the whole screen (os/PLAN.md). The same principles hold; these are the differences.
+On the stick the app is the whole screen (os/PLAN.md). The same principles hold; these are the differences.
 
 - **First screens:** Setup, Unlock, Finish setup and the trouble screens share one frame: the ﷽ wordmark in `text-secondary` above one centred column, with *Power off* as a quiet button below. Wrong passphrases get a calm sentence, never a countdown or lockout.
 - **The lock view** is the Unlock screen titled *Locked*, drawn over everything. Focus starts in the passphrase field; nothing behind it takes keys.
