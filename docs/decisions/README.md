@@ -35,6 +35,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0024](0024-macos-release.md) | A macOS release: a signed, notarized disk image | Accepted; not built yet |
 | [0025](0025-search-entry-points.md) | Direct access to Search and file creation | Accepted |
 | [0026](0026-emotional.md) | The name emotional, and blue ink | Accepted |
+| [0027](0027-writing-on-the-phone.md) | Writing on the phone | Proposed |
 
 ## Template
 
