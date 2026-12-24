@@ -29,7 +29,7 @@ const h = copy.header;
 
 <Base title={copy.title}>
   <header>
-    <nav class="wrap">
+    <nav class="wrap control">
       <a href="#" data-wordmark aria-label={copy.name}><Wordmark /></a>
       <div class="links">
         <a href="#app">{h.app}</a>
@@ -64,10 +64,10 @@ const h = copy.header;
     <Signature />
   </main>
   <footer class="wrap">
-    <nav aria-label={copy.footer.label}>
+    <nav class="control" aria-label={copy.footer.label}>
       {copy.footer.links.map(({ text, href }) => <a href={href}>{text}</a>)}
     </nav>
-    <p>
+    <p class="note">
       {copy.footer.colophon.map((part) =>
         typeof part === "string" ? part : <span class={part.face}>{part.name}</span>)}
     </p>
@@ -89,11 +89,6 @@ const h = copy.header;
     display: flex;
     align-items: center;
   }
-  nav {
-    font: var(--control);
-    letter-spacing: var(--control-tracking);
-    word-spacing: var(--control-spacing);
-  }
   header nav {
     display: grid;
     align-items: center;
@@ -103,11 +98,7 @@ const h = copy.header;
   }
   a {
     text-decoration: none;
-    min-block-size: 44px;
-
-    &:hover {
-      color: var(--caret);
-    }
+    min-block-size: var(--press);
   }
   [data-wordmark] {
     justify-self: start;
@@ -140,8 +131,7 @@ const h = copy.header;
     }
     /* Each font named in itself, and all of them as tall as the sentence. */
     p {
-      font: 400 var(--size-ui) / 1.6 var(--serif);
-      text-wrap: pretty;
+      text-wrap: balance;
     }
     span {
       font-size-adjust: 0.475;

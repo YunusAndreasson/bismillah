@@ -1,79 +1,55 @@
 ---
 import book from "../assets/photographs/book.jpg";
 import { copy } from "../copy";
-import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Quote from "./Quote.astro";
-import Words from "./Words.astro";
+import Statement from "./Statement.astro";
 
+// The question, the two stains, the answer. The photograph is the page's black above the book and
+// below it, so the words close in on it from both sides.
 const b = copy.blood;
 ---
 
 <section>
-  <div class="wrap question">
-    <Kicker text={b.kicker} />
-    <h2 data-lead={b.heading[0]}><Words text={b.heading} /></h2>
-  </div>
-  <Photograph src={book} alt={b.alt} widths={[960, 1440, 1920, 2675]} quality={74}
-    sizes="(aspect-ratio <= 1) 170vw, 100vw" />
-  <div class="wrap answer">
-    <p><Line text={b.line} /></p>
+  <Statement kicker={b.kicker} heading={b.heading} />
+  <Photograph src={book} alt={b.alt} />
+  <div class="wrap split answer">
+    <p class="prose"><Line text={b.line} /></p>
     <Quote quote={copy.quotes.truer} large />
   </div>
 </section>
 
 <style>
-  /* The question, the two stains, the answer. The photograph is the page's black above the
-     book and below it, so the words close in on it from both sides. */
   section {
-    margin-block-start: calc(1.4 * var(--space));
-    overflow: clip;
+    --look: 100% 50%;
+    margin-block-start: var(--silence);
   }
-  .question {
+  .wrap {
     position: relative;
     z-index: 1;
     margin-block-end: -4vw;
   }
-  h2 {
-    max-inline-size: none;
-    font-size: var(--size-statement);
-    font-weight: 440;
-    line-height: 1.04;
-  }
-  section :global(img) {
-    aspect-ratio: 1.776;
-    object-fit: cover;
-    object-position: 100% 50%;
-  }
   .answer {
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--split);
-    gap: var(--group) var(--split-gap);
-    margin-block-start: -1vw;
+    margin-block: -1vw 0;
   }
-  p {
+  @media (orientation: landscape) and (width > 50rem) {
     /* Level with the first line of what it leads up to. */
-    margin-block-start: 0.6em;
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: pretty;
+    .prose {
+      margin-block-start: 0.6em;
+    }
   }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
-    .question {
+  @media (orientation: portrait), (width <= 50rem) {
+    section {
+      --shape: 1.02;
+      /* Its longest line just fits a phone. */
+      --headline: min(var(--size-statement), (100vw - 2 * var(--gutter)) / 11);
+    }
+    .wrap {
       margin-block-end: -14vw;
     }
-    h2 {
-      /* Its longest line just fits a phone. */
-      font-size: min(var(--size-statement), (100vw - 2 * var(--gutter)) / 11);
-    }
-    section :global(img) {
-      aspect-ratio: 1.02;
-    }
     .answer {
-      grid-template-columns: 1fr;
-      margin-block-start: -4vw;
+      margin-block: -4vw 0;
     }
   }
 </style>

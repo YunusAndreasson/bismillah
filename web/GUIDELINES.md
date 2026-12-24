@@ -162,7 +162,7 @@ a window, a screen, a lamp.
   `--group` between the parts of a section, `--space` between sections. Nothing stands closer to
   another section than to its own.
 - **One edge.** Everything starts at the left page margin. What the words are about stands to the right,
-  on the line `--split` sets, and ends at the right margin. The app’s screens and the film are wider,
+  on the line `.split` sets, and ends at the right margin. The app’s screens and the film are wider,
   and equally wide.
 - **Alike means the same.** Blue is ink (above). A button, a status, a number or a transliteration is
   never blue. What the site says is set in the typewriter’s face, and what someone else said in the
@@ -170,7 +170,7 @@ a window, a screen, a lamp.
 - **A name stands beside the caret.** A feature’s name has the caret’s blue line at its left, in the tour
   and over a photograph alike (`Feature.astro`), so one learns what the line means and then finds it again.
 - **Our words left, theirs right.** Where a quotation answers a section, it stands beside the site’s
-  own lines, on the `--split` line. A story is told in the site’s words with its book named under it.
+  own lines, on the `.split` line. A story is told in the site’s words with its book named under it.
 - **In groups.** The questions stand under three names, so that no list is longer than seven.
 
 ## Type
@@ -198,12 +198,14 @@ a window, a screen, a lamp.
   line on a laptop. In a narrower window each phrase has a line, and the second half of a verse is set in.
 - Headlines close up beside a comma, full stop or apostrophe: a fixed pitch leaves a hole there, so
   `scripts/fonts.py` adds the kerning. The app has none.
-- A headline’s first letter stands on the page’s edge (`data-lead` in `Base.astro`), a quotation mark
+- A headline’s first letter stands on the page’s edge (`Headline.astro`), a quotation mark
   hangs outside it, and section headings are measured from capitals to baseline (`text-box`), so spaces
   are what the tokens say.
 - The last line of the page names its fonts, each in itself.
 - Size says what a line is. The first headline, the quotation alone on black and the last line are the
-  largest, headings at a photograph come next, and every other section heading shares one size.
+  largest, then headings at a photograph, then those laid on one, and every other section heading shares
+  one size. So do the texts of a list, and so does the small print (2026-12-24). The sizes are tokens in
+  `Base.astro`: use one of them, and don’t set a size for one section.
 - Keep paragraphs short.
 - The tour stands still while the page scrolls through its six screens, half a window each (the
   author, 2026-12-22), and each has the name of what it shows. The names stand in a column beside the screen, joined by one line, and lead to a

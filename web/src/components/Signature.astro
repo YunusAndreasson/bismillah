@@ -7,7 +7,7 @@ import Wordmark from "./Wordmark.astro";
 // The name once more, as large as it gets, and why it has dots.
 ---
 
-<section class="wrap">
+<section class="wrap split">
   <div class="name"><Wordmark /></div>
   <div>
     <Kicker text={copy.dots.kicker} />
@@ -17,11 +17,8 @@ import Wordmark from "./Wordmark.astro";
 
 <style>
   section {
-    display: grid;
-    grid-template-columns: var(--split);
     align-items: center;
-    gap: calc(1.6 * var(--group)) var(--split-gap);
-    margin-block-start: calc(1.4 * var(--space));
+    margin-block-start: var(--silence);
   }
   .name :global(svg) {
     inline-size: 100%;
@@ -30,21 +27,14 @@ import Wordmark from "./Wordmark.astro";
   /* The drops wait for the visitor. */
   @media (prefers-reduced-motion: no-preference) {
     .name {
+      --timeline: --signed;
       view-timeline-name: --signed;
     }
     .name :global(.drop) {
       --from: calc(60% + 2.5rem * sibling-index());
-      /* Longhands: the minifier would fold the timeline into the shorthand, which browsers
-         refuse. */
-      animation-duration: auto;
-      animation-delay: 0s;
-      animation-timeline: --signed;
+      animation: soak cubic-bezier(0.15, 0.7, 0.2, 1) both;
+      animation-timeline: var(--timeline);
       animation-range: entry var(--from) entry calc(var(--from) + 4rem);
-    }
-  }
-  @media (width <= 46rem) {
-    section {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

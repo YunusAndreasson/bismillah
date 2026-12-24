@@ -9,11 +9,8 @@ import Photograph from "./Photograph.astro";
 import Statement from "./Statement.astro";
 
 const t = copy.lamp;
-const picture = {
-  widths: [960, 1440, 1920, 2400],
-  quality: 68,
-  sizes: "(aspect-ratio <= 1) 160vw, 100vw",
-};
+// Five pictures at once, so each is lighter than the others on the page.
+const picture = { quality: 68, sizes: "(orientation: portrait) 160vw, 100vw" };
 ---
 
 <section>
@@ -28,25 +25,19 @@ const picture = {
 
 <style>
   section {
-    margin-block: var(--space);
+    --look: 74% 50%;
   }
   .tower {
     position: relative;
-    overflow: clip;
   }
-  .tower :global(img) {
-    aspect-ratio: 1.776;
-    object-fit: cover;
-    object-position: 74% 50%;
-  }
-  .tower :global(.then) {
+  .then {
     display: none;
     position: absolute;
     inset: 0;
   }
-  @media (aspect-ratio <= 1) {
-    .tower :global(img) {
-      aspect-ratio: 1.1;
+  @media (orientation: portrait), (width <= 50rem) {
+    section {
+      --shape: 1.1;
     }
   }
 
@@ -54,28 +45,24 @@ const picture = {
      the one under it, until nobody is up. Then one lamp is lit, put out and lit again, as in
      the story under it. Otherwise the page shows only the last picture, and loads no other. */
   @media (prefers-reduced-motion: no-preference) {
-    .tower :global(.then) {
+    .then {
       --from: calc(64% - 6% * sibling-index());
       display: block;
-      /* Longhands: the minifier would fold the timeline into the shorthand, which
-         browsers refuse. */
-      animation-name: dark;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
+      animation: vanish linear both;
+      animation-timeline: var(--timeline);
       animation-range: cover var(--from) cover calc(var(--from) + 3%);
     }
-    .tower :global(.asleep) {
+    .asleep {
       animation-name: lamp;
       animation-range: cover 53% cover 63%;
     }
     /* In a tall window the words follow close under the picture, and they say that hers is the
        last lamp. So the others are out by then. */
-    @media (aspect-ratio <= 1) {
-      .tower :global(.then) {
+    @media (orientation: portrait) {
+      .then {
         --from: calc(52% - 6% * sibling-index());
       }
-      .tower :global(.asleep) {
+      .asleep {
         animation-range: cover 42% cover 54%;
       }
     }
@@ -91,12 +78,6 @@ const picture = {
     85%,
     100% {
       opacity: 0;
-    }
-  }
-  @keyframes dark {
-    to {
-      opacity: 0;
-      visibility: hidden;
     }
   }
 </style>

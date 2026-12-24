@@ -6,7 +6,7 @@ interface Props {
 }
 ---
 
-<p class="feature">{Astro.props.name}</p>
+<p class="control">{Astro.props.name}</p>
 
 <style>
   p {
@@ -14,10 +14,6 @@ interface Props {
     margin-block-end: calc(1.5 * var(--copy-gap));
     padding: 0.35em 0 0.35em 0.75em;
     border-inline-start: 2px solid var(--caret);
-    color: var(--ink);
-    font: var(--control);
-    font-size: 1.1875rem;
-    letter-spacing: var(--control-tracking);
-    word-spacing: var(--control-spacing);
+    font-size: var(--size-name);
   }
 </style>

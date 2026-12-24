@@ -15,10 +15,9 @@ import Photograph from "./Photograph.astro";
 const s = copy.shoe;
 ---
 
-<section>
-  <Photograph src={shoe} portrait={tall} alt={s.alt} quality={80}
-    sizes="(orientation: portrait) 130vw, 100vw"
-    widths={[960, 1440, 1920, 2675]} portraitWidths={[480, 750, 1080, 1506]} />
+<section class="laid">
+  <Photograph class="shoes" src={shoe} portrait={tall} portraitWidths={[480, 750, 1080, tall.width]}
+    alt={s.alt} quality={80} sizes="(orientation: portrait) 130vw, 100vw" />
   <div class="wrap">
     <Kicker text={s.kicker} />
     <p class="signed">
@@ -31,20 +30,12 @@ const s = copy.shoe;
 </section>
 
 <style>
+  /* The door is dark and shut, and she writes the last lines in front of it, in every window. */
   section {
+    --shape: initial;
     display: grid;
-    grid-template-columns: 100%;
-    align-items: center;
-    margin-block-start: var(--space);
     overflow: clip;
   }
-  section > :global(*) {
-    grid-area: 1 / 1;
-  }
-  .wrap {
-    position: relative;
-  }
-  /* The door is dark and shut, and she writes the last lines in front of it. */
   .signed,
   .after,
   .name {
@@ -54,8 +45,8 @@ const s = copy.shoe;
     font-size: clamp(2.375rem, 5.6vw, 8rem);
   }
   @media (orientation: landscape) {
-    .wrap :global(.kicker) {
-      max-inline-size: min(36em, 50%);
+    section {
+      --room: 50%;
     }
   }
   /* She thinks of it when she has already signed. It is the line people remember. */
@@ -67,24 +58,18 @@ const s = copy.shoe;
     --tall: 1.5em;
     margin-block-start: 0.28em;
   }
-  /* Day comes under the door. */
   @media (prefers-reduced-motion: no-preference) {
-    section > :global(picture img),
-    .wrap :global(.hers) {
-      /* Longhands: the minifier would fold the timeline into the shorthand, which
-         browsers refuse. */
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-    }
-    section > :global(picture img) {
-      animation-name: dawn;
+    /* Day comes under the door. */
+    .shoes :global(img) {
+      animation: dawn linear both;
+      animation-timeline: var(--timeline);
       animation-range: entry 45% cover 46%;
     }
     /* The pen goes from left to right, one line after the other, as the page scrolls. */
     .wrap :global(.hers) {
       mask: linear-gradient(98deg, #000 45%, transparent 50%) no-repeat 0 0 / 240% 100%;
-      animation-name: writes;
+      animation: writes linear both;
+      animation-timeline: var(--timeline);
       animation-range: cover 12% cover 25%;
     }
     .signed :global(.hers + .hers) {
@@ -115,7 +100,7 @@ const s = copy.shoe;
       --wide: clamp(100vw, 68svh, 130vw);
       align-items: start;
     }
-    section > :global(picture img) {
+    .shoes :global(img) {
       inline-size: var(--wide);
       max-inline-size: none;
       margin-inline-start: max(100vw - var(--wide), 50vw - 0.55 * var(--wide));

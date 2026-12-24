@@ -3,96 +3,50 @@ import sky from "../assets/photographs/sky.jpg";
 import stars from "../assets/photographs/stars.jpg";
 import { copy } from "../copy";
 import Photograph from "./Photograph.astro";
-import Words from "./Words.astro";
+import Statement from "./Statement.astro";
 
 const s = copy.sky;
-const picture = {
-  widths: [960, 1440, 1920, 2675],
-  sizes: "(aspect-ratio <= 1) 190vw, 100vw",
-};
 ---
 
-<section>
+<section class="laid">
   <div class="sheet">
-    <Photograph src={stars} alt="" quality={80} {...picture} />
-    <Photograph src={sky} alt={s.alt} class="paper" quality={74} {...picture} />
+    <Photograph src={stars} alt="" quality={80} />
+    <Photograph src={sky} alt={s.alt} class="paper" />
   </div>
-  <div class="wrap">
-    <h2 data-lead={s.heading[0]}><Words text={s.heading} /></h2>
-    <p>{s.line}</p>
-  </div>
+  <Statement heading={s.heading} lines={[s.line]} />
 </section>
 
 <style>
   section {
-    display: grid;
-    align-items: center;
-    margin-block-end: var(--space);
-    overflow: clip;
-  }
-  section > * {
-    grid-area: 1 / 1;
+    --look: 82% 50%;
+    margin-block-start: 0;
   }
   .sheet {
     display: grid;
   }
-  .sheet > :global(*) {
+  picture {
     grid-area: 1 / 1;
-  }
-  .sheet :global(img) {
-    aspect-ratio: 1.776;
-    object-fit: cover;
-    object-position: 82% 50%;
-  }
-  .wrap {
-    position: relative;
-  }
-  h2 {
-    max-inline-size: 6.2em;
-    font-size: clamp(2.125rem, 4.4vw, 5rem);
-    font-weight: 440;
-    line-height: 1.04;
-    text-wrap: wrap;
-  }
-  p {
-    max-inline-size: 38%;
-    margin-block-start: calc(2 * var(--copy-gap));
-    font: var(--prose);
-    text-wrap: balance;
   }
   /* First one sees the night sky, and then that it is a page. */
   @media (prefers-reduced-motion: no-preference) {
-    .sheet :global(.paper) {
-      /* Longhands: the minifier would fold the timeline into the shorthand, which
-         browsers refuse. */
-      animation-name: held-up;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
+    .paper {
+      animation: appear linear both;
+      animation-timeline: var(--timeline);
       animation-range: cover 36% cover 58%;
     }
   }
-  @keyframes held-up {
-    from {
-      opacity: 0;
+  @media (orientation: landscape) and (width > 50rem) {
+    section {
+      --measure: 6.2em;
+      --room: 38%;
     }
   }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
+  @media (orientation: portrait), (width <= 50rem) {
     section {
-      display: block;
-    }
-    .sheet :global(img) {
-      aspect-ratio: 0.94;
+      --measure: none;
     }
     .wrap {
       margin-block-start: -9vw;
-    }
-    h2 {
-      max-inline-size: none;
-      font-size: var(--size-statement);
-    }
-    p {
-      max-inline-size: 58ch;
     }
   }
 </style>

@@ -24,13 +24,14 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   {
     commands.map((c) => (
       <div class="for" data-os={c.os}>
-        <p class="label" id={`command-${c.os}`}>
+        <p class="label note" id={`command-${c.os}`}>
           {c.label}
         </p>
         <div class="command" data-command>
           <code>{c.parts.map((part, i) => (i === 0 ? part : [<wbr />, part]))}</code>
           <button
             type="button"
+            class="control"
             hidden
             data-copy
             data-copied={s.copied}
@@ -43,25 +44,22 @@ const commands = (["unix", "windows"] as const).map((os) => ({
       </div>
     ))
   }
-  <p class="details">{s.update}</p>
-  <p class="details">{s.details}</p>
+  <p class="details note">{s.update}</p>
+  <p class="details note">{s.details}</p>
 </div>
 
 <style>
   /* Each command under the name of the computers it is for, when both show. */
   .for + .for {
-    margin-block-start: calc(0.75 * var(--L));
+    margin-block-start: 1.25em;
   }
 
-  .label,
-  .details {
-    color: var(--secondary);
-    font: 400 var(--size-small) / 1.5 var(--serif);
+  .note {
     text-wrap: balance;
   }
 
   .label {
-    margin: 0 0 calc(0.25 * var(--L));
+    margin-block-end: 0.4em;
   }
 
   /* The command, in the machine's dark: what to paste into the terminal. One click
@@ -99,14 +97,11 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   .command button {
     flex: none;
     min-inline-size: 8ch;
-    block-size: 44px;
+    block-size: var(--press);
     padding-inline: 16px;
     border: 0;
     background: var(--ink);
     color: var(--page);
-    font: var(--control);
-    letter-spacing: var(--control-tracking);
-    cursor: pointer;
 
     &:focus-visible {
       outline-color: var(--page);
@@ -115,10 +110,10 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   }
 
   .details {
-    margin: calc(0.25 * var(--L)) 0 0;
+    margin-block-start: 0.4em;
   }
 
   .for + .details {
-    margin-block-start: calc(0.5 * var(--L));
+    margin-block-start: 0.8em;
   }
 </style>

@@ -4,39 +4,33 @@
 // the browser's own, so it needs no script, and the keyboard and find-in-page work with it.
 // Any number stay open, as closing one above would move the one just opened.
 import { copy } from "../copy";
+import Headline from "./Headline.astro";
 import Line from "./Line.astro";
 
 const q = copy.questions;
 ---
 
-<section id="questions" class="wrap" aria-labelledby="questions-heading">
-  <h2 id="questions-heading" data-lead={q.heading[0]}>{q.heading}</h2>
+<section id="questions" class="wrap split" aria-labelledby="questions-heading">
+  <Headline title id="questions-heading" text={q.heading} />
   <div>
     {
       q.groups.map(({ label, items }) => (
-        <section>
+        <div class="group">
           <h3>{label}</h3>
           {items.map((item) => (
             <details>
               <summary>{item.q}</summary>
-              <p><Line text={item.a} /></p>
+              <p class="prose"><Line text={item.a} /></p>
             </details>
           ))}
-        </section>
+        </div>
       ))
     }
   </div>
 </section>
 
 <style>
-  #questions {
-    display: grid;
-    grid-template-columns: var(--split);
-    column-gap: var(--split-gap);
-    margin-block-start: var(--space);
-    scroll-margin-block-start: var(--group);
-  }
-  section + section {
+  .group + .group {
     margin-block-start: calc(1.5 * var(--group));
   }
   h3 {
@@ -77,26 +71,17 @@ const q = copy.questions;
       color: var(--caret);
     }
   }
-  p {
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: pretty;
+  .prose {
     margin: -0.4em 2em 1.5em 0;
     overflow-wrap: anywhere;
   }
-  @media (width > 56.25rem) {
+  @media (orientation: landscape) and (width > 50rem) {
     h2 {
       position: sticky;
       inset-block-start: calc(var(--bar) + var(--group));
     }
-    section:first-child h3 {
+    .group:first-child h3 {
       padding-block-start: 0.9em;
-    }
-  }
-  @media (width <= 56.25rem) {
-    #questions {
-      grid-template-columns: 1fr;
-      row-gap: var(--group);
     }
   }
 </style>

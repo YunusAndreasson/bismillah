@@ -13,14 +13,13 @@ const { quote, large } = Astro.props;
     <p class="english">{quote.english.map((line) => <span>{line} </span>)}</p>
     {quote.arabic && <p lang="ar" dir="rtl">{quote.arabic.split("\n").map((line) => <span>{line} </span>)}</p>}
   </blockquote>
-  <figcaption>{quote.who}<cite>{quote.where}</cite></figcaption>
+  <figcaption class="note">{quote.who}<cite>{quote.where}</cite></figcaption>
 </figure>
 
 <style>
   /* What someone else said is set in the book face, and what the site says in the
      typewriter's. The Arabic is the original, so it stands under every translation, at
      reading size. */
-  figure,
   blockquote {
     margin: 0;
   }
@@ -54,10 +53,8 @@ const { quote, large } = Astro.props;
     [lang="ar"] {
       background: linear-gradient(to left, var(--dry) 36%, var(--fresh) 50%, var(--dry) 64%) text;
       background-size: 300% 100%;
-      animation-name: run;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
+      animation: run linear both;
+      animation-timeline: var(--timeline);
       animation-range: entry 100% cover 78%;
     }
   }
@@ -71,13 +68,10 @@ const { quote, large } = Astro.props;
   }
   figcaption {
     margin-block-start: 0.85em;
-    color: var(--secondary);
-    font: 400 var(--size-ui) / 1.45 var(--serif);
     text-wrap: balance;
   }
   cite {
-    display: block;
-    font-style: italic;
+    margin: 0;
   }
   .large {
     .english {
@@ -91,7 +85,7 @@ const { quote, large } = Astro.props;
     }
   }
   /* On a phone the English is smaller, and the Arabic with it. */
-  @media (width <= 46rem) {
+  @media (width <= 50rem) {
     [lang="ar"],
     .large [lang="ar"] {
       font-size: calc(1.2 * var(--size-prose));

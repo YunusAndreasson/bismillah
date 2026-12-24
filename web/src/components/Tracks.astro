@@ -49,12 +49,8 @@ const t = copy.tracks;
       /* Not a clip: Chromium doesn't fetch a picture that is clipped away, so on a slow
          connection the letters would come too late. */
       mask: linear-gradient(#000, #000) no-repeat 0 0 / 100% 100%;
-      /* Longhands: the minifier would fold the timeline into the shorthand, which
-         browsers refuse. */
-      animation-name: stops;
-      animation-timing-function: step-end;
-      animation-fill-mode: both;
-      animation-timeline: --dissolve;
+      animation: stops step-end both;
+      animation-timeline: var(--timeline);
       animation-range: contain 16% contain 16.5%;
     }
     .next :global(.hers) {

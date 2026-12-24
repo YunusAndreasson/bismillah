@@ -31,11 +31,7 @@ interface Props {
 const { src, alt, from, struck, far } = Astro.props;
 const { film, ...earlier } = from;
 const spoken = Astro.slots.has("from");
-const picture = {
-  quality: 76,
-  widths: [960, 1440, 1920, 2560],
-  sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)",
-};
+const picture = { sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)" };
 ---
 
 <section class:list={["dissolve", { spoken, far }]}>
@@ -85,12 +81,10 @@ const picture = {
       pointer-events: none;
     }
   }
-  .page :global(:is(picture, img, button)) {
+  .page :global(:is(picture, img)) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    object-fit: cover;
-    object-position: var(--look);
   }
   .page :global(.struck) {
     display: none;
@@ -107,8 +101,9 @@ const picture = {
     :global(:is(a, p, h1, h2)) {
       pointer-events: auto;
     }
-    :global(:is([data-lead], .written)) {
+    :global(:is(h1, h2, .written)) {
       inline-size: fit-content;
+      max-inline-size: none;
       /* The words stay in the sky, so in a low window they are smaller. */
       font-size: clamp(2.5rem, min(var(--lead, 6.4vw), 22svh - 5rem), 9rem);
       font-weight: 440;
@@ -117,10 +112,10 @@ const picture = {
       line-height: 1.04;
       text-box: normal;
     }
-    :global(p:not([data-lead], .kicker, .written, .typed)) {
+    :global(.prose) {
       inline-size: fit-content;
-      font: var(--prose);
       line-height: 1.35;
+      color: var(--ink);
     }
     /* Her whole letter has to fit in it, so what stands over it takes one line if it can. */
     .far & :global(.written) {
@@ -162,7 +157,7 @@ const picture = {
       grid-row: 1;
       padding-block-start: clamp(12px, 3svh, 64px);
 
-      :global(:is([data-lead], .written)) {
+      :global(:is(h1, h2, .written)) {
         font-size: clamp(2rem, var(--fill, 15vw), 8rem);
       }
       .far & :global(.written) {
@@ -182,6 +177,7 @@ const picture = {
      scrolls. Both lie in the same place, with room for the longer of their words. */
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
     .dissolve {
+      --timeline: --dissolve;
       view-timeline-name: --dissolve;
 
       &::after {
@@ -203,27 +199,16 @@ const picture = {
       }
       .earlier .page {
         z-index: 1;
-        animation-name: leaves;
+        animation: vanish linear both;
+        animation-timeline: var(--timeline);
         animation-range: contain var(--leaves) contain var(--gone);
       }
-      /* The visitor's own scrolling strikes the key. */
+      /* The visitor's own scrolling strikes the key. It is up or it is down, never both. */
       .page :global(.struck) {
         display: block;
-        animation-name: strikes;
+        animation: appear step-end both;
+        animation-timeline: var(--timeline);
         animation-range: contain var(--strikes) contain calc(var(--strikes) + 0.5%);
-      }
-      .earlier .page,
-      .page :global(.struck),
-      &.spoken .earlier .wrap {
-        /* Longhands: the minifier would fold the timeline into the shorthand, which
-           browsers refuse. */
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --dissolve;
-      }
-      /* It is up or it is down, never both. */
-      .page :global(.struck) {
-        animation-timing-function: step-end;
       }
     }
     .dissolve.far {
@@ -243,7 +228,8 @@ const picture = {
 
       .earlier .wrap {
         z-index: 3;
-        animation-name: fades;
+        animation: fade linear both;
+        animation-timeline: var(--timeline);
         animation-range: contain 2% contain 13%;
       }
       .page :global(.struck) {
@@ -255,27 +241,11 @@ const picture = {
       }
     }
   }
-  @keyframes leaves {
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
-  @keyframes strikes {
-    from {
-      opacity: 0;
-    }
-  }
   @keyframes falls {
     0% {
       opacity: 1;
     }
     50% {
-      opacity: 0;
-    }
-  }
-  @keyframes fades {
-    to {
       opacity: 0;
     }
   }

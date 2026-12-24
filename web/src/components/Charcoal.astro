@@ -5,22 +5,20 @@ import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Quote from "./Quote.astro";
-import Words from "./Words.astro";
+import Statement from "./Statement.astro";
 
+// The stone to the left of the sheet is bare, so the words are written there. Under it, what his
+// student saw, and then his own words, with black all round them.
 const c = copy.charcoal;
 ---
 
 <section>
-  <div class="floor">
-    <Photograph src={charcoal} alt={c.alt} widths={[960, 1440, 1920, 2675]} quality={74}
-      sizes="(aspect-ratio <= 1) 190vw, 100vw" />
-    <div class="wrap">
-      <Kicker text={c.kicker} />
-      <h2 data-lead={c.heading[0]}><Words text={c.heading} /></h2>
-    </div>
+  <div class="laid">
+    <Photograph src={charcoal} alt={c.alt} />
+    <Statement kicker={c.kicker} heading={c.heading} />
   </div>
-  <div class="wrap said">
-    <p><Line text={c.line} /></p>
+  <div class="wrap split said">
+    <p class="prose"><Line text={c.line} /></p>
     <Quote quote={copy.quotes.charcoal} />
   </div>
   <div class="wrap own">
@@ -31,39 +29,13 @@ const c = copy.charcoal;
 
 <style>
   section {
-    margin-block-start: var(--space);
-    overflow: clip;
-  }
-  /* The stone to the left of the sheet is bare, so the words are written there. */
-  .floor {
-    display: grid;
-    align-items: center;
-  }
-  .floor > :global(*) {
-    grid-area: 1 / 1;
-  }
-  .floor .wrap {
-    position: relative;
-  }
-  .floor :global(img) {
-    aspect-ratio: 1.776;
-    object-fit: cover;
-    object-position: 76% 50%;
-  }
-  h2 {
-    max-inline-size: 6.8em;
-    font-size: clamp(2.125rem, 4.4vw, 5rem);
-    font-weight: 440;
-    line-height: 1.04;
-    text-wrap: wrap;
+    --look: 76% 50%;
   }
   /* The word loses its ink while one reads the line. */
-  h2 :global(.ink) {
+  .laid :global(.ink) {
     color: var(--shawl);
-    animation-name: drained;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: view();
+    animation: drained linear both;
+    animation-timeline: var(--timeline);
     animation-range: cover 38% cover 58%;
   }
   @keyframes drained {
@@ -71,44 +43,27 @@ const c = copy.charcoal;
       color: var(--wet);
     }
   }
-  /* Wider than the page, the words stand further in: five lines keep them off the sheet. */
-  @media (width >= 124rem) {
-    h2 {
-      max-inline-size: 5.6em;
-      font-size: 4.5rem;
-    }
-  }
-  /* His own words, with black all round them. */
   .own {
     margin-block-start: var(--space);
   }
-  .said {
-    display: grid;
-    grid-template-columns: var(--split);
-    gap: calc(1.6 * var(--group)) var(--split-gap);
-  }
-  p {
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: pretty;
-  }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
-    .floor {
-      display: block;
+  @media (orientation: landscape) and (width > 50rem) {
+    .laid {
+      --measure: 6.8em;
     }
-    .floor :global(img) {
-      aspect-ratio: 0.94;
+  }
+  /* Wider than the page, the words stand further in: five lines keep them off the sheet. */
+  @media (width >= 124rem) {
+    .laid {
+      --measure: 5.6em;
+      --headline: 4.5rem;
     }
-    .floor .wrap {
+  }
+  @media (orientation: portrait), (width <= 50rem) {
+    .laid .wrap {
       margin-block-start: -9vw;
     }
-    h2 {
-      max-inline-size: none;
-      font-size: var(--size-statement);
-    }
     .said {
-      grid-template-columns: 1fr;
-      margin-block-start: calc(2.2 * var(--copy-gap));
+      margin-block-start: var(--under-headline);
     }
   }
 </style>

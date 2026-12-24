@@ -57,7 +57,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   commands. With scripting
   off the six screens stack as stills, each links to its full capture, and the film uses
   native controls.
-- **Give every `@keyframes` its own name.** Astro scopes selectors but not keyframes, so of two with
+- **Give every `@keyframes` its own name**, or use the shared `appear`, `fade`, `vanish` and `soak` from
+  `Base.astro`. Astro scopes selectors but not keyframes, so of two with
   one name the later wins on the whole page, without a warning. This lists any that clash:
   `grep -rhno "@keyframes [a-z-]*" src | cut -d: -f2 | sort | uniq -d`. Uncover a
   picture with a mask and not with `clip-path`, because Chromium doesn't fetch a lazy picture that is
@@ -65,9 +66,19 @@ sample version. Never publish an image or deploy the site as part of a design re
 - Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording, and the
   source text in `src/content/her-page.md`, which the README’s first screen and
   `pnpm os:shots` photograph.
-- Use semantic colour and size tokens from `src/layouts/Base.astro`. Shared styles
-  include the page width, typography, focus, hidden state and reduced motion.
+- Use semantic colour and size tokens from `src/layouts/Base.astro`. What sections share is there too,
+  in `@layer shared`, so a component's own rule always wins: the space between sections, `.wrap` (the
+  page's width), `.split` (two columns), `.laid` (words on a photograph), `.prose`, `.note`, `.control`
+  and `.actions`. Set a custom property that they or a shared component read (`--shape`, `--look`,
+  `--measure`, `--room`, `--headline`) before writing a rule again.
   Use native CSS nesting and container queries where they improve clarity.
+- **One query says that a window is narrow:** `(orientation: portrait), (width <= 50rem)`, and its
+  opposite is `(orientation: landscape) and (width > 50rem)`. `(orientation: portrait)` alone is for what
+  follows a photograph made for a tall window. The other widths are the tour's (62rem, 40rem), which
+  `site.ts` repeats, and what one component's own text needs.
+- **Scroll animations** take the `animation` shorthand first, then `animation-timeline: var(--timeline)`,
+  then the range. Never write `view()` or a name there: the minifier folds a plain one into the
+  shorthand, which browsers refuse. A section that names its own timeline sets `--timeline` to it.
 - Let the page scroll naturally. A recording plays once, when the visitor stops at its screen
   or chooses its name, and only from its button with reduced motion. Check keyboard, touch, reduced motion,
   JavaScript on and off, and the app’s capture quality on desktop and phone.
@@ -78,7 +89,7 @@ sample version. Never publish an image or deploy the site as part of a design re
 ## Layout
 
 - `src/layouts/Base.astro`: the document shell, the palette and size tokens, the fonts
-  and base type, the caret, the reduced-motion rule, the link preview, and the Cloudflare
+  and base type, the shared layouts and keyframes, the reduced-motion rule, the link preview, and the Cloudflare
   Web Analytics beacon (installed by hand: the site is set to "JS snippet" in Cloudflare,
   so nothing is injected; its token is public).
 - `src/pages/index.astro` holds the masthead and the order of the page.
@@ -102,9 +113,10 @@ sample version. Never publish an image or deploy the site as part of a design re
   picture shows how it ends (`before` in `Photograph.astro`).
   `Sky.astro` shows the stars first and then the page they are holes in, one photograph over the
   other. The caret behind the typed headline is `caret` in `site.ts`.
-  `Words.astro` sets what is said in large letters, a line or more for each phrase, with *ink* in
+  `Headline.astro` is every headline: a statement, or with `title` a section's plain heading, moved out by
+  its first letter's side bearing. In it `Words.astro` sets a line or more for each phrase, with *ink* in
   ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the narrator, a line in
-  italics over a headline. `Wordmark.astro` is the name as a drawing, large and with its dots explained in
+  italics over a headline, or the heading of a list. `Wordmark.astro` is the name as a drawing, large and with its dots explained in
   `Signature.astro`, and `Name.astro` the name in
   a sentence, which `Line.astro` puts wherever a text says “emotional ink”. The drawings are in
   `src/ink.ts`, written by `../fonts/tools/build_ink.py`. `Quote.astro` sets a quotation from
@@ -117,10 +129,10 @@ sample version. Never publish an image or deploy the site as part of a design re
   screen shows the captured still, in which the feature can be seen.
   `Line.astro` also marks up keys, filenames, transliteration and links in every running text, and
   keeps a last word from standing alone on its line.
-  `Film.astro` holds the player. `Statement.astro` is the large line under a photograph, with a
-  quotation beside its text or a book under it. `Blood.astro`, `Charcoal.astro` and
-  `Shavings.astro` each lay their words on the dark part of one photograph, and `Shoe.astro` the
-  last lines. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
+  `Film.astro` holds the player. `Statement.astro` is what nearly every photograph says, under it or laid
+  on its dark part: a name or a kicker, the headline, its lines, the book they are from, and in its slot a
+  quotation beside them. A section with a photograph sets only how that is cut, where its words stand and
+  what the scroll does to it. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
   only; with reduced motion every picture on the page is a still). `Download.astro` turns to the visitor and
   offers the app, `Stick.astro` says what the stick is, and `Make.astro` how to make one. `src/downloads.ts`
   lists the app's packages (none yet), `src/stick.ts` says whether a stick is published, and
@@ -161,8 +173,8 @@ sample version. Never publish an image or deploy the site as part of a design re
 - Run `scripts/fonts.sh` after changing the fonts or the Arabic in `src/copy.ts`.
   It runs `scripts/fonts.py` with uv to subset the app’s masters in `../fonts/` and kern
   punctuation in Duo’s headlines.
-  A new headline that starts with a letter missing from `[data-lead]` in `Base.astro` needs its
-  side bearing there.
+  A new headline that starts with a letter missing from `BEARINGS` in `Headline.astro` needs its
+  side bearing there, and the build stops until it has one.
   Commit the WOFF2 files in `src/assets/fonts/`. The attributions and licence
   are in `public/NOTICE.md`. A site build needs only the committed files.
 - Run `scripts/media.sh` and `scripts/basmallah.sh` by hand when the film or the

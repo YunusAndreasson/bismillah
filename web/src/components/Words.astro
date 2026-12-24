@@ -11,18 +11,17 @@ interface Props {
   drop?: boolean;
 }
 
-const { text, drop } = Astro.props;
+const { text, drop = false } = Astro.props;
 const phrases = text.split("\n");
-const last = drop ? text.lastIndexOf(" ") + 1 : text.length;
-const pieces = (part: string) => part.split(/\b(ink|blood)\b/i);
+// The last word keeps the drop beside it.
+const last = text.lastIndexOf(" ") + 1;
 ---
 
-{phrases.length > 1 && phrases.map((phrase) => <span class="phrase"><Astro.self text={phrase} />{" "}</span>)}
-{phrases.length === 1 && pieces(text.slice(0, last)).map((piece, i) => (i % 2 ? <span class={piece.toLowerCase()}>{piece}</span> : piece))}{
-  drop && (
-    <span class="last">{pieces(text.slice(last, -1)).map((piece, i) => (i % 2 ? <span class={piece.toLowerCase()}>{piece}</span> : piece))}<span class="visually-hidden">.</span><Dot /></span>
-  )
-}
+{phrases.length > 1
+  ? phrases.map((phrase, i) => <span class="phrase"><Astro.self text={phrase} drop={drop && i === phrases.length - 1} />{" "}</span>)
+  : drop
+    ? <Fragment><Astro.self text={text.slice(0, last)} /><span class="last"><Astro.self text={text.slice(last, -1)} /><span class="visually-hidden">.</span><Dot /></span></Fragment>
+    : text.split(/\b(ink|blood)\b/i).map((piece, i) => (i % 2 ? <span class={piece.toLowerCase()}>{piece}</span> : piece))}
 
 <style>
   .ink {

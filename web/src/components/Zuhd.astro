@@ -14,20 +14,17 @@ import Quote from "./Quote.astro";
 
 <style>
   section {
-    margin-block: calc(1.7 * var(--space));
+    margin-block: var(--silence);
   }
   /* The first two lines are the first sentence. */
   @media (prefers-reduced-motion: no-preference) {
     section {
+      --timeline: --read;
       view-timeline-name: --read;
     }
     section :global(.english span) {
-      /* Longhands: the minifier would fold the timeline into the shorthand, which browsers
-         refuse. */
-      animation-name: light;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --read;
+      animation: light linear both;
+      animation-timeline: var(--timeline);
       animation-range: cover 52% cover 57%;
     }
     section :global(.english span:nth-child(-n + 2)) {

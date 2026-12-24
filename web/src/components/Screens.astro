@@ -1,7 +1,9 @@
 ---
 import { captures } from "../captures";
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
+import Play from "./Play.astro";
 
 const tour = copy.tour;
 const demo = (name: string) => `/media/demos/v2/${name}`;
@@ -9,11 +11,11 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
 
 <div class="tour" id="app" data-tour>
 <section class="wrap" aria-labelledby="tour-title">
-  <h2 id="tour-title">{tour.heading}</h2>
-  <ul class="names">
+  <Kicker as="h2" id="tour-title" text={tour.heading} />
+  <ul class="names control">
     {captures.map(({id, label}) => <li><a href={`#panel-${id}`}>{label}</a></li>)}
   </ul>
-  <div class="tabs" hidden aria-labelledby="tour-title" role="tablist">
+  <div class="tabs control" hidden aria-labelledby="tour-title" role="tablist">
     {captures.map(({id, label}) => (
       <button type="button" id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`}>{label}</button>
     ))}
@@ -34,14 +36,14 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
           <a href={image.src} data-zoom={id} aria-label={`${tour.enlarge}: ${label}`}></a>
         </div>
         <div class="caption">
-          <p><Line text={line} /></p>
-          <button type="button" hidden data-replay aria-describedby={`tab-${id}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+          <p class="prose"><Line text={line} /></p>
+          <button type="button" class="control" hidden data-replay aria-describedby={`tab-${id}`}>
+            <Play />
             <span data-again={tour.again}>{tour.play}</span>
           </button>
         </div>
       </div>
-      <p class="why"><Line text={why} /></p>
+      <p class="why note"><Line text={why} /></p>
     </div>
   ))}
   </div>
@@ -61,12 +63,6 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     align-items: start;
     gap: var(--group) var(--split-gap);
   }
-  h2 {
-    font: var(--narrator);
-    letter-spacing: normal;
-    word-spacing: normal;
-    text-box: normal;
-  }
   .tour {
     margin-block-start: var(--group);
   }
@@ -85,7 +81,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       inset-block-start: calc(var(--bar) + 1rem);
     }
     /* Every caption has room for three lines, so nothing moves from screen to screen. */
-    .caption p {
+    .prose {
       min-block-size: 3lh;
     }
     &::after {
@@ -99,16 +95,13 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     display: grid;
     justify-items: stretch;
     border-inline-start: 1px solid var(--rule);
-    font: var(--control);
-    font-size: 1.1875rem;
-    letter-spacing: var(--control-tracking);
-    word-spacing: var(--control-spacing);
+    font-size: var(--size-name);
   }
   button {
     background: none;
     border: 0;
     padding: 0;
-    min-block-size: 44px;
+    min-block-size: var(--press);
   }
   [role="tab"] {
     margin-inline-start: -1px;
@@ -178,14 +171,10 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     gap: 0 2em;
     margin-block-start: 0.9em;
   }
-  p {
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: balance;
-  }
   .why {
-    font: italic 400 var(--size-ui) / 1.5 var(--serif);
+    font-style: italic;
     margin-block-start: var(--copy-gap);
+    text-wrap: balance;
 
     /* Upright among italics, as a word from another language is set. */
     :global(i) {
@@ -203,9 +192,6 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     align-items: center;
     gap: 0.5em;
     color: var(--ink);
-    font: var(--control);
-    letter-spacing: var(--control-tracking);
-    word-spacing: var(--control-spacing);
     text-align: start;
     white-space: nowrap;
 
@@ -221,10 +207,6 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     }
     &:hover {
       color: var(--caret);
-    }
-    svg {
-      inline-size: 1em;
-      fill: currentColor;
     }
   }
   dialog {
@@ -244,8 +226,8 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     position: absolute;
     inset-block-start: 12px;
     inset-inline-end: 12px;
-    inline-size: 44px;
-    block-size: 44px;
+    inline-size: var(--press);
+    block-size: var(--press);
     border-radius: 50%;
     background: var(--page);
     font: 28px var(--serif);
@@ -280,9 +262,6 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       margin: 0;
       padding: 0;
       list-style: none;
-      font: var(--control);
-      letter-spacing: var(--control-tracking);
-      word-spacing: var(--control-spacing);
 
       a {
         display: inline-flex;

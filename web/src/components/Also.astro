@@ -1,5 +1,6 @@
 ---
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
 
 // The rest of the app, each thing by its name and in a sentence.
@@ -7,27 +8,18 @@ const a = copy.also;
 ---
 
 <section class="wrap" aria-labelledby="also">
-  <h2 id="also">{a.heading}</h2>
+  <Kicker as="h2" id="also" text={a.heading} />
   <dl>
     {a.items.map(({ name, line }) => (
       <div>
-        <dt>{name}</dt>
-        <dd><Line text={line} /></dd>
+        <dt class="control">{name}</dt>
+        <dd class="prose"><Line text={line} /></dd>
       </div>
     ))}
   </dl>
 </section>
 
 <style>
-  section {
-    margin-block-start: var(--space);
-  }
-  h2 {
-    font: var(--narrator);
-    letter-spacing: normal;
-    word-spacing: normal;
-    text-box: normal;
-  }
   dl {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -39,16 +31,11 @@ const a = copy.also;
     border-block-start: 1px solid var(--rule);
   }
   dt {
-    font: var(--control);
-    font-size: 1.1875rem;
-    letter-spacing: var(--control-tracking);
-    word-spacing: var(--control-spacing);
+    font-size: var(--size-name);
   }
   dd {
     margin: 0.5em 0 0;
-    color: var(--secondary);
-    font: 400 clamp(1.125rem, 1rem + 0.3vw, 1.3125rem) / 1.48 var(--serif);
-    text-wrap: pretty;
+    font-size: var(--size-list);
   }
   @media (width <= 62rem) {
     dl {

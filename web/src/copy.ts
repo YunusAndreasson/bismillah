@@ -3,6 +3,18 @@
 // has its source, in GUIDELINES.md.
 const source = "https://github.com/YunusAndreasson/bismillah";
 
+/** A text, or its parts: keys, files, a word of another language, ink and links (Line.astro). */
+export type Text =
+  | string
+  | readonly (
+      | string
+      | { keys: string }
+      | { file: string }
+      | { word: string }
+      | { ink: string }
+      | { href: string; text: string }
+    )[];
+
 export const copy = {
   /** The name alone. In a sentence it is “emotional ink” (Name.astro). */
   name: "emotional",
@@ -439,7 +451,7 @@ export const copy = {
   },
 
   /** The page that isn't there. */
-  notFound: ["This page was", "never", "written."],
+  notFound: "This page\nwas never written.",
 
   // Desktop availability comes from README.md. The stick’s limits are in os/README.md.
   questions: {

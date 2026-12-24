@@ -1,73 +1,47 @@
 ---
-import type { ComponentProps } from "astro/types";
+import type { Text } from "../copy";
 import Feature from "./Feature.astro";
+import Headline from "./Headline.astro";
 import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
-import Words from "./Words.astro";
 
-// What a photograph above it says, large, then in a few lines. A quotation in the slot
-// stands beside those lines.
+// What a photograph says, large, then in a few lines: under it, or laid on its dark part (.laid
+// in Base.astro). A quotation in the slot stands beside those lines.
 interface Props {
   /** What the app calls it. */
   name?: string;
   /** Whose story it is, and when. */
-  kicker?: string;
-  heading: string;
-  lines: readonly ComponentProps<typeof import("./Line.astro").default>["text"][];
+  kicker?: Text;
+  heading?: string;
+  lines?: readonly Text[];
   /** The book a story is told in. */
   source?: string;
 }
 
-const { name, kicker, heading, lines, source } = Astro.props;
+const { name, kicker, heading, lines = [], source, ...rest } = Astro.props;
 ---
 
-<div class="wrap">
+<div {...rest} class="wrap">
   {name && <Feature name={name} />}
   {kicker && <Kicker text={kicker} />}
-  <h2 data-lead={heading[0]}><Words text={heading} /></h2>
-  <div class:list={["said", { beside: Astro.slots.has("default") }]}>
-    <div>
-      {lines.map((line) => <p><Line text={line} /></p>)}
-      {source && <cite>{source}</cite>}
+  {heading && <Headline text={heading} />}
+  {lines.length > 0 && (
+    <div class:list={["said", { split: Astro.slots.has("default") }]}>
+      <div>
+        {lines.map((line) => <p class="prose"><Line text={line} /></p>)}
+        {source && <cite>{source}</cite>}
+      </div>
+      <slot />
     </div>
-    <slot />
-  </div>
+  )}
 </div>
 
 <style>
-  /* The photograph fades to black above, which is space enough. */
-  h2 {
-    font-size: var(--size-statement);
-    font-weight: 440;
-    line-height: 1.04;
-    max-inline-size: 14em;
-  }
   .said {
-    margin-block-start: calc(2.2 * var(--copy-gap));
-  }
-  p {
-    max-inline-size: 58ch;
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: pretty;
-  }
-  p + p {
-    margin-block-start: 0.65em;
-  }
-  cite {
-    display: block;
-    margin-block-start: 0.85em;
-    color: var(--secondary);
-    font: italic 400 var(--size-ui) / 1.45 var(--serif);
-  }
-  .beside {
-    display: grid;
-    grid-template-columns: var(--split);
-    gap: calc(1.6 * var(--group)) var(--split-gap);
-  }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
-    .beside {
-      grid-template-columns: 1fr;
+    max-inline-size: var(--room, none);
+
+    :global(h2) + & {
+      margin-block-start: var(--under-headline);
     }
   }
 </style>

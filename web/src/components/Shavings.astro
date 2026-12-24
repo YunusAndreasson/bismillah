@@ -1,71 +1,39 @@
 ---
 import shavings from "../assets/photographs/shavings.jpg";
 import { copy } from "../copy";
-import Kicker from "./Kicker.astro";
-import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
 
+// The water is dark and still, and the story lies on it, under the one shaving.
 const s = copy.shavings;
 ---
 
-<section>
-  <Photograph src={shavings} alt={s.alt} widths={[960, 1440, 1920, 2675]} quality={74}
-    sizes="(aspect-ratio <= 1) 190vw, 100vw" />
-  <div class="wrap">
-    <Kicker text={s.kicker} />
-    <p><Line text={s.line} /></p>
-    <cite>{s.source}</cite>
-  </div>
+<section class="laid">
+  <Photograph src={shavings} alt={s.alt} />
+  <Statement kicker={s.kicker} lines={[s.line]} source={s.source} />
 </section>
 
 <style>
   section {
-    display: grid;
+    --look: 34% 50%;
     align-items: end;
-    margin-block: var(--space);
-    overflow: clip;
   }
-  section > :global(*) {
-    grid-area: 1 / 1;
-  }
-  section :global(img) {
-    aspect-ratio: 1.776;
-    object-fit: cover;
-    object-position: 34% 50%;
-  }
-  /* The water is dark and still, and the story lies on it, under the one shaving. */
-  .wrap {
-    position: relative;
-    padding-block-end: 7vw;
-  }
-  .wrap > * {
-    display: block;
-    max-inline-size: 45%;
-  }
-  p {
-    font: var(--prose);
-    text-wrap: pretty;
-  }
-  cite {
-    margin-block-start: 0.85em;
-    color: var(--secondary);
-    font: italic 400 var(--size-ui) / 1.45 var(--serif);
-  }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
+  @media (orientation: landscape) and (width > 50rem) {
     section {
-      display: block;
+      --room: 45%;
     }
-    /* From the curl in the water to the heap beside it. */
-    section :global(img) {
-      aspect-ratio: 1.1;
-      object-position: 49% 50%;
+    .wrap {
+      padding-block-end: 7vw;
+    }
+  }
+  /* From the curl in the water to the heap beside it. */
+  @media (orientation: portrait), (width <= 50rem) {
+    section {
+      --shape: 1.1;
+      --look: 49% 50%;
     }
     .wrap {
       margin-block-start: -4vw;
-      padding-block-end: 0;
-    }
-    .wrap > * {
-      max-inline-size: 58ch;
     }
   }
 </style>

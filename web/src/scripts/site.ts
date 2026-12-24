@@ -1,5 +1,21 @@
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/** Runs the task once nothing has asked for it again for a while. */
+function settle(task: () => void, ms: number): { soon: () => void; cancel: () => void } {
+  let timer = 0;
+  const cancel = () => clearTimeout(timer);
+  const soon = () => {
+    cancel();
+    timer = window.setTimeout(task, ms);
+  };
+  return { soon, cancel };
+}
+
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+/** Whether a video waits to be played: it hasn't begun, was stopped, or is over. */
+const waits = (video: HTMLVideoElement) => video.paused || video.ended;
+
 const digits = new Intl.DurationFormat("en", {
   minutes: "numeric",
   minutesDisplay: "always",
@@ -129,7 +145,7 @@ function film(root: HTMLElement): void {
   }
 
   const toggle = async () => {
-    if (!video.paused && !video.ended) {
+    if (!waits(video)) {
       video.pause();
       return;
     }
@@ -158,15 +174,14 @@ function film(root: HTMLElement): void {
   };
 
   // The controls rest while the film plays, and come back for the pointer or the keys.
-  let rest = 0;
+  const rest = settle(() => {
+    if (!video.paused && !controls.contains(document.activeElement)) {
+      root.toggleAttribute("data-idle", true);
+    }
+  }, 2500);
   const wake = () => {
     root.toggleAttribute("data-idle", false);
-    clearTimeout(rest);
-    rest = window.setTimeout(() => {
-      if (!video.paused && !controls.contains(document.activeElement)) {
-        root.toggleAttribute("data-idle", true);
-      }
-    }, 2500);
+    rest.soon();
   };
 
   video.addEventListener("loadedmetadata", () => {
@@ -262,7 +277,11 @@ function command(box: HTMLElement): void {
   const copied = button.dataset.copied ?? label;
   button.hidden = false;
 
-  let rest = 0;
+  const say = (word: string, done = "") => {
+    button.textContent = word;
+    status.textContent = done;
+  };
+  const rest = settle(() => say(label), 2000);
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText((code.textContent ?? "").trim());
@@ -271,13 +290,8 @@ function command(box: HTMLElement): void {
       // select by hand, and one click on it selects all of it.
       return;
     }
-    button.textContent = copied;
-    status.textContent = copied;
-    clearTimeout(rest);
-    rest = window.setTimeout(() => {
-      button.textContent = label;
-      status.textContent = "";
-    }, 2000);
+    say(copied, copied);
+    rest.soon();
   });
 }
 
@@ -385,7 +399,6 @@ function tour(root: HTMLElement): void {
     if (!(panel instanceof HTMLElement)) return;
     screens.push({ tab, panel, demo: recording(panel), seen: false });
   }
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const roomy = matchMedia("(width > 62rem) and (height >= 42rem)");
   root.style.setProperty("--screens", String(screens.length));
 
@@ -408,7 +421,7 @@ function tour(root: HTMLElement): void {
   };
   const follow = () => {
     const { step, offset } = held();
-    select(Math.min(screens.length - 1, Math.max(0, Math.floor(offset / step))));
+    select(clamp(Math.floor(offset / step), 0, screens.length - 1));
   };
 
   /** The recording of the screen in the middle of the window, unless it has played. */
@@ -424,11 +437,7 @@ function tour(root: HTMLElement): void {
     screen.seen = true;
     screen.demo?.play();
   };
-  let pause = 0;
-  const wait = () => {
-    clearTimeout(pause);
-    pause = window.setTimeout(arrive, 450);
-  };
+  const stop = settle(arrive, 450);
 
   const go = (index: number) => {
     const screen = screens[index];
@@ -441,7 +450,7 @@ function tour(root: HTMLElement): void {
     // At once: the tour stands still, so only the screen changes.
     scrollTo({ top: start + (index ? (index + 0.25) * step : 0), behavior: "instant" });
     select(index);
-    clearTimeout(pause);
+    stop.cancel();
     screen.seen = true;
     if (!still.matches) screen.demo?.play();
   };
@@ -488,7 +497,7 @@ function tour(root: HTMLElement): void {
     "scroll",
     () => {
       if (roomy.matches) follow();
-      wait();
+      stop.soon();
     },
     // In the capturing phase it hears the row of screens scroll as well.
     { capture: true, passive: true },
@@ -532,7 +541,7 @@ function once(root: HTMLButtonElement): void {
     load(video, video.dataset.folder);
   };
   const name = () => {
-    const word = video.paused || video.ended ? root.dataset.play : root.dataset.pause;
+    const word = waits(video) ? root.dataset.play : root.dataset.pause;
     root.ariaLabel = `${word}: ${root.dataset.label}`;
   };
   const play = () => {
@@ -549,12 +558,12 @@ function once(root: HTMLButtonElement): void {
   for (const event of ["play", "pause", "ended"]) video.addEventListener(event, name);
   video.addEventListener("playing", () => root.toggleAttribute("data-shown", true));
   root.addEventListener("click", () => {
-    if (video.paused || video.ended) play();
+    if (waits(video)) play();
     else video.pause();
   });
   root.hidden = false;
   name();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (still.matches) return;
 
   const near = new IntersectionObserver(
     ([entry]) => {
@@ -566,15 +575,14 @@ function once(root: HTMLButtonElement): void {
     { rootMargin: "60% 0px" },
   );
   near.observe(root);
-  let pause = 0;
+  const stay = settle(() => {
+    here.disconnect();
+    play();
+  }, 700);
   const here = new IntersectionObserver(
     ([entry]) => {
-      clearTimeout(pause);
-      if (!entry?.isIntersecting) return;
-      pause = window.setTimeout(() => {
-        here.disconnect();
-        play();
-      }, 700);
+      if (entry?.isIntersecting) stay.soon();
+      else stay.cancel();
     },
     { threshold: 0.6 },
   );
@@ -592,16 +600,14 @@ function caret(line: HTMLElement): void {
   );
 }
 
-for (const root of document.querySelectorAll<HTMLButtonElement>("[data-once]")) once(root);
-for (const line of document.querySelectorAll<HTMLElement>("[data-caret]")) caret(line);
-const screens = document.querySelector<HTMLElement>("[data-tour]");
-if (screens) tour(screens);
-const dialog = document.querySelector("[data-tour] dialog");
-if (dialog instanceof HTMLDialogElement) gallery(dialog);
-const player = document.querySelector<HTMLElement>("[data-film]");
-if (player) film(player);
-const make = document.getElementById("make");
-if (make) {
-  ownCommand(make);
-  for (const box of make.querySelectorAll<HTMLElement>("[data-command]")) command(box);
+/** Gives each part of the page that matches what it can do with a script. */
+function enhance<E extends HTMLElement>(selector: string, task: (root: E) => void): void {
+  for (const root of document.querySelectorAll<E>(selector)) task(root);
 }
+enhance("[data-once]", once);
+enhance("[data-caret]", caret);
+enhance("[data-tour]", tour);
+enhance("[data-tour] dialog", gallery);
+enhance("[data-film]", film);
+enhance("#make", ownCommand);
+enhance("[data-command]", command);

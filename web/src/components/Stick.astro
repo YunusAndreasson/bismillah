@@ -4,86 +4,41 @@ import { copy } from "../copy";
 import { available } from "../stick";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
-import Words from "./Words.astro";
+import Statement from "./Statement.astro";
 
-// The app again, on a USB stick that starts the laptop. It is held as one holds a pen.
+// The app again, on a USB stick that starts the laptop. It is held as one holds a pen, and the
+// words stand in the dark to the left of the hand.
 const s = copy.stick;
 ---
 
 <section id="stick">
-  <Photograph src={stick} alt={s.alt} widths={[960, 1440, 1920, 2755]} quality={76}
-    sizes="(aspect-ratio <= 1) 174vw, 100vw" />
-  <div class="wrap">
-    <h2 data-lead={s.heading[0]}><Words text={s.heading} /></h2>
+  <div class="laid">
+    <Photograph src={stick} alt={s.alt} />
+    <Statement heading={s.heading} />
   </div>
-  <div class="wrap about">
-    {s.about.map((line) => <p><Line text={line} /></p>)}
-    <p class="next"><Line text={available ? s.now : s.later} /></p>
+  <div class="wrap split">
+    <div>
+      {s.about.map((line) => <p class="prose"><Line text={line} /></p>)}
+      <p class="prose"><strong><Line text={available ? s.now : s.later} /></strong></p>
+    </div>
   </div>
 </section>
 
 <style>
   section {
-    display: grid;
-    grid-template-columns: 100%;
-    align-items: center;
-    margin-block-start: var(--space);
-    overflow: clip;
+    --look: 100% 100%;
+  }
+  .split {
+    margin-block-start: var(--under-headline);
 
-    > :global(*) {
-      grid-column: 1;
-    }
-    > :global(:nth-child(-n + 2)) {
-      grid-row: 1;
-    }
-    :global(img) {
-      aspect-ratio: 1.776;
-      object-fit: cover;
-      object-position: 100% 100%;
+    /* The last column, of two or of one. */
+    > * {
+      grid-column: -2;
     }
   }
-  /* The dark to the left of the hand. */
-  .wrap {
-    position: relative;
-  }
-  h2 {
-    font-size: clamp(2.125rem, 4.1vw, 5.5rem);
-    font-weight: 440;
-    line-height: 1.04;
-  }
-  .about {
-    display: grid;
-    grid-template-columns: var(--split);
-    gap: 0.65em var(--split-gap);
-    margin-block-start: var(--group);
-  }
-  p {
-    grid-column: 2;
-    max-inline-size: 58ch;
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: pretty;
-  }
-  .next {
-    color: var(--ink);
-  }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
-    section {
-      display: block;
-
-      :global(img) {
-        aspect-ratio: 1.02;
-      }
-    }
-    h2 {
-      font-size: var(--size-statement);
-    }
-    .about {
-      grid-template-columns: 1fr;
-      margin-block-start: calc(2.2 * var(--copy-gap));
-    }
-    p {
-      grid-column: 1;
+  @media (orientation: portrait), (width <= 50rem) {
+    .laid {
+      --shape: 1.02;
     }
   }
 </style>

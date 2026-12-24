@@ -1,5 +1,5 @@
 ---
-import { getImage } from "astro:assets";
+import Photograph from "./Photograph.astro";
 
 /**
  * What she puts on paper herself, in blue ink: written with the pen, or struck by the typewriter.
@@ -12,28 +12,19 @@ interface Props {
 }
 
 const { src, text } = Astro.props;
-const sizes = "(orientation: portrait) 92vw, 45vw";
-const [avif, webp] = await Promise.all(
-  (["avif", "webp"] as const).map((format) =>
-    getImage({ src, widths: [480, 960, 1440], quality: 80, format }),
-  ),
-);
 ---
 
-<picture class="hers">
-  <source type="image/avif" srcset={avif?.srcSet.attribute} sizes={sizes} />
-  <img src={webp?.src} srcset={webp?.srcSet.attribute} sizes={sizes} width={src.width} height={src.height}
-    alt={text} loading="lazy" decoding="async" />
-</picture>
+<Photograph class="hers" src={src} alt={text} widths={[480, 960, 1440]} quality={80}
+  sizes="(orientation: portrait) 92vw, 45vw" />
 
 <style>
-  picture,
-  img {
+  :global(.hers),
+  :global(picture.hers img) {
     display: block;
     inline-size: fit-content;
     max-inline-size: 100%;
   }
-  img {
+  :global(picture.hers img) {
     block-size: var(--tall, 1.35em);
     inline-size: auto;
     object-fit: contain;

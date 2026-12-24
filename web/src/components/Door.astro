@@ -1,91 +1,38 @@
 ---
 import door from "../assets/photographs/door.jpg";
 import { copy } from "../copy";
-import Feature from "./Feature.astro";
-import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
-import Words from "./Words.astro";
+import Statement from "./Statement.astro";
 
 // Somebody writes in the next room, and all that comes through the gap of the door is one
 // upright line of light, as wide and as blue as the app's caret.
 const d = copy.door;
 ---
 
-<section>
-  <Photograph src={door} alt={d.alt} widths={[960, 1440, 1920, 2508]} quality={78}
-    sizes="(aspect-ratio <= 1) 190vw, 100vw" />
-  <div class="wrap">
-    <Feature name={d.name} />
-    <h2 data-lead={d.heading[0]}><Words text={d.heading} /></h2>
-    <p class="line"><Line text={d.line} /></p>
-  </div>
+<section class="laid">
+  <Photograph src={door} alt={d.alt} />
+  <Statement name={d.name} heading={d.heading} lines={[d.line]} />
 </section>
 
 <style>
   section {
-    display: grid;
-    align-items: center;
-    margin-block-start: var(--space);
-    overflow: clip;
+    --look: 100% 50%;
   }
-  section > :global(*) {
-    grid-area: 1 / 1;
-  }
-  section :global(img) {
-    aspect-ratio: 1.776;
-    object-fit: cover;
-    object-position: 100% 50%;
-  }
-  /* The words stand in the dark, beside the light. */
-  .wrap {
-    position: relative;
-    padding-block-end: 13vw;
-  }
-  h2 {
-    max-inline-size: none;
-    font-size: clamp(2.125rem, 4.4vw, 6rem);
-    font-weight: 440;
-    line-height: 1.04;
-  }
-  .line {
-    max-inline-size: min(48%, 26em);
-    margin-block-start: calc(2.2 * var(--copy-gap));
-    font: var(--prose);
-    text-wrap: balance;
-  }
-  @media (aspect-ratio <= 1), (width <= 46rem) {
-    section {
-      display: block;
-    }
-    section :global(img) {
-      aspect-ratio: 0.94;
-    }
-    .wrap {
-      padding-block-end: 0;
-    }
-    h2 {
-      font-size: var(--size-statement);
-    }
-    .line {
-      max-inline-size: 58ch;
-    }
-  }
-
   /* The room is dark until somebody next door opens a laptop. */
   @media (prefers-reduced-motion: no-preference) {
-    section :global(img) {
-      /* Longhands: the minifier would fold the timeline into the shorthand, which
-         browsers refuse. */
-      animation-name: opens;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
+    picture {
+      animation: appear linear both;
+      animation-timeline: var(--timeline);
       animation-range: cover 26% cover 38%;
     }
   }
-  @keyframes opens {
-    from {
-      opacity: 0;
+  @media (orientation: landscape) and (width > 50rem) {
+    /* The words stand in the dark, beside the light. */
+    section {
+      --room: min(48%, 37rem);
+    }
+    .wrap {
+      padding-block-end: 13vw;
     }
   }
 </style>

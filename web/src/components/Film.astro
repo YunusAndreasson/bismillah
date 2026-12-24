@@ -14,7 +14,7 @@ const c = copy.film.controls;
     <div class="title">
       <Kicker text={copy.film.kicker} />
       <h2>{copy.film.label[0]} <em>{copy.film.label[1]}</em></h2>
-      <p>{copy.film.length}</p>
+      <p class="length">{copy.film.length}</p>
     </div>
     <figure class="cinema" data-film data-state="idle">
       <div class="screen">
@@ -100,10 +100,6 @@ const c = copy.film.controls;
   </div>
 </section>
 <style>
-  section {
-    margin-block-start: var(--space);
-    scroll-margin-block-start: var(--group);
-  }
   .wrap {
     display: grid;
     /* As wide as the tour's screens, which stand right above it. */
@@ -120,7 +116,7 @@ const c = copy.film.controls;
   em {
     display: block;
   }
-  .title p {
+  .length {
     margin-block-start: calc(2 * var(--copy-gap));
     color: var(--shawl-light);
     font: var(--aside);
@@ -148,7 +144,7 @@ const c = copy.film.controls;
   .error:not(:empty) {
     min-block-size: 56px;
   }
-  @media (width <= 52.5rem) {
+  @media (orientation: portrait), (width <= 50rem) {
     .wrap {
       grid-template-columns: 100%;
       gap: var(--group);
@@ -234,11 +230,10 @@ const c = copy.film.controls;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 44px;
-    block-size: 44px;
+    min-inline-size: var(--press);
+    block-size: var(--press);
     color: inherit;
     font: inherit;
-    font-size: var(--size-small);
 
     &[aria-pressed="true"] {
       color: var(--ink);
@@ -280,7 +275,7 @@ const c = copy.film.controls;
   .position {
     flex: 1;
     min-inline-size: 0;
-    block-size: 44px;
+    block-size: var(--press);
     margin: 0;
     appearance: none;
     background: none;

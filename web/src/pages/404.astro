@@ -1,33 +1,23 @@
 ---
+import Headline from "../components/Headline.astro";
 import Wordmark from "../components/Wordmark.astro";
 import { copy } from "../copy";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Not found · emotional">
-  <main>
-    <h1>{copy.notFound[0]} <em>{copy.notFound[1]}</em> {copy.notFound[2]}</h1>
+  <main class="wrap">
+    <Headline as="h1" text={copy.notFound} drop />
     <p><a href="/" data-wordmark aria-label={copy.name}><Wordmark /></a></p>
   </main>
 </Base>
 
 <style>
   main {
-    min-block-size: 100svh;
     display: grid;
-    place-content: center;
-    padding: var(--gutter);
-    text-align: center;
-  }
-
-  h1 {
-    font: 400 var(--size-title) / 1.2 var(--serif);
-    word-spacing: normal;
-    letter-spacing: -0.02em;
-  }
-
-  p {
-    margin-block-start: var(--group);
+    align-content: center;
+    gap: var(--under-headline);
+    min-block-size: 100svh;
   }
   a {
     display: inline-block;
