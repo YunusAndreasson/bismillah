@@ -10,7 +10,10 @@ const m = copy.make;
 ---
 
 <section id="make" class="wrap" aria-labelledby="make-heading">
-  <h2 id="make-heading" data-lead={m.heading[0]}>{m.heading}</h2>
+  <div class="wide">
+    <h2 id="make-heading" data-lead={m.heading[0]}>{m.heading}</h2>
+    <p>{available ? m.now : m.later}</p>
+  </div>
   <!-- role="list": Safari drops the list's semantics once its markers are hidden. -->
   <ol role="list">
     {
@@ -50,8 +53,13 @@ const m = copy.make;
     margin-block-start: var(--space);
     scroll-margin-block-start: var(--group);
   }
-  h2 {
+  .wide {
     grid-column: 1 / -1;
+
+    p {
+      margin-block-start: var(--copy-gap);
+      color: var(--ink);
+    }
   }
   p {
     max-inline-size: 46ch;

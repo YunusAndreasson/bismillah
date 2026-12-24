@@ -241,6 +241,21 @@ class Pen(Ink):
         nib = drawn([*left, *right, (1229, 632)], (w, h))
         self.whole *= 1 - gaussian_filter(nib, 0.8)[self.part][..., None]
         self.y, self.x = y[self.part], x[self.part]
+
+        # Blotted and dry, the lake leaves a wash in the paper, and it is darkest along its
+        # shores: the feathered one, and the one its deep middle had.
+        nib = (np.abs(x - 1243) < 57) & (y < 574 + (x - 1180) * 0.082)
+        lake = binary_opening(lake & ~nib)
+        inside = distance_transform_edt(lake, sampling=(self.FLAT, 1))
+        cloud = gaussian_filter(rng.standard_normal((h, w)), (5, 27))
+        cloud /= cloud.std()
+        shores = 0.41 * np.exp(-inside / 15) + 0.17 * np.exp(-inside / 52)
+        shores += 0.09 * np.exp(-(((inside - 78 - 9 * cloud) / 7) ** 2))
+        stain = (0.17 + 0.034 * cloud + shores) * np.where(inside > 60, 1, ink) * lake
+        # The paper is in focus only where the point stood.
+        near = smooth(1 - np.abs(y - self.Y) / 95)
+        self.stain = gaussian_filter(stain, (0.45, 0.8)) * near
+        self.stain += gaussian_filter(stain, (1.5, 2.6)) * (1 - near)
         # The film begins on its own first picture.
         self.first = self.last.copy()
         self.paper = early[self.part]
@@ -410,9 +425,9 @@ def mirrored() -> np.ndarray:
 
 
 def tracks() -> Image.Image:
-    """The pen's sheet at daybreak, in the same frame. What she typed crosses it, and its full
-    stop has gone through where the pen stood. The dawn comes from a second photograph of the
-    same line."""
+    """The pen's sheet at daybreak, in the same frame. The lake has dried. What she typed
+    crosses it, and its full stop has gone through where the pen stood. The dawn comes from a
+    second photograph of the same line."""
     sheet, sky = (grade(scene(name), BLACK[name]) - PAGE for name in ("tracks", "tracks-dawn"))
     h, w = sheet.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
@@ -444,6 +459,8 @@ def tracks() -> Image.Image:
     typed = (smooth((ink - 0.08) / 0.14) * letters * line * (1 - hole))[..., None]
     written = paper * np.exp(np.log(Pen.THROUGH) * ink[..., None])
     sheet = sheet * (1 - typed) + (0.85 * written + 0.15 * sheet) * typed
+    stain = pen().stain * (1 - hole) * (1 - 0.75 * typed[..., 0])
+    sheet *= np.exp(np.log(Pen.THROUGH) * stain[..., None])
 
     # Half way back to the light the pen's paper had, taken from the left, where nothing stood
     # on it. The dawn lights the far edge, and most of all the side it comes from.
@@ -517,10 +534,25 @@ def charcoal() -> Image.Image:
     return finish(PAGE + (wide - PAGE) * lit[..., None], 1.6)
 
 
+LID, LOWER = {"top": 0.1, "bottom": 0.12, "left": 0.24}, 56
+
+
 def lid() -> Image.Image:
-    """Its metal was photographed a little greener than the night in the other pictures."""
+    """The ink on her finger was photographed fainter and more violet than ink is, and the wood
+    of the table browner than the night in the other pictures."""
     a = grade(scene("lid"), BLACK["lid"]) - PAGE
-    return finish(PAGE + a * np.array([1.0, 0.955, 1.09]), 1.5, top=0.12, bottom=0.2)
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    # The more blue the skin has beside its red, the more ink there is on it.
+    near = smooth(1.6 - np.hypot((x - 1534) / 34, (y - 322) / 34))
+    skin = gaussian_filter(a, (0.8, 0.8, 0)) + 4
+    ink = np.log(np.maximum(skin[..., 2] / skin[..., 0] / 0.8, 1)) / np.log(4.94)
+    a *= np.exp(np.log(Pen.THROUGH) * np.clip(3 * ink * near, 0, 0.95)[..., None])
+    wood = (smooth((y - 560) / 60) * smooth((585 - x) / 60))[..., None]
+    a = a * (1 - wood) + a.mean(2, keepdims=True) * [0.7, 0.92, 1.4] * wood
+    # The table goes on below the photograph for a while, so its front edge is out of the fade.
+    below = a[-1:] * np.linspace(1, 0, LOWER)[:, None, None]
+    return finish(PAGE + np.concatenate([a[LOWER:], below]) * [0.95, 0.98, 1.07], 1.5, **LID)
 
 
 def plain(name: str, scale: float, **edges: float) -> Callable[[], Image.Image]:

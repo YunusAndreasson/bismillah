@@ -92,18 +92,25 @@ export const copy = {
     label: "the ink running down the letter",
   },
   // From her pen to the app: the opening shot comes back and turns into a typewriter's. The
-  // tour's first page begins with the same three words.
+  // pen's ink ran on while she hesitated, and the typewriter's doesn't. Here the word ink is
+  // in ink in the sentences too, once on each side. Each sentence stays whole on its line,
+  // where there is room. The tour's first page begins with the same three words.
   ribbon: {
     pen: {
       line: "To my son,",
-      // Each sentence stays whole on its line.
-      since: ["That was an hour ago.", "Only the ink has moved since."],
+      since: ["That was an hour ago.", ["Only the ", { ink: "ink" }, " has moved since."]],
       alt: "The pen again, still resting where it was.",
     },
-    heading: "A typewriter has ink too.",
+    heading: "So she tries\nthe typewriter.",
     lines: [
-      "Its ribbon is soaked in it, and nothing reaches the page until you press a key.",
-      "emotional ink is a writing app that works the same way. No word gets into your text unless you put it there.",
+      [
+        ["It has ", { ink: "ink" }, " too, and it waits."],
+        "Nothing reaches the page until she presses a key.",
+      ],
+      [
+        "emotional ink is a writing app that works the same way.",
+        "No word gets into your text unless you put it there.",
+      ],
     ],
     alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood, the type hammer of an old typewriter presses a ribbon soaked in blue ink down onto the paper.",
   },
@@ -232,7 +239,7 @@ export const copy = {
   // Her first line in the tour is “I don’t know how to say this, so I’ll say it badly.”
   tracks: {
     line: "I said it badly.",
-    alt: "The same sheet, as day breaks along its horizon. The lake of ink is gone. One typed line crosses the paper in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
+    alt: "The same sheet, as day breaks along its horizon. The lake of ink has dried to a pale stain. One typed line runs across it in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
   },
   // The film's last line, and fixed. What stands under it is about the boy.
   shoe: {
@@ -244,6 +251,10 @@ export const copy = {
   /** How to make the stick, once the story is over. */
   make: {
     heading: "Now write yours.",
+    /** Said before there is a download, and after. */
+    later:
+      "The ink stick isn’t ready to download yet. It will be free, and you’ll make one in three steps.",
+    now: "The ink stick is free, and you make one in three steps.",
     setup: {
       line: "The first time it starts, you choose your passphrase.",
       alt: "The stick’s setup, step 2 of 3: “Choose a passphrase”, with two fields and a button that suggests one.",

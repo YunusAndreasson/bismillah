@@ -188,22 +188,25 @@ Takes 1 and 2: as described. Takes 3 and 4: take the strongest and make it quiet
 
 ## lid.jpg
 
-The second round, take 1. The laptop in the first could not be built: its keys ran all the way to
-the front edge. `photographs.py` makes the metal a little bluer.
+The third round, take 2. The laptop in the first could not be built: its keys ran all the way to the
+front edge. In the second the lid floated, and a fresh reader saw it at once. The FIRST image is that
+second one. `photographs.py` makes the ink on her finger as blue as the rest of it, cools the wood of
+the table and gives it some room under the laptop.
 
-The FIRST attached image is the photograph on the page now: at night a woman closes her laptop on something that nobody else has read. Its light, its darkness, its hand and its very wide format are right. The ink on her fingertip comes from the pen with which she began.
+The FIRST attached image is the photograph on the page now: at night a woman closes her laptop on something that nobody else has read. Its light, its darkness, its hand with a little ink beside one nail, its keys and its very wide format are right, and people love it.
 
-One thing is wrong, and whoever has owned a laptop feels it even if they can't say what it is: the machine can't exist. The keys run all the way to the front edge. On a real laptop, seen from the front, the palm rest comes first, a plain dark surface about as deep as the whole keyboard, with the trackpad let into its middle. Only behind it come the space bar, the letter rows and the function keys, and behind those the hinge, where the lid meets the base. When the lid is almost shut, the gap between the two is a wedge: widest at the front edge, towards us, closed at the hinge, far back in the dark.
+One thing is wrong, and an attentive visitor said it at once: the lid floats. One sees the top of the lid as a flat surface that runs back parallel to the base, so the two never meet. A real lid is held by a hinge at the back of the machine. When it is almost shut, its front edge is a hand's breadth above the palm rest, and from there the lid slopes DOWN and away from us until it meets the base at the hinge, behind the last row of keys. From a camera at the height of the table, a little above the palm rest, looking into the opening, one therefore never sees the top of the lid. One sees: its thin front edge as a dark bar with a hairline of light; under it the dark underside, which is the screen, seen very steeply; under that the keys; and at the left end the lid's side, which runs back and DOWN from its front corner to the hinge, where it meets the side of the base. Seen from the front left, the machine's left end is a wedge lying on its side: open towards us, closed at the back.
 
-TASK: five takes of one very wide landscape photograph (3:1, or as wide as the tool allows), photographed from nothing with the FIRST image as the reference for light, darkness, hand, sleeve, table and framing. Do not edit it: edits leave a swirling texture that no camera makes.
-- An ordinary graphite PC laptop, a few years old, seen from the front at the height of the table, a little above the palm rest, so that one looks into the wedge. The lid is about fifteen degrees from closed.
-- From front to back, in this order and in true perspective: the thin front edge of the base; the palm rest with a faint worn sheen and the outline of a trackpad; the space bar, one long key; four rows of keys, each row a little narrower and closer together than the one in front of it; the hinge.
-- The only light comes from the screen inside the wedge, cold ink blue-white. The screen itself is seen from its edge and shows nothing. Its light lies on the palm rest and on the tops of the keys and falls off towards the front, so that the rows of keys look like the lit windows of a tower at night. No glowing line, no backlit letters.
-- At the right a woman's hand from a loose black woven sleeve presses the lid's front edge down from above, calm, about to close it the last centimetres. Correct anatomy, short natural nails without polish. The tip of the first finger carries blue ink from a leaking pen, worked into the skin beside the nail and into the crease of the joint, half washed off: a smudge, never a pattern, never paint.
-- Everything else is black. The left third of the picture stays black and empty: text stands there.
-- No letters on the keys, no logo, no sticker, no port that isn't there.
-Takes 1 and 2: as described. Take 3: the camera a little lower, the wedge narrower, less to see. Take 4: a little closer to the hand. Take 5: the strongest of them, quieter and truer.
-Say in the report, for each take, from front to back, what one sees of the machine, and whether it could be built.
+TASK: five takes of one very wide landscape photograph (3:1, or as wide as the tool allows), photographed from nothing with the FIRST image as the reference for light, darkness, hand, sleeve, keys, trackpad, table and framing. Do not edit it: edits leave a swirling texture that no camera makes.
+- An ordinary graphite PC laptop, a few years old, standing on a dark table, seen from the front at the height of the table, a little above the palm rest. The lid is about fifteen degrees from closed, hinged at the back.
+- From front to back: the thin front edge of the base; the palm rest with a faint worn sheen and the outline of a trackpad; the space bar, one long key; the rows of keys, each narrower and closer together than the one in front of it; the hinge in the dark, and there the lid begins.
+- The only light comes from the screen inside the wedge, cold ink blue-white. The screen itself is seen from its edge and shows nothing. Its light lies on the palm rest and on the tops of the keys and falls off towards the front. No glowing line, no backlit letters.
+- At the right a woman's hand from a loose black woven sleeve presses the lid's front edge down from above, calm, about to close it the last centimetres: her fingertips lie on the front edge itself. Correct anatomy, short natural nails without polish. The tip of the first finger carries blue ink from a leaking pen, worked into the skin beside the nail, half washed off: a smudge, never a pattern, never paint.
+- Above the lid's front edge there is only the dark room and her hand. No surface.
+- Everything else is black. The left quarter of the picture stays black and empty.
+- No letters on the keys, no logo, no sticker, no port.
+Takes 1 and 2: as described. Take 3: the camera a little further to the left, so that the wedge at the left end is plain to see, and the lid visibly meets the base. Take 4: the camera a little lower, the opening narrower, less to see. Take 5: the strongest of them, quieter and truer.
+Say in the report, for each take, where the lid meets the base, whether any of the lid's top can be seen, and whether the machine could be built.
 
 ## charcoal.jpg
 
@@ -281,7 +284,7 @@ Idea C (takes 5, 6): your own. Beat A and B.
 
 The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays the hole
 under the pen's point and the horizon on the pen's horizon, gives the line the pen's ink and its paper
-half of the light it had in the evening. The first attached image is `pen-early.jpg`, and the drawing
+half of the light it had in the evening, and leaves the pen's lake under it, dried. The first attached image is `pen-early.jpg`, and the drawing
 was made with the pen's own camera, so the line lies on the sheet as she would have typed it.
 
 The house rule against lettering that can be read does not hold for the typed line in this picture. Its words are part of the story and have to be right.

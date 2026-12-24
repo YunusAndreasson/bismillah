@@ -2,7 +2,12 @@
 import Name from "./Name.astro";
 
 type Part =
-  string | { keys: string } | { file: string } | { word: string } | { href: string; text: string };
+  | string
+  | { keys: string }
+  | { file: string }
+  | { word: string }
+  | { ink: string }
+  | { href: string; text: string };
 
 interface Props {
   text: string | readonly Part[];
@@ -23,6 +28,7 @@ const together = (end: string) => end.replace(/ (?=\S+$)/, "\u00a0");
       if ("keys" in part) return <kbd>{part.keys}</kbd>;
       if ("word" in part) return <i lang="ar-Latn">{part.word}</i>;
       if ("file" in part) return <code>{part.file}</code>;
+      if ("ink" in part) return <span class="ink">{part.ink}</span>;
       return <a href={part.href}><Astro.self text={part.text} /></a>;
     }
     return part.split(special).map((piece, i, pieces) => {
@@ -47,5 +53,8 @@ const together = (end: string) => end.replace(/ (?=\S+$)/, "\u00a0");
   }
   a {
     color: var(--ink);
+  }
+  .ink {
+    color: var(--fresh);
   }
 </style>

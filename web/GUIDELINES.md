@@ -53,32 +53,34 @@ One woman, one night, one letter to her son. The page is that night, and it move
 | The pen | It has rested so long on an empty sheet that its ink has become a lake. She doesn’t know how to begin. |
 | A quotation, alone | What leaves the heart lands in the heart. |
 | The running ink | A letter somebody cried on. Why it matters that a person wrote it. |
-| The ribbon | The pen again, an hour later. *To my son,* is all she has, and only the ink has moved. The page stands still, and in the same lake the pen turns into the hammer of a typewriter. She goes on with the same ink. |
+| The ribbon | The pen again, an hour later. *To my son,* is all she has, and only the ink has moved. *So she tries the typewriter.* The page stands still, and in the same lake the pen turns into its hammer. |
 | The stars | A night sky turns out to be her page, held up to a window. Every star is a full stop that went through the paper. |
 | Six states | She begins badly, under the same three words. Then the app as others use it, restless, homesick, stubborn, tired or missing someone. |
 | The film | Hers, longer. Its still is the one picture with two people in it: her hand over her son’s, as he learns to write. Optional, and it plays in place. |
 | The book | What ink weighs: a scholar’s against a martyr’s blood. The only red on the site. |
+| The shavings | What a life of writing leaves behind. They answer the book: a martyr is buried in his blood and isn’t washed, and this man’s washing water was heated with the shavings of his pens. The page leaves that to those who know it. |
 | The lid | She closes it. Nobody has read it but her, and it stays there until she shares it herself. |
 | Charcoal, then the stick | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. Then what you gain by taking the rest away yourself. |
-| The tower | One lamp is lit before dawn. |
-| The shavings | What a life of writing leaves behind. |
-| The tracks | The typewriter comes back and stands still, and day breaks while it turns into what it has written. The lake has gone into the words: her typed line crosses the sheet like footprints in snow, and its full stop is a hole, right where the pen stood. *I said it badly.* |
+| The tower | One lamp is lit before dawn, because a thought came. |
+| The tracks | The thought. The typewriter comes back and stands still, and day breaks while the lake dries and her typed line appears across it, like footprints in snow. Its full stop is a hole, right where the pen stood. *I said it badly.* |
 | The shoe | First light. The typed letter stands in her son’s shoe, with the pen’s blot showing through. *These words are mine.* And under it, late and small: *He’ll find them before school.* |
 
 Then the story is over, and what follows is practical, as credits are: *Now write yours*, which is how to
 make the stick, the questions, and one quiet row of links.
 
 - The way from ink to the app goes through the typewriter (the author, 2026-12-24: it has to feel
-  “natural and obvious”). A pen, a ribbon and the app’s caret are three places the same ink comes out,
-  and none of them says a word until she does, so the typewriter’s text ends in the caret, waiting. The
-  headlines carry it from one to the next: *Ink runs when you cry on it. A typewriter has ink too. An
-  angry full stop goes right through the paper. Write while you still feel it.* The stick comes back to
-  it: *Turn your laptop into a typewriter.*
+  “natural and obvious”). She has a reason to change: a pen’s ink runs on while she hesitates, and a
+  typewriter’s waits for her. So does the app, and the text ends in its caret, waiting. The word *ink*
+  is in ink in one sentence on each side, “Only the ink has moved since” and “It has ink too, and it
+  waits”, so the eye carries it across. The stick comes back to it: *Turn your laptop into a typewriter.*
+- *She* is said first there, and it tells the reader who is writing: his mother.
 - The sheet of paper is one place, seen three times from the same camera (`Shot.astro`): the pen in the
   evening, the ribbon in the night and the tracks at daybreak. Each turns into the next while the page
   stands still, and the pen’s point, the hammer and the full stop lie on the same spot. So the lake,
-  which is everything she hasn’t said, is seen to become the line. The last picture shows the letter
-  that came of it. Change none of the four without the others.
+  which is everything she hadn’t said, is seen to dry under the line she typed across it. The letter in
+  the last picture has the same blot. Change none of the four without the others.
+- What stands before her last lines decides how they are read. They follow the lamp, *A thought came to
+  him*, and never a death: after the shavings, *I said it badly* read as a farewell.
 - After a story about somebody else there is black, and silence, before hers goes on.
 - *To my son,* stands large over the pen and again at the top of the tour’s first page, so a visitor
   knows early whom all this is for. Her first line there, “I don’t know how to say this, so I’ll say it

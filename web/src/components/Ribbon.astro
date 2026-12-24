@@ -7,26 +7,31 @@ import Shot from "./Shot.astro";
 import Words from "./Words.astro";
 
 // The bridge from her pen to the app. The opening shot comes back, and now we know what she
-// was trying to write. In the same lake of ink stands a typewriter. The last line ends in the
-// app's caret, which is where the ink comes out from here on.
+// was trying to write. The pen's ink ran on while she hesitated. In the same lake stands a
+// typewriter, whose ink waits, and so does the app: the last line ends in its caret, which is
+// where the ink comes out from here on.
 const r = copy.ribbon;
 ---
 
 <Shot src={ribbon} from={{ src: pen, alt: r.pen.alt }} alt={r.alt}>
   <Fragment slot="from">
     <p data-lead={r.pen.line[0]}>{r.pen.line}</p>
-    <p>{r.pen.since.map((sentence) => <Fragment><span>{sentence}</span>{" "}</Fragment>)}</p>
+    <p>{r.pen.since.map((sentence) => <Fragment><span class="whole"><Line text={sentence} /></span>{" "}</Fragment>)}</p>
   </Fragment>
   <h2 data-lead={r.heading[0]}><Words text={r.heading} /></h2>
   {r.lines.map((line, i) => (
-    <p><Line text={line} />{i === r.lines.length - 1 && <span data-caret />}</p>
+    <p>
+      {line.map((sentence, j) => <Fragment><span class="whole"><Line text={sentence} />{
+        i === r.lines.length - 1 && j === line.length - 1 && <span data-caret />
+      }</span>{" "}</Fragment>)}
+    </p>
   ))}
 </Shot>
 
 <style>
   /* Its words are more than the pen's, and stay above the ribbon. */
   h2 {
-    max-inline-size: 7.5em;
+    max-inline-size: none;
     margin-block-start: -0.28em;
   }
   p:not([data-lead]) {
@@ -37,7 +42,7 @@ const r = copy.ribbon;
   [data-lead] + p:not([data-lead]) {
     margin-block-start: 0.85em;
   }
-  span:not([data-caret]) {
+  .whole {
     display: inline-block;
   }
   /* An empty box in the line, so that it never wraps away from the last word. */
@@ -49,10 +54,10 @@ const r = copy.ribbon;
   [data-caret="waits"] {
     animation: caret-blink 1.1s steps(1, end) 4;
   }
-  /* Its two lines are equally long, and on a phone they fill the width. */
+  /* On a phone its second line fills the width. */
   @media (orientation: portrait) {
     h2 {
-      --fill: 12.6vw;
+      --fill: calc((100vw - 2 * var(--gutter)) / 8.3);
     }
   }
 </style>
