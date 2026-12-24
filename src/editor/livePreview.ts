@@ -356,6 +356,7 @@ export type WidthOf = (text: string) => number | null;
  * Quote bars sit on each `>` and run the full height of the line, wrapped rows too.
  * They are placed back from the reading edge, as if every `>` were followed by a space,
  * so an empty `>` line (which hangs only its `>`) keeps its bar in line with the rest.
+ * `--quote-hang` is that prefix's width, for a page whose marks don't hang (mobile.css).
  */
 function quoteLine(
   state: EditorState,
@@ -374,6 +375,7 @@ function quoteLine(
   const layer = (x: number, rtl: boolean) =>
     `linear-gradient(var(--quote-bar),var(--quote-bar)) ${rtl ? `right ${at(x)} top 0` : `${at(x)} 0`}/var(--quote-bar-width) 100% no-repeat`;
   const style =
+    `--quote-hang:${prefix}px;` +
     `--bars-ltr:${bars.map((x) => layer(x, false)).join(",")};` +
     `--bars-rtl:${bars.map((x) => layer(x, true)).join(",")}`;
   return Decoration.line({ class: "cm-md-quote", attributes: { style } }).range(from);

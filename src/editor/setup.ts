@@ -60,6 +60,8 @@ export interface EditorOptions {
   steadyCaret?: boolean;
   /** App-level key bindings from the command registry. */
   keys?: Extension;
+  /** What one app adds for itself. It goes first, so its attributes win. */
+  extensions?: Extension;
   /** Called after every change to the text (each one is a new revision). */
   onChange?: () => void;
   /** Where spelling and grammar are checked; without one, nothing is. */
@@ -163,6 +165,7 @@ export function createEditor(options: EditorOptions): Editor {
     history(),
     caretBlink(options.steadyCaret),
     options.keys ?? [],
+    options.extensions ?? [],
     keymap.of([...defaultKeymap, ...historyKeymap]),
     EditorView.lineWrapping,
     focusKeepsScroll(),
