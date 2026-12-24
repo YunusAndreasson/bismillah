@@ -1,67 +1,124 @@
-# bismillah — design inspiration for the website
+# emotional: the design guide for the website
 
-Show the app at work, at night. Every window across from her has the same cold light, and hers is the
-one screen with words on it. The homepage stands on its own for visitors who never play the film.
+Someone who sees this site should feel something, and remember one picture of it the next day. It
+shows the states people write in. It never lists features, even where it shows the app (the
+author, 2026-12-23).
 
-Look at `moodboard.jpg` (the film in order) and `palette.jpg` first.
+It succeeds when the page reads from top to bottom as one stunning emotional story, the way a great
+film-maker would tell it (the author, 2026-12-24). So ask of every section: does this make sense in
+the story, and is it emotional? Then look for the small things, because they decide it: *ink* is the
+word in ink, since ink is blue.
 
-## The film
+## The idea: ink
 
-**Watch it first:** [the film (cut v35, 2:15)](public/media/film/cut-v35/film-av1.mp4), the copy the site
-plays.
+Ink runs when you cry on it. It smudges, stains your fingers and dries where the hand stopped.
+Generated text arrives finished, and nothing happened to anyone while it was written. Blue ink on
+this site means that a person was there. Its opposite is the same cold light in every other window.
 
-The film is made in the author's separate film project. When it is updated, the site's copy is encoded
-again from its master (`scripts/media.sh`).
-
-## The intention
-
-The film is not an advertisement. It is a cause: **writing is thinking, and stopping to write is
-stopping to think.** The editor is not sold. It is shown in use, by a mother, at night, for her son.
-
-A visitor should leave feeling what the film leaves you with: a little stillness, a little resolve, and
-a wish to write something themselves. The site should never shout, hurry or persuade with tricks.
+- The app is **emotional**, at emotional.ink. A label or a title says “emotional”. In a sentence it is
+  “emotional ink”, because “emotional couldn’t start” reads as a feeling. The stick is “the ink
+  stick”. Always lowercase.
+- The wordmark is **e·mo·tion·al**, a dictionary’s headword in a light book face, divided as it is
+  said by three drops of ink, no two alike (`Wordmark.astro`; `../fonts/tools/build_ink.py` draws it for
+  the app and the film too). Early scribes of the Qurʾan used coloured dots to show how a word is said.
+- In a sentence the name wears the same dots, tiny, and its *ink* is blue (`Name.astro`; the author,
+  2026-12-24). It is read out, found and copied as plain words.
+- **Blue is ink, and nothing else is blue.** The word *ink* is written in it in every headline, a link
+  is underlined with it, and the first headline and the last two lines end in a drop of it. Beside
+  *ink*, *blood* is the colour of old blood, once. Where they take a man’s ink, the word loses its own
+  as one reads. The caret is the one light blue, because it is where the ink comes out.
+- Ink is a writer’s smudge, a line of handwriting, a stain or a drop in water. Never a tattoo, a
+  splash, a texture behind text or a decoration.
+- The page doesn’t say who wrote its own words, and one of its questions says that the pictures and
+  the film are made with AI.
 
 ## Two worlds
 
-Everything in the film belongs to one of two worlds. Keep them apart on the site too.
+Everything in the film belongs to one of two worlds. The site keeps them apart too.
 
-|             | **The night**                        | **The page**                               |
-| ----------- | ------------------------------------ | ------------------------------------------ |
-| What it is  | The city, the screens, the machine   | Her writing, the editor, the notebook      |
-| Light       | Dark, cool, many small lights        | Light, warm paper, one source              |
-| Feeling     | Noise, pull, sameness                | Quiet, attention, one line at a time       |
-| In the film | The tower, the tablet, the dark chat | The editor, the ink, "Bismillah" in pencil |
+|             | **The night**                             | **The page**                              |
+| ----------- | ----------------------------------------- | ----------------------------------------- |
+| What it is  | The city, the other windows, the machine  | Her letter, the app, the notebook, ink    |
+| Light       | Cold, many small lights, all alike        | One source, falling on one thing          |
+| Feeling     | Noise, pull, sameness                     | Quiet, attention, one line at a time      |
 
-**In the film, the page is the light.** On the site everything is night, and the app's own charcoal
-screen is the brightest calm surface on the page. There is one theme, dark (the author, 2026-12-21).
+There is one theme, dark (the author, 2026-12-21), and since the new name its black is a blue one.
 
-## The homepage
+## The story
 
-A visitor should understand what the app is within the first screen: the promise, and her page
-readable on the laptop. Then one line from that page, alone. Then the app itself, large. Show a
-feature by recording it, from the real app, with nothing drawn over it. Never crop a screen so that
-a reader has to guess what it shows.
+One woman, one night, one letter to her son. The page is that night, and it moves towards morning.
 
-Privacy is told by what the pictures hold back: her back, her sleeve, her hand on the lid. The two
-statements about it are plain and true. The desktop app saves ordinary files, so only the stick may
-be called encrypted, and only in terms the stick's own header bears out (LUKS2, AES-256). Never write
-"unbreakable", "forever" or "post-quantum cryptography" about what ships today.
+| Section | What happens |
+| --- | --- |
+| The pen | It has rested so long on an empty sheet that its ink has become a lake. She doesn’t know how to begin. |
+| A quotation, alone | What leaves the heart lands in the heart. |
+| The running ink | A letter somebody cried on. Why it matters that a person wrote it. |
+| The ribbon | The pen again, an hour later. *To my son,* is all she has, and only the ink has moved. The page stands still, and in the same lake the pen turns into the hammer of a typewriter. She goes on with the same ink. |
+| The stars | A night sky turns out to be her page, held up to a window. Every star is a full stop that went through the paper. |
+| Six states | She begins badly, under the same three words. Then the app as others use it, restless, homesick, stubborn, tired or missing someone. |
+| The film | Hers, longer. Optional, and it plays in place. |
+| The book | What ink weighs: a scholar’s against a martyr’s blood. The only red on the site. |
+| The lid | She closes it. Nobody has read it but her, and it stays there until she shares it herself. |
+| Charcoal, then the stick | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. Then what you gain by taking the rest away yourself. |
+| The tower | One lamp is lit before dawn. |
+| The shavings | What a life of writing leaves behind. |
+| The tracks | The typewriter comes back and stands still, and day breaks while it turns into what it has written. The lake has gone into the words: her typed line crosses the sheet like footprints in snow, and its full stop is a hole, right where the pen stood. *I said it badly.* |
+| The shoe | First light. The typed letter stands in her son’s shoe, with the pen’s blot showing through. *These words are mine.* And under it, late and small: *He’ll find them before school.* |
 
-End on the tower before dawn, with one window lit, the questions and the final line. Under it, one quiet row of links: the guide, the app’s privacy
-page, the source code and contact (the author, 2026-12-22; it replaces “No footer”), and the fonts.
+Then the story is over, and what follows is practical, as credits are: *Now write yours*, which is how to
+make the stick, the questions, and one quiet row of links.
+
+- The way from ink to the app goes through the typewriter (the author, 2026-12-24: it has to feel
+  “natural and obvious”). A pen, a ribbon and the app’s caret are three places the same ink comes out,
+  and none of them says a word until she does, so the typewriter’s text ends in the caret, waiting. The
+  headlines carry it from one to the next: *Ink runs when you cry on it. A typewriter has ink too. An
+  angry full stop goes right through the paper. Write while you still feel it.* The stick comes back to
+  it: *Turn your laptop into a typewriter.*
+- The sheet of paper is one place, seen three times from the same camera (`Shot.astro`): the pen in the
+  evening, the ribbon in the night and the tracks at daybreak. Each turns into the next while the page
+  stands still, and the pen’s point, the hammer and the full stop lie on the same spot. So the lake,
+  which is everything she hasn’t said, is seen to become the line. The last picture shows the letter
+  that came of it. Change none of the four without the others.
+- After a story about somebody else there is black, and silence, before hers goes on.
+- *To my son,* stands large over the pen and again at the top of the tour’s first page, so a visitor
+  knows early whom all this is for. Her first line there, “I don’t know how to say this, so I’ll say it
+  badly”, is answered by the last two of the page. The tour’s other five pages belong to other people.
+- *These words are mine.* is hers, and it is about him, so the small line under it says where the words
+  are going. Without it the last line spoke of the writer alone.
+- A scholar’s story begins with whose it is, where and when, in small italics over the headline, as a
+  film would say it (`Kicker.astro`). Until then the page has only spoken of her.
+- The scholars’ quotations, their stories and the pictures beside them stay (the author, 2026-12-24:
+  “they are stunning”).
+- The boy isn’t seen, and nothing says what the letter says.
+
+Each section begins with a feeling, a person or a true story, and explains the app only after that.
+Show the app by recording it, with nothing drawn over it. Never crop a screen so that a reader has
+to guess what it shows.
+
+Privacy is told by what the pictures hold back: her back, her sleeve, her hand on the lid. What the
+page says about it is plain and true. The desktop app saves ordinary files, so only the stick may be
+called encrypted, and only in terms the stick’s own header bears out (LUKS2, AES-256). Never write
+“unbreakable”, “forever” or “post-quantum cryptography” about what ships today.
+
+Under the last line stands one quiet row of links: the guide, the app’s privacy page, the source code
+and contact (the author, 2026-12-22), and the fonts.
 
 ## Colour
 
-See `palette.jpg` for the film's.
+Tokens in `Base.astro`.
 
-- **The page** `#060807`: the black the photographs are graded to, so that they have no edges.
-- **The app** `#151515`: its own canvas, for screens and the install command.
-- **Ink** `#E2E2DE`, secondary text `#A2A29B`, fine rules `#272A29`.
-- **The caret** `#6FBF95`: the caret, the way in, active controls and the italic word “never”.
-- **Her shawl** `#606C67` for the film's timeline and **dawn paper** `#AAB4A7` for its controls.
-- Warm light belongs to the film and to the one window before dawn. Skin is the only other warmth.
+| | | Where |
+| --- | --- | --- |
+| **The page** | `#06080D` | The black the photographs are graded to, so that they have no edges |
+| **The app** | `#12151C` | Its own canvas, for screens and the install command |
+| **Text** | `#E4E6EA`, `#A0A6B2` | First and second; fine rules are `#232936` |
+| **Wet ink** | `#4C74D9` | Drops, the word *ink* in a headline, the line under a link. Never small text, which it isn’t light enough for |
+| **Fresh ink** | `#8FA8E6` | The same in small text: the name, and the ink that runs through a line of Arabic, which is `#AEB5C3` where it has dried |
+| **The caret** | `#86A6EC` | The caret, the screen chosen in the tour, a link under the pointer, focus |
+| **Old blood** | `#B0473A` | One word |
 
-No gradients, glows or neon. Light always comes from a real source: a lamp, a screen, a window.
+Skin and the one lamp in the tower are the only warm things, and the old blood on the book is the only
+red. No gradients, glows or neon. Light always comes from a real source: a window, a screen, a lamp.
 
 ## What belongs together
 
@@ -70,54 +127,50 @@ No gradients, glows or neon. Light always comes from a real source: a lamp, a sc
 - **Nearness.** Three distances, tokens in `Base.astro`: `--copy-gap` between a heading and its text,
   `--group` between the parts of a section, `--space` between sections. Nothing stands closer to
   another section than to its own.
-- **One edge.** Everything starts at the left page margin. What the words are about stands to the right,
-  on the line `--split` sets, and ends at the right margin. The app’s screen may be wider. Only the hero
-  is centred, on the laptop. The verse runs from margin to margin, because Arabic starts at the right
-  one and Latin at the left.
-- **Alike means the same.** Green is for the caret, for what can be pressed and what is chosen, and for “never”. A
-  status, a number or a transliteration is never green. The two privacy promises look alike: a
-  photograph across the window with the statement under it.
-- **In groups.** The questions stand under three names, so that no list is longer than five.
+- **One edge.** Everything starts at the left page margin. What the words are about stands to the
+  right, on the line `--split` sets, and ends at the right margin. The app’s screen may be wider.
+- **Alike means the same.** Blue is ink (above). A button, a status, a number or a transliteration is
+  never blue. What the site says is set in the typewriter’s face, and what someone else said in the
+  book face.
+- **Our words left, theirs right.** Where a quotation answers a section, it stands beside the site’s
+  own lines, on the `--split` line. A story is told in the site’s words with its book named under it.
+- **In groups.** The questions stand under three names, so that no list is longer than seven.
 
 ## Type
 
-- **Bismillah Duo**, the app’s build of iA Writer Duo, sets the name, headlines,
-  questions and last line. Give the name a heavier weight than the headlines.
-  Tighten the display type, let it balance across lines and use the real italic
-  for “never”. Keep the app’s letterforms and its marks for transliteration.
-- **Source Serif 4** sets the introduction, captions, explanations and answers, and also
-  navigation and controls (2026-12-22, in place of the system’s sans, which was a different font
-  on every computer). Keep optical sizing on: its small sizes are drawn sturdier, so controls
-  need no second weight. Its italic sets asides, such as the names of the groups of questions.
-  Abbreviations in it are small capitals with old-style figures (`Line.astro`). Set the film title in the same face at display size,
-  with “writing is.” in italic.
-- **Bismillah Mono** sets what someone types, including literal keys and the
-  install command. Use it for filenames and step numbers too. Beside the
-  serif it is set to the same height of letter (`font-size-adjust`).
-- **Amiri** sets the Arabic in the live sample. Preserve the wording and every
-  mark from the app capture. Use Arabic language and direction, normal spacing
-  and enough leading for the marks. Switching between Duo and Source Serif
-  changes only the transliteration and English. Keep the controls in place.
-- The verse’s vowel marks are brighter than its letters, because its section is about them.
-  `scripts/fonts.py` gives Amiri’s marks a colour layer, and `@font-palette-values` sets it.
-- Headlines close up beside a comma, full stop or apostrophe: a fixed pitch leaves a hole there,
-  so `scripts/fonts.py` adds the kerning. The sample of the app’s font keeps it off, as the app does.
-- A headline’s first letter stands on the page’s edge (`data-lead` in `Base.astro`), and section
-  headings are measured from capitals to baseline (`text-box`), so spaces are what the tokens say.
+- **Bismillah Duo**, the app’s build of iA Writer Duo, sets headlines, questions, the last line, and
+  the menu and controls (2026-12-24: in the serif the menu looked faint). Tighten the display type and
+  let it balance across lines. `--control` has the size, weight and spacing of everything that can be
+  pressed. Keep the app’s letterforms and its marks for transliteration.
+- **Source Serif 4** sets the introduction, captions, explanations, quotations and answers, and the
+  wordmark is drawn from it. Keep optical sizing on. Its italic sets asides and the names of books.
+  Abbreviations in it are small capitals with old-style figures (`Line.astro`). The film title is in the
+  same face at display size, with “writing is.” in italic.
+- **Bismillah Mono** sets what someone types, including literal keys and the install command, and
+  filenames and step numbers. Beside the serif it is set to the same height of letter
+  (`font-size-adjust`).
+- **Amiri** sets the Arabic of the quotations, always under its translation and much smaller (the
+  author, 2026-12-23: the old Arabic sample was too prominent). A soft blue runs through the line from
+  right to left as one scrolls, like ink. Keep it faint (2026-12-24: blue vowel marks were too
+  dominant). The marks are ours, so someone who reads Arabic checks them before one is changed. The site
+  has no Arabic of its own.
+- **A line breaks where a reader would breathe.** A `\n` in a headline divides its phrases
+  (`Words.astro`), and each phrase of a quotation has its own line. The question about ink and blood
+  has three lines, so the two words stand one above the other, over the two stains. The Arabic is one
+  line on a laptop. In a narrower window each phrase has a line, and the second half of a verse is set in.
+- Headlines close up beside a comma, full stop or apostrophe: a fixed pitch leaves a hole there, so
+  `scripts/fonts.py` adds the kerning. The app has none.
+- A headline’s first letter stands on the page’s edge (`data-lead` in `Base.astro`), a quotation mark
+  hangs outside it, and section headings are measured from capitals to baseline (`text-box`), so spaces
+  are what the tokens say.
 - The last line of the page names its fonts, each in itself.
-- The name is always lowercase: **bismillah**, as on the film's end card. In running text it is set
-  plain, like any other word: no bold, italics or capitals (only where it is the phrase is it
-  _Bismillah_: the boy's notebook and the link preview).
-- Size says what a line is. The question and the last line are the largest, the two promises about
-  privacy under their photographs come next, and every section heading shares one size. The verse is
-  larger than all of them, because its marks are what that section is about.
+- Size says what a line is. The first headline, the quotation alone on black and the last line are the
+  largest, headings at a photograph come next, and every other section heading shares one size.
 - Keep paragraphs short.
-- Say in the hero where bismillah runs and whether it can be had yet (the author, 2026-12-22, after
-  a comparison with bear.app).
-- The tour stands still while the page scrolls through its six screens, half a window each (the author,
-  2026-12-22). The names stand in a column beside the screen, joined by one line, and lead to a screen’s
-  place in the scroll. Nothing else moves from screen to screen. In a window too narrow or too short to
-  hold the tour, the screens follow one another under their names, with no list to press.
+- The tour stands still while the page scrolls through its six screens, half a window each (the
+  author, 2026-12-22). The names stand in a column beside the screen, joined by one line, and lead to a
+  screen’s place in the scroll. Nothing else moves from screen to screen. In a window too narrow or too
+  short to hold the tour, the screens follow one another under their names, with no list to press.
 - Beside each of the tour’s screens, in the margin under the names, one sentence in small italics gives
   the reason for one small decision in the app (`why` in `copy.ts`; the author, 2026-12-22). In a narrow
   window it stands under the caption. One note to a screen, and it says why, not only what. Check it
@@ -126,96 +179,122 @@ No gradients, glows or neon. Light always comes from a real source: a lamp, a sc
 
 ## Words
 
-- The film's lines are fixed; reuse them exactly as they are:
-  - How will we think?
-  - Who remembers, when the page remembers for us?
-  - Who attends, when the screen holds our eyes?
-  - Who thinks, when the machine writes our words?
+- Fixed, wherever they are used:
   - Prompting is not thinking, writing is.
-  - I remember. I attend. I think.
   - These words are mine.
-  - A thought I do not write is a thought I never had.
-- The fixed lines live in the film and the writing shown on the laptop. The homepage sets one
-  of them alone after the hero and closes with the film’s last words and a green caret.
-- Each section gives a reason to use bismillah before it explains anything (the author, 2026-12-22:
-  "this is just not why anyone would use bismillah"). The reasons: you do your own thinking, nobody
-  else reads your drafts, your attention stays on the page, Arabic keeps every mark, and the stick
-  makes a laptop that only writes. Where a file is saved is a detail that supports one of them.
-- Short sentences. No marketing voice, no superlatives, no "revolutionary", no "AI-powered".
+  - The film’s other lines (How will we think? Who remembers, when the page remembers for us? Who
+    attends, when the screen holds our eyes? Who thinks, when the machine writes our words? I
+    remember. I attend. I think. A thought I do not write is a thought I never had.)
+- Claude drafts the rest and the author approves it (2026-12-23).
+- Say what it feels like, then what the app does about it. A visitor doesn’t come for software.
+- Short sentences. No marketing voice, no superlatives, no “revolutionary”, no “AI-powered”.
 - Words must not read as machine-made (the author, 2026-10-31); [ia.net](https://ia.net/writer) is the
   model. The answer, often in a word or two, and only what the reader wants to know: technical detail
-  stays in the README and PRIVACY.md (the author, 2026-10-31: "user doesn't bother"). Never the author's
+  stays in the README and PRIVACY.md (the author, 2026-10-31: “user doesn’t bother”). Never the author’s
   own equipment or anything else personal. Say no flatly, and let a dry line stand. Leave out lists of
-  three, "it isn't X, it's Y", sentences built alike one after another, and reassurance nobody asked for.
-- In what a visitor reads, bismillah is an **app**, never "the editor" (2026-10-29): a writer
-  reads an editor as a person who changes their text, and the README calls it a writing app.
-  "The editor" stays in the code and these notes.
+  three, “it isn’t X, it’s Y”, sentences built alike one after another, and reassurance nobody asked for.
+- In what a visitor reads, it is an **app**, never “the editor” (2026-10-29): a writer reads an editor as
+  a person who changes their text, and the README calls it a writing app. “The editor” stays in the
+  code and these notes.
+- The letters in the recordings are invented, and belong to nobody. They are plain, specific and
+  unfinished, as letters are.
 
-## Quotes
+## Quotations and stories
 
-Muslim writers on writing (the author, 2026-12-23), each found in a named book. The English is
-ours, and the Arabic is vowelled by us. A quote that can't be confirmed in a printed edition
-comes off the page.
+Muslim writers on writing (the author, 2026-12-23). The English and the vowel marks are ours. Each was
+read in Arabic on the page of a printed edition, in a scan (2026-12-23). A new one is checked the same
+way, and one that can’t be confirmed stays off the page.
 
-| In `copy.ts` | Whose words | Found in |
-|---|---|---|
-| `heart` | ʿĀmir ibn ʿAbd Qays, seventh century | [al-Jāḥiẓ, *al-Bayān wa-l-tabyīn* 1:88](https://shamela.ws/book/10614/83) |
-| `pens` | al-ʿAttābī, ninth century | [Ibn al-Nadīm, *al-Fihrist*](https://arabic-keyboard.info/books/ar/read-book/%D8%A7%D9%84%D9%81%D9%87%D8%B1%D8%B3%D8%AA) |
+| In `copy.ts` | Whose words, or whose story | Printed in |
+| --- | --- | --- |
+| `heart` | ʿĀmir ibn ʿAbd Qays | al-Jāḥiẓ, *al-Bayān wa-l-tabyīn*, ed. Hārūn, [1:83–84](https://archive.org/details/0054207) |
+| `pens` | al-ʿAttābī | Ibn al-Nadīm, *al-Fihrist*, Dār al-Maʿrifa, [p. 15](https://archive.org/details/alfihrist-alma3rifa) |
+| `truer` | Ibn al-Qayyim, on whether ink or blood weighs more | *Miftāḥ dār al-saʿāda*, ʿAṭāʾāt al-ʿilm, [1:222–223](https://archive.org/details/mfdrs) |
+| `secrets` | Abū Firās al-Ḥamdānī, from the poem he wrote as a prisoner | His *Dīwān*, Dār al-Kitāb al-ʿArabī, no. 147, [p. 162](https://archive.org/details/DiwanAbiFarasAlhmdany). One manuscript has “not lost” for “not told” |
+| `charcoal` | Ibn ʿAbd al-Hādī, on Ibn Taymiyya’s last months | *al-ʿUqūd al-durriyya*, [p. 438](https://archive.org/details/dorrya) |
+| `blessings` | Ibn Taymiyya, on a sheet he sent from the citadel | The same page. The book quotes it among the sheets he sent, and doesn’t say that this one was in charcoal |
+| `lamp` | al-Bukhārī’s nights | Ibn Kathīr, *al-Bidāya wa-l-nihāya*, Dār Ibn Kathīr, [11:251](https://archive.org/details/bidayawnihaya) |
+| `shavings` | Ibn al-Jawzī’s pens | Ibn Khallikān, *Wafayāt al-aʿyān*, Dār Ṣādir, [3:141](https://archive.org/details/3_20220803_20220803_0638) |
+| `tour.states.essays` | A Bedouin, on a word in the heart against ten in books, and the answer that much knowledge would be lost without writing | Ibn ʿAbd al-Barr, *Jāmiʿ bayān al-ʿilm*, ed. al-Zuhayrī, nos. 379 and 384, [pp. 262–263](https://archive.org/details/a1715n) |
+| `tour.states.files` | al-Khansāʾ, for her brother Ṣakhr | Her *Dīwān* with Thaʿlab’s commentary, [p. 326](https://archive.org/details/3318pdf_202001) |
 
-The page doesn't say who wrote its own words.
+- **The ink of scholars and the blood of martyrs** isn’t Ibn Taymiyya’s. Al-Ghazālī gives the saying to
+  al-Ḥasan (*Iḥyāʾ*, the book of knowledge), and as a hadith it is graded weak or fabricated
+  ([shamela.ws](https://shamela.ws/book/38171/26)). The site names no one for it, and quotes the answer of
+  Ibn al-Qayyim, who weighs both sides: ink with truth in it is worth more than the blood of a martyr
+  who fell short of him, and the other way round. Quote the balanced line, never one half of it.
+- Tell a story as the book tells it. The author of the *Wafayāt* writes “it is said” of the shavings, so
+  the site does too. Ibn ʿAbd al-Hādī saw the sheets, and doesn’t say that anything was written on a
+  floor.
+- No words from a song or a living writer without their leave.
+- In reserve: Aḥmad ibn Ḥanbal, “with the inkwell, to the grave”
+  ([shamela.ws](https://shamela.ws/book/20870/361)).
 
 ## Pictures
 
-- The film’s poster is its own frame. Every other photograph is generated in the same world, at
-  night, by the cold light of screens or a window. The flat is ordinary and slightly worn, and the
-  stick is a cheap one. Nothing cosy: no lamps, coffee, plants or styled objects. No logos.
-- Keep displays empty in generated photographs. `scripts/photographs.py` lays the real screens on
-  them. Use the original PNGs in the tour and the enlarged views.
-- See `src/assets/scenes/PROMPTS.md`.
-- In photographs the woman is a black shape, an edge of her niqab, a sleeve or a hand. Never her
-  eyes (the author, 2026-12-21). The film keeps its own frames.
-- People are always dressed modestly; the women wear niqab or hijab. Faces are rarely seen; hands, eyes and
-  silhouettes carry the story.
-- Never use the usual "AI" imagery: brains, circuits, robots, sparkles, glowing particles.
-- Pages full of writing are shown soft and out of focus. The only handwritten word that is ever legible is
-  "Bismillah".
+- The film’s poster is its own frame. Every other photograph is generated, in the same world: at night
+  or in the hour before dawn, in cold light from a window, a sky or a screen. Everything in it is old,
+  used and ordinary.
+- A picture has to work before its words are read. Take one out if it needs its caption, could sell a
+  pen, or could be about creativity in general.
+- In photographs the woman is a black shape, an edge of her niqab, a sleeve or a hand. Never her eyes
+  (the author, 2026-12-21). The film keeps its own frames. People are always dressed modestly.
+- **No one from history is ever shown**, only what they left: a sheet, a book, a shaving.
+- Handwriting and typing are soft, broken or out of focus, and can’t be read, with three exceptions: her
+  own typed line at daybreak, which has to be read, “Bismillah” in the film, and the charcoal, where
+  someone who reads Arabic can make out a word.
+- **Never invented Arabic.** What looks like Arabic is Arabic: the charcoal is the letter he sent, as the
+  book has it, without its dots, as quick scholars wrote. The lines on the stone hold no name of God.
+- Never the usual “AI” imagery: brains, circuits, robots, sparkles, glowing particles. No quills, wax
+  seals, candles, coffee or plants, and no logos.
+- No picture shows the app on a computer. A real screen laid on a photographed laptop looked fake (the
+  author, 2026-12-24), so the app is seen in the tour and nowhere else.
+- Ink is the same blue in every picture (`blue` in `scripts/photographs.py`).
+- How they were made, with every prompt: `src/assets/scenes/PROMPTS.md`.
 
 ## Motion and sound
 
-Natural scrolling: the page is never moved for the visitor. A recording plays once, when they stop at
-its screen or choose its name, and it rests on its last frame (the author, 2026-12-22). Scrolling past
-starts nothing. The tour and two photographs follow the scroll: the light on the keys goes out as the
-laptop leaves the window, and the tower's windows go dark until one is left. The last caret blinks four times and
-rests. With reduced motion everything is still until asked for. The film and its sound start only
-when requested.
+Natural scrolling: the page is never moved for the visitor.
+
+- What plays once: the wordmark’s dots soak in, the ink spreads under the pen, it runs down the
+  letter, the caret after the typewriter’s last line blinks four times and then stands there, and a
+  recording plays when they stop at its screen or choose its name (the author, 2026-12-22). Scrolling
+  past starts nothing. A screen nobody has stopped at shows where its writer has got to, and one that
+  has played shows the finished page, so no text a visitor is reading disappears.
+- What follows the scroll: the pen that turns into a typewriter while the page stands still, and at the
+  end the typewriter that turns into her line, the stars that turn out to be a page, the tour, the blue
+  in a line of Arabic, the word that loses its ink, the light on the keys as the laptop leaves the
+  window, the tower’s windows going dark until one is left, the day coming under the door, the last two
+  full stops, and the small line about the boy.
+- With reduced motion everything is still until asked for, and a picture shows how its film ends. So
+  does a phone that refuses to play it.
+- The film and its sound start only when requested.
 
 ## The questions
 
-After the stick, the page answers what it leaves open, each answer folded under its question, so
-someone with no questions passes a quiet list (the author, 2026-10-31, in place of a line the
-visitor could write on, which made no sense there). The answers are short, and still true: where a
-full answer would take a paragraph, the question asks only what can be answered honestly in a line.
+Each answer is folded under its question, so someone with no questions passes a quiet list (the
+author, 2026-10-31). The answers are short, and still true: where a full answer would take a paragraph,
+the question asks only what can be answered honestly in a line.
 
-The site expects its readers to know what bismillah means and its Islamic foundations (the author,
-2026-10-31). It never explains them, here or anywhere else.
+The site expects its readers to know the names it quotes and what the Basmallah is (the author,
+2026-10-31). It never explains them.
 
 ## What the site must never do
 
-The editor's promises (offline, no telemetry, nothing leaves the machine) are the app's, and the
-site never weakens them. The site keeps its own:
+The app’s promises (offline, no telemetry, nothing leaves the machine) are the app’s, and the site never
+weakens them. The site keeps its own:
 
 - It counts visits with Cloudflare Web Analytics, which sets no cookie, keeps no personal data and
   follows no one across sites (the author, 2026-11-10). Nothing else: no other analytics, no
   trackers, no ads, no pop-ups, no newsletter nagging, no cookie walls.
 - No chat assistant or anything that writes for the visitor.
-- Nothing that asks for attention: no countdowns, no "only today", no badges.
+- Nothing that asks for attention: no countdowns, no “only today”, no badges.
 - It should be calm, quick and readable on a phone, and fine to read without the film.
 
 ## Availability
 
-Use “The stick” in the masthead. Show all three steps and the current release status.
-When there is no download, keep commands and size claims off the page. The author
-decided on 2026-10-28 to omit a film production note.
+Use “The stick” in the masthead. Show the current release status where the stick is introduced, and all
+three steps after the story. When there is no download, keep commands and size claims off the page.
 
 ## In this folder
 
@@ -224,4 +303,6 @@ decided on 2026-10-28 to omit a film production note.
 - `media/stills/`: full-size frames from the film, numbered in story order.
 - `media/poster.jpg`: the poster frame for the film.
 - `media/loop-tower-night.mp4`, `media/loop-tower-dawn.mp4`: short silent loops of the tower.
-- The fonts are the editor's own, in [`../fonts/`](../fonts/).
+- The film itself, as the site plays it: [cut v36, 2:15](public/media/film/cut-v36/film-av1.mp4). It is
+  made in the author’s separate film project, and `scripts/media.sh` encodes it again when it changes.
+- The fonts are the app’s own, in [`../fonts/`](../fonts/).

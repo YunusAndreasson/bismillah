@@ -1,18 +1,25 @@
 # AGENTS.md: the website
 
-The site that promotes **bismillah**, the editor in the repo root ([../AGENTS.md](../AGENTS.md)).
+The site of **emotional**, the writing app in the repo root ([../AGENTS.md](../AGENTS.md)).
 It is built with Astro 7, fully static, and served by Cloudflare as the `bismillah`
-Worker's static assets: files only, no Worker script. It lives at https://bismillah.ink
-(since 2026-11-08), its only address.
+Worker's static assets: files only, no Worker script. Its one address is https://emotional.ink.
 
-**Status** The app is now called **emotional** (../docs/decisions/0026-emotional.md), and the
-site is being remade for it, in blue ink, for https://emotional.ink. The hero, the first quote and
-the running ink are new (2026-12-23). What stands under them, this guide, GUIDELINES.md and the
-address are still the ones of the dark redesign shipped that morning, so don't ship before they
-follow. In order: the hero, a quote, the running ink, the app's six screens, the film, the closing
-laptop, the stick, the tower before dawn, the questions and the last line. The film is optional and
-plays in place.
-The masthead keeps the stick in reach.
+**Status** The app was called bismillah until 2026-12-23 (../docs/decisions/0026-emotional.md), and
+the site was remade that day for the new name and address, in blue ink. It has not been shipped
+since: https://bismillah.ink still serves the site from that morning. `pnpm ship` refuses until
+emotional.ink is on Cloudflare and takes mail. Before that ship, `Base.astro` needs the new
+address's own Web Analytics token (it still has the old one's). The ship moves the Worker to the
+new address and leaves the old one without a site, so the author redirects bismillah.ink the same
+day, and keeps it. Until the domain is the author's, don't push either: the README and
+../os/README.md give an install command that runs a script from it.
+
+The page tells one story, a woman's night with a letter to her son: the pen and its lake of ink, a
+quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, six
+states with the app's screens, the film, the book with its two stains, the closing laptop, the
+charcoal letter, the stick, the tower before dawn, the pen shavings, her typed line at daybreak, and
+the letter in her son's shoe with the last line. How to make the stick and the questions come after
+it (GUIDELINES.md, The story). The film is optional and plays in place. The masthead keeps the stick
+in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands
 at build time. Test the published state in a separate build using a sample version.
 Never publish an image or deploy the site as part of a design review.
@@ -21,7 +28,7 @@ Never publish an image or deploy the site as part of a design review.
 
 | Read | Before |
 |---|---|
-| [GUIDELINES.md](GUIDELINES.md) | Any design, copy, image, motion or sound work: the intention, the two worlds, the palette, type, words, pictures, and what the site must never do |
+| [GUIDELINES.md](GUIDELINES.md) | Any design, copy, image, motion or sound work: the idea of ink, the page in order, the palette, type, words, the source of every quotation, pictures, and what the site must never do |
 | [../DESIGN.md](../DESIGN.md) | Anything that shows the editor itself, which must look as the app does |
 
 ## Rules
@@ -36,16 +43,22 @@ Never publish an image or deploy the site as part of a design review.
 - **The film's lines and the manifesto are fixed.** Reuse the lines in GUIDELINES.md
   exactly. Other words may be drafted, plainly and in the site's voice (GUIDELINES.md,
   Words), for the author to review.
-- The name is always lowercase: **bismillah**.
+- **Every quotation and story has its source** in GUIDELINES.md. Read the passage in Arabic
+  before changing a word of one, and don't add one without it.
+- The name is always lowercase: “emotional” in a label or title, “emotional ink” in a sentence,
+  “the ink stick” for the stick. The Worker, the packages and the repository are still
+  `bismillah`: never rename those (ADR-0026).
 - **Static by default.** No adapter, no Pages Functions or Worker script, no
   request-time code. Anything live runs in the browser. Adding `@astrojs/cloudflare`
   or a `functions/` folder is a decision: say why first.
 - Use Astro first. The client module `src/scripts/site.ts` enhances the tour, its
-  recordings, image zoom, film player, closing caret and install commands. With scripting
+  recordings, the two films that play once, image zoom, the film's player and the install
+  commands. With scripting
   off the six screens stack as stills, each links to its full capture, and the film uses
   native controls.
-- Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording and the
-  source text in `src/content/her-page.md` used for the VM capture.
+- Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording, and the
+  source text in `src/content/her-page.md`, which the README’s first screen and
+  `pnpm os:shots` photograph.
 - Use semantic colour and size tokens from `src/layouts/Base.astro`. Shared styles
   include the page width, typography, focus, hidden state and reduced motion.
   Use native CSS nesting and container queries where they improve clarity.
@@ -62,30 +75,52 @@ Never publish an image or deploy the site as part of a design review.
   and base type, the caret, the reduced-motion rule, the link preview, and the Cloudflare
   Web Analytics beacon (installed by hand: the site is set to "JS snippet" in Cloudflare,
   so nothing is injected; its token is public).
-- `src/pages/index.astro` holds the masthead and the order of the page. `Hero.astro` lays a
-  recording of the app on her laptop, and `Ink.astro` the film of the running ink over its first
-  frame. Both play once (`Once.astro`, `once` in `site.ts`); without scripts or with reduced motion
-  a still shows how they end. `Quote.astro` sets a quote from `copy.quotes`, `Wordmark.astro` the
-  name with its three ink dots (`src/ink.ts`, written by `../fonts/tools/build_ink.py`).
-  `Photograph.astro` writes a picture's sizes, with a separate photograph for a portrait
-  window. `Screens.astro` holds the tour, which
-  stands still while the page scrolls through its screens (`tour` in `site.ts`),
-  its recordings and the zoom dialog; `src/captures.ts` lists its screens, each from a wide
-  window and a narrow one for phones. `Line.astro` marks up keys, filenames, transliteration
-  and links in captions, setup and answers.
-  `Film.astro` holds the player. `Statement.astro` is the large promise under a photograph, `src/stick.ts` says
-  whether a stick is published. `Lid.astro` and `Tower.astro` hold the two photographs that
-  change with the scroll (CSS only; both are stills with reduced motion). `Commands.astro` is rendered only in published builds. `404.astro` handles unknown
-  paths.
+- `src/pages/index.astro` holds the masthead and the order of the page.
+  `Shot.astro` fills the window with the sheet of paper, always from the same camera, and the
+  words stand in its black sky. `Hero.astro` is the pen. In `Ribbon.astro` the pen comes back with
+  its own words (`slot="from"`) and dissolves into the typewriter while the page stands still, and
+  in `Tracks.astro` the typewriter dissolves into her typed line at daybreak (`from`, CSS only).
+  With reduced motion or in a low window nothing dissolves: an earlier shot with words stands
+  first, and one without them stays away.
+  `Ink.astro` lays its words under the letter. The pen and the letter each hold a film of the ink
+  moving over the picture, played once (`Once.astro`, `once` in `site.ts`); without scripts, with
+  reduced motion or where it is refused, the picture shows how it ends (`before` in
+  `Photograph.astro`).
+  `Sky.astro` shows the stars first and then the page they are holes in, one photograph over the
+  other.
+  `Words.astro` sets what is said in large letters, a line or more for each phrase, with *ink* in
+  ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the small line in
+  italics over a headline. `Wordmark.astro` is the name as a drawing, and `Name.astro` the name in
+  a sentence, which `Line.astro` puts wherever a text says “emotional ink”. The drawings are in
+  `src/ink.ts`, written by `../fonts/tools/build_ink.py`. `Quote.astro` sets a quotation from
+  `copy.quotes`, and lets the ink run through its Arabic. `Photograph.astro` writes a picture's
+  sizes, with a separate photograph for a portrait window.
+  `Screens.astro` holds the tour, which stands still while the page scrolls through its screens
+  (`tour` in `site.ts`), its recordings and the zoom dialog; `src/captures.ts` lists its screens,
+  each from a wide window and a narrow one for phones. A recording nobody has seen yet shows its
+  first frame (`first.webp` beside it), and the captured screen once it has played.
+  `Line.astro` also marks up keys, filenames, transliteration and links in every running text, and
+  keeps a last word from standing alone on its line.
+  `Film.astro` holds the player. `Statement.astro` is the large line under a photograph, with a
+  quotation beside its text or a book under it. `Blood.astro`, `Charcoal.astro` and
+  `Shavings.astro` each lay their words on the dark part of one photograph, and `Shoe.astro` the
+  last line. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
+  only; with reduced motion every picture on the page is a still). `Stick.astro` tells what the
+  stick is, and `Make.astro` how to make one. `src/stick.ts` says whether a stick is published,
+  and `Commands.astro` is rendered only in published builds. `404.astro` handles unknown paths.
 - `src/assets/screens/`: the app's real screens. `scripts/headless.sh node
   scripts/site-demos.ts` in the parent project records the desktop app, once wide and once
-  `narrow`; `scripts/screens.sh` copies the stills, and `scripts/media.sh demos` encodes the
-  recordings. The setup screen comes from the stick (`pnpm os:shots`).
-- `src/assets/scenes/` holds the generated photographs with blank displays and their prompts
-  (PROMPTS.md), `src/assets/photographs/` the finished ones. `scripts/photographs.py` lays the
-  real screens on them, matches their black to `--page`, fades their edges and makes the
-  tower's four frames and the film of the running ink (`scripts/media.sh letter` encodes it).
-  Run it after either folder changes, or when `--page` does.
+  `narrow`; `scripts/screens.sh` copies the stills, here and to the README's pictures
+  (`../.github/readme/`), and `scripts/media.sh demos` encodes the recordings and keeps the
+  first frame of each. The stick's setup screen comes from `scripts/headless.sh node
+  scripts/site-setup.ts`, also in the parent project.
+- `src/assets/scenes/` holds the generated photographs and their prompts (PROMPTS.md),
+  `src/assets/photographs/` the finished ones. `scripts/photographs.py` matches their black to
+  `--page`, fades their edges, evens out their ink and makes the stars, the tower's four frames and the
+  two films of moving ink (`scripts/media.sh ink` encodes them). Run it after changing a scene (with
+  the picture's name it writes only that one), or `--page`. The pen, the ribbon and the tracks have to lie
+  on each other to the pixel, so write all three. Words that can be read in a picture (her typed line, the
+  charcoal letter) were drawn first and photographed after the drawing (PROMPTS.md).
 - `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.
@@ -105,8 +140,8 @@ Never publish an image or deploy the site as part of a design review.
   (processed and fingerprinted by Astro) or `public/`.
 - `scripts/ship.sh`, `scripts/smoke-test.sh`: deploying (see CI and deploy).
 - Run `scripts/fonts.sh` after changing the fonts or the Arabic in `src/copy.ts`.
-  It runs `scripts/fonts.py` with uv to subset the app’s masters in `../fonts/`, kern
-  punctuation in Duo’s headlines and give Amiri’s vowel marks a colour layer.
+  It runs `scripts/fonts.py` with uv to subset the app’s masters in `../fonts/` and kern
+  punctuation in Duo’s headlines.
   A new headline that starts with a letter missing from `[data-lead]` in `Base.astro` needs its
   side bearing there.
   Commit the WOFF2 files in `src/assets/fonts/`. The attributions and licence
@@ -120,12 +155,10 @@ Never publish an image or deploy the site as part of a design review.
   "never"`), so Cloudflare serves `/about` from `about.html` with no redirect.
 - `wrangler.jsonc`: the `bismillah` Worker, assets only (`./dist`, no `main`), with
   `not_found_handling: "404-page"`, so an unknown path gets `404.html` with status 404.
-  `bismillah.ink` is a custom domain in `routes`: `wrangler deploy` makes its DNS record
+  `emotional.ink` is a custom domain in `routes`: `wrangler deploy` makes its DNS record
   and certificate in the account's zone. `workers_dev` and `preview_urls` are off, so
   that is the only address: a workers.dev one would be `<name>.<account>.workers.dev`,
-  which names the account. From 2026-11-03 until the domain, the site was the Pages
-  project `bismillah-app` at bismillah-app.pages.dev, for that reason; it was deleted
-  once bismillah.ink served, so the site has one address.
+  which names the account.
 - **Browsers:** current stable Chrome, Edge, Firefox and Safari, including iOS.
   Vite targets `esnext` for JavaScript and CSS. Use the newest feature that all of these
   ship without flags (check MDN's browser-compat-data), with no fallback for older
@@ -149,7 +182,7 @@ Never publish an image or deploy the site as part of a design review.
   `current`).
 - **Video and Range:** static assets ignore `Range` and answer 200 with the whole file,
   and Safari won't play an MP4 that way, and no file may exceed 25 MiB. So the film is
-  HLS (Safari and Chrome natively; Firefox and Zen through hls.js), and each loop and
+  HLS (Safari and Chrome natively; Firefox through hls.js), and each loop and
   recording has a one-segment HLS before its MP4. The progressive AV1 file under 24 MiB is only the
   last resort, for a browser without H.264: Firefox reads ahead, lets the connection
   idle, Cloudflare drops it about 30 s later, and without `Range` Firefox can't resume,
@@ -157,8 +190,9 @@ Never publish an image or deploy the site as part of a design review.
   `blob:` for hls.js's Media Source.
 - The site is open to search engines (no `noindex`, since 2026-11-08). If the address
   ever changes, change it together in `wrangler.jsonc` (`routes`), `astro.config.mjs` (`site`),
-  `scripts/ship.sh` (`URL`), `BASE` and the usage line in `public/install.sh` and
-  `public/install.ps1`, and `../os/README.md`, `../README.md` and `../SECURITY.md`.
+  `scripts/ship.sh` (`DOMAIN`), `BASE` and the usage line in `public/install.sh` and
+  `public/install.ps1`, the mail address in `src/copy.ts` and `../CODE_OF_CONDUCT.md`, and
+  `../os/README.md`, `../README.md` and `../SECURITY.md`.
 - The site builds from `web/` alone; nothing reads from `../`. If it ever must (the
   editor's fonts in `../fonts/`), copy what it needs in, or widen `ship.sh`'s
   clean-tree check to that path.
@@ -185,9 +219,11 @@ pnpm ship           # deploy to production, only when the author asks (see below
   every pull request that touches `web/`. It never deploys, so no Cloudflare credential
   lives in GitHub.
 - **Deploy**: `pnpm ship` from the author's machine is the only path. It refuses unless
-  `web/` is clean and on main, then runs `pnpm verify`, `wrangler deploy` (the
-  logged-in OAuth session, no API token) with the last site commit as the message, and
-  the smoke test against https://bismillah.ink. Never run `wrangler deploy` directly,
+  emotional.ink is on Cloudflare and takes mail (wrangler uploads the site before it attaches
+  a domain, so a deploy without the zone would end on the old address) and `web/` is clean and
+  on main. Then it runs `pnpm verify`, `wrangler deploy` (the logged-in OAuth session, no API
+  token) with the last site commit as the message, and the smoke test against
+  https://emotional.ink. Never run `wrangler deploy` directly,
   and ship only when the author asks.
 
 ## Dependencies
@@ -198,7 +234,7 @@ pnpm ship           # deploy to production, only when the author asks (see below
 - TypeScript stays on 6.x: `@astrojs/check` (Volar) does not support TypeScript 7 yet.
 - Add a dependency only for a real problem, and say what it is for. `hls.js` (its light
   build, loaded on demand by `site.ts` only where the browser has no HLS of its own)
-  streams the film in Firefox and Zen; see Delivery, Video and Range. Its worker stays
+  streams the film in Firefox; see Delivery, Video and Range. Its worker stays
   off, because Trusted Types refuse its `blob:` script.
 
 ## Skills and tools
@@ -207,7 +243,7 @@ pnpm ship           # deploy to production, only when the author asks (see below
   restore them with `npx skills experimental_install` and update them with
   `npx skills update`. They are the incluud Astro set: `astro-best-practices`,
   `docs-lookup`, `create-component`, `content-collection`, `add-integration`, `migrate`.
-- Written here: `see-site`, which looks at the built site in Zen and Chromium.
+- Written here: `see-site`, which looks at the built site in Chromium and Firefox.
 - `.mcp.json` registers Astro's documentation server (`astro-docs`), which
   `docs-lookup` uses for current API answers.
 - Global skills that apply: `frontend-design`, `web-perf`, `wrangler`, `cloudflare`.

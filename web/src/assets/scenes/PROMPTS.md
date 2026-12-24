@@ -1,15 +1,16 @@
-# The photographs · 2026-12-23
+# The photographs · 2026-12-23 and 24
 
 Made with Codex's image generation (`codex exec -m gpt-6.3-astra` with its highest reasoning
 setting, its built-in tool), several takes of each. These are the chosen takes as high-quality
-JPEGs. `scripts/photographs.py` finishes them into `src/assets/photographs/`: it lays the app's
-real screens on the blank displays, brings every black to the page's, fades the cut edges, and
-makes the tower's frames and the film of the running ink. Run it again after changing a picture
-or a screen.
+JPEGs. `scripts/photographs.py` finishes them into `src/assets/photographs/`: it brings every
+black to the page's, fades the cut edges, gives every picture one blue ink and one grain, and
+makes the tower's frames and the two films of ink that moves. Run it again after changing a
+picture.
 
-Two takes were retouched by hand. In `hero.jpg` cloth covers the loose hair the model drew at
-the right edge (she wears a niqab), and the ink on her finger is softer. In `hero-phone.jpg`
-invented letters were taken off the keys.
+The page is one night, and its pictures tell it in order: a pen rests too long on an empty sheet,
+a letter is cried on, the pen turns into a typewriter over the same lake of ink, a page full of angry
+full stops is held up to a window, a lamp is lit, her typed line crosses the first sheet as day
+breaks, and the letter stands in a boy's shoe with the blot from the beginning showing through it.
 
 What worked:
 
@@ -18,6 +19,12 @@ What worked:
 - Ask for the picture again from nothing, with the best take as the reference. An edit leaves a
   fine swirling texture on skin, paper and wood that no camera makes. Edit only for light and
   colour, or to make a matched pair.
+- An edit lies on its original to the pixel. So where one thing has to change and nothing else,
+  take that thing from the edit and all the rest from the original (`ribbon.jpg`, `shoe.jpg`).
+- Tell it the story and what has just happened, not only what is in the frame.
+- Where words have to be right, draw them in the picture's perspective from real type, attach the
+  drawing, and say that only its geometry counts (`tracks.jpg`, `charcoal.jpg`). Without a drawing it
+  makes up letters.
 - Look at every take at full size for hands, keyboard rows, ports, lettering, logos, loose hair
   and visible eyes. Ink on skin turns into nail polish, a bruise or a drawn line, and
   handwriting into letters that can be read.
@@ -40,49 +47,36 @@ No lettering that can be read, in any language or script: handwriting is always 
 No face and no visible eyes, ever. No tattoos and no pattern on skin: ink on a hand is a smudge from a pen and looks like one.
 No glow effects, particles, light rays, neon, lens flare or teal-and-orange grade. No quills with feathers, wax seals, candles, coffee, plants or antique-shop props. Not a stock photograph, not an advertisement, not an illustration, not a render.
 
-## hero.jpg
+For the pen, the typewriter, the stars, the tracks and the shoe, a day later, what the pictures are for was told as a film:
 
-The fourth round. The first image is `hero-phone.jpg` and the second an earlier landscape take.
+The homepage of a private writing app, told as a film: one woman, one night, one letter. She has put the letter off for years. It opens on an empty sheet and ends on the same sheet at dawn, written. The hero of the story is ink. What a person writes is wet: it pools where she hesitates, it runs when she cries on it, it dries where the hand stopped. Generated text has never been wet. The pictures must carry that without explaining it.
+The bar is a frame from a great film, shot on large format for the largest screen there is: Hoyte van Hoytema's scale, Roger Deakins's darkness, the patience of an opening shot in which nothing moves. Never as imitation. Someone who sees the picture once can describe it the next day, and feels something before they understand it. If it could illustrate an article about creativity, or sell a pen, it has failed.
 
-The FIRST attached image is a portrait photograph that already works: the begun letter with a few soft lines that end in a blot, the ink worked into two fingertips as a thin blue-grey smudge, true skin, true wood, the wet window with blurred cold lights, the black blind. The SECOND attached image is an earlier landscape frame of the same room. Its framing is right (the laptop large and frontal, its top edge just under the hem of the blind), and its letter is too full and its blind is grey instead of black.
+## pen-early.jpg and pen-late.jpg
 
-TASK: four landscape 16:9 takes of the photograph in the FIRST image, as if the same camera had been turned to landscape a second later. Photograph it from nothing every time. Do not edit either image: edits leave a swirling texture on skin, paper and wood that no camera makes.
+The second round. The first had also tried her hand waiting over the sheet, and the sheets she had
+given up. The laptop that opened the page before looked put together (the author, 2026-12-24).
+The later picture is take 2. `photographs.py` turns its ink a little from violet to the blue of the
+others and lets it run out from the nib.
 
-What must be in it:
-- Camera directly behind her at eye level, square on. A matt black roller blind fills the upper quarter, as black as the darkest shadow in the first image, with a slightly crooked hem and a thin dark bead chain at the left.
-- Under the hem the wet window: sharp drops and streaks, and behind them, out of focus, a close, tired concrete apartment block with four to seven cold lit windows smearing in the water, on both sides of the laptop.
-- The old plain black PC laptop, centred. Its blank display is 46 to 50 percent of the picture width: a perfectly frontal true rectangle, all four corners visible, evenly lit in one flat dark blue-grey, no reflections. Nothing covers it. Its top edge lies just under the hem. Straight, believable key rows, one long space bar, no legible letters on the keys.
-- Both hands fully in the picture, large, below the display, exactly as natural as in the first image. The right rests on the keys, not typing. The left lies on the begun letter at the left of the laptop.
-- The letter: one sheet, three or four short uneven lines of soft blue handwriting, the last one breaking off in a small feathered blot. Most of the sheet is empty. She stopped. One crumpled sheet behind it, one or two pushed away at the right.
-- The ink on her skin exactly like the first image: thin, blue-grey, half washed off, worked into the side of the index finger's tip and the first crease of the middle finger. Never a drawn line, never a dark patch, never on a nail.
-- Her black knitted sleeves, and her black shape from behind, soft and out of focus, at the right edge only. It must not cover the display.
-- Blue-black night. Skin is the only warmth.
+The FIRST attached image is the photograph to beat. It is the opening shot of the story, and its idea is right: a pen has rested so long on an empty sheet that its ink has run out into the paper. Seen from the height of an ant, the sheet is a plain under snow at night, the blot is a lake, and the nib stands in it like a tower. Its scale, its real paper fibres, its black sky and the way the ink creeps out along the fibres are what you must keep. The SECOND image is the picture that follows on the page and fixes the grade.
 
-Judge every take at 200 percent on skin, paper, wood and keys. Reject anything wormy, embossed, drawn or shiny. Let each take repair the worst fault of the one before.
+What is wrong with the first image:
+- The nib looks like a stone obelisk or a pencil. It has to be recognised as the point of an old steel pen in half a second, and stay enormous. Real nibs are thin sheet steel, curved like a gutter, with two tines that meet in the point and a hairline slit between them; you see the thickness of the metal along its edge, and a film of ink held between the tines.
+- The lake is almost black all over. Where the ink thins towards the shore it is a clear, deep violet-blue, and the light of the window goes into it.
+- The reflection of the window looks painted. It is a pale window with a cross bar, lying on the still surface, stretched and broken once by the ring where the steel stands in the ink.
 
-Report the display's four inner corners in the best take, to the pixel.
+TASK 1: four landscape 16:9 takes of that opening shot, photographed again from nothing. Do not edit the first image: edits leave a swirling, wormy texture on paper that no camera makes. Reject every take whose paper shows it.
+- Horizon at 45 to 50 percent of the height. Above it only black, no haze, for the full width except where the nib comes down.
+- The nib in the right third, coming down from the upper right out of the dark, its point standing in the lake at about 72 percent of the width. Its upper part is lost in the black. No holder, no hand, no engraving, no brand.
+- The lake lies wholly inside the picture, about 45 percent of its width, right of the middle. Its shore is irregular: long inlets and capes where the ink ran along the fibres, a pale fringe where only the water went.
+- The left 45 percent is empty paper: snow at night, softly uneven, raked by one weak cold light from far left. Nothing is written on it.
+- Focus on the near shore and the point of the nib. The foreground and the horizon dissolve honestly, as they do in a macro photograph.
+Takes 1 and 2: as described. Take 3: the camera a little lower and closer, larger in scale. Take 4: the strongest of the three, quieter and truer.
 
-## hero-phone.jpg
+TASK 2: choose the best of ALL images, the first attached one included, and make a registered pair from it. pair-late.png is that picture, unchanged. pair-early.png is an EDIT of it that shows the same moment two minutes earlier: camera, framing, light, nib, paper fibres and horizon stay in exactly the same place, pixel for pixel, but the ink has only begun to run out. The lake is no more than a small wet pool around the point of the nib, about a tenth of the picture's width, and everywhere else, where the lake will be, there is dry, empty, evenly lit paper with the same fibres as the paper around it. State honestly whether the two register.
 
-The third round, which also made a landscape take that isn't used.
-
-The FIRST attached image is the photograph to beat. It has the right night: the rain, the tired building, the cold windows, true skin, true paper, an old laptop with dust and scratches. A second session tried to EDIT it and every edit covered the paper, the wood and the skin with a fine swirling texture that no camera makes. So do not edit it. Photograph the same moment again, from nothing, every time. Use the image only to know the place, the light and the woman's stillness.
-
-It is the first thing a visitor sees. She is writing the hardest letter of her life and has stopped. The headline stands on the black blind. A real recording of the app is laid onto the display afterwards.
-
-PART 1: three landscape takes, 16:9.
-- Camera directly behind her at eye level, square on. A matt black roller blind fills the upper third, almost pure black, with a slightly crooked hem and its bead chain hanging at the left. Under the hem a wet window: sharp drops and streaks, and behind them a close, tired concrete apartment block with a few cold lit windows smearing in the water.
-- An old plain black PC laptop, centred. Its display is 48 percent of the picture width, perfectly frontal, a true 16:10 rectangle, all four corners visible, blank, evenly lit in one flat dark blue-grey (#12151c, slightly lifted), no reflections. Nothing covers it. Dust and fine scratches on the case. Straight, believable key rows, ONE long space bar, no legible letters.
-- Dark scratched table. Letter paper on both sides, begun and pushed away: one sheet crumpled, the others with a few uneven lines of soft blue handwriting that stop. Unreadable.
-- Both hands fully in the picture, below the display. The right lies still on the keys. The left rests on the begun letter. Blue ink from a leaking pen on the tips of two fingers: worked into the skin beside the nail and into the first crease, uneven, half washed off, thin enough that the skin shows through. The nails themselves are clean and natural. It must never look like nail polish, a bruise or paint.
-- Her black shape large at the right edge, seen from behind, with real weave.
-- Blue-black night, never teal. Skin is the only warmth.
-
-PART 2: three portrait takes, 9:16, the same moment for a telephone. The black blind fills the upper 45 percent. The display is 82 percent of the picture width, frontal, a true 16:10 rectangle, straight sides that do not taper, blank, its top edge just under the hem. Beneath it both hands and the begun letters, large and true. Rain and cold windows at both sides and in the narrow strip above the display. Her sleeve enters from the right.
-
-Look at every take at 200 percent on skin, paper and wood before you judge it. Real pores, real fibres, real grain. Any wormy, swirling or embossed texture means that the take has failed.
-
-Save as take-1.png to take-3.png and phone-1.png to phone-3.png. Measure the display's four corners in the best of each, to the pixel, and put them in your report.
+Say in the report which take you would open a film with, and why.
 
 ## letter-dry.jpg and letter-run.jpg
 
@@ -103,6 +97,80 @@ Idea C (takes 5, 6): your own. Beat A and B. It must still be a tear, blue handw
 
 Then choose the strongest of the six and make a registered pair from it, saved as pair-run.png and pair-dry.png. pair-run is that picture with its faults corrected. pair-dry is an EDIT of pair-run: camera, framing, paper, folds, light and every other line of writing stay in exactly the same place, pixel for pixel. Only the tear and the ink that ran are gone, and the line of handwriting is dry and whole where they were. State honestly whether the two register.
 
+## ribbon.jpg
+
+The bridge from the pen to the app. Rounds before it tried the typewriter from other angles, and one of
+them had the ribbon and the window in the ink that is attached here as the second image. The hammer,
+the ribbon and the thread of ink are from take 3, an edit of `pen-late.jpg`, and everything else in the
+picture is `pen-late.jpg` itself, so the page can dissolve from one into the other. Only the lake's
+reflection is new: `photographs.py` turns the ribbon over in it, where the nib had been.
+
+The FIRST attached image is the opening shot of the story: a pen has rested so long on an empty sheet that its ink ran out into the paper, and a window lies in the lake. The SECOND is a take of its match cut: where the pen stood, the type hammer of an old typewriter presses the inked ribbon down onto the same sheet, and the same window lies in the ink.
+
+The second picture's idea is right. It is the bridge of the whole page: ink from a pen, ink from a typewriter, the same sheet, the same night. On the page the first picture will DISSOLVE into this one while the visitor looks at it. The lake stays, the light stays, the window in the ink stays. Only the tool changes. So the two pictures have to lie on top of each other.
+
+TASK 1: three EDITS of the FIRST image, each made from the original in a separate call. Camera, framing, horizon, paper and fibres, light, the lake, its shore and the window that lies in it stay in exactly the same place, pixel for pixel. Only the pen goes. In its place, down out of the dark from the upper right at the same angle, meeting the paper where the point of the nib met it:
+- The type hammer of an old typewriter: a slender, slightly bent steel arm, and soldered to its end a small worn steel block with a raised character on its underside. The block is no wider than a sixth of the picture. It has to be recognised as part of a typewriter in half a second, never as a stamp, a hole punch or a tool.
+- The typewriter's ribbon: a band of tightly woven cloth soaked in blue ink, about as high as the block. It comes in from the left edge of the picture, hangs a little above the paper behind the lake, is pressed down by the block onto the lake's far shore, and leaves at the right edge. Its weave is wet and catches the light where the block presses it. One sees that the ink in the lake comes out of the cloth.
+- At the far right, out of focus in the dark, the edges of five or six more hammers side by side in their half circle.
+The black sky stays empty across the left 65 percent of the picture, above the ribbon: the heading stands there. No brand, no readable letter.
+
+TASK 2: two takes of the same picture photographed from nothing, with the SECOND image as the reference and the FIRST for where things lie. The hammer smaller and more slender than in the second image, and further to the right, so that it meets the paper at about 72 percent of the width. The lake lies where it lies in the first image, no larger, with the first image's shore: long inlets and fine points where the ink ran along the fibres. The window lies in it at the same place and the same size. Horizon at the same height as in the first image.
+
+Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5. Ink is deep royal blue (hue about 222 degrees), never violet. Reject any take whose paper has a swirling, wormy or embossed texture.
+Say in the report, for each edit, honestly, whether the lake, the window and the horizon register with the original, and where the paper changed. Say which one you would dissolve to, and why.
+
+## sky.jpg
+
+The third round, take 4. The first round made the holes and the second the paper, and in the third the
+typed lines moved so that they end where the holes are. `photographs.py` makes `stars.jpg` from it, which
+is only the light that comes through. The first round's prompt:
+
+The FIRST and SECOND attached images are two takes of one picture. The THIRD is the story's opening shot, for the blue of the ink and the shore of the blot.
+
+She typed all night. She hit the full stops so hard that they went through the paper. Now the sheet is held up against a window in the dark, and the light comes through the holes. The heading beside the picture says: "An angry full stop goes right through the paper." It has to be a night sky first, and only then a page.
+
+What is right: in the first image the darkness, and that no two holes are alike. In the second the blue of the typed lines and their slant.
+What is wrong: the holes look like white dots drawn on top of the picture, flat and hard, with no light in them. In the first image the typing is black, not blue. The blot has no shore. The paper has no life of its own.
+
+TASK: five takes of one landscape 16:9 photograph, each photographed from nothing in a separate call.
+- The whole picture is the sheet, seen from the side away from the light. One weak cold light far behind it, stronger towards the right, lets the paper glow faintly and unevenly, so that one sees its clouds and fibres, like thin high cloud over a night sky. The left 40 percent sinks into pure black, because the words stand there.
+- Six or seven lines of typing cross it, rising a little to the right, far out of focus: deep blue, soft, broken into words. Nothing can be read in any script.
+- The holes: about fifteen, and each of them is a full stop, so each sits at the end of a word on one of the lines. They are real openings and the light behind comes straight through them. Torn, irregular rims, a few fibres lit from behind. They differ as stars differ: two bright ones, several middling ones, many that are hardly more than pinpricks. The lens gives the brightest a small soft halo. No spikes, no rays, no glitter.
+- Three of them stand in a row, close together and evenly spaced: she typed three dots because she didn't know how to go on. They look like the belt of Orion.
+- The dried blot of the opening shot lies among the lines: long and low, darkest in the middle, its shore running out into fine points along the fibres. Dark blue, like an island at night or a bank of cloud.
+- No hand, no edge of the sheet, no window frame.
+Take 1 and 2: as described. Take 3: closer, fewer lines, larger holes, one sees the torn paper at the brightest one. Take 4: the strongest, quieter and truer. Take 5: a rival to all of them, darker, in which one sees almost nothing but the stars and the belt, and only after a while the lines.
+Say in the report which one you would put on the largest screen there is, and why.
+
+The second:
+
+She typed all night, and hit the full stops so hard that they went through the paper. Now the sheet is held up against a window in the dark, and the light comes through the holes. The heading beside the picture says: "An angry full stop goes right through the paper." It has to be a night sky first, and only then a page.
+
+The FIRST attached image is right in almost everything: the darkness, where the holes are, that no two are alike, and the three in a row, which look like the belt of Orion and are three dots she typed because she didn't know how to go on. What is wrong with it: one hardly sees that it is a page, and the two brightest holes are little stars with six points, like something cut out with a punch.
+The SECOND image has the paper that belongs behind them: its faint glow, its clouds, the soft blue lines of typing, the blot like an island.
+
+TASK 1: three EDITS of the FIRST image, each made from the original in a separate call. The light behind the sheet has become a little stronger, and nothing else has happened. Every hole stays exactly where it is, pixel for pixel.
+- The paper glows as faintly and unevenly as in the SECOND image, stronger towards the right, with real fibres and clouds in it. The left 40 percent stays black.
+- Seven lines of typing cross it, rising to the right with the slant of the three holes in a row: deep blue, soft, far out of focus, broken into words. They lie so that every hole sits on one of them, at the end of a word. Nothing can be read in any script.
+- The dried blot lies where the faint one lies in the FIRST image, but larger and darker, long and low, its shore running out into fine points: deep blue.
+- The two brightest holes are tears, not stars: irregular, longer than they are wide, unlike each other, with a few fibres hanging into the light. No points, no hexagons, no symmetry. A small soft halo around them, no spikes and no rays. The three in a row are small, round and nearly alike.
+TASK 2: two takes of the same picture photographed from nothing, with the holes where the FIRST image has them and the paper of the SECOND.
+
+Ink is deep royal blue (hue about 222 degrees), never violet or purple. Reject every take with a swirling, wormy or embossed texture, and every take in which a hole has the shape of a star.
+Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5. Say in the report for each edit, honestly, whether the holes register with the original, and which picture you would put on the largest screen there is.
+
+The third:
+
+She typed all night, and hit the full stops so hard that they went through the paper. Now the sheet is held up against a window in the dark, and the light comes through the holes. It has to be a night sky first, and only then a page.
+
+The FIRST attached image is the picture. The darkness is right, the faint glow of the paper is right, the two bright tears with their soft halos are right and look like far galaxies, the three small ones in a row look like the belt of Orion, the blot lies there like an island. Keep all of that.
+Only one thing is wrong with it: the holes are full stops, so they have to sit on the lines of typing, at the end of a word, and most of them float between the lines. The SECOND image has lines that run through its holes, broken into words of different lengths. Its bright holes are wrong: they look like insects.
+
+TASK: four EDITS of the FIRST image, each made from the original in a separate call. Every hole, every halo, the blot, the paper, the light and the darkness stay exactly where and as they are, pixel for pixel. Only the lines of typing are moved: seven lines, rising to the right with the slant of the three holes in a row, evenly spaced as typed lines are, so that the three in a row lie in the middle of the height of one line, at its end, as the three dots of a sentence that breaks off; and so that each of the two bright tears and the other larger holes lie on a line too, right after a word. The lines are deep blue, soft and far out of focus, words of three to nine letters with a gap of one letter between them. Nothing can be read in any script.
+No new holes. No fibres that look like legs. Never violet.
+Say in the report for each edit whether the holes register with the original and how many of the larger holes lie on a line, and which one you would take.
+
 ## book.jpg
 
 The first image is a take of the same idea from a round that also tried two drops on paper and
@@ -120,51 +188,45 @@ Takes 1 and 2: as described. Takes 3 and 4: take the strongest and make it quiet
 
 ## lid.jpg
 
-An edit, for its light and the ink, of the picture the site used before. That one's prompts:
+The second round, take 1. The laptop in the first could not be built: its keys ran all the way to
+the front edge. `photographs.py` makes the metal a little bluer.
 
-TASK: four takes of one very wide landscape photograph (as wide as the tool allows, 16:9 or wider). It should be the picture a visitor remembers tomorrow: a laptop in the last instant before it closes.
+The FIRST attached image is the photograph on the page now: at night a woman closes her laptop on something that nobody else has read. Its light, its darkness, its hand and its very wide format are right. The ink on her fingertip comes from the pen with which she began.
 
-The camera is exactly level with the keyboard, at table height, looking straight into the narrowing opening between lid and keyboard from the front edge of an ordinary graphite PC laptop. Full-frame, 100mm macro, f/8. The lid is about twelve degrees from closed. The underside of the lid fills the upper darkness and the table the lower darkness. Between them runs a strip of cold, dirty-white screen light that catches only the tops of the keys in long receding rows, so they look like the lit windows of a tower block at night. The light falls off honestly; there is no artificial glowing line. Dust in the hinge, a slight polish on the space bar. The key caps carry no legible letters at this angle.
+One thing is wrong, and whoever has owned a laptop feels it even if they can't say what it is: the machine can't exist. The keys run all the way to the front edge. On a real laptop, seen from the front, the palm rest comes first, a plain dark surface about as deep as the whole keyboard, with the trackpad let into its middle. Only behind it come the space bar, the letter rows and the function keys, and behind those the hinge, where the lid meets the base. When the lid is almost shut, the gap between the two is a wedge: widest at the front edge, towards us, closed at the hinge, far back in the dark.
 
-At the right edge a woman's fingertips press down on the edge of the lid from above, calm and deliberate, with a little loose black woven sleeve. One fingernail catches the light. Correct hand anatomy: natural nails without polish. The room has disappeared completely. The screen is too shallow to read and shows only light.
-
-The left half of the picture must stay simple and mostly black so that short text can stand in it.
-
-TASK: three takes, each an EDIT of the LAST attached image (a laptop about to close). Load it with view_image first if needed. Keep its framing, very wide format, darkness, light, hand position, sleeve, table and the empty black left third exactly.
-Change only this:
-1. The front key row is wrong: replace the two wide keys in the middle with ONE long continuous space bar, slightly polished, between ordinary modifier keys. All other keys stay regular, in correct staggered PC laptop rows.
-2. The light on the keys comes from the display above them: dirty white and cool, a little uneven, strongest at the back row and falling off towards the front. Less green. The key tops should read like rows of lit windows in a tower at night.
-3. The three visible fingertips stay relaxed and natural, resting on the lid's edge as if about to press it the last centimetres. Real skin, short natural nails, no polish.
-No text on the keys, no logo.
-
-The edit:
-
-TASK: three takes, each an EDIT of the FIRST attached image (a laptop about to close). Load it with view_image first if needed. Keep its framing, very wide format, darkness, lid, keyboard rows with ONE long continuous space bar, hand position, sleeve, table and the empty black left third exactly as they are.
-
-Change only this:
-1. The light turns from green to blue: the strip of screen light on the key tops is a cold ink blue-white, strongest at the back row and falling off towards the front, and the shadows are blue-black instead of green-black. The key tops should read like the lit windows of a tower at night, seen through rain.
-2. She has been writing by hand too. The tips of the first two fingers carry blue ink from a leaking pen: worked into the skin beside the nail and into the creases of the first joint, uneven, half washed off. A smudge, never a pattern, never paint, never nail polish.
-3. The skin stays natural and slightly warm in the cold light, with real texture.
-No text on the keys, no logo.
+TASK: five takes of one very wide landscape photograph (3:1, or as wide as the tool allows), photographed from nothing with the FIRST image as the reference for light, darkness, hand, sleeve, table and framing. Do not edit it: edits leave a swirling texture that no camera makes.
+- An ordinary graphite PC laptop, a few years old, seen from the front at the height of the table, a little above the palm rest, so that one looks into the wedge. The lid is about fifteen degrees from closed.
+- From front to back, in this order and in true perspective: the thin front edge of the base; the palm rest with a faint worn sheen and the outline of a trackpad; the space bar, one long key; four rows of keys, each row a little narrower and closer together than the one in front of it; the hinge.
+- The only light comes from the screen inside the wedge, cold ink blue-white. The screen itself is seen from its edge and shows nothing. Its light lies on the palm rest and on the tops of the keys and falls off towards the front, so that the rows of keys look like the lit windows of a tower at night. No glowing line, no backlit letters.
+- At the right a woman's hand from a loose black woven sleeve presses the lid's front edge down from above, calm, about to close it the last centimetres. Correct anatomy, short natural nails without polish. The tip of the first finger carries blue ink from a leaking pen, worked into the skin beside the nail and into the crease of the joint, half washed off: a smudge, never a pattern, never paint.
+- Everything else is black. The left third of the picture stays black and empty: text stands there.
+- No letters on the keys, no logo, no sticker, no port that isn't there.
+Takes 1 and 2: as described. Take 3: the camera a little lower, the wedge narrower, less to see. Take 4: a little closer to the hand. Take 5: the strongest of them, quieter and truer.
+Say in the report, for each take, from front to back, what one sees of the machine, and whether it could be built.
 
 ## charcoal.jpg
 
-The third round. The source has him writing notes in charcoal; that he went on across the floor
-is the picture's invention.
+The fourth round, take 5. Until then the writing looked Latin. The drawing that is attached here as the
+second image was made from the letter Ibn ʿAbd al-Hādī quotes (*al-ʿUqūd al-durriyya*, p. 438), set in
+Amiri without its dots and laid in the picture's perspective. The lines on the stone hold no name of
+God. That he went on across the stone is the picture's invention.
 
-The FIRST attached image is the photograph to beat. In 1328 a scholar was imprisoned in the citadel of Damascus. Because he kept writing, they took his books, his paper, his ink and his pens. He went on in charcoal. The idea is right and unforgettable: the sheet is full to its edges, and the writing goes on over the stone floor.
+In 1328 a scholar was imprisoned in the citadel of Damascus. By order of the sultan everything he had was carried out of his cell. No book was left, no sheet of paper, no inkwell, no pen. After that, when he wrote to his companions, he wrote in charcoal.
 
-What is wrong with it: the strokes look like modern Latin cursive done with a pen. He wrote from right to left, fast, in the dark, with a burnt stick. The SECOND attached image is a rival that fixed the alphabet and lost the writing: its lines became bark and shadow. Nobody would guess that a man wrote it.
+The FIRST attached image is the photograph on the page now. Its idea, its framing, its light and its stone are right: the sheet is full to its edges, and the writing goes on over the bare stone until the charcoal runs out. One thing is wrong, and it ruins the picture for everybody who reads Arabic: the writing is Latin cursive, joined in loops and leaning to the right. He wrote Arabic, from right to left.
 
-What the writing should look like. Think of a fast medieval scholar's hand seen from too far away and out of focus: long flat strokes that ride on one line, a few short upright strokes standing on it, and wide shallow bowls hanging below it. Uneven gaps. Thick where the stick was pressed flat, thin where it skipped over the pores. No loops, no slant to the right, no joined-up Latin waves, no dots, no vowel marks. Then the side of his sleeve has dragged across it, so every letter is half gone. Solve it with the lens too: the plane of focus is a thin strip across the stub of charcoal and the stone right beside it. The sheet behind it lies in soft blur, and so do the lines on it, so that they are clearly handwriting and can't be read in any script.
+The SECOND image is a drawing, not a photograph. It shows what is written and where: the words of a letter he really sent, line by line, in the perspective of the first image. Quick scholars of his time left out the dots of the letters, so there are none, and there are no vowel marks. The words are real, so this is not invented Arabic. Keep their shapes and their places. Only the letters in the drawing are a printer's. His were a hand's.
 
-TASK: four takes of one landscape 16:9 photograph, photographed again from nothing. Do not edit either image: edits leave a swirling texture that no camera makes.
-- A low, close view of a rough stone floor in blue light before dawn, from one high window that is not in the picture. An old, uneven sheet of handmade paper right of the middle, one long soft fold, its lower edge lifted by the damp.
-- At the foot of the sheet the lines go on over the bare stone. They are larger there, fainter, broken by the pores. The last line starts at the right and stops halfway. Exactly where it stops lies the stub of charcoal, almost nothing left of it, sharp.
-- Soft black dust around the stub, and one long smear where a sleeve passed.
-- The left third stays dark stone, simple enough for text to stand in it. Never a flat black.
-- No fingerprint, no figure, no hand, no chains, no candle, no quill, no arrangement. It should look like something one finds.
-Take 1: as described. Take 2: closer and lower, the stone lines large in front, the sheet a pale shape behind. Takes 3 and 4: the strongest of the two, quieter and truer.
+What the writing looks like in the photograph: the quick, practised hand of a fourteenth-century scholar, who has written since he was a child and has no time. Every line starts flush at the right margin and ends raggedly at the left, where the last words crowd and climb. Long flat strokes ride on the line. Alif and lam stand up straight. Under the line hang wide open bowls, and the tails swing out to the left beneath the next word. The stick was a burnt twig: broad and grey where it lay flat, thin and black where its edge caught, broken where it skipped over the ribs of the paper. Here and there the side of his hand has dragged over a line and half wiped it away. No dots, no vowel marks, no loops of joined Latin letters.
+
+It has to be recognised as Arabic handwriting in half a second, and stay too soft to read: the plane of focus is a thin strip across the stub of charcoal and the stone beside it. The lower lines of the sheet are just out of it, the upper ones dissolve.
+
+TASK 1: three EDITS of the FIRST image, each made from the original in a separate call. Sheet, folds, torn edge, shadows, stone, the stub of charcoal, light and framing stay in exactly the same place, pixel for pixel. Only the writing changes, on the sheet and on the stone.
+TASK 2: three takes photographed from nothing, with the first image for everything but the writing and the second for the writing. Reject every take whose paper or stone shows a swirling, wormy texture. The left third stays dark stone, simple enough for text to stand in it. The last line on the stone starts at the right and stops halfway, and exactly where it stops lies the stub of charcoal, almost nothing left of it.
+
+No figure, no hand, no chains, no candle, no quill, no frame, no ornament. It should look like something one finds.
+Save the edits as take-1 to take-3 and the new photographs as take-4 to take-6. Say in the report, for each: would somebody who grew up with Arabic take the writing for a real old hand, or would they see at once that a machine drew it? Name the letters that are wrong.
 
 ## palm.jpg
 
@@ -214,3 +276,70 @@ Three different ideas, two takes each, that differ in what one sees:
 Idea A (takes 1, 2): the room, low and quiet, basin and heap in the lower third, dark blue wall above for text.
 Idea B (takes 3, 4): close on the little heap, sharp, every curl separate, ink on their tips, the basin and its breath of steam large and soft behind.
 Idea C (takes 5, 6): your own. Beat A and B.
+
+## tracks.jpg and tracks-dawn.jpg
+
+The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays the hole
+under the pen's point and the horizon on the pen's horizon, gives the line the pen's ink and its paper
+half of the light it had in the evening. The first attached image is `pen-early.jpg`, and the drawing
+was made with the pen's own camera, so the line lies on the sheet as she would have typed it.
+
+The house rule against lettering that can be read does not hold for the typed line in this picture. Its words are part of the story and have to be right.
+
+The story so far: for years she has put off a letter to her son. All night a pen stood on this sheet and its ink ran out into the paper. Then she typed. This is the picture just before the last one: the same sheet from the same camera, at daybreak, and what she typed crosses it. The page dissolves from the typewriter's hammer, which stands where the pen stood, into this picture. So the hole of the full stop has to lie exactly where the point of the pen is.
+
+The FIRST attached image is the sheet: the camera, the horizon, the light, the paper and its fibres are right and stay as they are.
+The SECOND is a drawing of the geometry, not of the look: the line "I said it badly." as this low camera sees it, letter by letter, with the full stop under the point of the pen. Position, size, spacing and perspective of every letter are exact. Its flat grey, its black and its hard edges mean nothing.
+The THIRD is the picture on the page now. Its mood is right: the first blue of the day at the right end of the horizon, the ink still wet at the end of the line, a full stop that went through the paper. Two things are wrong with it: nobody can read the line, so it looks like a mistake, and the hole is as wide as four letters.
+
+TASK 1: three EDITS of the FIRST image, each made from the original in a separate call. Paper, fibres, horizon, light and framing stay in exactly the same place, pixel for pixel. The pen and its small pool are gone without a trace. Instead:
+- The typed line, exactly where the drawing has it: I said it badly. Sixteen characters, no more, no fewer, in the plain slab-serif type of an old office typewriter, every letter the width of one cell. Struck into the paper by metal, through a wet cloth ribbon: the ink is deep royal blue (hue about 222 degrees, never violet), uneven, a little filled in at the corners, with the weave of the cloth in it here and there; each letter sits in a shallow dent whose far edge catches the light. One letter was hit harder than its neighbours, one stands a hair too high.
+- The ink of "badly" is still wet. It has begun to creep out along the fibres, a pale blue fringe no wider than a stroke, so that the word can still be read.
+- The full stop: struck so hard that it went through. A small round hole, HALF A LETTER WIDE and not more, with a fine torn rim whose fibres stand up and catch the light. Blue ink stands in its edge. It is the sharpest thing in the picture.
+- Focus lies on the full stop and on "badly". Towards the left the line goes softly out of focus, but the "I" can still be made out.
+- Day is about to break: along the horizon at the right a low band of deep cold blue, gone into black before the middle of the picture. The left two thirds of the sky stay empty and black.
+
+TASK 2: one EDIT of the FIRST image that takes the pen and its pool away and adds nothing: the same empty sheet, the same light, the same black sky. Save it as plate.png.
+
+TASK 3: two takes of the picture of task 1 photographed from nothing, with the first image and the drawing as references, so that the paper has no swirling, wormy texture anywhere.
+
+Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5. Say in the report, for each: does the line read "I said it badly." letter for letter, does the hole lie where the drawing has it, how wide is it compared with a letter, and do paper and horizon register with the first image. Say honestly which one looks like a photograph of a real typed line.
+
+## shoe.jpg and shoe-phone.jpg
+
+The second round. The first images are two takes of the round before, and the third is the pen.
+A round with her sleeping hand at dawn was left out: right after the water that washed a body, it
+could look like a dead one.
+
+The FIRST and SECOND attached images are two takes of the last shot of the story. The THIRD is its opening shot: a pen that rested so long on the empty sheet, before the first word, that its ink ran out into the paper. That is the blot on the letter in the shoe.
+
+A mother couldn't say it to her twelve-year-old son's face. She wrote all night. In the morning the letter stands folded in his shoe, by the front door, where he will find it.
+
+What is right: the trodden-down heel, the lining worn through, the loose lace, the light under the door, the dark. The first image has the better shoe and the better light. The second has the better distance, with empty darkness at the left for a line of text.
+What is wrong: the paper looks like a stiff card. In the first image nothing shines through it, in the second the writing is a row of regular waves. The blot is a round puff.
+
+TASK: five takes of one landscape 16:9 photograph, photographed again from nothing. Do not edit either image: edits leave a swirling, wormy texture that no camera makes. Reject every take that shows it.
+- The distance and the empty left 45 percent of the second image. The shoe and the light of the first: a thin, bright, cold line of daybreak under the door, running in from the left edge towards the shoes, and a breath of it on the floorboards.
+- The letter is one sheet of old, soft, uneven cream letter paper, folded twice by hand, not quite evenly, springing open a little along its folds, one corner bent. It stands up in the shoe. It is the lightest thing in the picture.
+- The blot has gone through the paper and dried: the size of a coin, longer than it is high, darkest in the middle, its edge feathered into fine points where the ink ran along the fibres, exactly the kind of shore the ink has in the third image. Deep blue, never purple, never a star, never a puff.
+- Beside the blot, from the inside of the fold, a few lines of handwriting shine through: faint, reversed, uneven in length and weight, one of them crossed out. Soft enough that no letter can be made out in any script.
+- The other shoe stands behind it, turned a little away, as he kicked them off.
+- Dark worn floorboards with real grit, the foot of an old painted door, chipped. At the right edge only a hint of a window at the end of the hall.
+- Nobody. No logo, no stripe, no label.
+It must be found, not arranged. Never sweet.
+
+Takes 1 to 3: as described, each from a slightly different height and distance. Take 4: the strongest, quieter and truer. Take 5: the same photograph for a telephone, portrait 9:16: the shoes in the lower half, the dark door filling the upper half, the line of light under it.
+Save the portrait as phone.png. Say in the report which take you would end a film with, and why.
+
+She types the letter, so the handwriting had to go. Only the face of the letter is from this edit, its
+paper calmed a little, and everything else is from the takes above:
+
+The FIRST attached image is the last shot of the story: at first light a mother's letter stands folded in her son's shoe. The SECOND is the same shot for a telephone. Both are right and stay as they are. The THIRD is the story's opening shot, for the shape of the blot.
+
+One thing has changed in the story. She began with a pen, and got no further than the blot. Then she put the same sheet into an old typewriter and typed the letter. So what shines through the folded paper can't be handwriting.
+
+TASK 1, for the FIRST image and then for the SECOND: an EDIT in which only the surface of the letter changes. Camera, framing, shoes, folds, edges, light, colour, grain and the blue blot stay in exactly the same place, pixel for pixel. Every trace of handwriting and the crossing-out is gone, and the sheet is plain old cream paper with its soft creases, stains and shadows, and the blot. Save them as clean-wide.png and clean-phone.png.
+
+TASK 2, for the FIRST image and then for the SECOND: an EDIT in which, instead of the handwriting, typing shines through from the inside of the fold: five or six short straight lines, evenly spaced, parallel to the top edge of the sheet and following its curve and its perspective, small letters of equal width in faded blue ribbon ink, reversed because one sees them from behind, very soft, some a little darker because the key was hit harder. One of the lines has been typed over with a row of x's. The lines are of uneven length. Nothing can be read in any script, but one sees at once that it was typed. The blot stays. Save them as typed-wide.png and typed-phone.png.
+
+Do each with a separate call, from the attached original and not from an earlier edit. Keep the full size. State honestly for each whether it registers with its original, and whether the edit has put a swirling or wormy texture anywhere.
