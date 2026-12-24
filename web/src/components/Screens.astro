@@ -17,12 +17,12 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
   </ul>
   <div class="tabs control" aria-labelledby="tour-title" aria-orientation="vertical" role="tablist">
     {captures.map(({id, label}, i) => (
-      <button type="button" id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`} aria-selected={i === 0}>{label}</button>
+      <a href={`#step-${id}`} id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`} aria-selected={i === 0}>{label}</a>
     ))}
   </div>
   <div class="panels">
   {captures.map(({id, label, line, why, alt, image, narrow}, i) => (
-    <div class="panel" id={`panel-${id}`} data-shown={i ? undefined : ""}>
+    <div class="panel" id={`panel-${id}`}>
       <h3>{label}</h3>
       <div class="screen">
         <div class="frame">
@@ -56,6 +56,9 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     <div class="zoom" tabindex="0"></div>
   </dialog>
 </section>
+<div class="steps">
+  {captures.map(({id}) => <div id={`step-${id}`}></div>)}
+</div>
 </div>
 
 <style>
@@ -70,6 +73,34 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
   .tour {
     container-type: inline-size;
     margin-block-start: var(--group);
+    --lead: 0px;
+    --step: 50svh;
+    --place: calc(var(--bar) + 1rem);
+    /* From where it stands still, if it does (below). */
+    --timeline: --tour-passes;
+    view-timeline: --tour-passes;
+    view-timeline-inset: var(--place) 0px;
+  }
+  /* The scroll itself shows one screen after another and lights its name, where the tour is held
+     (below). One goes exactly where the next one comes, so they are two animations: a single one
+     would end there, and browsers don't agree on whether the end belongs to it. They always run,
+     because neither Chromium nor Firefox starts them reliably when a window is turned. */
+  .panel,
+  [role="tab"] {
+    animation:
+      comes linear forwards,
+      goes linear forwards;
+    animation-timeline: var(--timeline);
+    animation-range:
+      contain calc(var(--lead) + (sibling-index() - 1) * var(--step)),
+      contain calc(var(--lead) + sibling-index() * var(--step));
+
+    &:first-child {
+      animation-fill-mode: both, forwards;
+    }
+    &:last-child {
+      animation-name: comes;
+    }
   }
   .panels {
     display: contents;
@@ -88,31 +119,26 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     min-block-size: var(--press);
   }
   [role="tab"] {
+    align-content: center;
+    min-block-size: var(--press);
     margin-inline-start: -1px;
     padding-inline-start: 1.1em;
-    border-inline-start: 2px solid transparent;
-    text-align: start;
-    color: var(--secondary);
+    border-inline-start: 2px solid var(--mark, transparent);
+    text-decoration: none;
+    color: var(--tone, var(--secondary));
 
-    &[aria-selected="true"] {
-      color: var(--ink);
-      border-color: var(--caret);
-    }
     @media (hover: hover) {
       &:hover {
         color: var(--ink);
       }
     }
     @media (forced-colors: active) {
-      border-color: Canvas;
-
-      &[aria-selected="true"] {
-        border-color: Highlight;
-      }
+      border-color: var(--mark, Canvas);
     }
   }
   /* In a row of screens (below) only the first name is in view, so all six stand over it. */
-  .names {
+  .names,
+  .steps {
     display: none;
   }
   .panel {
@@ -289,14 +315,13 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     }
   }
   /* In a window that holds the whole tour, it stands still while the page scrolls past, and
-     each screen has half a window of that scroll (site.ts, tour). */
+     each screen has half a window of that scroll. */
   @container style(--tour: held) {
     .tour {
+      position: relative;
       overflow-anchor: none;
       --screens: attr(data-screens type(<integer>));
-      --step: 50svh;
-      --lead: 0px;
-      /* Where the tour begins, for a link to it and for the script. */
+      /* Where the tour begins, for a link to it. */
       scroll-margin-block-start: calc(-1 * var(--lead));
 
       /* It stands behind the ink already while the app's window comes to it (Shot.astro). */
@@ -312,17 +337,44 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     }
     section {
       position: sticky;
-      inset-block-start: calc(var(--bar) + 1rem);
+      inset-block-start: var(--place);
+    }
+    section > :global(h2) {
+      grid-area: 1 / 1;
     }
     .tabs {
       display: grid;
+      grid-area: 2 / 1;
+    }
+    /* A name leads to its screen's place in the scroll. */
+    .steps {
+      display: block;
+      position: absolute;
+      inset-block-start: var(--lead);
+
+      div {
+        block-size: var(--step);
+        scroll-margin-block-start: calc(1rem - 0.25 * var(--step));
+
+        &:first-child {
+          scroll-margin-block-start: 1rem;
+        }
+      }
     }
     /* The screen stands beside the names, and the reason for one small thing in the app
-       under them, in the margin. */
+       under them, in the margin. All six lie on one another. */
     .panel {
-      display: contents;
+      display: grid;
+      grid-area: 1 / 1 / span 3 / span 2;
+      grid-template: subgrid / subgrid;
+      visibility: var(--seen, hidden);
+      /* The names lie under it. */
+      pointer-events: none;
+
+      > * {
+        pointer-events: auto;
+      }
     }
-    .panel:not([data-shown]),
     h3 {
       display: none;
     }
@@ -337,6 +389,22 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     /* Every caption has room for three lines, so nothing moves from screen to screen. */
     .prose {
       min-block-size: 3lh;
+    }
+  }
+  @keyframes comes {
+    from,
+    to {
+      --seen: visible;
+      --tone: var(--ink);
+      --mark: var(--caret);
+    }
+  }
+  @keyframes goes {
+    from,
+    to {
+      --seen: initial;
+      --tone: initial;
+      --mark: initial;
     }
   }
 </style>

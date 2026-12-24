@@ -13,12 +13,6 @@ function settle(task: () => void, ms: number): { soon: () => void; cancel: () =>
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** A length in an element's style, in pixels. */
-const px = (element: Element, property: string) => {
-  const length = element.computedStyleMap().get(property);
-  return length instanceof CSSUnitValue ? length.value : 0;
-};
-
 /** Whether a video waits to be played: it hasn't begun, was stopped, or is over. */
 const waits = (video: HTMLVideoElement) => video.paused || video.ended;
 
@@ -298,8 +292,8 @@ function command(box: HTMLElement): void {
       return;
     }
     button.textContent = copied;
-    button.ariaNotify(copied);
     rest.soon();
+    button.ariaNotify(copied);
   });
 }
 
@@ -386,14 +380,17 @@ function recording(panel: HTMLElement) {
       rest();
     });
   };
-  // The still stays until there is a frame to cover it with.
+  // The still stays until there is a frame to cover it with. The visitor may have left by then.
   video.addEventListener("playing", () => {
+    if (video.paused) return;
     video.hidden = false;
     finish(panel);
     word.textContent = word.dataset.again ?? first;
   });
   // The other window's recording has another shape.
   narrow.addEventListener("change", rest);
+  // It is the still that grows (gallery).
+  panel.querySelector("[data-zoom]")?.addEventListener("click", rest);
   button.addEventListener("click", play);
   button.hidden = false;
   return {
@@ -407,26 +404,28 @@ function recording(panel: HTMLElement) {
 }
 
 /**
- * The app's screens. In a window that holds the whole tour, it stands still (Screens.astro)
- * and the page's own scrolling goes through the screens; the names jump to a screen's place
- * in the scroll. In a tall or narrow window they lie side by side, and in a low one, or where
- * scripts are off, they follow one another. Either way a recording plays once, when the visitor
- * stops at its screen.
+ * The app's screens. In a window that holds the whole tour, it stands still, and the page's own
+ * scrolling shows one screen after another; the names lead to a screen's place in the scroll. In a
+ * tall or narrow window they lie side by side, and in a low one they follow one another. All of that
+ * is done by the styles (Screens.astro). Here a recording plays once, when the visitor stops at its
+ * screen, and the names become tabs.
  */
 function tour(root: HTMLElement): void {
-  const stage = root.querySelector<HTMLElement>("section");
-  const list = root.querySelector<HTMLElement>('[role="tablist"]');
-  if (!stage || !list) return;
+  const stage = root.querySelector("section");
   const screens: {
-    tab: HTMLButtonElement;
+    tab: HTMLAnchorElement;
     panel: HTMLElement;
+    step: Element;
     demo: ReturnType<typeof recording>;
   }[] = [];
-  for (const tab of list.querySelectorAll("button")) {
+  for (const tab of root.querySelectorAll<HTMLAnchorElement>('[role="tab"]')) {
     const panel = tab.ariaControlsElements?.[0];
-    if (!(panel instanceof HTMLElement)) return;
-    screens.push({ tab, panel, demo: recording(panel) });
+    const step = root.querySelector(tab.hash);
+    if (!(panel instanceof HTMLElement) || !step) return;
+    screens.push({ tab, panel, step, demo: recording(panel) });
   }
+  const start = screens[0]?.step;
+  if (!stage || !start) return;
   // As in Base.astro, --tour.
   const roomy = matchMedia("(orientation: landscape) and (width > 62rem) and (height >= 42rem)");
 
@@ -434,36 +433,33 @@ function tour(root: HTMLElement): void {
   function select(index: number) {
     if (index === current) return;
     current = index;
-    screens.forEach(({ tab, panel, demo }, i) => {
+    screens.forEach(({ tab, demo }, i) => {
       tab.ariaSelected = String(i === index);
       tab.tabIndex = i === index ? 0 : -1;
-      panel.toggleAttribute("data-shown", i === index);
       if (i !== index) demo?.rest();
     });
   }
+  /** Which screen the scroll shows now, where it shows one at a time. */
+  const look = () => {
+    if (!roomy.matches) return;
+    const seen = ({ panel }: { panel: Element }) =>
+      getComputedStyle(panel).visibility === "visible";
+    select(Math.max(0, screens.findIndex(seen)));
+  };
 
-  /** How far the tour has been held, since the app's window came to its place in it (Shot.astro),
-   * how long that took, and how much of the way each screen gets. */
-  const held = () => {
-    const lead = -px(root, "scroll-margin-block-start");
-    const step = (root.offsetHeight - stage.offsetHeight - lead) / (screens.length - 0.5);
-    const offset = stage.getBoundingClientRect().top - root.getBoundingClientRect().top - lead;
-    return { lead, step, offset };
-  };
-  const follow = () => {
-    const { step, offset } = held();
-    select(clamp(Math.floor(offset / step), 0, screens.length - 1));
-  };
+  /** Whether the tour stands still already, or is still behind the ink (Shot.astro). */
+  const there = () =>
+    start.getBoundingClientRect().top <= Math.ceil(stage.getBoundingClientRect().top);
 
   /** The recording of the screen in the middle of the window, unless it has played. */
   const arrive = () => {
     if (still.matches || document.querySelector("dialog:open")) return;
-    if (roomy.matches && held().offset < 0) return;
+    if (roomy.matches && !there()) return;
     const middle = innerHeight / 2;
-    const screen = screens.find(({ panel }) => {
+    const screen = screens.find(({ panel }, i) => {
       const box = panel.querySelector(".frame")?.getBoundingClientRect();
       if (!box?.height || box.top > middle || box.bottom < middle) return false;
-      return roomy.matches || (box.left >= 0 && box.left < innerWidth / 2);
+      return roomy.matches ? i === current : box.left >= 0 && box.left < innerWidth / 2;
     });
     screen?.demo?.arrive();
   };
@@ -472,14 +468,13 @@ function tour(root: HTMLElement): void {
   const go = (index: number) => {
     const screen = screens[index];
     if (!screen) return;
-    const { lead, step } = held();
-    const start =
-      scrollY + root.getBoundingClientRect().top - px(stage, "inset-block-start") + lead;
-    // At once: the tour stands still, so only the screen changes.
-    scrollTo({ top: start + (index ? (index + 0.25) * step : 0), behavior: "instant" });
-    select(index);
-    stop.cancel();
-    if (!still.matches) screen.demo?.play();
+    // At once: the tour stands still, so only the screen changes, in the next frame.
+    screen.step.scrollIntoView({ behavior: "instant" });
+    requestAnimationFrame(() => {
+      select(index);
+      stop.cancel();
+      if (!still.matches) screen.demo?.play();
+    });
   };
 
   /** Brings the whole screen into the row. */
@@ -488,18 +483,20 @@ function tour(root: HTMLElement): void {
 
   const arrange = () => {
     const hold = roomy.matches;
-    const chosen = screens[current]?.panel;
-    current = -1;
     for (const { tab, panel } of screens) {
       panel.role = hold ? "tabpanel" : null;
       panel.ariaLabelledByElements = hold ? [tab] : null;
     }
-    if (hold) follow();
-    else bring(chosen);
+    look();
+    if (!hold) bring(screens[current]?.panel);
   };
 
   screens.forEach(({ tab }, i) => {
-    tab.addEventListener("click", () => go(i));
+    tab.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      go(i);
+    });
     tab.addEventListener("keydown", (event) => {
       const last = screens.length - 1;
       const next = {
@@ -507,6 +504,7 @@ function tour(root: HTMLElement): void {
         ArrowUp: i === 0 ? last : i - 1,
         Home: 0,
         End: last,
+        " ": i,
       }[event.key];
       if (next === undefined) return;
       event.preventDefault();
@@ -518,19 +516,15 @@ function tour(root: HTMLElement): void {
   root.addEventListener("focusin", ({ target }) => {
     if (!(target instanceof Element && target.matches(":focus-visible"))) return;
     // Nor does it know that the tour is still behind the ink.
-    if (roomy.matches && held().offset < 0) go(Math.max(current, 0));
+    if (roomy.matches && !there()) go(Math.max(current, 0));
     bring(target.closest<HTMLElement>(".panel"));
   });
   roomy.addEventListener("change", arrange);
-  document.addEventListener(
-    "scroll",
-    () => {
-      if (roomy.matches) follow();
-      stop.soon();
-    },
-    // In the capturing phase it hears the row of screens scroll as well.
-    { capture: true, passive: true },
-  );
+  // A screen came or went (Screens.astro).
+  root.addEventListener("animationstart", look);
+  root.addEventListener("animationend", look);
+  // In the capturing phase it hears the row of screens scroll as well.
+  document.addEventListener("scroll", stop.soon, { capture: true, passive: true });
   arrange();
 }
 
@@ -540,8 +534,9 @@ function gallery(dialog: HTMLDialogElement): void {
   if (!zoom) return;
   let frame: Element | null | undefined;
   const move = (change: () => void) => {
-    if (still.matches) change();
-    else document.startViewTransition(change);
+    if (still.matches) return change();
+    // Closed while it still opens, the first of the two is cut short.
+    document.startViewTransition(change).ready.catch(() => undefined);
   };
   // Escape, a press beside it and its button all ask first.
   dialog.addEventListener("cancel", (event) => {

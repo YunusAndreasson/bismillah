@@ -56,10 +56,10 @@ sample version. Never publish an image or deploy the site as part of a design re
 - **Static by default.** No adapter, no Pages Functions or Worker script, no
   request-time code. Anything live runs in the browser. Adding `@astrojs/cloudflare`
   or a `functions/` folder is a decision: say why first.
-- Use Astro first. The client module `src/scripts/site.ts` enhances the tour, its
-  recordings, the two films that play once, image zoom, the film's player and the install
-  commands, and keeps the visitor's place when a phone is turned or a window resized (`keep`). With scripting
-  off the six screens stack as stills, each links to its full capture, and the film uses
+- Use Astro first. The client module `src/scripts/site.ts` adds the tour's recordings, the two films
+  that play once, image zoom, the film's player and the install
+  commands, and keeps the visitor's place when a phone is turned or a window resized (`keep`). Without it
+  the tour still goes from screen to screen, each links to its full capture, and the film uses
   native controls.
 - **Give every `@keyframes` its own name**, or use the shared `appear`, `fade`, `vanish` and `soak` from
   `Base.astro`. Astro scopes selectors but not keyframes, so of two with
@@ -72,7 +72,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   `pnpm os:shots` photograph.
 - **A colour has two values, by day and by night**, in one token (`light-dark()` in `Base.astro`). What lies
   on paper is in a `.day`, and the night (`main`) keeps its own. The window and the masthead turn from one to
-  the other (`dawn` in `site.ts`). An animation must not hold a token's colour at its end where that can
+  the other (`dawn` in `site.ts`, because WebKit doesn't animate `color-scheme`). An animation must not hold a token's colour at its end where that can
   happen: Chromium keeps the colour it had when the animation began.
 - Use semantic colour and size tokens from `src/layouts/Base.astro`. What sections share is there too,
   in `@layer shared`, so a component's own rule always wins: the space between sections, `.wrap` (the
@@ -86,9 +86,10 @@ sample version. Never publish an image or deploy the site as part of a design re
   On paper both follow, so the sheet, the tour and the stills are printed one after the other.
   `(orientation: portrait)` alone is for what follows a photograph made for a tall window. The other widths
   are the tour's, which `site.ts` repeats, and what one component's own text needs.
-- **CSS decides the layout, never the script** (`scripting: enabled` says whether there is one). While the
+- **CSS decides the layout and what shows, never the script.** While the
   script held the tour, the page got 2,000 pixels shorter when it arrived, and Firefox lost the place of a
-  link to the questions.
+  link to the questions. Nor does `scripting: enabled` say that there is one: it is true for a visitor whose
+  blocker stops the script as well.
 - **On paper, and in a visitor's own colours** (`print` and `forced-colors: active`) a background isn't
   there. So nothing may be said by one alone: the name's dots, the ink in a line of Arabic, the chosen
   tab and the player's timeline each have a rule for it.
@@ -101,7 +102,10 @@ sample version. Never publish an image or deploy the site as part of a design re
   then the range. Never write `view()` or a name there: the minifier folds a plain one into the
   shorthand, which browsers refuse. A section that names its own timeline sets `--timeline` to it. A timeline
   begins under the masthead (`scroll-padding`), so a section that fills the whole window needs
-  `view-timeline-inset: 0px`.
+  `view-timeline-inset: 0px`. Where one thing goes exactly as the next comes, each has two animations that
+  begin at the same number (`comes` and `goes` in `Screens.astro`), because Firefox counts the end of a range
+  as still in it. Declare an animation always and on something that has a box, and not only in the layout that
+  uses it: after `display: none` or `contents` the engines don't start it reliably.
 - Let the page scroll naturally. A recording plays once, when the visitor stops at its screen
   or chooses its name, and only from its button with reduced motion. Check keyboard, touch, reduced motion,
   JavaScript on and off, and the app’s capture quality on desktop and phone.
@@ -161,9 +165,10 @@ sample version. Never publish an image or deploy the site as part of a design re
   sizes, all of them AVIF, with a separate photograph for a portrait window. Its `sizes` are written by
   hand, because `sizes="auto"` counts the box and not what a cut picture needs to fill it; only
   `Hers.astro`, which cuts nothing, can use it.
-  `Screens.astro` holds the tour, which stands still while the page scrolls through its screens
-  (`tour` in `site.ts`), its recordings and the zoom dialog, which grows out of the screen's
-  frame (`gallery`, a view transition); `src/captures.ts` lists its screens,
+  `Screens.astro` holds the tour, which stands still while the page scrolls through its screens. The scroll
+  itself shows them and lights their names, which are links to their places in it (`.steps`; CSS only), and
+  `tour` in `site.ts` plays the recordings and makes tabs of the names. It also holds the zoom dialog, which
+  grows out of the screen's frame (`gallery`, a view transition); `src/captures.ts` lists its screens,
   each from a wide window and a narrow one for phones, as WebP that loses nothing.
   In a tall or narrow window the screens lie side by
   side in a row one can swipe, under a list of their six names (CSS only). Until its recording plays, a
@@ -242,7 +247,9 @@ sample version. Never publish an image or deploy the site as part of a design re
   ship without flags (check MDN's browser-compat-data), with no fallback for older
   releases: scroll timelines, `sibling-index()`, typed `attr()`, `alpha()`, `:open`, `:playing`,
   `:buffering`, invoker commands, view transitions, `ariaNotify()` (`src/dom.d.ts` has what TypeScript
-  doesn't know yet). A few prefixed things stay because a current engine still needs them: the
+  doesn't know yet). WebKitGTK has Safari's engine: drive it with `WebKitWebDriver` through
+  `../scripts/headless.sh`, without the `WEBKIT_DISABLE_DMABUF_RENDERER` that script sets, or every view
+  transition crashes it. A few prefixed things stay because a current engine still needs them: the
   slider's parts, `-webkit-text-size-adjust` and `webkitEnterFullscreen` (iPhone) and
   `-webkit-tap-highlight-color`; and hls.js (Firefox).
   TypeScript extends Astro’s strictest settings and checks JavaScript, erasable
