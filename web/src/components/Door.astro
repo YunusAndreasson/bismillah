@@ -1,26 +1,23 @@
 ---
 import door from "../assets/photographs/door.jpg";
 import { copy } from "../copy";
-import Kicker from "./Kicker.astro";
+import Feature from "./Feature.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Words from "./Words.astro";
 
-// The bridge from her typewriter to the app. Her son sleeps behind a door left ajar, and the
-// light of her laptop comes through it as one upright line. The same line waits at the end of
-// the text and on the first page of the tour, where it is the app's caret.
+// Somebody writes in the next room, and all that comes through the gap of the door is one
+// upright line of light, as wide and as blue as the app's caret.
 const d = copy.door;
 ---
 
-<section id="app">
+<section>
   <Photograph src={door} alt={d.alt} widths={[960, 1440, 1920, 2508]} quality={78}
     sizes="(aspect-ratio <= 1) 190vw, 100vw" />
   <div class="wrap">
-    <Kicker text={d.kicker} />
+    <Feature name={d.name} />
     <h2 data-lead={d.heading[0]}><Words text={d.heading} /></h2>
-    {d.lines.map((line, i) => (
-      <p><Line text={line} />{i === d.lines.length - 1 && <span data-caret />}</p>
-    ))}
+    <p class="line"><Line text={d.line} /></p>
   </div>
 </section>
 
@@ -50,23 +47,11 @@ const d = copy.door;
     font-weight: 440;
     line-height: 1.04;
   }
-  p {
+  .line {
     max-inline-size: min(48%, 26em);
     margin-block-start: calc(2.2 * var(--copy-gap));
     font: var(--prose);
-    text-wrap: pretty;
-  }
-  p + p {
-    margin-block-start: 0.65em;
-  }
-  /* An empty box in the line, so that it never wraps away from the last word. */
-  [data-caret] {
-    margin-inline: 0.12em -2px;
-    border-inline-start: 2px solid var(--caret);
-  }
-  /* It waits, for less than five seconds, and then it stands there. */
-  [data-caret="waits"] {
-    animation: caret-blink 1.1s steps(1, end) 4;
+    text-wrap: balance;
   }
   @media (aspect-ratio <= 1), (width <= 46rem) {
     section {
@@ -81,12 +66,12 @@ const d = copy.door;
     h2 {
       font-size: var(--size-statement);
     }
-    p {
+    .line {
       max-inline-size: 58ch;
     }
   }
 
-  /* The room is dark until she opens it. */
+  /* The room is dark until somebody next door opens a laptop. */
   @media (prefers-reduced-motion: no-preference) {
     section :global(img) {
       /* Longhands: the minifier would fold the timeline into the shorthand, which

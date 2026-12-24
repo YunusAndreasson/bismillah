@@ -5,28 +5,31 @@ import Photograph from "./Photograph.astro";
 
 /**
  * The sheet of paper as a plain at night, filling the window, with the words in its black
- * sky. The story comes back to it three times, always from the same camera: the pen, the
- * typewriter's ribbon, and the line she has typed when day breaks. The point of the pen, the
- * hammer and the full stop lie on the same spot, so each can dissolve into the next.
+ * sky. The page stands still there twice, always seen from the same camera, while one shot
+ * dissolves into the next: the pen into the typewriter, and the typewriter into the line it has
+ * typed when day breaks. The point of the pen, the hammer and the full stop lie on the same spot.
  */
 interface Props {
   src: ImageMetadata;
   alt: string;
-  /** Its first moment, and the film between the two (Once.astro). */
-  before?: ImageMetadata;
-  film?: { folder: string; label: string };
-  /** An earlier shot it dissolves out of, while the page stands still. Words in the slot of
-      the same name are that shot's, and leave with it. Without them, this shot's own words
-      stand over both. */
-  from?: { src: ImageMetadata; alt: string };
-  /** The typewriter's hammer at the moment it strikes, late in the shot it hangs in. */
-  struck?: ImageMetadata;
+  /** The shot it dissolves out of, that shot's first moment, and the film between those two
+      (Once.astro). Words in the slot of the same name are that shot's, and leave with it.
+      Without them, this shot's own words stand over both. */
+  from: {
+    src: ImageMetadata;
+    alt: string;
+    before?: ImageMetadata;
+    film?: { folder: string; label: string };
+    eager?: boolean;
+  };
+  /** The typewriter's hammer at the moment it strikes, in the shot it hangs in. */
+  struck: ImageMetadata;
   /** In a tall window it is seen from further away, because it is about a distance. */
   far?: boolean;
-  eager?: boolean;
 }
 
-const { src, alt, before, film, from, struck, far, eager } = Astro.props;
+const { src, alt, from, struck, far } = Astro.props;
+const { film, ...earlier } = from;
 const spoken = Astro.slots.has("from");
 const picture = {
   quality: 76,
@@ -35,22 +38,20 @@ const picture = {
 };
 ---
 
-<section class:list={{ dissolve: from, spoken, far }}>
+<section class:list={["dissolve", { spoken, far }]}>
   <div class="shot">
-    {from && (
-      <div class="frame earlier">
-        <div class="page">
-          <Photograph {...from} {...picture} />
-          {struck && !spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
-        </div>
-        <div class="wrap"><slot name="from" /></div>
+    <div class="frame earlier">
+      <div class="page">
+        <Photograph {...earlier} {...picture} />
+        {!spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
+        {film && <Once film={film.folder} label={film.label} />}
       </div>
-    )}
+      <div class="wrap"><slot name="from" /></div>
+    </div>
     <div class="frame">
       <div class="page">
-        <Photograph src={src} before={before} alt={alt} eager={eager} {...picture} />
-        {struck && spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
-        {film && <Once film={film.folder} label={film.label} />}
+        <Photograph src={src} alt={alt} {...picture} />
+        {spoken && <Photograph src={struck} alt="" class="struck" {...picture} />}
       </div>
       <div class="wrap"><slot /></div>
     </div>
@@ -121,6 +122,13 @@ const picture = {
       font: var(--prose);
       line-height: 1.35;
     }
+    /* Her whole letter has to fit in it, so what stands over it takes one line if it can. */
+    .far & :global(.written) {
+      font-size: clamp(1.75rem, min(4.4vw, 9svh - 1.2rem), 7rem);
+    }
+    .far & :global(.kicker) {
+      max-inline-size: none;
+    }
   }
   @media (orientation: landscape) and (height < 43rem) {
     .page {
@@ -157,6 +165,9 @@ const picture = {
       :global(:is([data-lead], .written)) {
         font-size: clamp(2rem, var(--fill, 15vw), 8rem);
       }
+      .far & :global(.written) {
+        font-size: min(12vw, 6rem);
+      }
     }
   }
 
@@ -171,9 +182,6 @@ const picture = {
      scrolls. Both lie in the same place, with room for the longer of their words. */
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
     .dissolve {
-      --hold: 85svh;
-      --leaves: 12%;
-      --gone: 58%;
       view-timeline-name: --dissolve;
 
       &::after {
@@ -193,9 +201,6 @@ const picture = {
         grid-area: 1 / 1 / span 2;
         grid-template-rows: subgrid;
       }
-      .earlier {
-        pointer-events: none;
-      }
       .earlier .page {
         z-index: 1;
         animation-name: leaves;
@@ -209,7 +214,7 @@ const picture = {
       }
       .earlier .page,
       .page :global(.struck),
-      &.spoken .wrap {
+      &.spoken .earlier .wrap {
         /* Longhands: the minifier would fold the timeline into the shorthand, which
            browsers refuse. */
         animation-timing-function: linear;
@@ -227,20 +232,26 @@ const picture = {
       --leaves: 26%;
       --gone: 54%;
     }
-    /* There are words to read before and after, so it takes longer. */
+    /* It begins with the first turn of the wheel. Then the hammer writes a line, and falls once
+       for each of its letters (Opening.astro). */
     .spoken {
-      --hold: 150svh;
-      --leaves: 24%;
-      --gone: 54%;
-      --strikes: 86%;
+      --hold: 140svh;
+      --leaves: 5%;
+      --gone: 30%;
+      --types: 29%;
+      --letters: 29;
 
-      .wrap {
-        animation-name: arrives;
-        animation-range: contain 42% contain 57%;
-      }
       .earlier .wrap {
+        z-index: 3;
         animation-name: fades;
-        animation-range: contain 21% contain 35%;
+        animation-range: contain 2% contain 13%;
+      }
+      .page :global(.struck) {
+        opacity: 0;
+        animation-name: falls;
+        animation-fill-mode: none;
+        animation-iteration-count: var(--letters);
+        animation-range: contain calc(var(--types) + 1%) contain calc(var(--types) + 1% + 1% * var(--letters));
       }
     }
   }
@@ -255,13 +266,16 @@ const picture = {
       opacity: 0;
     }
   }
-  @keyframes fades {
-    to {
+  @keyframes falls {
+    0% {
+      opacity: 1;
+    }
+    50% {
       opacity: 0;
     }
   }
-  @keyframes arrives {
-    from {
+  @keyframes fades {
+    to {
       opacity: 0;
     }
   }

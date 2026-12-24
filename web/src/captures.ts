@@ -26,7 +26,8 @@ const screens = {
   files: { image: files, narrow: narrowFiles },
 } satisfies Record<Example, { image: ImageMetadata; narrow: ImageMetadata }>;
 
-export const captures = (Object.keys(screens) as Example[]).map((id) => ({
+/** In the order the tour names them. */
+export const captures = (Object.keys(copy.tour.states) as Example[]).map((id) => ({
   id,
   ...screens[id],
   ...copy.tour.states[id],

@@ -1,0 +1,90 @@
+---
+import { copy } from "../copy";
+import { downloads, published } from "../downloads";
+import Kicker from "./Kicker.astro";
+import Line from "./Line.astro";
+import Name from "./Name.astro";
+import Words from "./Words.astro";
+
+// The page turns to the visitor, and says how to get the app.
+const d = copy.download;
+---
+
+<section id="download" class="wrap">
+  <h2 data-lead={d.yours[0]}><Words text={d.yours} /></h2>
+  <Kicker text={d.any} />
+  <h3><Name /></h3>
+  <div>
+    <p><Line text={d.about} /></p>
+    {published
+      ? <p class="links">{downloads.map(({ text, href }) => <a href={href} download>{text}</a>)}</p>
+      : <p class="next"><Line text={d.later} /></p>}
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: var(--split);
+    gap: 0 var(--split-gap);
+    /* A silence, before the page turns to the visitor. */
+    margin-block-start: calc(2.4 * var(--space));
+    scroll-margin-block-start: 22svh;
+  }
+  h2 {
+    font-size: var(--size-statement);
+    font-weight: 440;
+    line-height: 1.04;
+  }
+  h2,
+  section > :global(.kicker) {
+    grid-column: 1 / -1;
+  }
+  section > :global(.kicker) {
+    margin-block: calc(2.2 * var(--copy-gap)) calc(2 * var(--group));
+  }
+  /* The thing itself, by its name. */
+  h3 {
+    font-size: var(--size-title);
+    font-weight: 465;
+    line-height: 1.13;
+    letter-spacing: -0.055em;
+    text-box: trim-both cap alphabetic;
+  }
+  p {
+    max-inline-size: 58ch;
+    color: var(--secondary);
+    font: var(--prose);
+    text-wrap: pretty;
+  }
+  p + p {
+    margin-block-start: 0.65em;
+  }
+  div {
+    margin-block-start: -0.4em;
+  }
+  .next {
+    color: var(--ink);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2em;
+    color: var(--ink);
+    font: var(--control);
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
+  }
+  a {
+    align-content: center;
+    min-block-size: 44px;
+  }
+  @media (aspect-ratio <= 1), (width <= 46rem) {
+    section {
+      grid-template-columns: 1fr;
+    }
+    div {
+      margin-block-start: calc(1.6 * var(--copy-gap));
+    }
+  }
+</style>

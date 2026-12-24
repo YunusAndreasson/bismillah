@@ -13,16 +13,17 @@ new address and leaves the old one without a site, so the author redirects bismi
 day, and keeps it. Until the domain is the author's, don't push either: the README and
 ../os/README.md give an install command that runs a script from it.
 
-The page tells one story, a woman's night with a letter to her son: the pen and its lake of ink, a
-quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, the
-light in her sleeping son's door, six states with her pages in the app, the film, the closing laptop,
-the book with its two stains, the pen shavings, the charcoal letter, the tower before dawn, her typed
-lines at daybreak, and the letter in her son's shoe, signed by hand. The stick, how to make one and the
-questions come after it (GUIDELINES.md, The story). The film is optional and plays in place. The
-masthead keeps the stick in reach.
-While `public/stick/current` reads `none`, explain availability and omit the commands
-at build time. Test the published state in a separate build using a sample version.
-Never publish an image or deploy the site as part of a design review.
+The page says first what this is, a typewriter one can download, and what it does, each thing by its
+name. Only then does it say why anybody writes. In order: the pen and its lake of ink, which turns into a
+typewriter that types its own headline, the tour of six features, six smaller things, what *zuhd* means,
+dark mode at a sleeping boy's door, privacy and the closing laptop, the running ink, a quotation,
+the stars that are full stops, the film, the book with its two stains, the pen shavings, the charcoal
+letter, the tower before dawn, a mother's letter typed at daybreak and signed by hand in her son's shoe,
+the download, the stick, how to make one, the questions, and the name with its dots (GUIDELINES.md, The
+page, in order). The film is optional and plays in place. The masthead keeps the download in reach.
+While `src/downloads.ts` is empty and `public/stick/current` reads `none`, the page says that neither
+is out yet, and omits the commands at build time. Test the published state in a separate build using a
+sample version. Never publish an image or deploy the site as part of a design review.
 
 ## Read first
 
@@ -56,6 +57,11 @@ Never publish an image or deploy the site as part of a design review.
   commands. With scripting
   off the six screens stack as stills, each links to its full capture, and the film uses
   native controls.
+- **Give every `@keyframes` its own name.** Astro scopes selectors but not keyframes, so of two with
+  one name the later wins on the whole page, without a warning. This lists any that clash:
+  `grep -rhno "@keyframes [a-z-]*" src | cut -d: -f2 | sort | uniq -d`. Uncover a
+  picture with a mask and not with `clip-path`, because Chromium doesn't fetch a lazy picture that is
+  clipped away, and a clip can't run to `none`.
 - Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording, and the
   source text in `src/content/her-page.md`, which the README’s first screen and
   `pnpm os:shots` photograph.
@@ -77,26 +83,28 @@ Never publish an image or deploy the site as part of a design review.
   so nothing is injected; its token is public).
 - `src/pages/index.astro` holds the masthead and the order of the page.
   `Shot.astro` fills the window with the sheet of paper, always from the same camera, and the
-  words stand in its black sky. `Hero.astro` is the pen. In `Ribbon.astro` the pen comes back with
-  its own words (`slot="from"`) and dissolves into the typewriter while the page stands still, and
-  in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into daybreak while
-  the rest of her letter is typed (`from`, CSS only). In both its hammer falls once (`struck`).
-  With reduced motion or in a low window nothing dissolves or falls: an earlier shot with words
-  stands first, and one without them stays away.
-  `Hers.astro` sets what she puts on paper herself, always in blue ink. Her hand: “To my son,” in
-  `Ribbon.astro`, and the last lines and her name in `Shoe.astro`, which are written as one scrolls. Her
+  words stand in its black sky. It is there twice, and both times one picture dissolves into another
+  while the page stands still (`from`, CSS only). In `Opening.astro` the pen turns into the typewriter,
+  whose hammer falls once for each letter of the headline (`Typed.astro`; the counts in `--types` and
+  `--letters` have to match its text). In `Tracks.astro` the typewriter, hours later in the light of a
+  lamp, turns to daybreak while the rest of the letter is typed. With reduced motion or in a low window
+  nothing dissolves or falls: the pen and the typewriter follow each other, and the lamp stays away.
+  `Hers.astro` sets what the mother puts on paper herself, always in blue ink. Her hand: “To my son,” in
+  `Tracks.astro`, and the last lines and her name in `Shoe.astro`, which are written as one scrolls. Her
   typewriter: the four lines in `Tracks.astro`. Nothing else is set like that. Each is a picture of the
   line with its text as the description, and is uncovered from the left, the typed ones a letter at a time.
-  `Ink.astro` lays its words under the letter. The pen and the letter each hold a film of the ink
-  moving over the picture, played once (`Once.astro`, `once` in `site.ts`); without scripts, with
-  reduced motion or where it is refused, the picture shows how it ends (`before` in
-  `Photograph.astro`).
+  `Feature.astro` is a feature's name beside the caret's line, over the headline of `Door.astro`,
+  `Lid.astro` and `Ink.astro`. `Also.astro` lists the smaller things, `Zuhd.astro` lights one half of its
+  quotation at a time, as the mode does, and `Why.astro` turns the page from the app to writing.
+  The pen and the letter in `Ink.astro` each hold a film of the ink moving over the picture, played once
+  (`Once.astro`, `once` in `site.ts`); without scripts, with reduced motion or where it is refused, the
+  picture shows how it ends (`before` in `Photograph.astro`).
   `Sky.astro` shows the stars first and then the page they are holes in, one photograph over the
-  other. `Door.astro` introduces the app beside her son's door, and its text ends in the caret
-  (`caret` in `site.ts`).
+  other. The caret behind the typed headline is `caret` in `site.ts`.
   `Words.astro` sets what is said in large letters, a line or more for each phrase, with *ink* in
   ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the narrator, a line in
-  italics over a headline. `Wordmark.astro` is the name as a drawing, and `Name.astro` the name in
+  italics over a headline. `Wordmark.astro` is the name as a drawing, large and with its dots explained in
+  `Signature.astro`, and `Name.astro` the name in
   a sentence, which `Line.astro` puts wherever a text says “emotional ink”. The drawings are in
   `src/ink.ts`, written by `../fonts/tools/build_ink.py`. `Quote.astro` sets a quotation from
   `copy.quotes`, and lets the ink run through its Arabic. `Photograph.astro` writes a picture's
@@ -104,22 +112,22 @@ Never publish an image or deploy the site as part of a design review.
   `Screens.astro` holds the tour, which stands still while the page scrolls through its screens
   (`tour` in `site.ts`), its recordings and the zoom dialog; `src/captures.ts` lists its screens,
   each from a wide window and a narrow one for phones. In a narrow window the screens lie side by
-  side in a row one can swipe (CSS only). A recording nobody has seen yet shows its first frame
-  (`first.webp` beside it), and the captured screen once it has played.
+  side in a row one can swipe, under a list of their six names (CSS only). Until its recording plays, a
+  screen shows the captured still, in which the feature can be seen.
   `Line.astro` also marks up keys, filenames, transliteration and links in every running text, and
   keeps a last word from standing alone on its line.
   `Film.astro` holds the player. `Statement.astro` is the large line under a photograph, with a
   quotation beside its text or a book under it. `Blood.astro`, `Charcoal.astro` and
   `Shavings.astro` each lay their words on the dark part of one photograph, and `Shoe.astro` the
   last lines. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
-  only; with reduced motion every picture on the page is a still). `Stick.astro` turns to the visitor and
-  says what the stick is, and `Make.astro` how to make one. `src/stick.ts` says whether a stick is published,
-  and `Commands.astro` is rendered only in published builds. `404.astro` handles unknown paths.
+  only; with reduced motion every picture on the page is a still). `Download.astro` turns to the visitor and
+  offers the app, `Stick.astro` says what the stick is, and `Make.astro` how to make one. `src/downloads.ts`
+  lists the app's packages (none yet), `src/stick.ts` says whether a stick is published, and
+  `Commands.astro` is rendered only when one is. `404.astro` handles unknown paths.
 - `src/assets/screens/`: the app's real screens. `scripts/headless.sh node
   scripts/site-demos.ts` in the parent project records the desktop app, once wide and once
   `narrow`; `scripts/screens.sh` copies the stills, here and to the README's pictures
-  (`../.github/readme/`), and `scripts/media.sh demos` encodes the recordings and keeps the
-  first frame of each. The stick's setup screen comes from `scripts/headless.sh node
+  (`../.github/readme/`), and `scripts/media.sh demos` encodes the recordings. The stick's setup screen comes from `scripts/headless.sh node
   scripts/site-setup.ts`, also in the parent project.
 - `src/assets/scenes/` holds the generated photographs and their prompts (PROMPTS.md),
   `src/assets/photographs/` the finished ones. `scripts/photographs.py` matches their black to
@@ -138,7 +146,7 @@ Never publish an image or deploy the site as part of a design review.
   Copy it again when the icon changes.
 - `public/install.sh`, `public/install.ps1`: the stick's install commands (macOS and
   Linux; Windows), served as text and run by `curl … | sh` and `irm … | iex`
-  (../docs/decisions/0017-published-stick.md). `Stick.astro` writes the commands on the
+  (../docs/decisions/0017-published-stick.md). `Make.astro` writes the commands on the
   `site` address; with the script only the visitor's own computer's shows (both
   without it, or on a phone or tablet). They download from
   `/stick/<version>/`, named by `public/stick/current`, which reads `none` until an image

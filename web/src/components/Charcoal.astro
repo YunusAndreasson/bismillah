@@ -24,8 +24,8 @@ const c = copy.charcoal;
     <Quote quote={copy.quotes.charcoal} />
   </div>
   <div class="wrap own">
+    <Kicker text={c.own} />
     <Quote quote={copy.quotes.blessings} large />
-    <p class="turn"><Line text={c.turn} /></p>
   </div>
 </section>
 
@@ -81,14 +81,6 @@ const c = copy.charcoal;
   /* His own words, with black all round them. */
   .own {
     margin-block-start: var(--space);
-  }
-  /* What it does to her, in the voice of the small lines about her, but this one counts. */
-  .turn {
-    max-inline-size: 27em;
-    margin-block-start: calc(1.6 * var(--group));
-    color: var(--ink);
-    font: italic 400 clamp(1.375rem, 1.05rem + 0.9vw, 2.25rem) / 1.35 var(--serif);
-    text-wrap: balance;
   }
   .said {
     display: grid;

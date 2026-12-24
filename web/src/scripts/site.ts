@@ -324,15 +324,12 @@ function load(video: HTMLVideoElement, base: string | undefined): void {
 const refused = (error: unknown) => !(error instanceof DOMException && error.name === "AbortError");
 
 /**
- * An app screen's recording. Until it plays, the page stands as it was before anybody wrote on
- * it (`begin`), so that no text a visitor is reading disappears when it starts. It plays once,
- * when they stop at its screen, pick its tab or press its button, and rests on its last frame.
- * With reduced motion only the button plays it, and until then, or if it can't play, the still
- * shows the finished page.
+ * An app screen's recording. Until it plays, and if it can't, the still shows what its name
+ * says, so that somebody who only scrolls past has seen it too. It plays once, when they stop at
+ * its screen, pick its tab or press its button, and rests on its last frame. With reduced motion
+ * only the button plays it.
  */
-function recording(
-  panel: HTMLElement,
-): { begin: () => void; play: () => void; rest: () => void } | undefined {
+function recording(panel: HTMLElement): { play: () => void; rest: () => void } | undefined {
   const video = panel.querySelector("video");
   const button = panel.querySelector<HTMLButtonElement>("[data-replay]");
   const word = button?.querySelector<HTMLElement>("[data-again]");
@@ -346,10 +343,6 @@ function recording(
     video.pause();
     video.hidden = true;
     word.textContent = first;
-  };
-  const begin = () => {
-    video.poster = `${folder()}/first.webp`;
-    video.hidden = false;
   };
   const play = () => {
     load(video, folder());
@@ -367,7 +360,7 @@ function recording(
   narrow.addEventListener("change", rest);
   button.addEventListener("click", play);
   button.hidden = false;
-  return { begin, play, rest };
+  return { play, rest };
 }
 
 /**
@@ -417,18 +410,6 @@ function tour(root: HTMLElement): void {
     const { step, offset } = held();
     select(Math.min(screens.length - 1, Math.max(0, Math.floor(offset / step))));
   };
-
-  if (!still.matches) {
-    const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        near.disconnect();
-        for (const { demo, seen } of screens) if (!seen) demo?.begin();
-      },
-      { rootMargin: "100% 0px" },
-    );
-    near.observe(root);
-  }
 
   /** The recording of the screen in the middle of the window, unless it has played. */
   const arrive = () => {
@@ -600,17 +581,15 @@ function once(root: HTMLButtonElement): void {
   here.observe(root);
 }
 
-/** The caret at the end of a line (Door.astro) starts to wait when the visitor gets there. */
+/** The caret behind the typed headline (Typed.astro) waits once the last letter is there. */
 function caret(line: HTMLElement): void {
-  const seen = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return;
-      seen.disconnect();
+  line.parentElement?.addEventListener(
+    "animationend",
+    () => {
       line.dataset.caret = "waits";
     },
-    { rootMargin: "0px 0px -25% 0px" },
+    { once: true },
   );
-  seen.observe(line);
 }
 
 for (const root of document.querySelectorAll<HTMLButtonElement>("[data-once]")) once(root);

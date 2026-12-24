@@ -1,0 +1,19 @@
+---
+import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
+import Quote from "./Quote.astro";
+
+// The page has said what the app is and does. From here it is about writing, and the first voice
+// that isn't the site's has the whole width and nothing near it.
+---
+
+<section class="wrap">
+  <Kicker text={copy.why.kicker} />
+  <Quote quote={copy.quotes.heart} large />
+</section>
+
+<style>
+  section {
+    padding-block: clamp(104px, 21svh, 280px);
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+import { copy } from "../copy";
+import Line from "./Line.astro";
+
+// The rest of the app, each thing by its name and in a sentence.
+const a = copy.also;
+---
+
+<section class="wrap" aria-labelledby="also">
+  <h2 id="also">{a.heading}</h2>
+  <dl>
+    {a.items.map(({ name, line }) => (
+      <div>
+        <dt>{name}</dt>
+        <dd><Line text={line} /></dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  section {
+    margin-block-start: var(--space);
+  }
+  h2 {
+    font: var(--narrator);
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-box: normal;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(1.4 * var(--group)) var(--split-gap);
+    margin-block: var(--group) 0;
+  }
+  div {
+    padding-block-start: 1em;
+    border-block-start: 1px solid var(--rule);
+  }
+  dt {
+    font: var(--control);
+    font-size: 1.1875rem;
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
+  }
+  dd {
+    margin: 0.5em 0 0;
+    color: var(--secondary);
+    font: 400 clamp(1.125rem, 1rem + 0.3vw, 1.3125rem) / 1.48 var(--serif);
+    text-wrap: pretty;
+  }
+  @media (width <= 62rem) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (width <= 40rem) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--group);
+    }
+  }
+</style>

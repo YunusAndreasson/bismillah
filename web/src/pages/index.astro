@@ -1,23 +1,26 @@
 ---
+import Also from "../components/Also.astro";
 import Blood from "../components/Blood.astro";
 import Charcoal from "../components/Charcoal.astro";
 import Door from "../components/Door.astro";
+import Download from "../components/Download.astro";
 import Film from "../components/Film.astro";
-import Hero from "../components/Hero.astro";
 import Ink from "../components/Ink.astro";
 import Lid from "../components/Lid.astro";
 import Make from "../components/Make.astro";
+import Opening from "../components/Opening.astro";
 import Questions from "../components/Questions.astro";
-import Quote from "../components/Quote.astro";
-import Ribbon from "../components/Ribbon.astro";
 import Screens from "../components/Screens.astro";
 import Shavings from "../components/Shavings.astro";
 import Shoe from "../components/Shoe.astro";
+import Signature from "../components/Signature.astro";
 import Sky from "../components/Sky.astro";
 import Stick from "../components/Stick.astro";
 import Tower from "../components/Tower.astro";
 import Tracks from "../components/Tracks.astro";
+import Why from "../components/Why.astro";
 import Wordmark from "../components/Wordmark.astro";
+import Zuhd from "../components/Zuhd.astro";
 import { copy } from "../copy";
 import Base from "../layouts/Base.astro";
 
@@ -30,31 +33,35 @@ const h = copy.header;
       <a href="#" data-wordmark aria-label={copy.name}><Wordmark /></a>
       <div class="links">
         <a href="#app">{h.app}</a>
+        <a href="#privacy">{h.privacy}</a>
         <a href="#film">{h.film}</a>
         <a href="#questions">{copy.questions.heading}</a>
       </div>
-      <a class="stick" href="#stick">{h.stick}</a>
+      <a class="get" href="#download">{h.download}</a>
     </nav>
   </header>
   <main>
-    <Hero />
-    <div class="voice wrap"><Quote quote={copy.quotes.heart} large /></div>
-    <Ink />
-    <Ribbon />
-    <Sky />
-    <Door />
+    <Opening />
     <Screens />
-    <Film />
+    <Also />
+    <Zuhd />
+    <Door />
     <Lid />
+    <Ink />
+    <Why />
+    <Sky />
+    <Film />
     <Blood />
     <Shavings />
     <Charcoal />
     <Tower />
     <Tracks />
     <Shoe />
+    <Download />
     <Stick />
     <Make />
     <Questions />
+    <Signature />
   </main>
   <footer class="wrap">
     <nav aria-label={copy.footer.label}>
@@ -109,17 +116,12 @@ const h = copy.header;
   .links {
     gap: clamp(22px, 3vw, 54px);
   }
-  .stick {
+  .get {
     grid-column: 3;
     justify-self: end;
     white-space: nowrap;
     text-decoration: underline;
     text-decoration-color: var(--wet);
-  }
-
-  /* The first voice on the page has the whole width and nothing near it. */
-  .voice {
-    padding-block: clamp(104px, 21svh, 280px);
   }
   footer {
     display: flex;
@@ -173,7 +175,7 @@ const h = copy.header;
     header nav {
       grid-template-columns: 1fr auto;
     }
-    .stick {
+    .get {
       grid-column: 2;
     }
     [data-wordmark] {

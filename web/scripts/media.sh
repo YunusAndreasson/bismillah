@@ -123,9 +123,6 @@ demos() {
     ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
       -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
       -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
-    # The page before anybody writes on it, which stands there until the recording plays.
-    ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -frames:v 1 \
-      -vf "scale=in_color_matrix=bt709,format=bgra" -c:v libwebp -quality 92 "$out/first.webp"
   done
   du -sh public/media/demos/v2
 }

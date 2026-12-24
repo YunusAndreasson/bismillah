@@ -2,7 +2,6 @@
 import sky from "../assets/photographs/sky.jpg";
 import stars from "../assets/photographs/stars.jpg";
 import { copy } from "../copy";
-import Kicker from "./Kicker.astro";
 import Photograph from "./Photograph.astro";
 import Words from "./Words.astro";
 
@@ -19,7 +18,6 @@ const picture = {
     <Photograph src={sky} alt={s.alt} class="paper" quality={74} {...picture} />
   </div>
   <div class="wrap">
-    <Kicker text={s.kicker} />
     <h2 data-lead={s.heading[0]}><Words text={s.heading} /></h2>
     <p>{s.line}</p>
   </div>

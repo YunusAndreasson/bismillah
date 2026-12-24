@@ -1,0 +1,139 @@
+---
+import pen from "../assets/photographs/pen.jpg";
+import early from "../assets/photographs/pen-early.jpg";
+import ribbon from "../assets/photographs/ribbon.jpg";
+import struck from "../assets/photographs/ribbon-struck.jpg";
+import { copy } from "../copy";
+import { published } from "../downloads";
+import Line from "./Line.astro";
+import Shot from "./Shot.astro";
+import Typed from "./Typed.astro";
+import Words from "./Words.astro";
+
+// What this is, twice: in words over the pen, and then without them. With the first scroll the
+// pen turns into the hammer of a typewriter, in the same lake of ink, and types the answer.
+const { header: h, typewriter: t } = copy;
+---
+
+<Shot src={ribbon} alt={t.alt} struck={struck}
+  from={{ src: pen, before: early, alt: h.alt, film: { folder: "/media/pen/v1", label: h.spreading }, eager: true }}>
+  <Fragment slot="from">
+    <h1 data-lead={h.what[0]}><Words text={h.what} drop /></h1>
+    <p>{h.intro.map((line) => <Fragment><span class="whole"><Line text={line} /></span>{" "}</Fragment>)}</p>
+    <div class="actions">
+      <a href="#download" class="primary">{h.download}</a>
+      <a href="#film">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+        {h.watch}
+      </a>
+      {published ? <span>{h.now}</span> : <strong>{h.later}</strong>}
+    </div>
+  </Fragment>
+  <h2 data-lead={t.heading[0]}><Typed text={t.heading} /></h2>
+  <p class="line"><Line text={t.line} /></p>
+</Shot>
+
+<style>
+  /* The full stop falls once the line has been read. */
+  h1 :global(svg) {
+    animation-duration: 1.6s;
+    animation-delay: 0.9s;
+  }
+  h2 {
+    --lead: min(5.6vw, 7.75rem);
+    max-inline-size: none;
+  }
+  p {
+    max-inline-size: 39em;
+    margin-block: 0.7em 0.5em;
+    text-wrap: balance;
+  }
+  /* Two lines on a laptop, and clear of the hammer. */
+  @media (orientation: landscape) {
+    .line {
+      max-inline-size: min(42em, 68vw);
+    }
+  }
+  .whole {
+    display: inline-block;
+  }
+  .actions,
+  a {
+    display: flex;
+    align-items: center;
+  }
+  .actions {
+    gap: 0 2em;
+    flex-wrap: wrap;
+    font: var(--control);
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
+  }
+  a {
+    gap: 0.5em;
+    min-block-size: 44px;
+  }
+  a:not(.primary) {
+    text-decoration: none;
+  }
+  .actions svg {
+    inline-size: 1em;
+    fill: currentColor;
+  }
+  .actions span {
+    color: var(--secondary);
+  }
+  .actions strong {
+    font-weight: inherit;
+  }
+  /* On a phone each line of the headline fills the width. */
+  @media (orientation: portrait) {
+    h1 {
+      max-inline-size: 5em;
+    }
+    h2 {
+      --fill: calc((100vw - 2 * var(--gutter)) / 9.4);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+    /* Longhands: the minifier would fold the timeline into the shorthand, which browsers
+       refuse. The keys come down once for every hundredth of the way (Shot.astro). */
+    h2 :global(.typed > span),
+    .actions,
+    .line {
+      animation-timing-function: step-end;
+      animation-fill-mode: both;
+      animation-timeline: --dissolve;
+    }
+    h2 :global(.typed > span) {
+      --struck: calc(var(--types) + 1% * sibling-index());
+      animation-name: letter;
+      animation-range: contain var(--struck) contain calc(var(--struck) + 0.1%);
+    }
+    .line {
+      animation-name: arrives;
+      animation-timing-function: linear;
+      animation-range: contain 60% contain 65%;
+    }
+    /* What can't be seen can't be pressed. */
+    .actions {
+      animation-name: gone;
+      animation-range: contain 0% contain 13%;
+    }
+  }
+  @keyframes letter {
+    from {
+      visibility: hidden;
+    }
+  }
+  @keyframes arrives {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes gone {
+    to {
+      visibility: hidden;
+    }
+  }
+</style>

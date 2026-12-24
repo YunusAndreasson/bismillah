@@ -7,12 +7,13 @@ black to the page's, fades the cut edges, gives every picture one blue ink and o
 makes the tower's frames and the two films of ink that moves. Run it again after changing a
 picture.
 
-The page is one night, and its pictures tell it in order: a pen rests too long on an empty sheet,
-a letter is cried on, the pen turns into a typewriter over the same lake of ink, a page full of angry
-full stops is held up to a window, the light of a laptop falls through the door of a sleeping boy, a lamp
-is lit, by its light the typewriter comes back with one line typed across the first sheet, its full stop
-falls as day breaks, and the letter stands in the boy's shoe, with the blot from the beginning on it,
-signed by hand. After it, for the visitor, a hand holds the ink stick the way one holds a pen.
+The page begins with two of them, seen from one camera: a pen rests too long on an empty sheet, and
+turns into a typewriter over the same lake of ink. The light of a laptop falls through the door of a
+sleeping boy, a letter is cried on, and a page full of angry full stops is held up to a window. Near the
+end a lamp is lit, by its light the typewriter comes back with one line typed across the first sheet,
+its full stop falls as day breaks, and the letter stands in the boy's shoe, with the blot from the
+beginning on it, signed by hand. After it, for the visitor, a hand holds the ink stick the way one holds
+a pen.
 
 What worked:
 
@@ -32,7 +33,7 @@ What worked:
   the same and it reads as one movement.
 - Handwriting asked for as handwriting comes out as a font. Say who writes, at what hour, in what mood,
   and how the pen runs dry (`hand.jpg`). Ask for the nib as well, broad on the way down and a hair on the
-  way up: two people took strokes of one width for a computer's.
+  way up: two readers took strokes of one width for a computer's.
 - When somebody says that a picture looks painted, ask for the camera: its lens, its film speed, how long
   it was open, and what one can still make out where the light doesn't reach (`door.jpg`).
 - Tell it the story and what has just happened, not only what is in the frame.
@@ -366,7 +367,7 @@ Say in the report which plate and which lamp picture register best with the firs
 
 The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays its horizon on
 the pen's, gives its paper half of the light it had in the evening, and leaves the pen's lake in it,
-dried. The typing in the photograph was ragged, and its full stop was a hole, which two people took for
+dried. The typing in the photograph was ragged, and its full stop was a hole, which two readers took for
 anger in a letter that says sorry. So the script closes the paper over all of it, with fibres from
 further along the same rows, and lays the line there again from `typed.jpg`, in the perspective of the
 drawing. Its full stop is round and in ink, and it lies under the pen's point. The first attached image
@@ -437,7 +438,7 @@ What she writes with her pen, lifted off its paper: large on the page, and small
 shoe. From top to bottom: “To my son,” (the second prompt's take 3), “These words are mine.” (the first
 prompt's take 2), “Eat something before you go.” (its take 6) and “Mama” (the second prompt's take 8). A
 session that asked for the same without the Arabic gave a hand that was quicker and prettier, and could
-have been anyone's. An earlier “To my son,” had strokes of one width, and two people said it was a
+have been anyone's. An earlier “To my son,” had strokes of one width, and two readers said it was a
 computer's work.
 
 **Somebody's own hand would be better than any of them.** Write the four lines with a fountain pen and

@@ -1,4 +1,5 @@
 ---
+import son from "../assets/photographs/hand-son.png";
 import lamp from "../assets/photographs/lamp.jpg";
 import struck from "../assets/photographs/lamp-struck.jpg";
 import tracks from "../assets/photographs/tracks.jpg";
@@ -19,6 +20,7 @@ const t = copy.tracks;
 
 <Shot src={tracks} from={{ src: lamp, alt: "" }} struck={struck} alt={t.alt} far>
   <Kicker text={t.kicker} />
+  <p class="written"><Hers src={son} text={t.son} /></p>
   <p class="typed"><Hers src={said} text={t.line} /></p>
   <p class="typed next">
     <Hers src={afraid} text={t.next[0]} />
@@ -31,7 +33,7 @@ const t = copy.tracks;
   /* A typewriter has one size, and every letter is as wide as the next. So a line is as wide as
      its letters, and as tall as two of them. */
   .typed {
-    --letter: clamp(0.9rem, min(2.1vw, 3.4svh - 0.4rem), 3rem);
+    --letter: clamp(0.9rem, min(2.1vw, 2.6svh - 0.2rem), 3rem);
     --tall: calc(2 * var(--letter));
     display: grid;
   }
@@ -44,6 +46,9 @@ const t = copy.tracks;
      hammer, and then comes what she meant. */
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
     .typed :global(.hers) {
+      /* Not a clip: Chromium doesn't fetch a picture that is clipped away, so on a slow
+         connection the letters would come too late. */
+      mask: linear-gradient(#000, #000) no-repeat 0 0 / 100% 100%;
       /* Longhands: the minifier would fold the timeline into the shorthand, which
          browsers refuse. */
       animation-name: stops;
@@ -69,12 +74,12 @@ const t = copy.tracks;
   /* All sixteen letters but the last. */
   @keyframes stops {
     from {
-      clip-path: inset(0 6.25% 0 0);
+      mask-size: 93.75% 100%;
     }
   }
   @keyframes types {
     from {
-      clip-path: inset(0 100% 0 0);
+      mask-size: 0% 100%;
     }
   }
 </style>
