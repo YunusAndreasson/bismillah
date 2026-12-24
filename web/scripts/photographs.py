@@ -2,13 +2,16 @@
 #   uv run --no-project --with pillow --with numpy --with scipy python -I scripts/photographs.py
 #
 # src/assets/scenes/ holds the originals and src/assets/photographs/ the finished ones:
-# - every picture's black becomes the page's (--page in Base.astro), so its edges vanish
+# - every picture's black becomes the page's (--page in Base.astro), so its edges vanish, and
+#   in the pictures by day the paper becomes the page's white
 # - pictures are enlarged and given one fine grain, which the enlargement took away
 # - ink is the same blue in every picture
 # - the pen's ink spreads from its early photograph to its late one, and the letter's runs
 #   from its dry one to its wet one
 # - the tower gets the frames in between, in which its windows go dark a few at a time
 # - the typewriter's hammer falls, once by the window's light and once by her lamp's
+# - the pen by day loses the curls that an image model draws on steel, and its blue hour gets
+#   the fibres of the sheet by day, so that one can dissolve into the other
 # - what she writes and types leaves its paper, for the page, for the sheet where the pen stood
 #   and for the letter in the shoe
 #
@@ -36,6 +39,8 @@ from scipy.ndimage import (
 )
 
 PAGE = np.array([6, 8, 13], float)
+# The app's own white, which the page turns into where it gets light (--page in Base.astro).
+PAPER = np.array([247, 246, 242], float)
 SCENES, OUT = "src/assets/scenes", "src/assets/photographs"
 
 # Each original's own black, which becomes the page's.
@@ -53,7 +58,7 @@ BLACK = {
     "lid": 0,
     "door": 0,
     "charcoal": 10,
-    "stick": 0,
+    "morning": 0,
     "tower-night": 2,
     "tower-dawn": 2,
     "shavings": 9,
@@ -111,12 +116,14 @@ def light(shape: tuple[int, int], **edges: float) -> np.ndarray:
     return level
 
 
-def develop(a: np.ndarray, noise: np.ndarray, level: np.ndarray) -> np.ndarray:
+def develop(
+    a: np.ndarray, noise: np.ndarray, level: np.ndarray, ground: np.ndarray = PAGE
+) -> np.ndarray:
     # Film shows grain in the middle tones. The blacks stay clean, so they compress well
     # and still meet the page.
     tone = a.mean(2) / 255
     a = a + (noise * np.clip(tone * 9, 0, 1) * (1 - 0.6 * tone))[..., None]
-    return np.uint8(np.clip(np.round(PAGE + (a - PAGE) * level[..., None]), 0, 255))
+    return np.uint8(np.clip(np.round(ground + (a - ground) * level[..., None]), 0, 255))
 
 
 def enlarge(a: np.ndarray, size: tuple[int, int], box: tuple[float, ...] | None = None) -> np.ndarray:
@@ -124,10 +131,12 @@ def enlarge(a: np.ndarray, size: tuple[int, int], box: tuple[float, ...] | None 
     return np.asarray(photo.resize(size, Image.Resampling.LANCZOS, box), float)
 
 
-def finish(a: np.ndarray, scale: float, strength: float = 2.0, **edges: float) -> Image.Image:
+def finish(
+    a: np.ndarray, scale: float, strength: float = 2.0, ground: np.ndarray = PAGE, **edges: float
+) -> Image.Image:
     large = enlarge(a, (round(a.shape[1] * scale), round(a.shape[0] * scale)))
     shape = large.shape[:2]
-    return Image.fromarray(develop(large, grain(shape, strength), light(shape, **edges)))
+    return Image.fromarray(develop(large, grain(shape, strength), light(shape, **edges), ground))
 
 
 def save(photo: Image.Image, name: str) -> None:
@@ -952,13 +961,77 @@ def lake() -> Image.Image:
     return finish(PAGE + a * (0.5 + 0.5 * smooth(tone / 0.55))[..., None], 1.55)
 
 
-def stick() -> Image.Image:
-    """The dark goes on above the hand and to its left, so that words can stand beside it."""
-    a = grade(scene("stick"), BLACK["stick"]) - PAGE
-    a *= light(a.shape[:2], top=0.05, left=0.3)[..., None]
-    above = 84
-    left = round((a.shape[0] + above) * 1.776) - a.shape[1]
-    return finish(PAGE + np.pad(a, ((above, 0), (left, 0), (0, 0))), 1.4, bottom=0.16)
+def steel(grey: np.ndarray) -> tuple[np.ndarray, int]:
+    """Where the pen lies on its white sheet, as the one dark thing, and the row its point is in."""
+    parts, _ = label(grey < 176)
+    pen = parts == 1 + np.bincount(parts.ravel())[1:].argmax()
+    # The light on its upper edge belongs to it, though it is as white as the sheet.
+    return binary_dilation(pen, iterations=16), np.flatnonzero(pen.any(1))[-1]
+
+
+def brushed(a: np.ndarray, sheet: np.ndarray) -> np.ndarray:
+    """The pen's steel was photographed with curls all over it. Each point becomes the mean of a
+    stroke in the direction of the edges near it, so the curls go and the slit stays sharp."""
+    grey = gaussian_filter(sheet.mean(2), 1)
+    pen, point = steel(grey)
+    box = np.s_[: point + 1, np.flatnonzero(pen.any(0))[0] - 24 :]
+    # Not in the hair's breadth under its point.
+    there = soft(pen[box], 3) * smooth((point - 4 - np.arange(point + 1)) / 12)[:, None, None]
+    down, across = np.gradient(grey[box])
+    turn = 0.5 * np.arctan2(
+        2 * gaussian_filter(across * down, 7), gaussian_filter(across**2 - down**2, 7)
+    )
+    way = np.stack([np.cos(turn), -np.sin(turn)])
+    part, start = a[box], np.indices(turn.shape, float)
+    mean, weight = part.copy(), 1.0
+    for step in (way, -way):
+        at = start
+        for near in np.exp(-0.5 * (np.arange(1, 23) / 11) ** 2):
+            at = at + step
+            follow = np.stack([map_coordinates(w, at, order=1, mode="nearest") for w in way])
+            step = follow * np.where((follow * step).sum(0) < 0, -1, 1)
+            mean += near * moved(part, *at)
+            weight += near
+    # Curls cancel out over a few points. What doesn't, as at the round hole, has its own shape.
+    change = mean / weight - part
+    odd = np.abs(gaussian_filter(change.mean(2), 3)) / (gaussian_filter(part.mean(2), 3) + 12)
+    there *= smooth(1.5 - odd / 0.13)[..., None]
+    a = a.copy()
+    a[box] = part + change * there
+    return a
+
+
+def by_day(name: str, scale: float, pen: bool = False, **edges: float) -> Image.Image:
+    """The empty sheet becomes the page's own white all over, and only shadows stay on it."""
+    a = np.asarray(scene(name), float)
+    a = blue(brushed(a, a) if pen else a)
+    empty = minimum_filter(gaussian_filter(a.mean(2), 2), 61) > 222
+    near = gaussian_filter(empty.astype(float), 90)[..., None]
+    white = gaussian_filter(a * empty[..., None], (90, 90, 0)) / np.maximum(near, 1e-3)
+    known = np.clip(3 * near, 0, 1)
+    white = white * known + np.median(a[empty], 0) * (1 - known)
+    return finish(a / white * PAPER, scale, 1.3, PAPER, **edges)
+
+
+def blue_hour(name: str, low: int) -> Image.Image:
+    """The same sheet before sunrise, an edit that lies some pixels too low. Where it is sharp, at
+    the height of the point, the paper has curls as well, so there the light falls on the fibres of
+    the sheet by day."""
+    a = grade(scene(f"{name}-blue"), BLACK["morning"])
+    day = np.asarray(scene(name), float)
+    a = brushed(a[np.clip(np.arange(len(a)) + low, 0, len(a) - 1)], day)
+    sheet = day.mean(2, keepdims=True)
+    pen, point = steel(gaussian_filter(sheet[..., 0], 1))
+    paper = 1.0 - pen[..., None]
+
+    def even(photo: np.ndarray) -> np.ndarray:
+        near = [gaussian_filter(p, (9, 9, 0)) for p in (photo * paper, paper)]
+        return near[0] / np.maximum(near[1], 1e-3)
+
+    fibres = np.clip(sheet / np.maximum(even(sheet), 1), 0.9, 1.1) ** 3.2
+    strip = smooth(2.4 - np.abs(np.arange(len(a)) - point) / 60)[:, None, None]
+    clear = gaussian_filter(paper, (4, 4, 0)) * strip
+    return finish(a + (even(a) * fibres - a) * clear, 1.55, 1.8)
 
 
 def plain(name: str, scale: float, **edges: float) -> Callable[[], Image.Image]:
@@ -982,7 +1055,11 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "lid": lid,
     "door": door,
     "charcoal": charcoal,
-    "stick": stick,
+    "morning": lambda: by_day("morning", 1.55, pen=True, bottom=0.2),
+    "morning-blue": lambda: blue_hour("morning", 3),
+    "morning-phone": lambda: by_day("morning-phone", 1.55, pen=True, bottom=0.14),
+    "morning-phone-blue": lambda: blue_hour("morning-phone", -1),
+    "stick": lambda: by_day("stick", 1.6, top=0.1, bottom=0.18),
     **{
         f"tower-{i + 1}": lambda i=i: finish(tower()[i], 1.5, 1.6, top=0.14, bottom=0.2)
         for i in range(5)

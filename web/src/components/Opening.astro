@@ -42,7 +42,7 @@ const { header: h, typewriter: t } = copy;
     animation-delay: 0.9s;
   }
   h2 {
-    --lead: min(5.6vw, 7.75rem);
+    --lead: clamp(2.5rem, min(5.6vw, 22svh - 5rem), 7.75rem);
   }
   .prose {
     max-inline-size: 39em;
@@ -69,7 +69,7 @@ const { header: h, typewriter: t } = copy;
       max-inline-size: 5em;
     }
     h2 {
-      --fill: calc((100vw - 2 * var(--gutter)) / 9.4);
+      --lead: clamp(2rem, (100vw - 2 * var(--gutter)) / 9.4, 8rem);
     }
   }
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {

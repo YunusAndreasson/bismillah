@@ -3,7 +3,7 @@
 Made with Codex's image generation (`codex exec -m gpt-6.3-astra` with its highest reasoning
 setting, its built-in tool), several takes of each. These are the chosen takes as high-quality
 JPEGs. `scripts/photographs.py` finishes them into `src/assets/photographs/`: it brings every
-black to the page's, fades the cut edges, gives every picture one blue ink and one grain, and
+black to the page's, and in the pictures by day the white, fades the cut edges, gives every picture one blue ink and one grain, and
 makes the tower's frames and the two films of ink that moves. Run it again after changing a
 picture.
 
@@ -13,8 +13,8 @@ window. The light of a laptop falls through the door of a
 sleeping boy, a letter is cried on, and a page full of angry full stops is held up to a window. Near the
 end a lamp is lit, by its light the typewriter comes back with one line typed across the first sheet,
 its full stop falls as day breaks, and the letter stands in the boy's shoe, with the blot from the
-beginning on it, signed by hand. After it, for the visitor, a hand holds the ink stick the way one holds
-a pen.
+beginning on it, signed by hand. After it, for the visitor, it gets light: the pen waits over a new sheet, and
+a hand holds the ink stick the way one holds a pen.
 
 What worked:
 
@@ -22,7 +22,8 @@ What worked:
   best take, say what is wrong with it, and ask for a rival that beats it.
 - Ask for the picture again from nothing, with the best take as the reference. An edit leaves a
   fine swirling texture on skin, paper and wood that no camera makes. Edit only for light and
-  colour, or to make a matched pair.
+  colour, or to make a matched pair. Look at steel at full size too, even in a picture made from nothing.
+  Where the curls stay, `photographs.py` takes them away (`brushed`, `blue_hour`).
 - An edit lies on its original to the pixel. So where one thing has to change and nothing else,
   take that thing from the edit and all the rest from the original (`ribbon.jpg`). That thing can be
   the light alone (`ribbon-lamp.jpg`).
@@ -563,12 +564,92 @@ take-1.png, take-2.png, take-3.png: the four lines. After each, say where it sti
 take-4.png: the best of them, truer.
 take-5.png, take-6.png: only the first line, "I said it badly.", as large as the picture allows (it fills nine tenths of the width), from the same machine.
 
+## morning.jpg and morning-blue.jpg
+
+The first picture again, and the night is over. The page stands still while black, the blue hour and day
+dissolve into one another. The day is take 5, photographed from nothing: the edits of the night had kept its
+wormy paper. The blue hour is take 1 of its own round, an edit of that day, and lies three pixels too low.
+`photographs.py` makes the sheet the page's own white all over, so that only shadows are left on it, and lets the
+blue light fall on the fibres of the sheet by day, because the edit's own had curls. The steel had them in
+both, so each point of the pen becomes the mean of a stroke along its edges (`brushed`). The attached images
+were `pen-late.jpg` and `pen-early.jpg`:
+
+THIS TASK: the last picture of the film. It is the first one again, by day.
+
+The FIRST image opens the page. It is night, and an old steel pen has rested so long on an empty sheet that its ink has run out into a lake. The SECOND image is the same moment two minutes earlier. Then the page tells of one night: a mother sits over a letter to her son, and at daybreak it stands in his shoe. For the whole length of the page everything around the pictures is black.
+Now it is morning. The page turns to the visitor and says: “Now write yours.” And for the first and only time the black page becomes white paper.
+
+THE PICTURE. The same camera, as low as an ant, the same framing, the same pen in the same place. But it is day, and the sheet is a new one, and empty.
+- The pen is the same old steel nib, dry now, with a little of the night's blue left in its slit and along its edge. Its point is where it was, but it doesn't touch: it waits a hair's breadth over the paper, and its soft shadow comes to meet it there. Nothing has been written yet. One sees that somebody is about to begin.
+- There is no lake and no blot, and no mark on the paper anywhere.
+- The light is the clear, cool, quiet light of a bright winter morning, from a large window at the far left. It runs low over the sheet, so that one sees its real fibres and the slight unevenness of good letter paper. The paper is white: a soft, slightly warm white, about #F7F6F2 where the light falls on it, never yellow, never cream, never grey, and nowhere burnt out.
+- Behind the sheet there is only light. Where the black sky was, there is now the same white, a little softer, and the horizon between them is only a breath. No room, no window frame, no blurred objects, no bokeh.
+- The upper left, two thirds of the width and half of the height, is empty and even: large dark blue words stand there. The lowest quarter of the picture is even white paper too, because it runs on into the page under it.
+- The steel is the one dark thing in the picture. It has the whole range from bright to nearly black, so that it is as strong here as it was at night.
+The rule above that every picture is taken at night, with true blacks, doesn't hold for this one. All the other rules do. It must not look like an advertisement for a pen, like a wedding invitation or like a product on a white background. It is a relief, like opening the curtains after a night without sleep.
+
+TASK: six takes, landscape 16:9, each with its own call.
+Takes 1 to 3 are EDITS of the FIRST image: camera, framing, horizon and nib stay in exactly the same place, pixel for pixel, so that night can dissolve into morning. Only the light, the paper and the ink change, and the point is lifted by a hair.
+Takes 4 and 5 are photographed from nothing, with the best edit as the reference, so that no swirling, wormy texture is anywhere. Take 6: the best of all of them, made truer.
+Say in the report how well each registers with the first image, and which one you would end a film with, and why.
+
+For the blue hour, with take 5 and `pen-late.jpg` attached:
+
+THIS TASK: the same sheet and the same pen, three quarters of an hour before sunrise.
+
+The FIRST image is the last picture of a page: a pen by day over a new white sheet. The SECOND is the first picture of that page: the same pen at night. For the whole length of the page everything has been black. At its end the page stands still, and while the visitor scrolls it gets light: first black, then the picture you make now, then the FIRST image. The three dissolve into one another, so they have to lie on top of each other.
+
+THE PICTURE: the FIRST image, with only its light changed. It is the blue hour of a clear winter morning. The sun isn't up. The one source is the sky in a large window at the far left.
+- Everything is lit by that sky, and so everything is blue: the white sheet is a deep, clear blue, like ink that has been thinned with water (hue about 221 degrees, never violet, never turquoise). At the left edge, nearest the window, it is lightest, about #6D8FD6. It falls off across the sheet as real light does, faster at first and then slowly, to about #14234A at the right edge.
+- The light runs very low over the paper, lower than by day, so the paper has a landscape: single fibres catch it, small swells of the sheet throw long faint shadows to the right. It has to be a photograph of paper in blue light, never a gradient.
+- Behind the sheet there is only dim blue air, a little darker than the paper. The horizon is a breath.
+- The pen is nearly black. A thin line of cold light runs along its left edge and into the slit, and a point of light sits on the tip. Its shadow to the right is long and soft, and lies on the sheet in the same place as by day.
+- No sun, no warm colour, no lamp, no glow, no rays, no stars, no grain that looks like snow.
+
+TASK: four takes, each with its own call, each an EDIT of the FIRST image itself, never of another take. The camera, the framing, the pen, its outline, its shadow's place and the horizon stay in exactly the same place, pixel for pixel. Take 1 as described. Take 2 darker, ten minutes earlier. Take 3 with the light even lower, so that the paper's surface is what one looks at. Take 4 the best of them, made truer. Say in the report how well each registers with the FIRST image, and which one you would put between night and day, and why.
+
+## morning-phone.jpg and morning-phone-blue.jpg
+
+On a phone the wide picture was a piece of black steel, so the pen was photographed again with the camera
+turned upright. The day is take 4, with the finished wide picture attached, and the blue hour take 1, an edit
+of it.
+
+THIS TASK: the last picture of the page, for a phone held upright.
+
+The FIRST image is that picture for a wide window: morning, an old steel pen a hair's breadth above a new, empty white sheet. The page has been black for its whole length, and here for the first time it becomes white paper. On a phone the wide picture is cut so hard that only a piece of black steel is left. So it is photographed once more, by the same photographer, in the same minute, with the camera turned upright.
+
+THE PICTURE. Portrait, 9:16, as tall as the tool allows.
+- The same pen: the same old steel nib with its round hole and its long slit, dry, with a little of the night's blue left in the slit. The same light: clear, cool, quiet, from a large window at the left. The same paper: white, #F7F6F2 where the light falls on it, with real fine fibres, never yellow, never grey, nowhere burnt out.
+- The camera is as low as in the FIRST image, and a little further away. The pen comes in from the RIGHT edge and points down to the left. Its point waits a hair's breadth over the sheet, at about 36 percent of the width and 74 percent of the height, and its soft shadow comes to meet it there from the right.
+- The whole pen lies in the lower half: it leaves the picture through the right edge, between 46 and 62 percent of the height, and nowhere touches the upper edge. It lies flatter than in the FIRST image, as a pen does that rests in a hand.
+- The upper 44 percent of the picture is empty, even, white light, without any object, shadow or horizon in it: large dark blue words stand there. The lowest tenth is empty, even paper, because it runs on into the page.
+- The steel is the one dark thing in the picture, and has the whole range from bright to nearly black.
+The rule above that every picture is taken at night, with true blacks, doesn't hold for this one. All the other rules do. It must not look like an advertisement for a pen or like a product on a white background.
+
+TASK: four takes, each with its own call, photographed from nothing with the FIRST image as the reference for the pen, the paper and the light. Takes 1 and 2 differ in how flat the pen lies. Take 3 is the best of them with its worst fault mended. Take 4 is a rival that beats it. No swirling, wormy or embossed texture on steel or paper: look at both at full size, and throw a take away and make it again when there is one. Say in the report where the point lies in each take, in percent, where the pen leaves the frame, and which one you would end a film with, and why.
+
+For the blue hour, with take 4 and the wide blue hour attached:
+
+THIS TASK: the tall picture for a phone, three quarters of an hour before sunrise.
+
+The FIRST image is the last picture of a page on a phone held upright: a pen by day over a new white sheet. The SECOND image is how the same minute before sunrise looks in the wide picture of the same pen, and is already chosen. On the phone the page stands still, and while the visitor scrolls it gets light: first black, then the picture you make now, then the FIRST image. They dissolve into one another, so they have to lie on top of each other.
+
+THE PICTURE: the FIRST image, with only its light changed to the light of the SECOND.
+- The blue hour of a clear winter morning. The sun isn't up. The one source is the sky in a large window at the far left. Everything is lit by it, and so everything is blue: a deep, clear blue, like ink that has been thinned with water, hue about 221 degrees, never violet, never turquoise, exactly the blues of the SECOND image.
+- It is lightest at the left edge, about #6D8FD6 at the height of the pen, and falls off to the right as real light does, to about #14234A at the right edge. Upwards it gets slowly darker as well, so that the top of the picture is about #1C3264.
+- The light runs very low over the sheet: near the point of the pen single fibres catch it. It has to be a photograph of paper in blue light, never a gradient, and never with a skin like worms, leather or marble.
+- The horizon is a breath, in the same place as by day.
+- The pen is nearly black, and smooth: old steel with a fine even grain. A thin line of cold light runs along its upper left edge and into the slit, and a point of light sits on the tip. Its shadow to the right is long and soft, in the same place as by day.
+- No sun, no warm colour, no lamp, no glow, no rays, no stars, no noise that looks like snow.
+
+TASK: three takes, each with its own call, each an EDIT of the FIRST image itself, never of another take. The camera, the framing, the size of the picture (941 x 1672), the pen, its outline, its shadow's place and the horizon stay in exactly the same place, pixel for pixel. Take 1 as described. Take 2 the same, with the light even lower over the sheet. Take 3 the best of them, made truer. Measure how well each registers with the FIRST image (the point of the pen, the round hole, where the pen leaves the frame, in pixels), and say in the report which one you would put between night and day, and why.
+
 ## stick.jpg
 
-The first picture after the story, and the only one that belongs to the visitor. Before it, the stick lay
-in an open palm, and somebody said that the hand looked dead. This is take 4. `photographs.py` adds dark
-above the hand and to its left, where the words stand. The attached images were that palm, `lid.jpg` and
-`pen-late.jpg`:
+What the visitor can have. At first the stick lay in an open palm, and somebody said that the hand looked dead.
+Then a hand held it as one holds a pen, at night, with `lid.jpg` and `pen-late.jpg` for the light. On white
+paper that was a black hole, so the same grip was photographed again in the morning, and this is take 5. The
+night one is in git (8938261), and this is how it was asked for:
 
 THIS TASK: the first picture after the story is over.
 
@@ -589,3 +670,22 @@ THE SECOND IDEA (takes 5 and 6). The same hand, in the same light, pushes the st
 FRAMING: landscape 3:2. The hand stands in the right half to two thirds and is large. Nothing of her but the hand and the sleeve.
 
 TASK: six takes, each with its own call, photographed from nothing. Takes 1 to 3 differ in the camera: level with the table and close; a little higher; from the front left, so that one looks along the stick. Take 4 is the best of them, truer. Takes 5 and 6 are the second idea. Count the fingers, look at every nail and at the plug: throw a take away and make it again when anything is wrong.
+
+And by day, with that picture, its original and the morning attached:
+
+THIS TASK: the hand with the ink stick, in the light of the morning.
+
+The page tells of one night, and everything around its pictures is black. At its end morning comes: the page turns to white paper, and on it lies the THIRD image, the pen of the first picture by day, over a new empty sheet. Under it stands: “Turn your laptop into a typewriter.” What does that is a small USB stick, called the ink stick, and one holds it as one holds a pen.
+The FIRST image is that picture as it is now, at night. The hand, its grip and the stick are right, and people like it. On white paper it would be a black hole. So it is photographed again, a minute after the curtains were opened.
+The SECOND image is the same photograph before it was darkened for the page: look at it for the grip, the skin and the stick.
+
+THE PICTURE. The same hand, the same grip, the same stick, the same black sleeve, from the same camera.
+- She holds the stick exactly as one holds a pen: between thumb and forefinger, resting on the middle finger, the metal plug pointing down and to the left where the nib would be, just above the sheet. The ring finger and the little finger rest on the paper. A relaxed, ordinary grip of a hand that writes every day.
+- The hand of a woman of about forty: brown skin, short plain nails without polish, dry knuckles, a blue smudge on the inside of the middle finger where a pen rubs, and a trace beside the thumbnail. Ink on skin is a thin transparent stain in the pores, never paint, never polish, never a bruise. A plain black sleeve down to the wrist.
+- The stick is a cheap plain matt black plastic one, scratched, without logo or lettering, its metal USB-A plug a little dull: a flat rectangular metal shell with two square holes in its upper side. No cap, no cord, no light.
+- The light is that of the THIRD image: the clear, cool, quiet light of a bright winter morning from a large window at the far left. The skin is warm and alive in it, with true soft shadows on the right side. The hand throws a soft shadow on the sheet.
+- The sheet is white letter paper, a soft, slightly warm white, about #F7F6F2 where the light falls on it, never yellow, never grey, nowhere burnt out, with real fine fibres. Behind it there is only the same white light: no table edge, no room, no window, no blurred objects. All four edges of the picture end in that same even white, except where the sleeve leaves it at the right, because the picture runs on into a white page.
+- The left half of the picture is empty, even and white: large dark blue words stand there.
+The rule above that every picture is taken at night, with true blacks, doesn't hold for this one. All the other rules do. It must not look like an advertisement, a product on a white background or a hand model. It is a real hand that is about to write something.
+
+TASK: five takes, landscape 16:9, each with its own call. Takes 1 and 2 are EDITS of the FIRST image, extended to 16:9 on its left side: hand and stick stay as they are, only light, paper and background change. Takes 3 and 4 are photographed from nothing, with the first image for the grip and the third for the light. Take 5: the best of them, made truer. Count the fingers, look at every nail and at the plug, and throw a take away and make it again when anything is wrong.

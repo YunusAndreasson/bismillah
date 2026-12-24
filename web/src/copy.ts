@@ -313,10 +313,14 @@ export const copy = {
     line: "He was in prison. Some months before he died, his books, paper, ink and pens were taken away on the sultan’s orders.",
     alt: "A sheet of rough paper on bare stone in blue half-light, covered in Arabic written in charcoal. Where the sheet ends the lines go on across the stone, as far as a small piece of charcoal.",
   },
-  // The page turns to the visitor: what this makes of a laptop, and the two ways to have it.
-  // Neither is the lesser one (the author, 2026-12-24).
+  // The night is over, and the page turns to the visitor.
+  morning: {
+    heading: "Now write yours.",
+    alt: "The pen from the beginning of the page, by day. The sheet under it is new and white, and its point waits a hair’s breadth above it.",
+  },
+  // What this makes of a laptop, and the two ways to have it. Neither is the lesser one (the
+  // author, 2026-12-24).
   download: {
-    yours: "Now write yours.",
     heading: "Turn your laptop\ninto a typewriter.",
     alt: "A hand holds a plain black USB stick the way one holds a pen, its metal plug just above a sheet of paper. There is a little blue ink on one finger.",
     stick: {

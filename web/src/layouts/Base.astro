@@ -99,22 +99,24 @@ const previewUrl = new URL(preview.src, Astro.site).href;
   }
 
   :root {
+    /* The page is night until the last picture. There it gets light (Morning.astro), and each
+       colour has its value by day first: the app's own white, and blue-black ink. */
     color-scheme: dark;
-    /* The photographs' black (scripts/photographs.py), so their edges disappear. */
-    --page: #06080d;
+    /* The photographs' black and white (scripts/photographs.py), so their edges disappear. */
+    --page: light-dark(#f7f6f2, #06080d);
     /* The app's own canvas, the lit surface on the page. */
-    --surface: #12151c;
-    --ink: #e4e6ea;
-    --secondary: #a0a6b2;
-    --rule: #232936;
-    --caret: #86a6ec;
-    --selection: #24355f;
+    --surface: light-dark(#fff, #12151c);
+    --ink: light-dark(#1b2338, #e4e6ea);
+    --secondary: light-dark(#535b6e, #a0a6b2);
+    --rule: light-dark(#dad9d6, #232936);
+    --caret: light-dark(#24468f, #86a6ec);
+    --selection: light-dark(#cbd7f3, #24355f);
     /* Blue is ink. Wet, as it is on paper: the drops, the word itself in a headline and the
        line under a link. Fresh, for smaller text, where a line of Arabic begins, and dry,
        where it ends. */
-    --wet: #4c74d9;
-    --fresh: #8fa8e6;
-    --dry: #aeb5c3;
+    --wet: light-dark(#2b50b8, #4c74d9);
+    --fresh: light-dark(#24468f, #8fa8e6);
+    --dry: light-dark(#4a5368, #aeb5c3);
     /* The one other colour, old and brown, for a single word. */
     --blood: #b0473a;
     --shawl: #5c667a;
@@ -132,6 +134,10 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     /* What the page says at a photograph, and on one. */
     --size-statement: clamp(2.125rem, 5.4vw, 6.5rem);
     --size-laid: clamp(2.125rem, 4.4vw, 5rem);
+    /* What stands at the top of a picture that fills the window, and how far under the masthead.
+       It stays clear of what the picture shows, so in a low window both are smaller. */
+    --size-sky: clamp(2.5rem, min(6.4vw, 22svh - 5rem), 9rem);
+    --sky: clamp(20px, min(7svh, 14svh - 3.75rem), 96px);
     /* What someone else said: beside our own words, and alone on black. */
     --size-quote: clamp(1.75rem, 1.1rem + 2vw, 3.25rem);
     --size-voice: clamp(2rem, 1.1rem + 3.7vw, 5.75rem);
@@ -174,14 +180,34 @@ const previewUrl = new URL(preview.src, Astro.site).href;
        that names one. A token, because the minifier folds a plain view() into the `animation`
        shorthand, which browsers refuse. */
     --timeline: view();
-    background: var(--page);
-    color: var(--ink);
     scroll-padding-block-start: var(--bar);
 
     @media (width <= 50rem) {
       --bar: clamp(64px, 4rem, 84px);
       --radius: 6px;
       --size-title: clamp(min(1.75rem, 16vw), 0.75rem + 5.1vw, 2rem);
+    }
+    @media (orientation: portrait) {
+      --size-sky: clamp(2rem, 15vw, 8rem);
+      --sky: clamp(12px, 3svh, 64px);
+    }
+    &,
+    main,
+    .day {
+      background: var(--page);
+      color: var(--ink);
+    }
+    /* What lies on the paper, and the window with its masthead once that fills it (dawn in
+       site.ts). The night stays as it is. */
+    &[data-day],
+    .day {
+      color-scheme: light;
+    }
+    main {
+      color-scheme: dark;
+    }
+    .day {
+      position: relative;
     }
   }
   /* What the sections share. In a layer, so that a section's own rule always wins. */
@@ -282,7 +308,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
       outline-offset: 4px;
     }
 
-    main > section:not(:first-child) {
+    :is(main, .day) > section:not(:first-child) {
       margin-block-start: var(--space);
       scroll-margin-block-start: var(--group);
     }

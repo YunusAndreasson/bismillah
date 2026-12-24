@@ -114,7 +114,7 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
   .wrap {
     position: relative;
     z-index: 2;
-    padding-block-start: clamp(20px, min(7svh, 14svh - 3.75rem), 96px);
+    padding-block-start: var(--sky);
     /* Beside the words, a press still reaches the picture. */
     pointer-events: none;
 
@@ -124,8 +124,7 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
     :global(:is(h1, h2, .written)) {
       inline-size: fit-content;
       max-inline-size: none;
-      /* The words stay in the sky, so in a low window they are smaller. */
-      font-size: clamp(2.5rem, min(var(--lead, 6.4vw), 22svh - 5rem), 9rem);
+      font-size: var(--lead, var(--size-sky));
       font-weight: 440;
       letter-spacing: -0.065em;
       word-spacing: -0.13em;
@@ -179,11 +178,7 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
     }
     .wrap {
       grid-row: 1;
-      padding-block-start: clamp(12px, 3svh, 64px);
 
-      :global(:is(h1, h2, .written)) {
-        font-size: clamp(2rem, var(--fill, 15vw), 8rem);
-      }
       .far & :global(.written) {
         font-size: min(12vw, 6rem);
       }
@@ -282,6 +277,8 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
         block-size: var(--tall);
         min-block-size: 0;
         clip-path: inset(calc(-1 * var(--bar)) 0 calc(-1 * var(--under)));
+        /* A clip-path only hides what the camera makes larger than the window. */
+        overflow-x: clip;
       }
       .frame {
         overflow: visible;

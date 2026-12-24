@@ -20,6 +20,7 @@ the first screen of the tour, the tour of six features, six smaller things, what
 dark mode at a sleeping boy's door, privacy and the closing laptop, the running ink, a quotation,
 the stars that are full stops, the film, the book with its two stains, the pen shavings, the charcoal
 letter, the tower before dawn, a mother's letter typed at daybreak and signed by hand in her son's shoe,
+the morning, in which the night ends and the page turns to white paper for the visitor,
 the download with the stick and the app side by side, how to make a stick, the questions, and the name with its dots (GUIDELINES.md, The
 page, in order). The film is optional and plays in place. The masthead keeps the download in reach.
 While `src/downloads.ts` is empty and `public/stick/current` reads `none`, the page says that neither
@@ -67,6 +68,10 @@ sample version. Never publish an image or deploy the site as part of a design re
 - Keep visitor-facing copy in `src/copy.ts`. Preserve the film’s wording, and the
   source text in `src/content/her-page.md`, which the README’s first screen and
   `pnpm os:shots` photograph.
+- **A colour has two values, by day and by night**, in one token (`light-dark()` in `Base.astro`). What lies
+  on paper is in a `.day`, and the night (`main`) keeps its own. The window and the masthead turn from one to
+  the other (`dawn` in `site.ts`). An animation must not hold a token's colour at its end where that can
+  happen: Chromium keeps the colour it had when the animation began.
 - Use semantic colour and size tokens from `src/layouts/Base.astro`. What sections share is there too,
   in `@layer shared`, so a component's own rule always wins: the space between sections, `.wrap` (the
   page's width), `.split` (two columns), `.laid` (words on a photograph), `.prose`, `.note`, `.control`
@@ -79,7 +84,9 @@ sample version. Never publish an image or deploy the site as part of a design re
   `site.ts` repeats, and what one component's own text needs.
 - **Scroll animations** take the `animation` shorthand first, then `animation-timeline: var(--timeline)`,
   then the range. Never write `view()` or a name there: the minifier folds a plain one into the
-  shorthand, which browsers refuse. A section that names its own timeline sets `--timeline` to it.
+  shorthand, which browsers refuse. A section that names its own timeline sets `--timeline` to it. A timeline
+  begins under the masthead (`scroll-padding`), so a section that fills the whole window needs
+  `view-timeline-inset: 0px`.
 - Let the page scroll naturally. A recording plays once, when the visitor stops at its screen
   or chooses its name, and only from its button with reduced motion. Check keyboard, touch, reduced motion,
   JavaScript on and off, and the app’s capture quality on desktop and phone.
@@ -105,10 +112,17 @@ sample version. Never publish an image or deploy the site as part of a design re
   measure them again if that picture changes. While it lasts the masthead has no ground of its own
   (`--opening` in `index.astro`). Where the tour is held, the sheet goes on to the place of its first screen
   (`settle`, with `--wrap`, `--screen` and `--settle` from `Base.astro`) and its light goes out. The tour has
-  lain behind it all the time (`--lead` in `Screens.astro`). In `Tracks.astro` the typewriter, hours later in the light of a
+  lain behind it all the time (`--lead` in `Screens.astro`). What the camera makes larger than the window has
+  to be clipped (`overflow-x`), or the whole page scrolls sideways, so check that at every place in the page
+  and not only at the top. In `Tracks.astro` the typewriter, hours later in the light of a
   lamp, turns to daybreak while the rest of the letter is typed. With reduced motion or in a low window
   nothing dissolves or falls: the pen and the typewriter follow each other, and the sheet and the lamp stay
   away.
+  `Morning.astro` is the first picture by day, and stands still in the same way: the night's black fades from
+  the blue hour, and that from the white sheet, which all fill the window behind the masthead. The masthead
+  fades away meanwhile and comes back on paper (`withdraw` in `index.astro`), and shows itself at once to
+  somebody who tabs into it. Everything from there on is in a `.day`. With reduced motion or in a low window
+  it is one still, and the night ends over its words.
   `Hers.astro` sets what the mother puts on paper herself, always in blue ink. Her hand: “To my son,” in
   `Tracks.astro`, and the last lines and her name in `Shoe.astro`, which are written as one scrolls. Her
   typewriter: the four lines in `Tracks.astro`. Nothing else is set like that. Each is a picture of the
@@ -143,8 +157,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   on its dark part: a name or a kicker, the headline, its lines, the book they are from, and in its slot a
   quotation beside them. A section with a photograph sets only how that is cut, where its words stand and
   what the scroll does to it. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
-  only; with reduced motion every picture on the page is a still). `Download.astro` turns to the visitor and
-  offers the stick and the app, and `Make.astro` says how to make a stick. `src/downloads.ts`
+  only; with reduced motion every picture on the page is a still). `Download.astro` says what emotional makes of
+  a laptop and offers the stick and the app, and `Make.astro` says how to make a stick. `src/downloads.ts`
   lists the app's packages (none yet), `src/stick.ts` says whether a stick is published, and
   `Commands.astro` is rendered only when one is. `404.astro` handles unknown paths.
 - `src/assets/screens/`: the app's real screens. `scripts/headless.sh node
@@ -159,7 +173,9 @@ sample version. Never publish an image or deploy the site as part of a design re
   the tower's five frames and the two films of moving ink (`scripts/media.sh ink` encodes them). Run it
   after changing a scene (with the picture's name it writes only that one), or `--page`. The pen, the
   ribbon, the lamp, the two of them struck and the tracks have to lie on each other to the pixel, so
-  write all six. Her hand (`hand.jpg`) and her typing (`typed.jpg`) are scans. They are lifted off their
+  write all six. So do the morning and its blue hour, once for a wide window and once for a tall one
+  (`morning-phone`). The pictures by day are graded to `--page` by day (`by_day`).
+  Her hand (`hand.jpg`) and her typing (`typed.jpg`) are scans. They are lifted off their
   paper as transparent PNGs for `Hers.astro` (`hand-*`, `typed-*`) and laid onto the letter in the shoe, and
   the first typed line also onto the sheet in `lamp`, `lamp-struck` and `tracks`. So after changing one,
   write all of those. The letters of the scan are equally wide, and `Tracks.astro` counts on it.

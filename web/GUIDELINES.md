@@ -28,8 +28,8 @@ this site means that a person was there. Its opposite is the same cold light in 
   the author, 2026-12-24). It is read out, found and copied as the plain word.
 - **Blue is ink, and nothing else is blue.** The word *ink* is written in it in every headline and title, a link
   is underlined with it, the first headline ends in a drop of it, and whatever she puts on paper herself
-  is in it, whole: by hand or struck through a ribbon. What the site says stays white. Beside
-  *ink*, *blood* is the colour of old blood, once. Where they take a man’s ink, the word loses its own
+  is in it, whole: by hand or struck through a ribbon. What the site says is white by night, and by day
+  the blue-black of the app’s own text. Beside *ink*, *blood* is the colour of old blood, once. Where they take a man’s ink, the word loses its own
   as one reads. The caret is the one light blue, because it is where the ink comes out, and so are the line
   beside a feature’s name and the light in the boy’s door, which comes from the same screen.
 - Ink is a writer’s smudge, a line of handwriting, a stain or a drop in water. Never a tattoo, a
@@ -47,8 +47,10 @@ Everything in the film belongs to one of two worlds. The site keeps them apart t
 | Light       | Cold, many small lights, all alike        | One source, falling on one thing          |
 | Feeling     | Noise, pull, sameness                     | Quiet, attention, one line at a time      |
 
-There is one theme, dark (the author, 2026-12-21), and since the new name its black is a blue one. The
-one white thing in all that dark is the app’s own page, at the start.
+The page is night (the author, 2026-12-21), and since the new name its black is a blue one. The one white
+thing in all that dark is the app’s own page, at the start. At the end, where the page turns to the visitor,
+it gets light, once (the author, 2026-12-24). From there to the last line the page is paper, and what it
+says is ink.
 
 ## The page, in order
 
@@ -72,7 +74,8 @@ one white thing in all that dark is the app’s own page, at the start.
 | The tower | The windows go dark until nobody is up. A thought came to a scholar, so he lit his lamp. One window is lit, goes out and is lit again. |
 | The tracks | The letter from the first page of the tour, when it is done. *A mother wrote to her son all night and kept two sentences.* The lake has dried, and her lamp lights the paper. The hammer falls once, and the full stop is there, on the paper and in the line on the page: *I said it badly.* Then day breaks from the right, and the visitor’s scrolling types the rest, a letter at a time: *I was afraid for you, and the fear did the shouting.* |
 | The shoe | First light, in a hall. The letter stands in one of his shoes, and one can read it, blot and all. *The rest she writes in her own ink,* as one scrolls: *These words are mine.* Then: *Eat something before you go.* And her name, as he calls her: *Mama.* |
-| The download | *Now write yours.* And then what emotional is, over a hand that holds the ink stick the way one holds a pen: *Turn your laptop into a typewriter.* Under it, `#download`, the two ways to have that, side by side: the ink stick and the app, and whether each is out. Neither is the lesser one, so no “or” stands between them (the author, 2026-12-24). The app’s text says that it runs in a window beside other apps, because a reader who saw only this picture over it thought that the app needed a stick. Then how to make a stick, and the questions. |
+| The morning | *Now write yours.* Black, and silence. Then the page stands still and it gets light: the blue hour first, and then day. The pen from the first picture waits a hair’s breadth above a new white sheet. Only then do the words come, as large as the first headline and in its place, and their full stop falls last. |
+| The download | What emotional is, over a hand that holds the ink stick the way one holds a pen: *Turn your laptop into a typewriter.* Under it, `#download`, the two ways to have that, side by side: the ink stick and the app, and whether each is out. Neither is the lesser one, so no “or” stands between them (the author, 2026-12-24). The app’s text says that it runs in a window beside other apps, because a reader who saw only this picture over it thought that the app needed a stick. Then how to make a stick, and the questions. |
 | The name | Large, with its dots. *The dots mark the syllables.* “The light of a text is its dots,” said of the dots on Arabic letters. |
 
 - **First clear, then moving.** Until 2026-12-24 the page told her whole night, from the pen to the shoe,
@@ -82,8 +85,13 @@ one white thing in all that dark is the app’s own page, at the start.
 - **The change from pen to typewriter is the first thing that happens** (the author loves it). Nothing
   stands before it but what this is. It has to stay short: people who scroll want to see the app next,
   and the app is what comes. The words don’t say “typewriter” until the picture does.
-- **Ink fills the window once**, round the white page, and never again. It is what somebody should
-  remember of the page’s colour, so nothing else may look like it.
+- **Blue fills the window twice**: as ink, round the white page, and as the last hour of the night, before
+  the page turns white. It is what somebody should remember of the page’s colour, so nothing else may look
+  like either.
+- **It gets light once, and for the visitor.** She has day only at the edges of her pictures. The black page
+  is her night, and the white one is the reader’s own, so nothing before it is white but the app, and
+  nothing after it goes back to black but the app’s own screen. While it gets light nothing else is in the
+  window: the masthead steps aside, and comes back on paper when the page moves on.
 - **A feature begins with its name** (`Feature.astro`, or the list in the tour), and then comes what it
   does (Words, below). One name is one thing, and it is the name the app and its guide use. A name that not
   everybody knows, such as Markdown, is explained by what one types.
@@ -150,7 +158,8 @@ reMarkable, Teenage Engineering, Daylight, Linear, Light Phone, mymind and Leica
   reMarkable and Teenage Engineering. The app was the smallest and dimmest thing on our page. Now it comes
   after the typewriter, white, and as large as it is.
 - mymind lets its colour fill the window once, and one remembers it. Ours did nowhere. Now it is ink.
-- Daylight’s page goes from day to night. Ours was dark from end to end, and has one bright page now.
+- Daylight’s page goes from day to night. Ours was dark from end to end. Now the app’s page is white at the
+  start, and at the end the night is over.
 - **What we do and they don’t:** nobody else’s first window has such a mood, and nobody else tells a story or
   quotes a scholar. Keep that. Our text is large everywhere, while more than half of Apple’s is
   under 15 pixels.
@@ -159,21 +168,21 @@ reMarkable, Teenage Engineering, Daylight, Linear, Light Phone, mymind and Leica
 
 ## Colour
 
-Tokens in `Base.astro`.
+Tokens in `Base.astro`. Each has its two values in one place (`light-dark()`), and what lies on paper is in
+a `.day`, so a section never sets a colour for the day.
 
-| | | Where |
-| --- | --- | --- |
-| **The page** | `#06080D` | The black the photographs are graded to, so that they have no edges |
-| **The app** | `#12151C` | Its own canvas, for screens and the install command |
-| **Text** | `#E4E6EA`, `#A0A6B2` | First and second; fine rules are `#232936` |
-| **Wet ink** | `#4C74D9` | Drops, the word *ink* in a headline, the line under a link. Never small text, which it isn’t light enough for |
-| **Fresh ink** | `#8FA8E6` | The same in small text: the name, and the ink that runs through a line of Arabic, which is `#AEB5C3` where it has dried |
-| **The caret** | `#86A6EC` | The caret, the screen chosen in the tour, a link under the pointer, focus |
-| **Old blood** | `#B0473A` | One word |
+| | By night | By day | Where |
+| --- | --- | --- | --- |
+| **The page** | `#06080D` | `#F7F6F2` | The black and the white that the photographs are graded to, so that they have no edges. The white is the app’s own |
+| **The app** | `#12151C` | `#FFFFFF` | Its canvas by night, for screens. By day, the box round the install command |
+| **Text** | `#E4E6EA`, `#A0A6B2` | `#1B2338`, `#535B6E` | First and second; fine rules are `#232936` and `#DAD9D6` |
+| **Wet ink** | `#4C74D9` | `#2B50B8` | Drops, the word *ink* in a headline, the line under a link. Never small text, which it isn’t light enough for by night |
+| **Fresh ink** | `#8FA8E6` | `#24468F` | The same in small text: the name, and the ink that runs through a line of Arabic, which is `#AEB5C3` or `#4A5368` where it has dried |
+| **The caret** | `#86A6EC` | `#24468F` | The caret, the screen chosen in the tour, a link under the pointer, focus |
+| **Old blood** | `#B0473A` | | One word |
 
 Skin and her lamp are the only warm things: one window in the tower, and then its light on her desk. The
-old blood on the book is the only red. The app’s page by day, `#F7F6F2`, is the only white, and it is in the
-recording of the app, not a token. No gradients, glows or neon. Light always comes from a real source: a
+old blood on the book is the only red. No gradients, glows or neon. Light always comes from a real source: a
 window, a screen, a lamp.
 
 ## What belongs together
@@ -224,9 +233,9 @@ window, a screen, a lamp.
   hangs outside it, and section headings are measured from capitals to baseline (`text-box`), so spaces
   are what the tokens say.
 - The last line of the page names its fonts, each in itself.
-- Size says what a line is. The first headline, the quotation alone on black and the last line are the
-  largest, then headings at a photograph, then those laid on one, and every other section heading shares
-  one size. So do the texts of a list, and so does the small print (2026-12-24). The sizes are tokens in
+- Size says what a line is. The first headline and the one in the morning, the quotation alone on black and
+  the last line are the largest, then headings at a photograph, then those laid on one, and every other
+  section heading shares one size. So do the texts of a list, and so does the small print (2026-12-24). The sizes are tokens in
   `Base.astro`: use one of them, and don’t set a size for one section.
 - Keep paragraphs short.
 - The tour stands still while the page scrolls through its six screens, half a window each (the
@@ -312,6 +321,8 @@ way, and one that can’t be confirmed stays off the page.
 - The film’s still is its own frame, and never a third pen (2026-12-24). Every other photograph is
   generated, in the same world: at night or in the hour before dawn, in cold light from a window, a sky
   or a screen. Everything in it is old, used and ordinary.
+- Only the last two are by day, the pen over the new sheet and the hand with the stick. Their paper is the
+  page’s own white, and only their shadows lie on it.
 - A picture has to work before its words are read. Take one out if it needs its caption, could sell a
   pen, or could be about creativity in general.
 - In photographs the woman is a black shape, an edge of her niqab, a sleeve or a hand. Never her eyes
@@ -349,11 +360,12 @@ Natural scrolling: the page is never moved for the visitor.
   on the keys as the laptop leaves the window, the stars that turn out to be a page, the blue in a line of
   Arabic, the word that loses its ink, the tower’s windows going dark and the lamp that is lit twice, the
   hammer once more, the full stop of her line, the day that breaks over it while the rest is typed, the day
-  coming under the door, her hand as it writes the last lines, and the dots of the name at the end.
+  coming under the door, her hand as it writes the last lines, the night that ends over the new sheet, and
+  the dots of the name at the end.
 - The hammer’s quick falls change a small part of the picture: a third of the area that counts as a
   flash (WCAG 2.3.1, measured 2026-12-24). Measure it again if the picture changes.
 - With reduced motion everything is still until asked for, and a picture shows how its film ends. So
-  does a phone that refuses to play it.
+  does a phone that refuses to play it. The night ends over the last headline then, in one still picture.
 - The film and its sound start only when requested.
 
 ## The questions

@@ -3,14 +3,13 @@ import stick from "../assets/photographs/stick.jpg";
 import { copy } from "../copy";
 import { downloads } from "../downloads";
 import { available } from "../stick";
-import Headline from "./Headline.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Statement from "./Statement.astro";
 import Words from "./Words.astro";
 
-// The page turns to the visitor, and says what this makes of a laptop. The stick, held as one holds
-// a pen, does it whole and the app does it in a window, so the two stand side by side.
+// What this makes of a laptop. The stick, held as one holds a pen, does it whole and the app does it
+// in a window, so the two stand side by side.
 const d = copy.download;
 const ways = [
   { ...d.stick, links: available ? [{ text: d.stick.make, href: "#make" }] : [] },
@@ -19,7 +18,6 @@ const ways = [
 ---
 
 <section>
-  <div class="wrap"><Headline text={d.yours} /></div>
   <div class="laid">
     <Photograph src={stick} alt={d.alt} />
     <Statement heading={d.heading} />
@@ -40,11 +38,6 @@ const ways = [
 <style>
   section {
     --look: 100% 100%;
-    /* A silence, before the page turns to the visitor. */
-    margin-block-start: calc(1.5 * var(--silence));
-  }
-  .laid {
-    margin-block-start: var(--group);
   }
   .ways {
     display: grid;

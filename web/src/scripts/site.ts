@@ -623,6 +623,22 @@ function once(root: HTMLButtonElement): void {
   rise("animationend", begin);
 }
 
+/** From here on it is day (Morning.astro), for the masthead too and for the browser's own edges. */
+function dawn(turn: HTMLElement): void {
+  const root = document.documentElement;
+  const edge = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const sky = new IntersectionObserver(
+    (entries) => {
+      const top = entries.at(-1)?.boundingClientRect.top ?? 1;
+      root.toggleAttribute("data-day", top < 1);
+      if (edge) edge.content = getComputedStyle(root).backgroundColor;
+    },
+    // Only the line at the top of the window.
+    { rootMargin: "0px 0px -100%" },
+  );
+  sky.observe(turn);
+}
+
 /** The caret behind the typed headline (Typed.astro) waits once the last letter is there. */
 function caret(line: HTMLElement): void {
   line.parentElement?.addEventListener(
@@ -640,6 +656,7 @@ function enhance<E extends HTMLElement>(selector: string, task: (root: E) => voi
 }
 enhance("[data-once]", once);
 enhance("[data-caret]", caret);
+enhance("[data-dawn]", dawn);
 enhance("[data-tour]", tour);
 enhance("[data-tour] dialog", gallery);
 enhance("[data-film]", film);
