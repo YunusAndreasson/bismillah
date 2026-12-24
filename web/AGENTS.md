@@ -92,7 +92,10 @@ sample version. Never publish an image or deploy the site as part of a design re
   blocker stops the script as well.
 - **On paper, and in a visitor's own colours** (`print` and `forced-colors: active`) a background isn't
   there. So nothing may be said by one alone: the name's dots, the ink in a line of Arabic, the chosen
-  tab and the player's timeline each have a rule for it.
+  tab and the player's timeline each have a rule for it. On paper the edge of a sheet cuts nothing either.
+  A sheet is a tall window, or a wide one when it lies down, but Chromium keeps the photographs that the
+  window took. So look at a print both ways, on A4 and on Letter, and in Firefox as well (WebDriver BiDi's
+  `browsingContext.print`), which keeps only a block whole and cuts through the text of a grid.
 - **What a mouse passes over changes only where there is one:** put `:hover` in `@media (hover: hover)`. A
   finger would leave it that way.
 - **What scrolls sideways is `position: relative`.** Otherwise the hidden text of a name inside it isn't held

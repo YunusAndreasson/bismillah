@@ -452,13 +452,20 @@ const previewUrl = new URL(preview.src, Astro.site).href;
       }
       section > .wrap,
       .laid > .wrap {
-        margin-block-start: var(--group) !important;
+        margin-block: var(--group) !important;
       }
-      picture,
-      figure,
-      p,
-      li {
+      /* The edge of a sheet cuts nothing, and doesn't part a heading from what it is over. A letter
+         that reaches out of a trimmed line would leave its top on the sheet before. */
+      :is(section.split, details, picture, figure, p, li, h1, h2, h3) {
         break-inside: avoid;
+      }
+      /* Firefox keeps only a block whole. */
+      picture {
+        display: block;
+      }
+      :is(h1, h2, h3, .kicker, :has(+ h2)) {
+        break-after: avoid;
+        text-box: normal !important;
       }
       ::details-content {
         content-visibility: visible;

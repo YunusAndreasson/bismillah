@@ -144,6 +144,12 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
   .panel {
     grid-column: 2;
     min-inline-size: 0;
+    /* On paper a screen, its name and its words stay on one sheet. The heading beside the first of
+       them doesn't hold the second there. */
+    break-inside: avoid;
+  }
+  section > :global(h2) {
+    break-after: auto;
   }
   .screen {
     min-inline-size: 0;

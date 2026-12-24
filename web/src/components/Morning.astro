@@ -87,6 +87,14 @@ const picture = {
       --measure: 5em;
     }
   }
+  /* A sheet of its own. The photograph is still the one that the window took, and in the wide one
+     the pen is on the right. */
+  @media print {
+    .window {
+      --look: 86% 80%;
+      break-inside: avoid;
+    }
+  }
   @container style(--shots: dissolve) {
     section {
       --timeline: --dawn;

@@ -14,4 +14,9 @@ import Quote from "./Quote.astro";
   section {
     padding-block: clamp(104px, 21svh, 280px);
   }
+  @media print {
+    section {
+      padding-block: var(--group);
+    }
+  }
 </style>

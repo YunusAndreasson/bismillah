@@ -44,7 +44,7 @@ const picture = { quality: 68, sizes: "(orientation: portrait) 160vw, 100vw" };
   /* The windows go dark in three groups as the visitor scrolls, the top picture first, then
      the one under it, until nobody is up. Then one lamp is lit, put out and lit again, as in
      the story under it. Otherwise the page shows only the last picture, and loads no other. */
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     .then {
       --from: calc(64% - 6% * sibling-index());
       display: block;

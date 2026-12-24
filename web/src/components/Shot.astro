@@ -187,13 +187,31 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
     }
   }
 
-  /* On paper the words are dark, and the picture begins under them. */
+  /* On paper the words are dark, and their picture takes what they leave of the sheet. On one that
+     lies down they are in the picture's own black, as in a window. */
   @media print {
     .frame {
-      overflow: visible;
+      break-inside: avoid;
     }
-    .page {
-      margin-block-start: var(--group);
+    @media (orientation: portrait) {
+      .far {
+        --across: 0.4;
+      }
+      .frame .page {
+        align-self: stretch;
+        block-size: auto;
+        min-block-size: 0;
+        margin-block-start: var(--group);
+      }
+    }
+    @media (orientation: landscape) {
+      .frame {
+        display: block;
+        block-size: 84svh;
+        color-scheme: dark;
+        color: var(--ink);
+        print-color-adjust: exact;
+      }
     }
   }
 

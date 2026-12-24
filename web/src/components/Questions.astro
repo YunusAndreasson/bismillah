@@ -77,6 +77,15 @@ const q = copy.questions;
     margin: -0.4em 2em 1.5em 0;
     overflow-wrap: anywhere;
   }
+  /* Firefox would cut a line of an answer in two at the edge of a sheet, because they stand in a grid. */
+  @media print {
+    section {
+      display: block;
+    }
+    h2 {
+      margin-block-end: var(--group);
+    }
+  }
   @container style(--window: wide) {
     h2 {
       position: sticky;

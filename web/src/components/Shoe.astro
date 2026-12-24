@@ -132,4 +132,22 @@ const s = copy.shoe;
       animation-range: cover 35% cover 46%;
     }
   }
+  /* On paper they stand under it, and an upright sheet has room for both. */
+  @media print {
+    section {
+      overflow: visible;
+    }
+  }
+  @media print and (orientation: portrait) {
+    .shoes :global(img) {
+      --look: 50% 75%;
+      inline-size: 100%;
+      max-block-size: 45svh;
+      margin-inline-start: 0;
+    }
+    .wrap {
+      display: block;
+      block-size: auto;
+    }
+  }
 </style>
