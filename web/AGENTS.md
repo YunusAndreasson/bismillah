@@ -15,11 +15,11 @@ day, and keeps it. Until the domain is the author's, don't push either: the READ
 
 The page tells one story, a woman's night with a letter to her son: the pen and its lake of ink, a
 quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, the
-light in her sleeping son's door, six states with her pages in the app, the film, the closing laptop
-and the stick, the book with its two stains, the pen shavings, the charcoal letter, the tower before
-dawn, her typed line at daybreak, and the letter in her son's shoe, signed by hand with the last line.
-How to make the stick and the questions come after it (GUIDELINES.md, The story). The film is optional
-and plays in place. The masthead keeps the stick in reach.
+light in her sleeping son's door, six states with her pages in the app, the film, the closing laptop,
+the book with its two stains, the pen shavings, the charcoal letter, the tower before dawn, her typed
+lines at daybreak, and the letter in her son's shoe, signed by hand. The stick, how to make one and the
+questions come after it (GUIDELINES.md, The story). The film is optional and plays in place. The
+masthead keeps the stick in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands
 at build time. Test the published state in a separate build using a sample version.
 Never publish an image or deploy the site as part of a design review.
@@ -79,12 +79,14 @@ Never publish an image or deploy the site as part of a design review.
   `Shot.astro` fills the window with the sheet of paper, always from the same camera, and the
   words stand in its black sky. `Hero.astro` is the pen. In `Ribbon.astro` the pen comes back with
   its own words (`slot="from"`) and dissolves into the typewriter while the page stands still, and
-  in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into daybreak and
-  the full stop of her typed line (`from`, CSS only). In both its hammer falls once (`struck`).
+  in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into daybreak while
+  the rest of her letter is typed (`from`, CSS only). In both its hammer falls once (`struck`).
   With reduced motion or in a low window nothing dissolves or falls: an earlier shot with words
   stands first, and one without them stays away.
-  `Hand.astro` sets what she writes with her pen: “To my son,” in `Ribbon.astro`, and the last two
-  lines in `Shoe.astro`, which are written as one scrolls. Nothing else is set in her hand.
+  `Hers.astro` sets what she puts on paper herself, always in blue ink. Her hand: “To my son,” in
+  `Ribbon.astro`, and the last lines and her name in `Shoe.astro`, which are written as one scrolls. Her
+  typewriter: the four lines in `Tracks.astro`. Nothing else is set like that. Each is a picture of the
+  line with its text as the description, and is uncovered from the left, the typed ones a letter at a time.
   `Ink.astro` lays its words under the letter. The pen and the letter each hold a film of the ink
   moving over the picture, played once (`Once.astro`, `once` in `site.ts`); without scripts, with
   reduced motion or where it is refused, the picture shows how it ends (`before` in
@@ -93,7 +95,7 @@ Never publish an image or deploy the site as part of a design review.
   other. `Door.astro` introduces the app beside her son's door, and its text ends in the caret
   (`caret` in `site.ts`).
   `Words.astro` sets what is said in large letters, a line or more for each phrase, with *ink* in
-  ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the small line in
+  ink and, when asked, a drop for its full stop (`Dot.astro`). `Kicker.astro` is the narrator, a line in
   italics over a headline. `Wordmark.astro` is the name as a drawing, and `Name.astro` the name in
   a sentence, which `Line.astro` puts wherever a text says “emotional ink”. The drawings are in
   `src/ink.ts`, written by `../fonts/tools/build_ink.py`. `Quote.astro` sets a quotation from
@@ -110,8 +112,8 @@ Never publish an image or deploy the site as part of a design review.
   quotation beside its text or a book under it. `Blood.astro`, `Charcoal.astro` and
   `Shavings.astro` each lay their words on the dark part of one photograph, and `Shoe.astro` the
   last lines. The photographs in `Lid.astro` and `Tower.astro` change with the scroll too (CSS
-  only; with reduced motion every picture on the page is a still). `Stick.astro` tells what the
-  stick is, and `Make.astro` how to make one. `src/stick.ts` says whether a stick is published,
+  only; with reduced motion every picture on the page is a still). `Stick.astro` turns to the visitor and
+  says what the stick is, and `Make.astro` how to make one. `src/stick.ts` says whether a stick is published,
   and `Commands.astro` is rendered only in published builds. `404.astro` handles unknown paths.
 - `src/assets/screens/`: the app's real screens. `scripts/headless.sh node
   scripts/site-demos.ts` in the parent project records the desktop app, once wide and once
@@ -125,10 +127,10 @@ Never publish an image or deploy the site as part of a design review.
   the tower's five frames and the two films of moving ink (`scripts/media.sh ink` encodes them). Run it
   after changing a scene (with the picture's name it writes only that one), or `--page`. The pen, the
   ribbon, the lamp, the two of them struck and the tracks have to lie on each other to the pixel, so
-  write all six. Her hand (`hand.jpg`) is lifted off its paper twice: as transparent PNGs for
-  `Hand.astro` and, small, onto the letter in the shoe, so write `shoe` and `shoe-phone` with it. Words
-  that can be read in a picture (her typed line, her letter, the charcoal one) were drawn first and
-  photographed after the drawing (PROMPTS.md).
+  write all six. Her hand (`hand.jpg`) and her typing (`typed.jpg`) are scans. They are lifted off their
+  paper as transparent PNGs for `Hers.astro` (`hand-*`, `typed-*`) and laid onto the letter in the shoe, and
+  the first typed line also onto the sheet in `lamp`, `lamp-struck` and `tracks`. So after changing one,
+  write all of those. The letters of the scan are equally wide, and `Tracks.astro` counts on it.
 - `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.

@@ -46,13 +46,13 @@ const h = copy.header;
     <Screens />
     <Film />
     <Lid />
-    <Stick />
     <Blood />
     <Shavings />
     <Charcoal />
     <Tower />
     <Tracks />
     <Shoe />
+    <Stick />
     <Make />
     <Questions />
   </main>
@@ -156,6 +156,14 @@ const h = copy.header;
     }
     .amiri {
       font-family: var(--arabic);
+    }
+  }
+  /* Two and two, where four don't fit beside one another. */
+  @media (width <= 26rem) {
+    footer nav {
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: 2.5em;
     }
   }
   @media (width <= 50rem) {

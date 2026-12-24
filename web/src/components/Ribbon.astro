@@ -4,7 +4,7 @@ import pen from "../assets/photographs/pen.jpg";
 import ribbon from "../assets/photographs/ribbon.jpg";
 import struck from "../assets/photographs/ribbon-struck.jpg";
 import { copy } from "../copy";
-import Hand from "./Hand.astro";
+import Hers from "./Hers.astro";
 import Line from "./Line.astro";
 import Shot from "./Shot.astro";
 import Words from "./Words.astro";
@@ -17,7 +17,7 @@ const r = copy.ribbon;
 
 <Shot src={ribbon} from={{ src: pen, alt: r.pen.alt }} struck={struck} alt={r.alt}>
   <Fragment slot="from">
-    <p class="written"><Hand src={son} text={r.pen.line} /></p>
+    <p class="written"><Hers src={son} text={r.pen.line} /></p>
     <p>{r.pen.since.map((sentence) => <Fragment><span class="whole"><Line text={sentence} /></span>{" "}</Fragment>)}</p>
   </Fragment>
   <h2 data-lead={r.heading[0]}><Words text={r.heading} /></h2>
@@ -36,7 +36,7 @@ const r = copy.ribbon;
     text-wrap: balance;
   }
   .written {
-    --tall: 1.62em;
+    --tall: 1.86em;
     margin-inline-start: -0.04em;
 
     + p:not(.written) {

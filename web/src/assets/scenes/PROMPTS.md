@@ -12,7 +12,7 @@ a letter is cried on, the pen turns into a typewriter over the same lake of ink,
 full stops is held up to a window, the light of a laptop falls through the door of a sleeping boy, a lamp
 is lit, by its light the typewriter comes back with one line typed across the first sheet, its full stop
 falls as day breaks, and the letter stands in the boy's shoe, with the blot from the beginning on it,
-signed by hand.
+signed by hand. After it, for the visitor, a hand holds the ink stick the way one holds a pen.
 
 What worked:
 
@@ -25,15 +25,19 @@ What worked:
   take that thing from the edit and all the rest from the original (`ribbon.jpg`). That thing can be
   the light alone (`ribbon-lamp.jpg`).
 - Small words come out wrong. Photograph the thing blank, photograph the words alone from straight
-  above, and let `photographs.py` lay one on the other (`shoe.jpg`, `sheet.jpg`, `hand.jpg`).
+  above, and let `photographs.py` lay one on the other (`shoe.jpg`, `typed.jpg`, `hand.jpg`). What
+  stands large on the page is the same scan, so her words are the same letters wherever one sees them.
 - A thing that only moves a little needs no second photograph. The fallen hammer is the hanging one,
   turned and lowered with its ribbon (`struck` in `photographs.py`), so every thread and rust spot is
   the same and it reads as one movement.
 - Handwriting asked for as handwriting comes out as a font. Say who writes, at what hour, in what mood,
-  and how the pen runs dry (`hand.jpg`).
+  and how the pen runs dry (`hand.jpg`). Ask for the nib as well, broad on the way down and a hair on the
+  way up: two people took strokes of one width for a computer's.
+- When somebody says that a picture looks painted, ask for the camera: its lens, its film speed, how long
+  it was open, and what one can still make out where the light doesn't reach (`door.jpg`).
 - Tell it the story and what has just happened, not only what is in the frame.
 - Where words have to be right, draw them in the picture's perspective from real type, attach the
-  drawing, and say that only its geometry counts (`tracks.jpg`, `charcoal.jpg`). Without a drawing it
+  drawing, and say that only its geometry counts (`typed.jpg`, `charcoal.jpg`). Without a drawing it
   makes up letters.
 - Look at every take at full size for hands, keyboard rows, ports, lettering, logos, loose hair
   and visible eyes. Ink on skin turns into nail polish, a bruise or a drawn line, and
@@ -188,13 +192,14 @@ Say in the report for each edit whether the holes register with the original and
 ## door.jpg
 
 The bridge from the typewriter to the app, and the one picture in which one sees whom she writes to. The
-line of light is what the app's caret looks like, and the caret comes right after it. Two ideas, four
-takes of each. This is the first take of the first idea. Codex threw it away because the line leans by
-less than half a degree, so `photographs.py` sets it upright, and gives the light the caret's blue. In
-the rival, one saw the end of a bed and a football, and had to guess that somebody was asleep. A
-telephone shows the right half of the same picture.
+line of light is what the app's caret looks like, and the caret comes right after it. The first prompt
+below found the picture. Somebody who saw it on the page said that it looked painted, so the second asks
+for a rival, with that first picture attached for where things stand, and this is its take 5.
+`photographs.py` sets the line upright, which leaned by half a degree, gives the light the caret's blue,
+lets a little more of it reach the floor and the folds of his blanket, and keeps it off the wall that the
+words stand on. A telephone shows the right half of the same picture.
 
-The first image is `shoe.jpg` and the second `lid.jpg`:
+For the first, the attached images were `shoe.jpg` and `lid.jpg`:
 
 THIS TASK: a shot that is missing from the film. The FIRST image is the end of the same film, the hall of their flat in the morning. The SECOND is her hand on her laptop, for the light and the grade.
 
@@ -211,6 +216,25 @@ It must feel like love and like silence. Never uncanny, never a thriller: no fig
 
 TASK: four takes in landscape 16:9, each with its own call, photographed from nothing, each from a slightly different height and distance. Do not edit one into the next: edits leave a swirling, wormy texture that no camera makes. Reject and repeat every take in which the line isn't upright and clean, a face, an arm or a foot shows, or somebody stands in the door. Save them as take-1.png to take-4.png.
 Then the same photograph for a telephone, portrait 9:16: the upper 45 percent almost black, for words; the line of light in the middle of the height, right of the centre; the band on the floor; the sleeping boy along the bottom. Save it as phone-1.png. Then make it once more, better, as phone-2.png.
+
+The rival:
+
+THIS TASK: a rival for a picture that is already good.
+
+The FIRST attached image is on the page now. A twelve-year-old boy is asleep. His mother shouted at him in the evening, and he went to bed without saying goodnight. In the next room she has just opened her laptop, and its light comes through the gap of his door: one thin, perfectly upright line, and from its foot a narrow band of light across the floor and over his blanket. The words beside it are: “He went to bed without saying goodnight. The typewriter would wake her son.”
+
+It works: people feel it at once. Its fault, in the words of somebody who saw it: “looks painted, unlike the rest”. They are right. The wool is drawn, the wall is a flat gradient, the darkness is clean and empty, the light has hard edges as in a computer game.
+
+Photograph it again from nothing, with the first image only as the reference for what stands where. A real bedroom, a real night, a real camera: a full-frame body on a low tripod beside the bed, a 35 mm lens at f/2, ISO 6400, a third of a second.
+What makes it a photograph:
+- One light only: the light through the gap. It falls off with distance. It is brightest on the edge of the door and on the floor right behind the gap, and spreads softly to both sides, because the screen behind the door is a broad source and not a point. It catches fibres, dust on the floorboards, the worn edge of the blanket, the fine hair at the back of his head.
+- What it does not reach is dark, but not empty: one can just make out the panel of the door, a scuffed skirting board, a school shirt hanging on the handle of a wardrobe, the wall's old paint. Shadows are blue-black with real, fine, uneven grain.
+- The blanket is an ordinary old woven one that has been washed a hundred times, with the weight of a sleeping body under it: a shoulder, a hip, a bent knee.
+- Focus lies on the boy's shoulder and the blanket. The door is a trace softer, but the line of light stays sharp and thin.
+What stays: the door is ajar by a finger's width, and the line of light is exactly upright, from the floor to the lintel, a little to the right of the middle of the picture, about two thirds of the way across. The boy lies in the lower right with his back to us: one sees the back of his head, short dark hair, his neck and shoulder, never his face. He is warm and safe, and he is asleep. The left two fifths of the picture are dark and quiet, because words stand there. One sock on the floor. A football may stand in a corner; if so, it is barely seen.
+Never spooky, never sad, never cosy.
+
+TASK: five takes, landscape 16:9, the largest size, each with its own call, photographed from nothing. Do not edit the first image. After each take look at it at full size and ask one question: would a picture editor believe that somebody stood in that room with a camera? Throw away every take with drawn-looking cloth, a swirling, wormy texture, a hard-edged beam or a visible face. Save them as take-1.png to take-5.png, and say honestly whether any of them beats the first image.
 
 ## book.jpg
 
@@ -276,23 +300,6 @@ TASK 2: three takes photographed from nothing, with the first image for everythi
 No figure, no hand, no chains, no candle, no quill, no frame, no ornament. It should look like something one finds.
 Save the edits as take-1 to take-3 and the new photographs as take-4 to take-6. Say in the report, for each: would somebody who grew up with Arabic take the writing for a real old hand, or would they see at once that a machine drew it? Name the letters that are wrong.
 
-## palm.jpg
-
-An edit, for its light and the ink, of the picture the site used before. That one's prompt:
-
-TASK: two takes of one landscape 3:2 photograph.
-
-A woman's open palm, seen from slightly above, 90mm macro, f/5.6, resting on a worn dark table at night. An inexpensive, slightly scratched, plain matt black plastic USB-A stick lies across it, lit by one weak cold light from a window at the side. Brushed steel connector with correct USB-A geometry (flat rectangular shell with two square holes), faint scratches, a little dust in the seam. Natural skin creases, no jewellery, no nail polish. The loose black woven sleeve falls away into darkness. It is a cheap object, held as something that matters. The surroundings are almost black. No logo, no text, no capacity marking.
-
-The edit:
-
-TASK: three takes, each an EDIT of the FIRST attached image (a cheap USB stick in an open hand). Load it with view_image first if needed. Keep its framing, the hand and its anatomy, the stick and its connector, the sleeve and the dark table exactly as they are.
-
-Change only this:
-1. Blue ink from a leaking pen has settled in the creases of the palm and on two fingertips: thin, dark blue in the lines, almost gone on the skin between, as it looks after someone has washed their hands and it would not come off. It follows the natural lines of the hand. A stain, never a drawing, never a pattern, never paint, never a tattoo.
-2. The light is colder and bluer: one weak window before dawn. Shadows blue-black. The skin stays natural and is the only warmth.
-No logo, no text on the stick.
-
 ## tower-night.jpg and tower-dawn.jpg
 
 From 2026-12-21, unchanged: `photographs.py` gives them the page's blue. Sent after the shared
@@ -327,14 +334,12 @@ Idea C (takes 5, 6): your own. Beat A and B.
 
 ## ribbon-dry.jpg and ribbon-lamp.jpg
 
-Her line lies on the sheet under the ribbon already, all but its full stop. `photographs.py` takes it from
-`tracks.jpg`, because somebody saw a full stop fall where there were no words.
-
 Somebody who read the page noticed that the typewriter came back over a lake that was still wet, in
 the window's cold light, right after the words had said that her lamp was lit. So here it is hours
 later. These are plate 1 and lamp 3. `photographs.py` takes only their light: the paper, the ribbon and
-the hammer are those of `ribbon.jpg`, and the lake has dried to the stain that `tracks.jpg` has. The
-second image was the finished `tracks.jpg`.
+the hammer are those of `ribbon.jpg`, and the lake has dried to the stain that `tracks.jpg` has. Her
+line lies on the sheet already, all but its full stop, because somebody saw a full stop fall where there
+were no words. The second image was the finished `tracks.jpg`.
 
 THIS TASK: a photograph the page already uses comes back a second time, hours later. It is the last hour of the night, and then day breaks.
 
@@ -359,12 +364,14 @@ Say in the report which plate and which lamp picture register best with the firs
 
 ## tracks.jpg and tracks-dawn.jpg
 
-The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays the hole
-under the pen's point and the horizon on the pen's horizon, gives the line the pen's ink and its paper
-half of the light it had in the evening, and leaves the pen's lake under it, dried. Two people took the
-hole for anger in a letter that says sorry, so the script closes it with the paper beside it and sets a
-full stop in ink there. The first attached image is `pen-early.jpg`, and the drawing
-was made with the pen's own camera, so the line lies on the sheet as she would have typed it.
+The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays its horizon on
+the pen's, gives its paper half of the light it had in the evening, and leaves the pen's lake in it,
+dried. The typing in the photograph was ragged, and its full stop was a hole, which two people took for
+anger in a letter that says sorry. So the script closes the paper over all of it, with fibres from
+further along the same rows, and lays the line there again from `typed.jpg`, in the perspective of the
+drawing. Its full stop is round and in ink, and it lies under the pen's point. The first attached image
+was `pen-early.jpg`, and the drawing was made with the pen's own camera, so the line lies on the sheet as
+she would have typed it.
 
 The house rule against lettering that can be read does not hold for the typed line in this picture. Its words are part of the story and have to be right.
 
@@ -387,7 +394,7 @@ TASK 3: two takes of the picture of task 1 photographed from nothing, with the f
 
 Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5. Say in the report, for each: does the line read "I said it badly." letter for letter, does the hole lie where the drawing has it, how wide is it compared with a letter, and do paper and horizon register with the first image. Say honestly which one looks like a photograph of a real typed line.
 
-## shoe.jpg, shoe-phone.jpg and sheet.jpg
+## shoe.jpg and shoe-phone.jpg
 
 The fourth round. In the second the letter was folded, with typing nobody could read shining through,
 and the hall looked like a cabin's. Somebody who saw the page for the first time took the letter for
@@ -420,42 +427,27 @@ Takes 1 to 3: landscape 16:9 as described, each from a slightly different height
 Then the same photograph for a telephone, portrait 9:16: the shoe with the letter in the lower half and rather large, the bag behind it, the dark door filling the upper half, the line of light under it. Save it as phone-1.png. Then make it once more, better, as phone-2.png.
 It must be found, not arranged. Never sweet, never sad: an ordinary school morning, and somebody has been up all night.
 
-Her letter is take 3: the typing of take 4 is more worn, but too faint at this size. The first image is
-a drawing with every line in its place, and the second the letter of the round before:
-
-THIS TASK is the one exception to the rule about lettering: here every word has to be read, and spelled exactly.
-
-A mother shouted at her twelve-year-old son. She spent the night trying to write to him. She began with a fountain pen, wrote the salutation, and then the nib rested on the paper for an hour, until its ink had run out into it. So she put the same sheet into an old mechanical typewriter and typed the letter across the dried stain. Last of all she took the pen again and wrote two lines under it by hand.
-
-The picture is that sheet, photographed from straight above, flat, filling the frame from edge to edge. It is a sheet of old, soft, thin, cream letter paper, about 10 by 15 centimetres, upright, with two faint fold lines across it and a little of the paper's own unevenness. Even, soft, cool daylight; no shadows of objects, no desk, no hand, no pen. Portrait 2:3, the largest size.
-
-The FIRST image is a drawing of where everything stands: follow its layout, its line breaks, its sizes and its margins exactly. The drawing's fonts mean nothing.
-The SECOND image is an earlier version of the same letter, and it is right in everything but its words: the same paper, the same woman's handwriting, the same typewriter, the same ink, the same stain and the same small hole. Keep all of that.
-
-What stands on the sheet, from top to bottom:
-1. By hand, with the fountain pen, in royal blue ink:  To my son,
-2. Typed, in faded blue ribbon ink, all letters equally wide, four lines:
-   I said it badly.
-   I was afraid for you,
-   and the fear did the
-   shouting.
-3. By hand again, with the same pen and the same hand, in the same royal blue ink:  These words are mine.
-4. Under it, after a gap, by hand, a little smaller and quicker, as something she thought of at the door:  Eat something before you go.
-
-The hand: a grown woman's ordinary, quick, joined-up handwriting. Small, upright, a little tired, not pretty: nothing of calligraphy, no flourishes, no loops for show. Darker where the pen slowed, paler where it hurried. The last line leans a little upward and is written faster than the others.
-The typing: an old portable with a tired ribbon. Some letters are darker because the key was hit harder, some a little above or below the line, one or two filled in. Never a computer font, never perfect.
-The stain: under the end of the first typed line, about 15 by 18 millimetres. The ink ran along the fibres and dried: a pale blue wash with a darker shore and fine feathered points, transparent, so the typed word on it is perfectly readable. The full stop after "badly" was struck so hard that it is a small round hole through the paper, in the middle of the stain.
-Nothing else is on the sheet: no other word, no crossing-out, no signature, no date, no lines, no logo.
-
-TASK: four takes, each with its own call. Check every letter of every word after each take. A take with one wrong, missing or doubled letter is thrown away and made again. Take 4 is the best of them, truer: the handwriting less even, the typing more worn. Save them as take-1.png to take-4.png.
+Her letter is no photograph of its own. `written` in `photographs.py` puts it together from `hand.jpg`,
+`typed.jpg` and the lake that the pen left, so every word on it is one that the visitor has seen her
+write, and the blot is the one from the first picture, seen from above.
 
 ## hand.jpg
 
-What she writes with her pen. It is lifted off its paper and set large on the page, and small on the letter in
-the shoe, where it takes the place of the hand of `sheet.jpg`, which looked like a font at that size. From top
-to bottom: takes 8, 2 and 6. A second session asked for the same without the Arabic, and its hand was quicker
-and prettier, and could have been anyone’s. The attached image was `sheet.jpg`. The shared prompt was cut down to its
-first paragraph:
+What she writes with her pen, lifted off its paper: large on the page, and small on the letter in the
+shoe. From top to bottom: “To my son,” (the second prompt's take 3), “These words are mine.” (the first
+prompt's take 2), “Eat something before you go.” (its take 6) and “Mama” (the second prompt's take 8). A
+session that asked for the same without the Arabic gave a hand that was quicker and prettier, and could
+have been anyone's. An earlier “To my son,” had strokes of one width, and two people said it was a
+computer's work.
+
+**Somebody's own hand would be better than any of them.** Write the four lines with a fountain pen and
+blue ink on plain white paper, photograph them from straight above in daylight, and put them one under
+the other in this file. Move the boxes in `HAND` (`photographs.py`) onto them, run the script for the five
+`hand-` pictures, `shoe` and `shoe-phone`, and strike her handwriting out of the question about the
+pictures in `src/copy.ts`.
+
+The shared prompt was cut down to its first paragraph. The first image was a letter whose hand looked
+like a font:
 
 THIS TASK is the one exception to the rule about lettering: every word here has to be read, and spelled exactly.
 
@@ -478,3 +470,93 @@ take-5.png: the line  Eat something before you go.  written quicker, smaller and
 take-6.png: the same once more, better.
 take-7.png: the line  To my son,  written slowly, hours earlier, with a hesitation before the last word. It ends in a comma.
 take-8.png: the same once more, better.
+
+The first words, and her name. The first image was the lines from the prompt above, and the second the
+“To my son,” that looked drawn:
+
+THIS TASK is the one exception to the rule about lettering: every word here has to be read, and spelled exactly.
+
+A mother has been up all night with a letter to her twelve-year-old son. The FIRST attached image is what she wrote near morning with her fountain pen, and it is right: that is her hand, her pen and her ink. Study how it is made: the steel nib opens on the downstrokes and closes on the upstrokes, so one and the same letter is thick and hairline-thin; strokes start with a small hook or a dot and leave the paper in a taper; some letters are joined and some stand alone; the slant wanders; ink is darker where the pen slowed.
+
+Two more things in the same hand are missing: the first words of the letter, written hours before, and the name at the very end.
+
+The SECOND attached image is an earlier attempt at the first words, and it is WRONG. Two people who saw it said it was a computer's work. They were right: every stroke has the same width from end to end, like a felt pen or a child's font; the edge of each stroke is beaded like a string of pearls; the letters are drawn, not written; and the gap before "son" is a hole, as if a word had dropped out. Keep NOTHING of it.
+
+WHAT IT HAS TO LOOK LIKE
+The same woman as in the first image, the same slightly worn medium steel nib, the same royal blue ink. An ordinary grown woman's everyday handwriting. She learned to write Arabic first and these letters second, so they are a little upright and careful, now and then with a stroke made in the unexpected direction. Clear contrast between thick and thin: a downstroke is about three times as wide as the upstroke beside it. Smooth, clean stroke edges, as wet ink on good paper has them, never beaded, never bumpy, never furry. Ink a little transparent where the pen was quick, deep where it paused, a small pool where a stroke ended. No two o's are alike. Nothing of calligraphy: no swash, no loop for show, no underline, no flourish. Not pretty, not childish, not neat. It must be possible to feel the speed of the pen.
+
+THE WORDS
+"To my son,"  The three words that begin the letter. She wrote them slowly, because she did not know what came next, but in one go, so they belong together: the space between two words is as wide as one letter o, not more, and the same both times. The line rises a little. It ends in a comma, and there the pen stayed for a moment: the comma is the darkest place.
+"Mama"  Her name, as the boy calls her, at the end of the letter. She has signed a hundred notes on the kitchen table with it. Quick, small and joined up, written in one second. A capital M, then a, m, a. No full stop, no line under it, no heart.
+
+HOW IT IS PHOTOGRAPHED
+Straight from above, perfectly flat, in even daylight, like a scan: plain smooth white writing paper, no texture, no lines, no folds, no shadow, no edge of the sheet, no desk, no pen, no hand. The writing fills nine tenths of the width of a landscape picture and stands in its middle. Nothing else is in the picture.
+
+TASK: nine pictures, landscape, the largest size, each with its own call and with the FIRST image attached as the reference for the hand (never the second one). Check every letter after each one: a picture with a wrong, missing or doubled letter is thrown away and made again.
+take-1.png to take-5.png: "To my son,". Five honest attempts. After each, say what still looks like a font or a felt pen, and mend it in the next. If a take has strokes of even width or a beaded edge, it does not count: make it again.
+take-6.png: the best of them, truer.
+take-7.png, take-8.png, take-9.png: "Mama".
+
+## typed.jpg
+
+What her typewriter writes, take 3. The page types it one letter at a time, `tracks.jpg` and the lamp's
+picture have its first line in the perspective of their sheet, and the letter in the shoe has all four.
+The letters came out equally wide, 70.8 pixels each, so the page can uncover them in steps (`TYPED` in
+`photographs.py`). The first image was the typing of an earlier letter, and the second a drawing of the
+lines:
+
+THIS TASK is the one exception to the rule about lettering: every word here has to be read, and spelled exactly.
+
+A mother has been up all night with a letter to her twelve-year-old son. At six in the morning she types what is left of it on her father's typewriter: an old mechanical portable from the sixties with a tired blue cloth ribbon. These four lines will stand very large on the site, lifted from the paper, in blue ink on black. They are the turn of the whole story. Somebody has to see at once that metal struck them through a ribbon, one key after the other, by a tired hand, and that they are not a font.
+
+The FIRST attached image shows the same four lines as the same machine typed them, small and photographed from afar: that is its typeface, a plain slab-serif office type (pica), and its ink. Keep the letterforms.
+The SECOND attached image is a drawing of the layout: which word stands in which line, and how the lines fill the picture. Its font means nothing.
+
+THE FOUR LINES, exactly:
+I said it badly.
+I was afraid for you,
+and the fear did the
+shouting.
+
+HOW A TYPEWRITER WRITES
+- Every character, also the space, the comma and the full stop, is exactly one cell wide, and all cells are equal. The columns stand straight above one another from line to line.
+- Struck by metal through cloth: each letter is a little different every time. Some keys were hit harder: broader, darker, with the counters of a, e and d half filled. Some were hit lightly: thin, broken, with one serif missing. The fine weave of the ribbon shows as tiny pale dots inside the strokes. Here and there the edge of the metal left a faint second outline.
+- Two or three letters stand a hair above or below the line, and one leans. The "a" of this machine always stands a little low.
+- The strokes are full and strong, so that the words can be read from across a room. The ribbon is tired, not dead.
+- The ink is one colour, a deep royal blue, and it sits in the paper: sharp at some edges, with a hair of feathering along the fibres at others. No blur, no glow, no shadow, no relief.
+- The full stop after "badly" was struck calmly and firmly: a round, full, dark dot, never a hole.
+
+HOW IT IS PHOTOGRAPHED
+Straight from above, perfectly flat, in even daylight, like a high-resolution scan: plain smooth WHITE paper, no texture, no lines, no folds, no stain, no shadow, no edge of the sheet, no machine, no hand. The lines are exactly horizontal. The longest line fills nine tenths of the width of a landscape picture, and the block stands in its middle. Nothing else is in the picture.
+
+TASK: six pictures, landscape 16:9, the largest size, each with its own call. Check every letter, every space and both punctuation marks after each one: a picture with one wrong, missing or doubled letter is thrown away and made again.
+take-1.png, take-2.png, take-3.png: the four lines. After each, say where it still looks like a "typewriter font" (every e the same, an even texture laid over it, letters too clean or too evenly worn), and mend it in the next.
+take-4.png: the best of them, truer.
+take-5.png, take-6.png: only the first line, "I said it badly.", as large as the picture allows (it fills nine tenths of the width), from the same machine.
+
+## stick.jpg
+
+The first picture after the story, and the only one that belongs to the visitor. Before it, the stick lay
+in an open palm, and somebody said that the hand looked dead. This is take 4. `photographs.py` adds dark
+above the hand and to its left, where the words stand. The attached images were that palm, `lid.jpg` and
+`pen-late.jpg`:
+
+THIS TASK: the first picture after the story is over.
+
+The story so far: a mother shouted at her son, sat up all night with a letter to him, and left it in his school shoe at daybreak. Now the page turns to the visitor and says: “Now write yours. Any pen will do. Or turn your laptop into a typewriter.” What it offers is a small USB stick. One starts a laptop from it, and then the laptop can do nothing but write. It is called the ink stick.
+
+The FIRST attached image is the picture on the page now. Somebody who saw it said: “the hand looks dead”. They were right: it lies there palm up, limp, pale and cold. The new picture has to be the opposite: a living hand that is about to do something, in the light of the first morning.
+The SECOND image is her hand from earlier in the night. It is the same woman: about forty, brown skin, short plain nails without polish, dry knuckles, a little blue ink beside one nail, a plain black sleeve down to the wrist.
+The THIRD image is the first picture of the page, for its angle and its darkness: an old pen comes down from the upper right onto a sheet of paper.
+
+THE IDEA (takes 1 to 4). She holds the stick exactly as one holds a pen: between thumb and forefinger, resting on the middle finger, the metal plug pointing down and to the left where the nib would be, just above a sheet of paper. The hand comes in from the right. One understands it in half a second and smiles a little: this is something to write with. It is a real, ordinary grip of a hand that writes every day, relaxed, not posed: the ring finger and the little finger rest on the paper. There is a blue smudge on the inside of the middle finger, where a pen rubs, and a trace beside the thumbnail. Ink on skin is a thin transparent stain in the pores and creases, never paint, never polish, never a bruise.
+The stick is a cheap plain matt black plastic one, scratched from a pocket, without any logo or lettering, its metal USB-A plug a little dull. Correct in every detail: a flat rectangular metal shell with two square holes in its upper side, about 12 millimetres wide; the body is as wide as a thumb and as long as the last two joints of the forefinger. No cap, no cord, no light.
+The sheet under it is plain cream letter paper, empty, out of focus towards the back.
+
+THE LIGHT. The night is over. The first clear daylight of a cold morning comes low from a kitchen window at the left: soft, cool, and clean. It shapes the hand: warm living skin on the lit side, with blood under it, true soft shadow on the other side. The background falls off into a deep blue-black, and the upper left and the whole left third of the picture are nearly black and empty, because words stand there. Never grey, never flat.
+
+THE SECOND IDEA (takes 5 and 6). The same hand, in the same light, pushes the stick into the side of an old closed-down black laptop on a kitchen table: thumb and forefinger, the plug already half inside the port. One sees only the corner of the laptop, no screen, no keys, no logo.
+
+FRAMING: landscape 3:2. The hand stands in the right half to two thirds and is large. Nothing of her but the hand and the sleeve.
+
+TASK: six takes, each with its own call, photographed from nothing. Takes 1 to 3 differ in the camera: level with the table and close; a little higher; from the front left, so that one looks along the stick. Take 4 is the best of them, truer. Takes 5 and 6 are the second idea. Count the fingers, look at every nail and at the plug: throw a take away and make it again when anything is wrong.

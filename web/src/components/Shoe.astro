@@ -1,15 +1,17 @@
 ---
 import mine from "../assets/photographs/hand-are-mine.png";
 import eat from "../assets/photographs/hand-eat.png";
+import mama from "../assets/photographs/hand-mama.png";
 import words from "../assets/photographs/hand-these-words.png";
 import shoe from "../assets/photographs/shoe.jpg";
 import tall from "../assets/photographs/shoe-phone.jpg";
 import { copy } from "../copy";
-import Hand from "./Hand.astro";
+import Hers from "./Hers.astro";
 import Kicker from "./Kicker.astro";
 import Photograph from "./Photograph.astro";
 
-// The pen again. She signs what she typed, and the visitor's own scrolling writes it.
+// The pen again. She signs what she typed with what he calls her, and the visitor's own
+// scrolling writes it.
 const s = copy.shoe;
 ---
 
@@ -20,10 +22,11 @@ const s = copy.shoe;
   <div class="wrap">
     <Kicker text={s.kicker} />
     <p class="signed">
-      <Hand src={words} text={s.line[0]} />
-      <Hand src={mine} text={s.line[1]} />
+      <Hers src={words} text={s.line[0]} />
+      <Hers src={mine} text={s.line[1]} />
     </p>
-    <p class="after"><Hand src={eat} text={s.after} /></p>
+    <p class="after"><Hers src={eat} text={s.after} /></p>
+    <p class="name"><Hers src={mama} text={s.name} /></p>
   </div>
 </section>
 
@@ -43,21 +46,31 @@ const s = copy.shoe;
   }
   /* The door is dark and shut, and she writes the last lines in front of it. */
   .signed,
-  .after {
+  .after,
+  .name {
     --tall: 1.2em;
     display: grid;
     margin-inline-start: -0.06em;
-    font-size: clamp(2.375rem, 6vw, 8.5rem);
+    font-size: clamp(2.375rem, 5.6vw, 8rem);
+  }
+  @media (orientation: landscape) {
+    .wrap :global(.kicker) {
+      max-inline-size: min(36em, 50%);
+    }
   }
   /* She thinks of it when she has already signed. */
   .after {
     --tall: 0.72em;
     margin-block-start: 0.3em;
   }
+  .name {
+    --tall: 1.5em;
+    margin-block-start: 0.28em;
+  }
   /* Day comes under the door. */
   @media (prefers-reduced-motion: no-preference) {
     section > :global(picture img),
-    .wrap :global(.hand) {
+    .wrap :global(.hers) {
       /* Longhands: the minifier would fold the timeline into the shorthand, which
          browsers refuse. */
       animation-timing-function: linear;
@@ -69,16 +82,20 @@ const s = copy.shoe;
       animation-range: entry 45% cover 46%;
     }
     /* The pen goes from left to right, one line after the other, as the page scrolls. */
-    .wrap :global(.hand) {
+    .wrap :global(.hers) {
       mask: linear-gradient(98deg, #000 45%, transparent 50%) no-repeat 0 0 / 240% 100%;
       animation-name: writes;
       animation-range: cover 12% cover 25%;
     }
-    .signed :global(.hand + .hand) {
+    .signed :global(.hers + .hers) {
       animation-range: cover 15.5% cover 26%;
     }
-    .after :global(.hand) {
+    .after :global(.hers) {
       animation-range: cover 18% cover 28%;
+    }
+    /* His name for her comes last, when the whole letter is in view. */
+    .name :global(.hers) {
+      animation-range: cover 22% cover 33%;
     }
   }
   @keyframes dawn {
@@ -109,21 +126,25 @@ const s = copy.shoe;
       block-size: calc(0.88 * var(--wide) - 7vw);
     }
     .signed,
-    .after {
-      font-size: clamp(2.375rem, 13vw, 8rem);
+    .after,
+    .name {
+      font-size: clamp(2.375rem, 12vw, 8rem);
     }
     .after {
-      --tall: 0.88em;
+      --tall: 0.92em;
     }
     /* There is more page to scroll before the letter is in view. */
-    .wrap :global(.hand) {
+    .wrap :global(.hers) {
       animation-range: cover 20% cover 34%;
     }
-    .signed :global(.hand + .hand) {
-      animation-range: cover 27% cover 38%;
+    .signed :global(.hers + .hers) {
+      animation-range: cover 26% cover 37%;
     }
-    .after :global(.hand) {
-      animation-range: cover 31% cover 44%;
+    .after :global(.hers) {
+      animation-range: cover 30% cover 42%;
+    }
+    .name :global(.hers) {
+      animation-range: cover 35% cover 46%;
     }
   }
 </style>

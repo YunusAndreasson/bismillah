@@ -69,6 +69,16 @@ const picture = {
       animation-name: lamp;
       animation-range: cover 53% cover 63%;
     }
+    /* In a tall window the words follow close under the picture, and they say that hers is the
+       last lamp. So the others are out by then. */
+    @media (aspect-ratio <= 1) {
+      .tower :global(.then) {
+        --from: calc(52% - 6% * sibling-index());
+      }
+      .tower :global(.asleep) {
+        animation-range: cover 42% cover 54%;
+      }
+    }
   }
   @keyframes lamp {
     0%,

@@ -2,49 +2,79 @@
 import lamp from "../assets/photographs/lamp.jpg";
 import struck from "../assets/photographs/lamp-struck.jpg";
 import tracks from "../assets/photographs/tracks.jpg";
+import afraid from "../assets/photographs/typed-afraid.png";
+import fear from "../assets/photographs/typed-fear.png";
+import said from "../assets/photographs/typed-said.png";
+import shouting from "../assets/photographs/typed-shouting.png";
 import { copy } from "../copy";
+import Hers from "./Hers.astro";
 import Kicker from "./Kicker.astro";
 import Shot from "./Shot.astro";
-import Words from "./Words.astro";
 
 // The typewriter once more, hours later. The lake of ink has dried, and all the light there is
-// comes from her lamp. It strikes one key, the full stop, and as day breaks it dissolves into
-// what it has written (scripts/photographs.py). What she says here she finishes in Shoe.astro.
+// comes from her lamp. It strikes the full stop, and as day breaks it dissolves into what it has
+// written (scripts/photographs.py). The visitor's scrolling types the rest, a letter at a time.
 const t = copy.tracks;
 ---
 
 <Shot src={tracks} from={{ src: lamp, alt: "" }} struck={struck} alt={t.alt} far>
   <Kicker text={t.kicker} />
-  <p data-lead={t.line[0]}><Words text={t.line} drop /></p>
-  <p class="next">{t.next}</p>
+  <p class="typed"><Hers src={said} text={t.line} /></p>
+  <p class="typed next">
+    <Hers src={afraid} text={t.next[0]} />
+    <Hers src={fear} text={t.next[1]} />
+    <Hers src={shouting} text={t.next[2]} />
+  </p>
 </Shot>
 
 <style>
-  /* She types on, in the same letters as the line above. */
-  [data-lead] + .next:not([data-lead]) {
-    margin-block-start: 0.7em;
-    font-family: var(--font);
-    font-size: clamp(1.25rem, 1rem + 0.9vw, 2.25rem);
-    text-wrap: balance;
+  /* A typewriter has one size, and every letter is as wide as the next. So a line is as wide as
+     its letters, and as tall as two of them. */
+  .typed {
+    --letter: clamp(0.9rem, min(2.1vw, 3.4svh - 0.4rem), 3rem);
+    --tall: calc(2 * var(--letter));
+    display: grid;
+  }
+  @media (orientation: portrait) {
+    .typed {
+      --letter: min((100vw - 2 * var(--gutter)) / 21, 1.7rem);
+    }
   }
   /* The words stand over the typewriter while it writes them. Their full stop lands with the
      hammer, and then comes what she meant. */
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
-    p :global(svg) {
-      animation-timeline: --dissolve;
-      animation-range: contain 18.5% contain 26%;
-    }
-    .next {
-      animation-name: arrives;
-      animation-timing-function: linear;
+    .typed :global(.hers) {
+      /* Longhands: the minifier would fold the timeline into the shorthand, which
+         browsers refuse. */
+      animation-name: stops;
+      animation-timing-function: step-end;
       animation-fill-mode: both;
       animation-timeline: --dissolve;
-      animation-range: contain 68% contain 82%;
+      animation-range: contain 16% contain 16.5%;
+    }
+    .next :global(.hers) {
+      animation-name: types;
+      animation-timing-function: steps(21);
+      animation-range: contain 38% contain 57%;
+    }
+    .next :global(.hers:nth-child(2)) {
+      animation-timing-function: steps(20);
+      animation-range: contain 58% contain 76%;
+    }
+    .next :global(.hers:nth-child(3)) {
+      animation-timing-function: steps(9);
+      animation-range: contain 77% contain 85%;
     }
   }
-  @keyframes arrives {
+  /* All sixteen letters but the last. */
+  @keyframes stops {
     from {
-      opacity: 0;
+      clip-path: inset(0 6.25% 0 0);
+    }
+  }
+  @keyframes types {
+    from {
+      clip-path: inset(0 100% 0 0);
     }
   }
 </style>

@@ -2,7 +2,8 @@
 import type { ComponentProps } from "astro/types";
 import Line from "./Line.astro";
 
-/** A line above a story, as a film would set it: whose it is, where and when. */
+/** The narrator, in a line above a headline: what she does and why, or whose story begins, where
+ * and when. The night is told in these lines, so they are read as easily as everything else. */
 interface Props {
   text: ComponentProps<typeof import("./Line.astro").default>["text"];
 }
@@ -13,7 +14,9 @@ interface Props {
 <style>
   p {
     margin-block-end: var(--copy-gap);
-    color: var(--shawl-light);
-    font: var(--aside);
+    max-inline-size: 36em;
+    color: var(--ink);
+    font: italic 400 clamp(1.25rem, 1.05rem + 0.5vw, 1.6875rem) / 1.4 var(--serif);
+    text-wrap: balance;
   }
 </style>

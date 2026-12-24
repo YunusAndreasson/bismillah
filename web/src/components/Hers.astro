@@ -2,9 +2,9 @@
 import { getImage } from "astro:assets";
 
 /**
- * What she writes with her pen, in blue ink. Everything else on the page is typed, so the
- * letters themselves say which tool she has in her hand. The strokes are those of the letter
- * in the shoe (scripts/photographs.py), and as tall as the text around them.
+ * What she puts on paper herself, in blue ink: written with the pen, or struck by the typewriter.
+ * Everything else on the page is set in type, so the letters say which tool she has in her hands.
+ * They are the same as on the letter in the shoe (scripts/photographs.py).
  */
 interface Props {
   src: ImageMetadata;
@@ -20,7 +20,7 @@ const [avif, webp] = await Promise.all(
 );
 ---
 
-<picture class="hand">
+<picture class="hers">
   <source type="image/avif" srcset={avif?.srcSet.attribute} sizes={sizes} />
   <img src={webp?.src} srcset={webp?.srcSet.attribute} sizes={sizes} width={src.width} height={src.height}
     alt={text} loading="lazy" decoding="async" />

@@ -1,71 +1,105 @@
 ---
-import palm from "../assets/photographs/palm.jpg";
+import stick from "../assets/photographs/stick.jpg";
 import { copy } from "../copy";
 import { available } from "../stick";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Words from "./Words.astro";
 
+// The story is over, and the page turns to the visitor. The stick is held as one holds a pen,
+// so the picture says what it is for before the words under it do.
 const s = copy.stick;
 ---
 
-<section id="stick" aria-labelledby="stick-heading">
-  <Photograph src={palm} alt={s.palm} widths={[640, 960, 1440, 1920, 2304]} quality={74}
-    sizes="(width <= 56.25rem) 100vw, 66vw" />
-  <div class="wrap">
-    <h2 id="stick-heading" data-lead={s.heading[0]}><Words text={s.heading} /></h2>
-    {s.about.map((line) => <p><Line text={line} /></p>)}
-    <p class="next">{!available && s.availability} <a href="#make">{available ? s.how : s.later}</a></p>
+<section>
+  <div class="yours">
+    <Photograph src={stick} alt={s.alt} widths={[960, 1440, 1920, 2755]} quality={76}
+      sizes="(aspect-ratio <= 1) 174vw, 100vw" />
+    <div class="wrap">
+      <h2 data-lead={s.yours[0]}><Words text={s.yours} /></h2>
+      <p>{s.any}</p>
+    </div>
+  </div>
+  <div id="stick" class="wrap offer">
+    <h2 data-lead={s.heading[0]}><Words text={s.heading} /></h2>
+    <div>
+      {s.about.map((line) => <p><Line text={line} /></p>)}
+      <p class="next">{available ? s.now : s.later}</p>
+    </div>
   </div>
 </section>
 
 <style>
   section {
+    /* A silence, before the page turns to the visitor. */
+    margin-block-start: calc(2.4 * var(--space));
+    overflow: clip;
+  }
+  .yours {
     display: grid;
     align-items: center;
-    margin-block-start: var(--space);
-  }
-  section > :global(*) {
-    grid-area: 1 / 1;
-  }
-  section :global(picture) {
-    justify-self: end;
-    inline-size: 66vw;
-  }
-  .wrap {
-    position: relative;
-  }
-  .wrap > :not(h2) {
-    max-inline-size: min(38ch, 30vw);
-  }
-  p {
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: pretty;
-  }
-  p + p {
-    margin-block-start: 0.65em;
-  }
-  h2 + p {
-    margin-block-start: calc(1.5 * var(--copy-gap));
-  }
-  p + .next {
-    margin-block-start: 1.25rem;
-    color: var(--ink);
 
-    a {
-      white-space: nowrap;
+    > :global(*) {
+      grid-area: 1 / 1;
+    }
+    :global(img) {
+      aspect-ratio: 1.776;
+      object-fit: cover;
+      object-position: 100% 100%;
+    }
+    /* The dark to the left of the hand. */
+    .wrap {
+      position: relative;
+      padding-block-end: 6vw;
+    }
+    h2 {
+      font-size: clamp(2.125rem, 4.4vw, 6rem);
+      font-weight: 440;
+      line-height: 1.04;
+    }
+    p {
+      margin-block-start: calc(2 * var(--copy-gap));
+      font: var(--prose);
     }
   }
-  @media (width <= 56.25rem) {
-    section > :global(*) {
-      grid-area: auto;
-    }
-    section :global(picture) {
-      inline-size: 100%;
-    }
-    .wrap > :not(h2) {
+  .offer {
+    display: grid;
+    grid-template-columns: var(--split);
+    gap: calc(1.6 * var(--copy-gap)) var(--split-gap);
+    margin-block-start: var(--group);
+    /* From the menu one lands where the hand is still in view. */
+    scroll-margin-block-start: 45svh;
+
+    p {
       max-inline-size: 58ch;
+      color: var(--secondary);
+      font: var(--prose);
+      text-wrap: pretty;
+    }
+    p + p {
+      margin-block-start: 0.65em;
+    }
+    .next {
+      color: var(--ink);
+    }
+  }
+  @media (aspect-ratio <= 1), (width <= 46rem) {
+    .yours {
+      display: block;
+
+      :global(img) {
+        aspect-ratio: 1.02;
+      }
+      .wrap {
+        padding-block-end: 0;
+      }
+      h2 {
+        font-size: var(--size-statement);
+      }
+    }
+    .offer {
+      grid-template-columns: 1fr;
+      margin-block-start: calc(1.6 * var(--group));
     }
   }
 </style>

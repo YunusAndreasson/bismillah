@@ -9,7 +9,8 @@
 #   from its dry one to its wet one
 # - the tower gets the frames in between, in which its windows go dark a few at a time
 # - the typewriter's hammer falls, once by the window's light and once by her lamp's
-# - her handwriting leaves its paper, for the page and for the letter in the shoe
+# - what she writes and types leaves its paper, for the page, for the sheet where the pen stood
+#   and for the letter in the shoe
 #
 # With names, it writes only those pictures. With `pen` or `letter` and the name of an .mkv
 # file, it writes that ink moving, as lossless film for scripts/media.sh ink to encode.
@@ -51,7 +52,7 @@ BLACK = {
     "lid": 0,
     "door": 0,
     "charcoal": 10,
-    "palm": 0,
+    "stick": 0,
     "tower-night": 2,
     "tower-dawn": 2,
     "shavings": 9,
@@ -504,11 +505,39 @@ def mirrored(strikes: bool = False) -> np.ndarray:
     return ink + cloth * (0.3 * deep * near)[..., None]
 
 
+# What her typewriter wrote, in the scan of it. Every letter is as wide as the next, so the page
+# can type them one at a time. For each line: where it stands, and how many letters it has.
+START, CELL = 96.0, 70.8
+TYPED = {
+    "typed-said": (199, 16),
+    "typed-afraid": (386, 21),
+    "typed-fear": (573, 20),
+    "typed-shouting": (760, 9),
+}
+# Four points around the first line in that scan, and where the pen's camera sees them on her
+# sheet. Its full stop stands where the pen stood.
+SCAN = [(104, 113), (104, 196), (1192, 113), (1192, 196)]
+SHEET = [(230.5, 536.4), (184.0, 551.7), (1227.7, 619.4), (1204.3, 647.7)]
+
+
+def seen(
+    here: list[tuple[float, float]], there: list[tuple[float, float]], x: np.ndarray, y: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Where the points of one plane lie on another, given four that are known on both."""
+    rows = []
+    for (a, b), (c, d) in zip(here, there, strict=True):
+        rows += [[a, b, 1, 0, 0, 0, -c * a, -c * b, -c], [0, 0, 0, a, b, 1, -d * a, -d * b, -d]]
+    turn = np.linalg.svd(np.array(rows, float))[2][-1].reshape(3, 3)
+    u, v, away = np.tensordot(turn, np.stack([x, y, np.ones_like(x)]), 1)
+    return u / away, v / away
+
+
 @cache
-def typed() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Her typed line, seen from where the pen was photographed: its sheet, how much ink there
-    is, where that is the ink of the line, and where its full stop is. In the photograph the full
-    stop went through the paper, as in her first try. She isn't angry any more, so it is ink."""
+def typed() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Her typed line, seen from where the pen was photographed: its sheet, how much ink the line
+    has, and how much its full stop has. The sheet was photographed with that line on it, but its
+    letters came out ragged and its full stop as a hole. They leave it, and the scan of what she
+    typed lies in their place."""
     sheet = grade(scene("tracks"), BLACK["tracks"]) - PAGE
     h, w = sheet.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
@@ -525,30 +554,40 @@ def typed() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     edge = np.where(np.arange(h) < 480, np.clip(was / np.maximum(edge, 0.01), 0, 1.6), 1)
     sheet *= edge[:, None, None]
 
-    # The ink of the line, as strong as in the first picture. How much of it lies on the paper
-    # is what the red has lost.
-    paper = grey_closing(gaussian_filter(sheet, (0.6, 0.6, 0)), size=(35, 61, 1))
-    paper = gaussian_filter(paper, (7, 12, 0)) + 1e-3
-    lost = np.clip(sheet[..., 0] / paper[..., 0], 0.02, 1)
-    ink = np.clip(np.log(lost) / np.log(Pen.THROUGH[0]), 0, 1.15)
-    line = smooth((y - 520) / 14) * smooth((668 - y) / 12) * smooth((1240 - x) / 20)
-    hole = smooth(1.9 - np.hypot((x - Pen.X) / 34, (y - Pen.Y + 1) / 11))
-    letters = smooth(gaussian_filter(np.float64(ink > 0.2), 3) * 6)
-    where = smooth((ink - 0.08) / 0.14) * letters * line * (1 - hole)
-    written = paper * np.exp(np.log(Pen.THROUGH) * ink[..., None])
-    sheet = sheet * (1 - where[..., None]) + (0.85 * written + 0.15 * sheet) * where[..., None]
+    # The camera's eye is close to the paper, so a letter further away lies flatter and is less
+    # sharp. The scan is laid there four times as fine as the photograph.
+    top, bottom, left, right, fine = 500, 700, 120, 1300, 4
+    v, u = (np.mgrid[top * fine : bottom * fine, left * fine : right * fine] + 0.5) / fine - 0.5
+    u, v = seen(SHEET, SCAN, u, v)
+    line = np.clip(absorbed("typed", (0, 0, 1672, 240)) / 2.4, 0, 1.2)
+    laid = map_coordinates(gaussian_filter(line, 0.6), [v, u], order=1)
+    ink = np.zeros((2, h, w))
+    for part, here in enumerate((u < START + 15 * CELL, u >= START + 15 * CELL)):
+        small = (laid * here).reshape(bottom - top, fine, right - left, fine).mean((1, 3))
+        ink[part, top:bottom, left:right] = small
 
-    # The paper beside the hole closes it, and the full stop stands on it, round and a little
-    # frayed by the cloth, as the camera sees it from so low down.
-    whole = gaussian_filter(sheet * (1 - hole[..., None]), (3, 14, 0))
-    whole /= gaussian_filter(1 - hole, (3, 14))[..., None] + 1e-6
-    fibres = moved(sheet - gaussian_filter(sheet, (2.5, 6, 0)), y + 3, x + 96)
-    sheet = sheet * (1 - hole[..., None]) + (whole + fibres) * hole[..., None]
-    rough = np.random.default_rng(5).standard_normal((h, w))
-    rough = gaussian_filter(rough, (0.8, 2.2))
-    far = np.hypot((x - Pen.X) / 14, (y - Pen.Y - 2) / 4.6) + 0.07 * rough / rough.std()
-    stop = gaussian_filter(smooth((1.12 - far) / 0.24), 0.45)
-    return sheet, ink * (1 - hole), where, stop
+    # The paper around the old letters closes over them, with fibres from further along its rows.
+    old = binary_dilation(ink.sum(0) > 0.1, np.ones((9, 21)))
+    hole = smooth(2.1 - np.hypot((x - Pen.X) / 38, (y - Pen.Y + 1) / 12))
+    gone = np.maximum(smooth(gaussian_filter(np.float64(old), 1.5) * 1.5), hole)[..., None]
+    whole = gaussian_filter(sheet * (1 - gone), (4, 16, 0))
+    whole /= gaussian_filter(1 - gone, (4, 16, 0)) + 1e-6
+    fibres = (sheet - gaussian_filter(sheet, (2.5, 6, 0))) * (1 - gone)
+    fibres += moved(fibres, y, np.where(x < 700, x + 620, x - 620)) * gone
+    sheet = sheet * (1 - gone) + (whole + fibres) * gone
+
+    # The cloth of the ribbon touches the paper's fibres and misses the hollows between them,
+    # most of all where a letter ends.
+    rough = gaussian_filter(fibres.mean(2), 0.5)
+    rough = np.clip(rough / (gaussian_filter(np.abs(rough), 14) + 1e-3), -2, 2)
+    ink = np.clip(ink + rough * (0.05 * ink + 0.55 * ink * np.clip(1 - ink, 0, 1)), 0, 1.2)
+    away = np.clip((Pen.Y - 6 - y) / 100, 0, 1)
+    dull = np.stack([gaussian_filter(part, 2.3) for part in ink])
+    ink = ink * (1 - away) + dull * away
+    # Each letter was struck into the paper, and its near edge catches the light.
+    dent = gaussian_filter(ink.sum(0), 0.8)
+    sheet *= 1 + 0.14 * (np.roll(dent, 1, 0) - np.roll(dent, -1, 0))[..., None]
+    return sheet, ink[0], ink[1]
 
 
 def lamp(strikes: bool = False) -> Image.Image:
@@ -573,14 +612,8 @@ def lamp(strikes: bool = False) -> Image.Image:
     left = (np.abs((x - 540) % 880 - 440) + 40).astype(int)
     paper = gaussian_filter(dry, (4, 4, 0)) + fibres[y.astype(int), left]
     a = a * (1 - soaked[..., None]) + paper * soaked[..., None]
-    _, ink, where, _ = typed()
-    # Specks in that sheet's paper, and one below the line, are no letters.
-    where = where * smooth((602 + 0.09 * (x - 100) - y) / 6)
-    parts, _ = label(where > 0.3)
-    letters = np.bincount(parts.ravel()) > 60
-    letters[0] = False
-    where = where * gaussian_filter(np.float64(binary_dilation(letters[parts], iterations=3)), 1)
-    ink = pen().stain * (1 - 0.75 * where) + ink * where
+    _, line, _ = typed()
+    ink = pen().stain * (1 - 0.75 * np.minimum(line, 1)) + line
     a *= np.exp(np.log(Pen.THROUGH) * (ink * (1 - front))[..., None])
     # The lamp's light, coarse on the paper and fine on the steel.
     coarse, fine = (
@@ -600,7 +633,7 @@ def tracks() -> Image.Image:
     """The pen's sheet at daybreak, in the same frame. The lake has dried. What she typed
     crosses it, and its full stop stands where the pen stood. The dawn comes from a second
     photograph of the same line."""
-    sheet, _, where, stop = typed()
+    sheet, line, stop = typed()
     h, w = sheet.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
     horizon, then = Pen.HORIZON, pen().first - PAGE
@@ -609,8 +642,9 @@ def tracks() -> Image.Image:
     # The sky goes on behind the sheet's soft edge, so no dark line parts the two.
     was = then[:, 100:1000].mean((1, 2))
     sky *= (1 - smooth(was / was[480:500].mean() / 1.1))[:, None, None]
-    stain = pen().stain * (1 - 0.75 * np.maximum(where, stop)) + 0.95 * stop
-    sheet = sheet * np.exp(np.log(Pen.THROUGH) * stain[..., None])
+    line = line + stop
+    ink = pen().stain * (1 - 0.75 * np.minimum(line, 1)) + line
+    sheet = sheet * np.exp(np.log(Pen.THROUGH) * ink[..., None])
 
     # Half way back to the light the pen's paper had, taken from the left, where nothing stood
     # on it. The dawn lights the far edge, and most of all the side it comes from.
@@ -661,16 +695,27 @@ def sky() -> Image.Image:
 
 
 def door() -> Image.Image:
-    """The line of light leaned by less than half a degree. The app's caret comes after it, so
-    it stands upright, and is as blue as that."""
+    """The line of light leaned by half a degree. The app's caret comes after it, so it stands
+    upright, and is as blue as that."""
     a = grade(scene("door"), BLACK["door"]) - PAGE
     h, w = a.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    a = moved(a, y, x + (y - 350) * 4 / 563)
-    # What little light there is reaches a little further into the room.
+    a = moved(a, y, x + (400 - y) * 5.2 / 560)
+    # What little light there is reaches a little further into the room, but not to the wall
+    # that the words stand on.
     tone = a.max(2, keepdims=True) / 255 + 1e-6
-    a *= np.minimum(tone ** (0.84 - 1), 2.2) * [0.76, 0.87, 1.02]
-    return finish(PAGE + a, 1.5, top=0.12, bottom=0.14, left=0.3)
+    a *= np.minimum(tone ** (0.8 - 1), 2.3) * [0.74, 0.87, 1.04]
+    a *= (0.22 + 0.78 * smooth((x - 460) / 640))[..., None]
+    # The line, and its light on the floor and on the folds of his blanket.
+    line = smooth(1.6 - np.abs(x - 1161) / 6) * smooth((y - 58) / 8) * smooth((654 - y) / 6)
+    floor = np.exp(-(((y - 655 - (1160 - x) * 0.13) / 26) ** 2)) * smooth((x - 640) / 300)
+    floor *= smooth((1175 - x) / 30) * (y > 640)
+    a *= (1 + 0.42 * line + 0.6 * floor)[..., None]
+    folds = a - gaussian_filter(a, (9, 9, 0))
+    a = np.clip(a + 0.75 * folds * smooth((y - 640) / 60)[..., None], 0, None)
+    # The dark is as dark as the page.
+    a = np.clip(a - [2.5, 3.5, 5], 0, None) * 1.06
+    return finish(PAGE + a, 1.5, top=0.12, bottom=0.12, left=0.3)
 
 
 @cache
@@ -789,55 +834,77 @@ def lid() -> Image.Image:
 
 # What she writes by hand, in its scene: left, top, right, bottom.
 HAND = {
-    "hand-son": (57, 10, 1621, 372),
-    "hand-these-words": (45, 386, 952, 556),
-    "hand-are-mine": (960, 386, 1625, 556),
-    "hand-eat": (40, 576, 1636, 788),
+    "hand-son": (56, 30, 1616, 449),
+    "hand-these-words": (45, 485, 952, 655),
+    "hand-are-mine": (960, 485, 1625, 655),
+    "hand-eat": (40, 675, 1636, 887),
+    "hand-mama": (40, 929, 1120, 1214),
 }
 
 
-def absorbed(box: tuple[int, int, int, int]) -> np.ndarray:
+def absorbed(name: str, box: tuple[int, int, int, int]) -> np.ndarray:
     """How much of the light her ink took from the white paper. Blue ink takes the red first."""
-    red = np.asarray(scene("hand").crop(box), float)[..., 0]
+    red = np.asarray(scene(name).crop(box), float)[..., 0]
     return -np.log(np.clip(red / 254, 0.01, 1))
 
 
-def hand(name: str) -> Image.Image:
-    """Her handwriting without its paper, to stand on the page's black. Where the pen hurried it
-    is fainter, and where it rested the ink is as bright as it gets."""
-    lost = Image.fromarray(np.float32(absorbed(HAND[name])))
-    lost = lost.resize((round(lost.width * 1.6), round(lost.height * 1.6)), Image.Resampling.LANCZOS)
-    line = smooth((gaussian_filter(np.asarray(lost, float), 1.4) - 0.3) / 0.7)
-    rested = np.clip((gaussian_filter(np.asarray(lost, float), 2.4) - 0.6) / 2.4, 0, 1)
+def lifted(lost: np.ndarray, scale: float) -> Image.Image:
+    """Ink without its paper, to stand on the page's black. Where the pen hurried or the ribbon
+    was dry it is fainter, and where there was most of it, it is as bright as it gets."""
+    ink = Image.fromarray(np.float32(lost))
+    size = (round(ink.width * scale), round(ink.height * scale))
+    ink = np.asarray(ink.resize(size, Image.Resampling.LANCZOS), float)
+    line = smooth((gaussian_filter(ink, 0.9 * scale) - 0.3) / 0.7)
+    most = np.clip((gaussian_filter(ink, 1.5 * scale) - 0.6) / 2.4, 0, 1)
     faint, full = np.array([76, 116, 217]), np.array([102, 140, 238])
-    a = faint + (full - faint) * rested[..., None]
-    return Image.fromarray(np.uint8(np.dstack([a, 255 * line * (0.78 + 0.22 * rested)])), "RGBA")
+    a = faint + (full - faint) * most[..., None]
+    return Image.fromarray(np.uint8(np.dstack([a, 255 * line * (0.78 + 0.22 * most)])), "RGBA")
+
+
+def hand(name: str) -> Image.Image:
+    return lifted(absorbed("hand", HAND[name]), 1.6)
+
+
+def struck_line(name: str) -> Image.Image:
+    """One line of her typing, exactly as wide as its letters and as tall as two of them."""
+    down, letters = TYPED[name]
+    box = (round(START), down - 104, round(START + letters * CELL), down + 38)
+    return lifted(absorbed("typed", box), 1.2)
 
 
 def written() -> np.ndarray:
-    """Her letter from straight above: how much ink lies on it. The blot and the typed lines are
-    the sheet's own, and what stands above and below them is in her hand."""
-    a = gaussian_filter(np.asarray(scene("sheet"), float), (0.6, 0.6, 0))
-    clean = 1 - smooth(gaussian_filter(np.float64(a[..., 2] - a[..., 0] > 4), 3) * 6)
-    clean[a.mean(2) < 120] = 0
-    clean = clean[..., None]
-    paper = gaussian_filter(a * clean, (50, 50, 0)) / (gaussian_filter(clean, (50, 50, 0)) + 1e-6)
-    kept = np.clip(a / paper, 0.02, 1.3)
-    ink = np.log(np.clip(kept[..., 0], 0.02, 1)) / np.log(Pen.THROUGH[0])
-    ink = np.clip(ink - 0.02, 0, 1) * (1 - clean[..., 0])
-    # The one hole in that sheet becomes a full stop in ink, as in `typed`.
-    ink = np.minimum(ink, 0.75)
-    ink[:300] = ink[700:] = 0
-    for name, left, top, width in (
-        ("hand-son", 135, 160, 330),
-        ("hand-these-words", 146, 760, 313),
-        ("hand-are-mine", 474, 760, 229),
-        ("hand-eat", 138, 892, 610),
+    """Her letter from straight above: how much ink lies on it. The lake that the pen left dried
+    around the first full stop she typed, and what stands above and below the typed lines is in
+    her hand."""
+    left, first, size = 150.0, 392.0, 26 / CELL
+    v, u = np.mgrid[0:1536, 0:1024].astype(float)
+    ink = np.zeros(u.shape)
+    lake = np.s_[270:560, 330:700]
+    x, y = seen(SCAN, SHEET, START + (u[lake] - left) / size, 199 + (v[lake] - first) / size)
+    dried = map_coordinates(pen().stain, [y, x], order=1)
+    # The pen hid a little of its far shore, which goes on from one side of it to the other.
+    shore = np.s_[70:122, 180:246]
+    dried[shore] = np.maximum(dried[shore], grey_closing(dried, size=(5, 45))[shore])
+    ink[lake] = gaussian_filter(dried, 0.8)
+
+    def add(lost: np.ndarray, x: float, y: float, width: float) -> None:
+        line = Image.fromarray(np.float32(lost))
+        line = line.resize((round(width), round(width * line.height / line.width)), Image.Resampling.LANCZOS)
+        here = np.s_[round(y) : round(y) + line.height, round(x) : round(x) + line.width]
+        line = np.clip(np.asarray(line, float), 0, 1)
+        ink[here] = ink[here] * (1 - 0.75 * line) + line
+
+    for down, letters in TYPED.values():
+        box = (round(START), down - 104, round(START + letters * CELL), down + 38)
+        add(absorbed("typed", box) / 3.6, left, first + (down - 199 - 104) * size, letters * 26)
+    for name, x, y, width in (
+        ("hand-son", 135, 130, 330),
+        ("hand-these-words", 146, 704, 313),
+        ("hand-are-mine", 474, 704, 229),
+        ("hand-eat", 138, 822, 590),
+        ("hand-mama", 142, 958, 300),
     ):
-        lost = Image.fromarray(np.float32(absorbed(HAND[name]) / 1.9))
-        size = (width, round(width * lost.height / lost.width))
-        line = np.asarray(lost.resize(size, Image.Resampling.LANCZOS), float)
-        ink[top : top + size[1], left : left + width] = np.clip(line, 0, 1)
+        add(absorbed("hand", HAND[name]) / 1.9, x, y, width)
     return ink
 
 
@@ -877,6 +944,15 @@ def shoe(name: str, rows: list[Row], **edges: float) -> Image.Image:
     return finish(a, 1, **edges)
 
 
+def stick() -> Image.Image:
+    """The dark goes on above the hand and to its left, so that words can stand beside it."""
+    a = grade(scene("stick"), BLACK["stick"]) - PAGE
+    a *= light(a.shape[:2], top=0.05, left=0.3)[..., None]
+    above = 84
+    left = round((a.shape[0] + above) * 1.776) - a.shape[1]
+    return finish(PAGE + np.pad(a, ((above, 0), (left, 0), (0, 0))), 1.4, bottom=0.16)
+
+
 def plain(name: str, scale: float, **edges: float) -> Callable[[], Image.Image]:
     return lambda: finish(grade(scene(name), BLACK[name]), scale, **edges)
 
@@ -897,7 +973,7 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "lid": lid,
     "door": door,
     "charcoal": charcoal,
-    "palm": plain("palm", 1.5, top=0.1, bottom=0.14, left=0.2),
+    "stick": stick,
     **{
         f"tower-{i + 1}": lambda i=i: finish(tower()[i], 1.5, 1.6, top=0.14, bottom=0.2)
         for i in range(5)
@@ -905,6 +981,7 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "shavings": plain("shavings", 1.6, top=0.16, bottom=0.2),
     "tracks": tracks,
     **{name: lambda name=name: hand(name) for name in HAND},
+    **{name: lambda name=name: struck_line(name) for name in TYPED},
     "shoe": lambda: shoe(
         "shoe",
         [

@@ -90,6 +90,17 @@ const { quote, large } = Astro.props;
       font-size: calc(1.55 * var(--size-prose));
     }
   }
+  /* On a phone the English is smaller, and the Arabic with it. */
+  @media (width <= 46rem) {
+    [lang="ar"],
+    .large [lang="ar"] {
+      font-size: calc(1.2 * var(--size-prose));
+      line-height: 1.85;
+    }
+    .large [lang="ar"] {
+      margin-block-start: 0.7em;
+    }
+  }
   /* The Arabic is one line where a laptop has room for it, and otherwise a line for each
      phrase, as the English is. */
   @media (width <= 72rem) {

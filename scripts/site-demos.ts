@@ -201,21 +201,25 @@ async function scroll(): Promise<void> {
 
 const demos: Record<string, () => Promise<void>> = {
   /** Afraid. A letter is begun on an empty page and taken back. Then it is begun badly, and
-   * nothing on the page answers. */
+   * nothing on the page answers. What she writes next is what the two sentences she keeps at
+   * the end of the site came from. */
   async writing() {
     const reel = new Reel("writing");
     await open("Letters/Untitled.md", 0);
     await reel.wait(1);
     await reel.type("# To my son");
     await reel.paragraph();
+    await reel.type("I was wrong");
     await reel.wait(1);
-    await reel.type("I was wrong about");
+    await reel.erase("I was wrong".length);
     await reel.wait(1);
-    await reel.erase("I was wrong about".length);
-    await reel.wait(2);
-    await reel.type("I don't know how to say this, ", 1.15);
+    await reel.type("I don't know how to say this, so I'll say it badly.");
     await reel.wait(1);
-    await reel.type("so I'll say it badly.");
+    await reel.paragraph();
+    await reel.type("For two hours I listened to the stairs.");
+    await reel.wait(1);
+    await reel.paragraph();
+    await reel.type("Then it was you, and I shouted.");
     await reel.wait(3);
     await reel.frame(0.5);
     reel.still();

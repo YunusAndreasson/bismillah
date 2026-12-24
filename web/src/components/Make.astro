@@ -8,13 +8,11 @@ import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 
 const m = copy.make;
+const heading = available ? m.now : m.later;
 ---
 
 <section id="make" class="wrap" aria-labelledby="make-heading">
-  <div class="wide">
-    <h2 id="make-heading" data-lead={m.heading[0]}>{m.heading}</h2>
-    <p>{available ? m.now : m.later}</p>
-  </div>
+  <h2 id="make-heading" data-lead={heading[0]}>{heading}</h2>
   <!-- role="list": Safari drops the list's semantics once its markers are hidden. -->
   <ol role="list">
     {
@@ -55,13 +53,8 @@ const m = copy.make;
     margin-block-start: var(--space);
     scroll-margin-block-start: var(--group);
   }
-  .wide {
+  h2 {
     grid-column: 1 / -1;
-
-    p {
-      margin-block-start: var(--copy-gap);
-      color: var(--ink);
-    }
   }
   p {
     max-inline-size: 46ch;

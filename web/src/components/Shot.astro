@@ -116,7 +116,7 @@ const picture = {
       line-height: 1.04;
       text-box: normal;
     }
-    :global(p:not([data-lead], .kicker, .written)) {
+    :global(p:not([data-lead], .kicker, .written, .typed)) {
       inline-size: fit-content;
       font: var(--prose);
       line-height: 1.35;
@@ -222,10 +222,10 @@ const picture = {
       }
     }
     .dissolve.far {
-      --hold: 125svh;
-      --strikes: 18%;
-      --leaves: 30%;
-      --gone: 64%;
+      --hold: 170svh;
+      --strikes: 16%;
+      --leaves: 26%;
+      --gone: 54%;
     }
     /* There are words to read before and after, so it takes longer. */
     .spoken {

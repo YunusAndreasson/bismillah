@@ -24,15 +24,15 @@ this site means that a person was there. Its opposite is the same cold light in 
 - In a sentence the name wears the same dots, tiny, and its *ink* is blue (`Name.astro`; the author,
   2026-12-24). It is read out, found and copied as plain words.
 - **Blue is ink, and nothing else is blue.** The word *ink* is written in it in every headline, a link
-  is underlined with it, the first headline and her typed line end in a drop of it, and what she writes
-  by hand is in it, whole. Beside
+  is underlined with it, the first headline ends in a drop of it, and whatever she puts on paper herself
+  is in it, whole: by hand or struck through a ribbon. What the site says stays white. Beside
   *ink*, *blood* is the colour of old blood, once. Where they take a man’s ink, the word loses its own
   as one reads. The caret is the one light blue, because it is where the ink comes out, and so is the
   light in his door, which comes from the same screen.
 - Ink is a writer’s smudge, a line of handwriting, a stain or a drop in water. Never a tattoo, a
   splash, a texture behind text or a decoration.
-- The page doesn’t say who wrote its own words, and one of its questions says that the pictures and
-  the film are made with AI.
+- The page doesn’t say who wrote its own words, and one of its questions says that the pictures, the
+  film and her handwriting are made with AI.
 
 ## Two worlds
 
@@ -55,40 +55,50 @@ One woman, one night, one letter to her son. The page is that night, and it move
 | The pen | It has rested so long on an empty sheet that its ink has become a lake. She doesn’t know how to begin. |
 | A quotation, alone | What leaves the heart lands in the heart. |
 | The running ink | A letter somebody cried on. Why it matters that a person wrote it. |
-| The ribbon | The pen again. *To my son,* is as far as she got an hour ago, in her own hand, and only the ink has moved. *So she tries her father’s typewriter.* The page stands still, in the same lake the pen turns into its hammer, and from here the letters are typed. *Nothing reaches the page until she presses a key.* Then the hammer falls. |
+| The ribbon | The pen again. *To my son,* is as far as she got an hour ago, in her own hand, and only the ink has moved. *So she tries her father’s typewriter. He could never say sorry either, so he typed it.* The page stands still, and in the same lake the pen turns into its hammer. *Its ink waits until she presses a key.* Then the hammer falls. |
 | The stars | Where it fell: *her first try*, another sheet, held up to a window. It is a night sky first, and what is left of the stars are full stops that went through the paper. |
-| The door | *He went to bed without saying goodnight. The typewriter would wake her son.* He is asleep. She opens her laptop, and its light comes through the gap of his door as one upright line. The text beside it ends in the same line, the app’s caret. |
-| Six states | The same line again, on an empty page. She begins badly, under the same three words. *Tonight, and five other nights*: her father’s radios, her mother on the phone, an argument, the night her son said his first word, and a letter to her brother that can’t be sent. |
+| The door | What happened: *He came home two hours late. She shouted before his shoes were off, and he went to bed without saying goodnight.* He is asleep, and *the typewriter would wake her son.* She opens her laptop, and its light comes through the gap of his door as one upright line. The text beside it ends in the same line, the app’s caret. |
+| Six states | The same line again, on an empty page. She writes a bad first sentence on purpose, and then the next one comes: *For two hours I listened to the stairs. Then it was you, and I shouted.* *Tonight, and five other nights*: her father’s radios, her mother on the phone, an argument, the night her son said his first word, and a letter to her brother that can’t be sent. |
 | The film | Hers, longer. Its still is the one picture with two people in it: *She taught him to hold a pencil.* Optional, and it plays in place. |
-| The lid | Her son gets up anyway, for a glass of water, so she closes it. Nobody has read it but her, and it stays there until she shares it herself. |
-| The stick | What you gain by taking everything but the page away. It stands here, beside the closed laptop, so that nothing interrupts her after it. |
-| The book | He goes back to bed, and the laptop stays closed. *The book on her desk* asks what ink weighs: a scholar’s against a martyr’s blood. The only red on the site. The answer, that the truer weighs more, is about her letter too. |
-| The shavings | *She thinks of her letter, and reads on.* What a life of writing leaves behind. They answer the book: a martyr is buried in his blood and isn’t washed, and this man’s washing water was heated with the shavings of his pens. The page leaves that to those who know it. |
-| Charcoal | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. Here the night turns: *She has a book, paper, ink and a pen, and a son asleep in the next room. She opens the laptop and starts again.* |
+| The lid | Her son gets up anyway, for a glass of water. She closes it, and *neither of them says a word.* Nobody has read it but her, and it stays there until she shares it herself. |
+| The book | He goes back to bed, and the laptop stays closed. *When she can’t write, she reads.* The book asks what ink weighs: a scholar’s against a martyr’s blood. The only red on the site. The answer, *the better of the two is the truer man*, is about her letter too. |
+| The shavings | *Her letter could be truer. She reads on.* What a life of writing leaves behind. They answer the book: a martyr is buried in his blood and isn’t washed, and this man’s washing water was heated with the shavings of his pens. The page leaves that to those who know it. |
+| Charcoal | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. Here the night turns: *She has a book, paper, ink and a pen, and a son asleep in the next room. She starts again.* |
 | The tower | The windows go dark until nobody is up. *The last lamp in the building is hers.* A thought came to a scholar, so he lit his. One window is lit, goes out and is lit again. |
-| The tracks | *Of all she wrote on the laptop, two sentences are left. It’s nearly time to wake her son for school*, so she can use the typewriter again. The lake has dried, and the light comes from the left, from her lamp. Her line is typed across the stain, and the hammer hangs over its full stop. It falls, once. The page stands still while day breaks from the right, and the full stop is ink, right where the pen stood. *I said it badly.* And then what she meant: *I was afraid for you, and the fear did the shouting.* |
-| The shoe | First light, in the hall of a flat in that building. His shoes stand ready beside his school bag. The letter is in one of them, and one can read it, blot and all. *She picks up the pen again, and signs it in her own ink.* Her hand writes the last two lines as one scrolls: *These words are mine.* And under it, when she has already signed: *Eat something before you go.* |
+| The tracks | *Of all she wrote on the laptop, she keeps the two truest sentences. It’s nearly time for school, so the typewriter is allowed to wake him now.* The lake has dried, and the light comes from the left, from her lamp. Her line stands across the stain, all but its full stop, and the hammer hangs over the place. It falls, once, and the full stop is there, right where the pen stood, on the paper and in the line on the page. *I said it badly.* Then the page stands still, day breaks from the right, and the visitor’s scrolling types the rest, a letter at a time: *I was afraid for you, and the fear did the shouting.* |
+| The shoe | First light, in the hall of a flat in that building. His shoes stand ready beside his school bag. The letter is in one of them, and one can read it, blot and all. *She picks up the pen again, and signs it in her own ink.* Her hand writes the last lines as one scrolls: *These words are mine.* Under it, when she has already signed: *Eat something before you go.* And her name, as he calls her: *Mama.* |
 
-Then the story is over, and what follows is practical, as credits are: *Now write yours*, which is how to
-make the stick, the questions, and one quiet row of links.
+Then the story is over. After a long black the page turns to the visitor: *Now write yours. Any pen will
+do.* A hand holds the ink stick the way one holds a pen, and only here is it offered: *Or turn your laptop
+into a typewriter.* What follows is practical, as credits are: how to make one, the questions, and one
+quiet row of links. (The stick stood in the middle of the night until two people took it for an
+advertisement there.)
 
 - The way from ink to the app goes through the typewriter (the author, 2026-12-24: it has to feel
   “natural and obvious”). Whatever she writes with, she has a reason of her own to change to it. A pen’s
   ink runs on while she hesitates, and a typewriter’s waits for her. A typewriter is loud, and her son
   is asleep. By morning he has to get up anyway, and what stands in a shoe has to be paper. A typed
   letter could be from anyone, so she signs it. Before this, two people understood why she took the
-  typewriter and didn’t believe it: it suited the app better than her. So it is her father’s, who
-  repaired things, and the app is introduced only where she needs it.
-- **The letters say which tool she holds.** What she writes with the pen stands on the page in her own
-  hand, in blue ink (`Hand.astro`): *To my son,* over the pen, and the last two lines. All the rest is
-  set in the typewriter’s face, from the moment she tries it. Nothing else on the site is ever written
-  by hand. The strokes are the same in the letter in the shoe. It is an ordinary, slightly careful
-  hand, of somebody who learned to write Arabic first.
-- Three more things lead the eye along that way. The word *ink* is in ink in one sentence on each side of
-  the first change, “Only the ink has moved since” and “It has ink too, but it waits”. The hammer falls
-  on that spot, and the next picture shows where it went through. The second change is an upright line
-  of light: the gap of his door, the caret at the end of the text beside it, and the caret on the empty
-  page that comes next. The stick comes back to it all: *Turn your laptop into a typewriter.*
+  typewriter and didn’t believe it: it suited the app better than her. So it is her father’s, and the
+  reason is hers: he could never say sorry either, so he typed it. The app is introduced only where she
+  needs it.
+- **The letters say which tool she holds, and all of them are in ink** (`Hers.astro`). What she writes
+  with the pen stands on the page in her own hand: *To my son,* over the pen, and the last lines. What she
+  types on her father’s machine stands there as it left the ribbon, uneven, one struck letter at a time.
+  Both are lifted off paper, and both are the same strokes that lie on the letter in the shoe. Nothing else
+  on the site is ever set like that: what the site says is type, and white. It is an ordinary, slightly
+  careful hand, of somebody who learned to write Arabic first.
+- **The visitor’s scrolling is her hand.** It presses the key, twice, it types her two sentences and it
+  writes the last lines. Nothing is explained, because one has done it.
+- Two more things lead the eye along that way. The word *ink* is in ink in one sentence on each side of
+  the first change, “Only the ink has moved since” and “Its ink waits until she presses a key”. The hammer
+  falls on that spot, and the next picture shows where it went through. The second change is an upright
+  line of light: the gap of his door, the caret at the end of the text beside it, and the caret on the
+  empty page that comes next.
+- **What happened is told once, at his door**, in three plain facts, and her pages, her two sentences and
+  her last line all answer it. Without it people guessed, and guessed worse.
+- The narrator speaks in the italics over a headline (`Kicker.astro`), and only there. Small and grey they
+  were read by nobody, and the story hides in them, so they are as large as the text and as bright.
 - *She* is said first there, under the pen, and it tells the reader who is writing: his mother. A
   headline about her that comes before she does reads as a slip.
 - The ribbon’s picture says what its words say: nothing touches the page before she presses the key. The
@@ -111,7 +121,8 @@ make the stick, the questions, and one quiet row of links.
   through the night, in the book on her desk, while the laptop is closed. Each of them has a consequence
   for her: the truer weighs more, and the man without ink sends her back to her letter. Two readers had
   been lost there while the stories led nowhere.
-- The app has its part in the letter: *of all she wrote on the laptop, two sentences are left.*
+- The app has its part in the letter: *of all she wrote on the laptop, she keeps the two truest
+  sentences.* That they are the truest is what the book taught her.
 - What stands before her last lines decides how they are read. Two people who saw the page for the
   first time took them for a farewell, and one of them for worse. So they follow the lamp and never a
   death, the lamp is said to be hers, and she says at once what she had said badly. A third feared for the
@@ -127,12 +138,13 @@ make the stick, the questions, and one quiet row of links.
   the typing she takes up the pen again and signs it, *in her own ink*. That is what the first headline
   asked for, *In your own ink*, and it closes the circle: the pen, the typewriter, the pen. The line
   before it leads there: the shouting was the fear’s, and these words are hers. The line under it is for
-  him, because without it the last line spoke of the writer alone.
+  him, because without it the last line spoke of the writer alone. And somebody who signs has a name:
+  *Mama*, the last word of the story.
 - **Her letter**, whole: *To my son,* (by hand) *I said it badly. I was afraid for you, and the fear did
-  the shouting.* (typed) *These words are mine. Eat something before you go.* (by hand). It is small in
-  the picture, for whoever leans in, and the picture’s description has every word.
-- A scholar’s story begins with whose it is, where and when, in small italics over the headline, as a
-  film would say it (`Kicker.astro`). Until then the page has only spoken of her.
+  the shouting.* (typed) *These words are mine. Eat something before you go. Mama* (by hand). It is small
+  in the picture, for whoever leans in, and the picture’s description has every word.
+- A scholar’s story begins with whose it is, where and when, in the same italics, as a film would say
+  it. Until then the page has only spoken of her.
 - The scholars’ quotations, their stories and the pictures beside them stay (the author, 2026-12-24:
   “they are stunning”).
 - Of the boy one sees the back of his head on a pillow, a hand, in the film’s still, his shoes and his
@@ -187,8 +199,9 @@ a window, a screen, a lamp.
 
 ## Type
 
-- **Bismillah Duo**, the app’s build of iA Writer Duo, sets headlines, questions, what she types, and
-  the menu and controls (2026-12-24: in the serif the menu looked faint). Tighten the display type and
+- **Bismillah Duo**, the app’s build of iA Writer Duo, sets headlines, questions, and the menu and
+  controls (2026-12-24: in the serif the menu looked faint). What she types isn’t set in it, or in any
+  font: that is the scan of a struck line (`typed.jpg`). Tighten the display type and
   let it balance across lines. `--control` has the size, weight and spacing of everything that can be
   pressed. Keep the app’s letterforms and its marks for transliteration.
 - **Source Serif 4** sets the introduction, captions, explanations, quotations and answers, and the
@@ -262,7 +275,7 @@ way, and one that can’t be confirmed stays off the page.
 | `pens` | al-ʿAttābī | Ibn al-Nadīm, *al-Fihrist*, Dār al-Maʿrifa, [p. 15](https://archive.org/details/alfihrist-alma3rifa) |
 | `truer` | Ibn al-Qayyim, on whether ink or blood weighs more | *Miftāḥ dār al-saʿāda*, ʿAṭāʾāt al-ʿilm, [1:222–223](https://archive.org/details/mfdrs) |
 | `secrets` | Abū Firās al-Ḥamdānī, from the poem he wrote as a prisoner | His *Dīwān*, Dār al-Kitāb al-ʿArabī, no. 147, [p. 162](https://archive.org/details/DiwanAbiFarasAlhmdany). One manuscript has “not lost” for “not told” |
-| `charcoal` | Ibn ʿAbd al-Hādī, on Ibn Taymiyya’s last months | *al-ʿUqūd al-durriyya*, [p. 438](https://archive.org/details/dorrya). It says that he was left no paper, and that he wrote sheets to his companions afterwards. It doesn’t say where the paper came from, so the page says “somehow” |
+| `charcoal` | Ibn ʿAbd al-Hādī, on Ibn Taymiyya’s last months | *al-ʿUqūd al-durriyya*, [p. 438](https://archive.org/details/dorrya). It says that he was left no paper, and that he wrote sheets to his companions afterwards. It doesn’t say where the paper came from, and neither does the page |
 | `blessings` | Ibn Taymiyya, on a sheet he sent from the citadel | The same page. The book quotes it among the sheets he sent, and doesn’t say that this one was in charcoal |
 | `lamp` | al-Bukhārī’s nights | Ibn Kathīr, *al-Bidāya wa-l-nihāya*, Dār Ibn Kathīr, [11:251](https://archive.org/details/bidayawnihaya) |
 | `shavings` | Ibn al-Jawzī’s pens | Ibn Khallikān, *Wafayāt al-aʿyān*, Dār Ṣādir, [3:141](https://archive.org/details/3_20220803_20220803_0638) |
@@ -316,8 +329,8 @@ Natural scrolling: the page is never moved for the visitor.
   hammer, which is up or down and never in between, the stars that turn out to be a page, the light in his
   door as she opens her laptop, the tour, the blue in a line of Arabic, the light on the keys as the
   laptop leaves the window, the word that loses its ink, the tower’s windows going dark and the lamp that
-  is lit twice, the hammer once more, the full stop of her line and the day that breaks over it, the day
-  coming under the door, and her hand as it writes the last two lines.
+  is lit twice, the hammer once more, the full stop of her line, the day that breaks over it while she
+  types the rest, the day coming under the door, and her hand as it writes the last lines.
 - With reduced motion everything is still until asked for, and a picture shows how its film ends. So
   does a phone that refuses to play it.
 - The film and its sound start only when requested.
@@ -345,8 +358,8 @@ weakens them. The site keeps its own:
 
 ## Availability
 
-Use “The stick” in the masthead. Show the current release status where the stick is introduced, and all
-three steps after the story. When there is no download, keep commands and size claims off the page.
+Use “The ink stick” in the masthead: “The stick” alone puzzled everyone who hadn’t read the page yet. Show
+the current release status where the stick is introduced, and all three steps under it. When there is no download, keep commands and size claims off the page.
 
 ## In this folder
 
