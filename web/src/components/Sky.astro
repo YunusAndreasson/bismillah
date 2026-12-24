@@ -35,13 +35,13 @@ const s = copy.sky;
       animation-range: cover 36% cover 58%;
     }
   }
-  @media (orientation: landscape) and (width > 50rem) {
+  @container style(--window: wide) {
     section {
       --measure: 6.2em;
       --room: 38%;
     }
   }
-  @media (orientation: portrait), (width <= 50rem) {
+  @container style(--window: narrow) {
     section {
       --measure: none;
     }

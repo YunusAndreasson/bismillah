@@ -9,15 +9,15 @@ const tour = copy.tour;
 const demo = (name: string) => `/media/demos/v2/${name}`;
 ---
 
-<div class="tour" id="app" data-tour>
+<div class="tour" id="app" data-tour data-screens={captures.length}>
 <section class="wrap" aria-labelledby="tour-title">
   <Kicker as="h2" id="tour-title" text={tour.heading} />
   <ul class="names control">
     {captures.map(({id, label}) => <li><a href={`#panel-${id}`}>{label}</a></li>)}
   </ul>
-  <div class="tabs control" hidden aria-labelledby="tour-title" role="tablist">
-    {captures.map(({id, label}) => (
-      <button type="button" id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`}>{label}</button>
+  <div class="tabs control" aria-labelledby="tour-title" aria-orientation="vertical" role="tablist">
+    {captures.map(({id, label}, i) => (
+      <button type="button" id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`} aria-selected={i === 0}>{label}</button>
     ))}
   </div>
   <div class="panels">
@@ -74,39 +74,9 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
   .panels {
     display: contents;
   }
-  /* In a window that holds the whole tour, it stands still while the page scrolls past, and
-     each screen has half a window of that scroll (site.ts, tour). */
-  .tour[data-held] {
-    overflow-anchor: none;
-    --screens: 6;
-    --step: 50svh;
-    --lead: 0px;
-    /* Where the tour begins, for a link to it and for the script. */
-    scroll-margin-block-start: calc(-1 * var(--lead));
-
-    /* It stands behind the ink already while the app's window comes to it (Shot.astro). */
-    @media (prefers-reduced-motion: no-preference) {
-      --lead: var(--settle);
-      margin-block-start: calc(1rem - max(100svh - var(--bar), 30rem) - var(--lead) - var(--under));
-    }
-
-    section {
-      position: sticky;
-      inset-block-start: calc(var(--bar) + 1rem);
-    }
-    /* Every caption has room for three lines, so nothing moves from screen to screen. */
-    .prose {
-      min-block-size: 3lh;
-    }
-    &::after {
-      content: "";
-      display: block;
-      block-size: calc(var(--lead) + (var(--screens) - 0.5) * var(--step));
-    }
-  }
   /* One line ties the names together, and the blue part of it is the caret. */
   .tabs {
-    display: grid;
+    display: none;
     justify-items: stretch;
     border-inline-start: 1px solid var(--rule);
     font-size: var(--size-name);
@@ -143,20 +113,11 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     grid-column: 2;
     min-inline-size: 0;
   }
-  /* The screen stands beside the names, and the reason for one small thing in the app
-     under them, in the margin. */
-  [role="tabpanel"] {
-    display: contents;
-  }
   .screen {
-    grid-area: 1 / 2 / span 3;
     min-inline-size: 0;
   }
   h3 {
     margin-block: 1em 0.75em;
-  }
-  [role="tabpanel"] h3 {
-    display: none;
   }
   .frame {
     position: relative;
@@ -194,11 +155,6 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     :global(i) {
       font-style: normal;
     }
-  }
-  [role="tabpanel"] .why {
-    grid-area: 3 / 1;
-    align-self: end;
-    margin: 0;
   }
   [data-replay] {
     display: inline-flex;
@@ -259,9 +215,9 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       inline-size: max(1000px, min(98vw, 153.6dvh));
     }
   }
-  /* Too narrow for two columns, the screens lie side by side, and the next one looks in from
-     the edge of the window. */
-  @media (width <= 62rem) {
+  /* In a tall window, or one too narrow for two columns, the screens lie side by side, and the next
+     one looks in from the edge of the window. */
+  @media (orientation: portrait), (width <= 62rem) {
     .tour {
       margin-block-start: calc(2 * var(--group));
     }
@@ -314,6 +270,58 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
   @media (width <= 40rem) {
     .caption {
       display: block;
+    }
+  }
+  /* In a window that holds the whole tour, it stands still while the page scrolls past, and
+     each screen has half a window of that scroll (site.ts, tour). */
+  @container style(--tour: held) {
+    .tour {
+      overflow-anchor: none;
+      --screens: attr(data-screens type(<integer>));
+      --step: 50svh;
+      --lead: 0px;
+      /* Where the tour begins, for a link to it and for the script. */
+      scroll-margin-block-start: calc(-1 * var(--lead));
+
+      /* It stands behind the ink already while the app's window comes to it (Shot.astro). */
+      @container style(--shots: dissolve) {
+        --lead: var(--settle);
+        margin-block-start: calc(1rem - max(100svh - var(--bar), 30rem) - var(--lead) - var(--under));
+      }
+      &::after {
+        content: "";
+        display: block;
+        block-size: calc(var(--lead) + (var(--screens) - 0.5) * var(--step));
+      }
+    }
+    section {
+      position: sticky;
+      inset-block-start: calc(var(--bar) + 1rem);
+    }
+    .tabs {
+      display: grid;
+    }
+    /* The screen stands beside the names, and the reason for one small thing in the app
+       under them, in the margin. */
+    .panel {
+      display: contents;
+    }
+    /* Until the script chooses one, it is the first. */
+    .panel:not([role]) ~ .panel,
+    h3 {
+      display: none;
+    }
+    .screen {
+      grid-area: 1 / 2 / span 3;
+    }
+    .why {
+      grid-area: 3 / 1;
+      align-self: end;
+      margin: 0;
+    }
+    /* Every caption has room for three lines, so nothing moves from screen to screen. */
+    .prose {
+      min-block-size: 3lh;
     }
   }
 </style>

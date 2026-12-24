@@ -46,7 +46,7 @@ const c = copy.charcoal;
   .own {
     margin-block-start: var(--space);
   }
-  @media (orientation: landscape) and (width > 50rem) {
+  @container style(--window: wide) {
     .laid {
       --measure: 6.8em;
     }
@@ -58,7 +58,7 @@ const c = copy.charcoal;
       --headline: 4.5rem;
     }
   }
-  @media (orientation: portrait), (width <= 50rem) {
+  @container style(--window: narrow) {
     .laid .wrap {
       margin-block-start: -9vw;
     }

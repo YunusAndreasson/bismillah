@@ -144,7 +144,7 @@ const c = copy.film.controls;
   .error:not(:empty) {
     min-block-size: 56px;
   }
-  @media (orientation: portrait), (width <= 50rem) {
+  @container style(--window: narrow) {
     .wrap {
       grid-template-columns: 100%;
       gap: var(--group);

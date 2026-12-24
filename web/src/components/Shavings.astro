@@ -18,7 +18,7 @@ const s = copy.shavings;
     --look: 34% 50%;
     align-items: end;
   }
-  @media (orientation: landscape) and (width > 50rem) {
+  @container style(--window: wide) {
     section {
       --room: 45%;
     }
@@ -27,7 +27,7 @@ const s = copy.shavings;
     }
   }
   /* From the curl in the water to the heap beside it. */
-  @media (orientation: portrait), (width <= 50rem) {
+  @container style(--window: narrow) {
     section {
       --shape: 1.1;
       --look: 49% 50%;

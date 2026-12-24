@@ -180,7 +180,28 @@ const previewUrl = new URL(preview.src, Astro.site).href;
        that names one. A token, because the minifier folds a plain view() into the `animation`
        shorthand, which browsers refuse. */
     --timeline: view();
+    /* The shapes of window that several parts of the page ask about, each defined only here and
+       asked for with @container style(), because browsers have no @custom-media yet. A narrow window
+       is one that is taller than wide, or small: it has one column, and the words follow their
+       photograph. */
+    --window: wide;
+    /* Whether the page stands still at the opening and the letters, where one shot dissolves into the
+       next (Shot.astro), or shows them one after the other. */
+    --shots: follow;
+    /* Whether the app's screens stand still beside their names while the page scrolls through them
+       (Screens.astro), or lie in a row. */
+    --tour: row;
     scroll-padding-block-start: var(--bar);
+
+    @media (orientation: portrait), (width <= 50rem) {
+      --window: narrow;
+    }
+    @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+      --shots: dissolve;
+    }
+    @media (scripting: enabled) and (orientation: landscape) and (width > 62rem) and (height >= 42rem) {
+      --tour: held;
+    }
 
     @media (width <= 50rem) {
       --bar: clamp(64px, 4rem, 84px);
@@ -373,10 +394,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
         min-block-size: var(--press);
       }
     }
-    /* A narrow window is one that is taller than wide, or small. Everywhere on the page this query
-       says so, because browsers have no @custom-media yet. It has one column, and the words follow
-       their photograph. */
-    @media (orientation: portrait), (width <= 50rem) {
+    @container style(--window: narrow) {
       .split {
         grid-template-columns: minmax(0, 1fr);
       }

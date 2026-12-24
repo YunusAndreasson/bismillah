@@ -91,7 +91,7 @@ const h = copy.header;
      scrolls on (Shot.astro, dives). While it gets light (Morning.astro) the masthead isn't there,
      and comes back on paper. The keyboard finds it all the same. Neither may hold its last frame,
      because Chromium would hold the colours of the night with it. */
-  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+  @container style(--shots: dissolve) {
     :global(body) {
       timeline-scope: --opening, --dawn;
     }
@@ -102,7 +102,7 @@ const h = copy.header;
         withdraw linear;
       animation-timeline: var(--timeline);
       animation-range:
-        contain 112svh exit 16svh,
+        contain 112svh exit 3svh,
         contain 0svh contain 176svh;
     }
   }

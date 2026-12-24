@@ -13,6 +13,12 @@ function settle(task: () => void, ms: number): { soon: () => void; cancel: () =>
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
+/** A length in an element's style, in pixels. */
+const px = (element: Element, property: string) => {
+  const length = element.computedStyleMap().get(property);
+  return length instanceof CSSUnitValue ? length.value : 0;
+};
+
 /** Whether a video waits to be played: it hasn't begun, was stopped, or is over. */
 const waits = (video: HTMLVideoElement) => video.paused || video.ended;
 
@@ -352,12 +358,13 @@ function finish(root: ParentNode | null): void {
  * its screen, pick its tab or press its button, and rests on its last frame. With reduced motion
  * only the button plays it.
  */
-function recording(panel: HTMLElement): { play: () => void; rest: () => void } | undefined {
+function recording(panel: HTMLElement) {
   const video = panel.querySelector("video");
   const button = panel.querySelector<HTMLButtonElement>("[data-replay]");
   const word = button?.querySelector<HTMLElement>("[data-again]");
   if (!video || !button || !word) return undefined;
   const first = word.textContent;
+  let seen = false;
   const narrow = matchMedia("(width <= 40rem)");
 
   const folder = () => (narrow.matches ? video.dataset.narrow : video.dataset.wide);
@@ -368,6 +375,7 @@ function recording(panel: HTMLElement): { play: () => void; rest: () => void } |
     word.textContent = first;
   };
   const play = () => {
+    seen = true;
     load(video, folder());
     video.currentTime = 0;
     video.play().catch((error: unknown) => {
@@ -386,15 +394,22 @@ function recording(panel: HTMLElement): { play: () => void; rest: () => void } |
   narrow.addEventListener("change", rest);
   button.addEventListener("click", play);
   button.hidden = false;
-  return { play, rest };
+  return {
+    play,
+    rest,
+    /** The first time the visitor stops here. */
+    arrive: () => {
+      if (!seen) play();
+    },
+  };
 }
 
 /**
  * The app's screens. In a window that holds the whole tour, it stands still (Screens.astro)
  * and the page's own scrolling goes through the screens; the names jump to a screen's place
- * in the scroll. In a narrow window they lie side by side, and in a low one, or in a wide one
- * without the script, they follow one another. Either way a recording plays once, when the
- * visitor stops at its screen.
+ * in the scroll. In a tall or narrow window they lie side by side, and in a low one, or where
+ * scripts are off, they follow one another. Either way a recording plays once, when the visitor
+ * stops at its screen.
  */
 function tour(root: HTMLElement): void {
   const stage = root.querySelector<HTMLElement>("section");
@@ -404,32 +419,31 @@ function tour(root: HTMLElement): void {
     tab: HTMLButtonElement;
     panel: HTMLElement;
     demo: ReturnType<typeof recording>;
-    seen: boolean;
   }[] = [];
   for (const tab of list.querySelectorAll("button")) {
     const panel = tab.ariaControlsElements?.[0];
     if (!(panel instanceof HTMLElement)) return;
-    screens.push({ tab, panel, demo: recording(panel), seen: false });
+    screens.push({ tab, panel, demo: recording(panel) });
   }
-  const roomy = matchMedia("(width > 62rem) and (height >= 42rem)");
-  root.style.setProperty("--screens", String(screens.length));
+  // As in Base.astro, --tour.
+  const roomy = matchMedia("(orientation: landscape) and (width > 62rem) and (height >= 42rem)");
 
   let current = -1;
   function select(index: number) {
     if (index === current) return;
     current = index;
-    screens.forEach(({ tab, panel, demo, seen }, i) => {
+    screens.forEach(({ tab, panel, demo }, i) => {
       tab.ariaSelected = String(i === index);
       tab.tabIndex = i === index ? 0 : -1;
       panel.hidden = i !== index;
-      if (i !== index && seen) demo?.rest();
+      if (i !== index) demo?.rest();
     });
   }
 
   /** How far the tour has been held, since the app's window came to its place in it (Shot.astro),
    * how long that took, and how much of the way each screen gets. */
   const held = () => {
-    const lead = -Number.parseFloat(getComputedStyle(root).scrollMarginBlockStart);
+    const lead = -px(root, "scroll-margin-block-start");
     const step = (root.offsetHeight - stage.offsetHeight - lead) / (screens.length - 0.5);
     const offset = stage.getBoundingClientRect().top - root.getBoundingClientRect().top - lead;
     return { lead, step, offset };
@@ -449,9 +463,7 @@ function tour(root: HTMLElement): void {
       if (!box?.height || box.top > middle || box.bottom < middle) return false;
       return roomy.matches || (box.left >= 0 && box.left < innerWidth / 2);
     });
-    if (!screen || screen.seen) return;
-    screen.seen = true;
-    screen.demo?.play();
+    screen?.demo?.arrive();
   };
   const stop = settle(arrive, 450);
 
@@ -460,22 +472,21 @@ function tour(root: HTMLElement): void {
     if (!screen) return;
     const { lead, step } = held();
     const start =
-      scrollY +
-      root.getBoundingClientRect().top -
-      Number.parseFloat(getComputedStyle(stage).insetBlockStart) +
-      lead;
+      scrollY + root.getBoundingClientRect().top - px(stage, "inset-block-start") + lead;
     // At once: the tour stands still, so only the screen changes.
     scrollTo({ top: start + (index ? (index + 0.25) * step : 0), behavior: "instant" });
     select(index);
     stop.cancel();
-    screen.seen = true;
     if (!still.matches) screen.demo?.play();
   };
 
+  /** Brings the whole screen into the row. */
+  const bring = (panel: HTMLElement | null | undefined) =>
+    panel?.parentElement?.scrollTo({ left: panel.offsetLeft });
+
   const arrange = () => {
     const hold = roomy.matches;
-    root.toggleAttribute("data-held", hold);
-    list.hidden = !hold;
+    const chosen = screens[current]?.panel;
     current = -1;
     for (const { tab, panel } of screens) {
       panel.role = hold ? "tabpanel" : null;
@@ -483,9 +494,9 @@ function tour(root: HTMLElement): void {
       panel.hidden = false;
     }
     if (hold) follow();
+    else bring(chosen);
   };
 
-  list.ariaOrientation = "vertical";
   screens.forEach(({ tab }, i) => {
     tab.addEventListener("click", () => go(i));
     tab.addEventListener("keydown", (event) => {
@@ -502,14 +513,12 @@ function tour(root: HTMLElement): void {
       screens[next]?.tab.focus({ preventScroll: true });
     });
   });
-  // The keyboard brings the whole screen into the row. Chromium is content with its edge.
+  // So does the keyboard. Chromium is content with its edge.
   root.addEventListener("focusin", ({ target }) => {
     if (!(target instanceof Element && target.matches(":focus-visible"))) return;
     // Nor does it know that the tour is still behind the ink.
     if (roomy.matches && held().offset < 0) go(Math.max(current, 0));
-    const panel = target.closest<HTMLElement>(".panel");
-    const row = panel?.parentElement;
-    if (panel && row) row.scrollTo({ left: panel.offsetLeft });
+    bring(target.closest<HTMLElement>(".panel"));
   });
   roomy.addEventListener("change", arrange);
   document.addEventListener(
@@ -650,10 +659,43 @@ function caret(line: HTMLElement): void {
   );
 }
 
+/**
+ * Turning a phone or resizing the window sets the whole page anew, and browsers remember only how
+ * far it was scrolled. This keeps the visitor's place: the part of the page at a line that moves
+ * down the window as the page goes by, so its top stays the top, and its end the end.
+ */
+function keep(main: HTMLElement): void {
+  const parts = [...main.querySelectorAll(":scope > :not(.day), :scope > .day > *")];
+  // As large as the window. A phone's own bars come and go without changing it.
+  const pane = main.querySelector<HTMLElement>(".shot");
+  if (!pane) return;
+  const measure = () => `${pane.offsetWidth} ${pane.offsetHeight}`;
+  let size = measure();
+  let place: { part: Element; share: number; line: number } | undefined;
+  const note = () => {
+    // Turned already, and only not told yet: the place is still the one from before.
+    if (size !== measure()) return;
+    const line = scrollY / (document.documentElement.scrollHeight - innerHeight);
+    const part = parts.findLast((part) => part.getBoundingClientRect().top <= line * innerHeight);
+    const box = part?.getBoundingClientRect();
+    place = part && box && { part, line, share: (line * innerHeight - box.top) / box.height };
+  };
+  document.addEventListener("scroll", note, { passive: true });
+  addEventListener("resize", () => {
+    const before = size;
+    size = measure();
+    if (size === before || !place) return;
+    const { top, height } = place.part.getBoundingClientRect();
+    scrollBy({ top: top + place.share * height - place.line * innerHeight, behavior: "instant" });
+  });
+  note();
+}
+
 /** Gives each part of the page that matches what it can do with a script. */
 function enhance<E extends HTMLElement>(selector: string, task: (root: E) => void): void {
   for (const root of document.querySelectorAll<E>(selector)) task(root);
 }
+enhance("main", keep);
 enhance("[data-once]", once);
 enhance("[data-caret]", caret);
 enhance("[data-dawn]", dawn);

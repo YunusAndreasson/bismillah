@@ -20,7 +20,7 @@ const l = copy.lid;
     --shape: 2.7;
     --look: 100% 60%;
   }
-  @media (orientation: portrait), (width <= 50rem) {
+  @container style(--window: narrow) {
     section {
       --shape: 1.5;
     }

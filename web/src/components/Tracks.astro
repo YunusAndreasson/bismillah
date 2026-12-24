@@ -44,7 +44,7 @@ const t = copy.tracks;
   }
   /* The words stand over the typewriter while it writes them. Their full stop lands with the
      hammer, and then comes what she meant. */
-  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+  @container style(--shots: dissolve) {
     .typed :global(.hers) {
       /* Not a clip: Chromium doesn't fetch a picture that is clipped away, so on a slow
          connection the letters would come too late. */

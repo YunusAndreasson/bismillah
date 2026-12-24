@@ -41,8 +41,10 @@ const { header: h, typewriter: t } = copy;
     animation-duration: 1.6s;
     animation-delay: 0.9s;
   }
+  /* Its longer line can't break, so it never gets larger than the width allows. */
   h2 {
-    --lead: clamp(2.5rem, min(5.6vw, 22svh - 5rem), 7.75rem);
+    --fits: calc((100vw - 2 * var(--gutter)) / 9.4);
+    --lead: min(var(--fits), clamp(2.5rem, min(5.6vw, 22svh - 5rem), 7.75rem));
   }
   .prose {
     max-inline-size: 39em;
@@ -69,10 +71,10 @@ const { header: h, typewriter: t } = copy;
       max-inline-size: 5em;
     }
     h2 {
-      --lead: clamp(2rem, (100vw - 2 * var(--gutter)) / 9.4, 8rem);
+      --lead: min(var(--fits), 8rem);
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+  @container style(--shots: dissolve) {
     h2 :global(.typed > span),
     .actions,
     .line {

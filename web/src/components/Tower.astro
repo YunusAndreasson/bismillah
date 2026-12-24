@@ -35,7 +35,7 @@ const picture = { quality: 68, sizes: "(orientation: portrait) 160vw, 100vw" };
     position: absolute;
     inset: 0;
   }
-  @media (orientation: portrait), (width <= 50rem) {
+  @container style(--window: narrow) {
     section {
       --shape: 1.1;
     }

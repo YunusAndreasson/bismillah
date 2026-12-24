@@ -58,7 +58,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   or a `functions/` folder is a decision: say why first.
 - Use Astro first. The client module `src/scripts/site.ts` enhances the tour, its
   recordings, the two films that play once, image zoom, the film's player and the install
-  commands. With scripting
+  commands, and keeps the visitor's place when a phone is turned or a window resized (`keep`). With scripting
   off the six screens stack as stills, each links to its full capture, and the film uses
   native controls.
 - **Give every `@keyframes` its own name**, or use the shared `appear`, `fade`, `vanish` and `soak` from
@@ -80,10 +80,17 @@ sample version. Never publish an image or deploy the site as part of a design re
   and `.actions`. Set a custom property that they or a shared component read (`--shape`, `--look`,
   `--measure`, `--room`, `--headline`) before writing a rule again.
   Use native CSS nesting and container queries where they improve clarity.
-- **One query says that a window is narrow:** `(orientation: portrait), (width <= 50rem)`, and its
-  opposite is `(orientation: landscape) and (width > 50rem)`. `(orientation: portrait)` alone is for what
-  follows a photograph made for a tall window. The other widths are the tour's (62rem, 40rem), which
-  `site.ts` repeats, and what one component's own text needs.
+- **The shapes of window have names.** Each is defined once, on `:root` in `Base.astro`, and asked for with
+  `@container style()`, because browsers have no `@custom-media` yet: `--window` (`wide` or `narrow`),
+  `--shots` (`dissolve`, or `follow` where nothing may move) and `--tour` (`held` or `row`).
+  `(orientation: portrait)` alone is for what follows a photograph made for a tall window. The other widths
+  are the tour's, which `site.ts` repeats, and what one component's own text needs.
+- **CSS decides the layout, never the script** (`scripting: enabled` says whether there is one). While the
+  script held the tour, the page got 2,000 pixels shorter when it arrived, and Firefox lost the place of a
+  link to the questions.
+- **What scrolls sideways is `position: relative`.** Otherwise the hidden text of a name inside it isn't held
+  by it, and the whole page becomes that wide, but only on a phone. So check phones in a phone's context
+  (Playwright's `isMobile`), where `innerWidth` has to equal `clientWidth`, and not in a small window.
 - **Scroll animations** take the `animation` shorthand first, then `animation-timeline: var(--timeline)`,
   then the range. Never write `view()` or a name there: the minifier folds a plain one into the
   shorthand, which browsers refuse. A section that names its own timeline sets `--timeline` to it. A timeline
@@ -149,7 +156,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   sizes, with a separate photograph for a portrait window.
   `Screens.astro` holds the tour, which stands still while the page scrolls through its screens
   (`tour` in `site.ts`), its recordings and the zoom dialog; `src/captures.ts` lists its screens,
-  each from a wide window and a narrow one for phones. In a narrow window the screens lie side by
+  each from a wide window and a narrow one for phones. In a tall or narrow window the screens lie side by
   side in a row one can swipe, under a list of their six names (CSS only). Until its recording plays, a
   screen shows the captured still, in which the feature can be seen. The first one shows how its recording
   begins, because the sheet has just become that page (`begins` in `src/captures.ts`).
