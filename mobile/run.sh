@@ -3,8 +3,10 @@
 #   build             release APK, signed with the debug key, checked for INTERNET
 #   dev               debug APK, installed and opened on the emulator
 #   show              the installed app, on an emulator with a window
-#   shot [out-dir] [pages]   specimen screenshots from the running app, light and dark
-#   test [shots-dir]  the storage's unit tests, then real frames through the debug app (M1)
+#   shot [out-dir] [pages]   the app's screens and the specimen's first pages, light and dark
+#   test              the storage's unit tests, then receiving and writing in the debug app
+#
+# shot and test start the app from nothing, so the texts in it on that emulator are lost.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -49,6 +51,13 @@ device() {
 }
 
 tauri() { (cd "$here" && ../node_modules/.bin/tauri "$@"); }
+
+# What the suites print and read back comes from the root workspace, on the system's Rust like
+# the rest of it.
+frames() {
+  (cd "$here/.." && env -u CARGO_HOME -u RUSTUP_HOME PATH="/usr/bin:$PATH" \
+    cargo build -q -p bismillah-print --example frames --example library_frames --locked)
+}
 
 refuse_internet() {
   if "$build_tools/aapt2" dump permissions "$1" | grep -q 'android.permission.INTERNET'; then
@@ -104,40 +113,18 @@ case "${1:-}" in
     adb shell am start -n "$package/.MainActivity"
     ;;
   shot)
-    out=${2:-$here/dist-shots}
-    pages=${3:-9}
+    frames
     device
-    mkdir -p "$out"
-    for mode in light dark; do
-      [ "$mode" = light ] && night=no || night=yes
-      adb shell cmd uimode night "$night" >/dev/null
-      adb shell am force-stop "$package"
-      adb shell am start -n "$package/.MainActivity" >/dev/null
-      # The first paint takes seconds on the emulator, and an unpainted screen is one flat colour.
-      for _ in $(seq 60); do
-        sleep 1
-        adb exec-out screencap -p >"$out/specimen-$mode-0.png"
-        [ "$(stat -c %s "$out/specimen-$mode-0.png")" -gt 60000 ] && break
-      done
-      sleep 2
-      for page in $(seq 0 "$pages"); do
-        adb exec-out screencap -p >"$out/specimen-$mode-$page.png"
-        echo "$out/specimen-$mode-$page.png"
-        adb shell input swipe 540 2000 540 400 900
-        sleep 2
-      done
-    done
-    adb shell cmd uimode night no >/dev/null
+    node "$here/../tests/mobile/shots.ts" "${2:-$here/dist-shots}" "${3:-9}"
     ;;
   test)
     (cd "$here/src-tauri" && cargo test)
-    # The frames come from the root workspace, on the system's Rust like the rest of it.
-    (cd "$here/.." && env -u CARGO_HOME -u RUSTUP_HOME PATH="/usr/bin:$PATH" \
-      cargo build -q -p bismillah-print --example frames --example library_frames --locked)
+    frames
     tauri android build --debug --apk --target x86_64
     device
     adb install -r "$outputs/universal/debug/app-universal-debug.apk"
-    node "$here/../tests/mobile/receive.ts" "${2:-}"
+    node "$here/../tests/mobile/receive.ts"
+    node "$here/../tests/mobile/write.ts"
     ;;
   *)
     echo "usage: mobile/run.sh build|dev|show|shot|test" >&2

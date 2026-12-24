@@ -68,7 +68,7 @@ export async function startDriver(
 }
 
 /** The processes that `pid` started, and theirs. */
-function started(pid: number): number[] {
+export function started(pid: number): number[] {
   const all = execFileSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" })
     .trim()
     .split("\n")
