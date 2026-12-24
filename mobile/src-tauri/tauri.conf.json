@@ -8,7 +8,7 @@
   },
   "app": {
     "withGlobalTauri": false,
-    "windows": [{ "label": "main", "title": "emotional" }],
+    "windows": [{ "label": "main", "title": "emotional", "disableInputAccessoryView": true }],
     "security": {
       "csp": {
         "default-src": "'self'",

@@ -1,5 +1,6 @@
-//! What a phone can change: theme, font, text size and margins (mobile/PLAN.md, M3). Each
-//! field falls back alone, so a damaged or older file never costs the rest.
+//! What a phone can change: the look of the page (mobile/PLAN.md, M3) and how it behaves
+//! while it's written on (ADR-0027). Each field falls back alone, so a damaged or older file
+//! never costs the rest.
 
 use std::fs;
 use std::io;
@@ -38,6 +39,25 @@ pub enum Step {
     Large,
 }
 
+/// Not a `bool`, because a field falls back to its type's default, and these start on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Switch {
+    #[default]
+    On,
+    Off,
+}
+
+/// What stays lit around the caret while the rest of the page dims.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Zuhd {
+    #[default]
+    Off,
+    Paragraph,
+    Sentence,
+}
+
 /// A value this version doesn't know becomes the default, leaving the other fields alone.
 fn lenient<'de, D, T>(deserializer: D) -> Result<T, D::Error>
 where
@@ -59,6 +79,14 @@ pub struct Settings {
     pub size: Step,
     #[serde(deserialize_with = "lenient")]
     pub margins: Step,
+    #[serde(deserialize_with = "lenient")]
+    pub zuhd: Zuhd,
+    #[serde(deserialize_with = "lenient")]
+    pub basmallah: Switch,
+    #[serde(deserialize_with = "lenient")]
+    pub typewriter: Switch,
+    #[serde(deserialize_with = "lenient")]
+    pub smart_punctuation: Switch,
 }
 
 pub fn load(root: &Path) -> Settings {
@@ -96,6 +124,10 @@ mod tests {
             profile: Profile::PlexArabic,
             size: Step::Large,
             margins: Step::Small,
+            zuhd: Zuhd::Sentence,
+            basmallah: Switch::Off,
+            typewriter: Switch::Off,
+            smart_punctuation: Switch::Off,
         };
         save(&dir, &chosen).unwrap();
         assert_eq!(load(&dir), chosen);
@@ -108,11 +140,16 @@ mod tests {
         assert_eq!(load(&dir), Settings::default());
         fs::write(
             dir.join("settings.json"),
-            br#"{"theme":"sepia","size":"large","later":1}"#,
+            br#"{"theme":"sepia","size":"large","basmallah":"off","typewriter":false,"later":1}"#,
         )
         .unwrap();
         let settings = load(&dir);
         assert_eq!(settings.theme, Theme::System);
         assert_eq!(settings.size, Step::Large);
+        assert_eq!(settings.basmallah, Switch::Off);
+        assert_eq!(settings.typewriter, Switch::On);
+        // A file from before the phone could be written on.
+        assert_eq!(settings.smart_punctuation, Switch::On);
+        assert_eq!(settings.zuhd, Zuhd::Off);
     }
 }

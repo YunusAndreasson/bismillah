@@ -1,21 +1,31 @@
 mod key;
+mod place;
 mod settings;
 mod store;
+mod writing;
 
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bismillah_print::{Receiver, Refusal, Step, digest};
+use bismillah_text::SaveError;
+use place::Place;
 use serde::Serialize;
 use settings::Settings;
 use store::{About, Document, Library, RunProgress};
 use tauri::{AppHandle, Manager as _, State};
+use writing::{Listing, Origin, Writing};
 
 /// One print being gathered, however many frames it takes. The lock is held while a text
 /// is stored too, and while listing, because a listing clears temporary files.
 #[derive(Default)]
 struct Receiving(Mutex<Receiver>);
+
+/// The writer's own texts, which change one at a time. Their lock isn't the one above, because
+/// the last frame of a long print can hold that for seconds, and a save must not wait for it.
+#[derive(Default)]
+struct Changing(Mutex<Option<Writing>>);
 
 /// What a frame did, for the quiet line. The text comes back only once it's stored.
 #[derive(Serialize)]
@@ -238,6 +248,96 @@ async fn run_latest(app: AppHandle) -> Result<Option<RunProgress>, LibraryError>
         .map_err(|_| LibraryError::Unavailable)?
 }
 
+/// Runs on the writer's own texts, off the async runtime, with no other change under way.
+async fn with_writing<T: Send + 'static>(
+    app: AppHandle,
+    work: impl FnOnce(&mut Writing, u64) -> Result<T, SaveError> + Send + 'static,
+) -> Result<T, SaveError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state: State<'_, Changing> = app.state();
+        let mut alone = state.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let writing = match alone.as_mut() {
+            Some(writing) => writing,
+            None => {
+                let root = root(&app).map_err(|_| SaveError::Unavailable)?;
+                alone.insert(Writing::new(&root))
+            }
+        };
+        work(writing, now_ms())
+    })
+    .await
+    .map_err(|_| SaveError::Unavailable)?
+}
+
+#[tauri::command]
+async fn writing_list(app: AppHandle) -> Result<Listing, SaveError> {
+    with_writing(app, |writing, now| {
+        writing.list(now).map_err(|e| SaveError::from_io(&e))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn writing_open(app: AppHandle, id: String) -> Result<writing::Opened, SaveError> {
+    with_writing(app, move |writing, _| writing.open(&id)).await
+}
+
+/// Answers with the text's ID, which the first save of a new text gives it. Until then a
+/// new text is only a page, so one that is never written in leaves nothing behind.
+#[tauri::command]
+async fn writing_save(
+    app: AppHandle,
+    id: Option<String>,
+    text: String,
+) -> Result<String, SaveError> {
+    with_writing(app, move |writing, now| match id {
+        Some(id) => writing.save(&id, &text).map(|()| id),
+        None => writing.create(&text, now),
+    })
+    .await
+}
+
+/// A received text as one of the writer's own. `name` is only what the copy is said to be
+/// of: the text is found by its digest.
+#[tauri::command]
+async fn writing_copy(
+    app: AppHandle,
+    digest: String,
+    name: Option<String>,
+) -> Result<writing::Opened, SaveError> {
+    let library = root(&app).map_err(|_| SaveError::Unavailable)?;
+    with_writing(app, move |writing, now| {
+        let bytes = Library::new(&library)
+            .read(&digest)
+            .map_err(|e| SaveError::from_io(&e))?
+            .ok_or(SaveError::Removed)?;
+        let id = writing.copy(&bytes, &Origin { name, digest }, now)?;
+        writing.open(&id)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn writing_remove(app: AppHandle, id: String) -> Result<(), SaveError> {
+    with_writing(app, move |writing, now| writing.remove(&id, now)).await
+}
+
+/// Answers with the text's ID, which is a new one if another text has taken its own.
+#[tauri::command]
+async fn writing_restore(app: AppHandle, id: String, removed_ms: u64) -> Result<String, SaveError> {
+    with_writing(app, move |writing, _| writing.restore(&id, removed_ms)).await
+}
+
+#[tauri::command]
+fn place_get(app: AppHandle) -> Result<Option<Place>, LibraryError> {
+    Ok(place::load(&root(&app)?))
+}
+
+#[tauri::command]
+fn place_set(app: AppHandle, place: Place) -> Result<(), LibraryError> {
+    place::save(&root(&app)?, &place).map_err(|_| LibraryError::Unavailable)
+}
+
 #[tauri::command]
 fn settings_get(app: AppHandle) -> Result<Settings, LibraryError> {
     Ok(settings::load(&root(&app)?))
@@ -252,12 +352,21 @@ fn settings_set(app: AppHandle, settings: Settings) -> Result<(), LibraryError> 
 pub fn run() {
     tauri::Builder::default()
         .manage(Receiving::default())
+        .manage(Changing::default())
         .invoke_handler(tauri::generate_handler![
             receive_frame,
             documents,
             document_open,
             run_latest,
             phone_key,
+            writing_list,
+            writing_open,
+            writing_save,
+            writing_copy,
+            writing_remove,
+            writing_restore,
+            place_get,
+            place_set,
             settings_get,
             settings_set
         ])

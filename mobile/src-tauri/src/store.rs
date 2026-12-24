@@ -276,7 +276,7 @@ pub fn hex(digest: &[u8]) -> String {
 
 /// A missing or malformed note can be rebuilt. A transient read error must
 /// never let a later write replace a valid list of names or run positions.
-fn read_json<T: DeserializeOwned>(path: &Path) -> io::Result<Option<T>> {
+pub fn read_json<T: DeserializeOwned>(path: &Path) -> io::Result<Option<T>> {
     match fs::read(path) {
         Ok(bytes) => Ok(serde_json::from_slice(&bytes).ok()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
@@ -307,7 +307,8 @@ pub fn replace(folder: &Path, path: &Path, bytes: &[u8]) -> io::Result<()> {
     written
 }
 
-fn sweep(folder: &Path) {
+/// Clears what a killed write left behind. The caller keeps other writers out.
+pub fn sweep(folder: &Path) {
     let Ok(files) = fs::read_dir(folder) else {
         return;
     };
