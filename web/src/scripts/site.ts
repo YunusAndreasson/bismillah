@@ -193,24 +193,19 @@ function film(root: HTMLElement): void {
     total.textContent = clock(video.duration);
     position.ariaValueText = `${clock(video.currentTime)} / ${total.textContent}`;
   });
-  video.addEventListener("play", () => {
-    state();
-    wake();
-  });
+  video.addEventListener("play", () => state());
   video.addEventListener("playing", () => {
     started = true;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(run);
   });
-  video.addEventListener("pause", () => {
-    if (!video.ended) state();
-    wake();
-  });
-  video.addEventListener("ended", () => {
-    state("ended");
-    wake();
-  });
-  video.addEventListener("seeked", draw);
+  // One can also step to its end, and back from it, without playing it.
+  const stands = () => {
+    draw();
+    state(video.ended ? "ended" : undefined);
+  };
+  for (const event of ["pause", "ended", "seeked"]) video.addEventListener(event, stands);
+  for (const event of ["play", "pause", "ended"]) video.addEventListener(event, wake);
 
   play.addEventListener("click", toggle);
   hit.addEventListener("click", toggle);
