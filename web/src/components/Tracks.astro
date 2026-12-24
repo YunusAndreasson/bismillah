@@ -1,18 +1,19 @@
 ---
-import ribbon from "../assets/photographs/ribbon.jpg";
+import lamp from "../assets/photographs/lamp.jpg";
 import tracks from "../assets/photographs/tracks.jpg";
 import { copy } from "../copy";
 import Kicker from "./Kicker.astro";
 import Shot from "./Shot.astro";
 import Words from "./Words.astro";
 
-// The typewriter once more, hours later. It dissolves into what it has written: the hole in
-// the paper lies where the hammer struck, and the lake of ink has dried under the words
-// (scripts/photographs.py). What she says here she finishes in Shoe.astro.
+// The typewriter once more, hours later. The lake of ink has dried, and all the light there is
+// comes from her lamp. As day breaks it dissolves into what it has written: the hole in the
+// paper lies where the hammer struck (scripts/photographs.py). What she says here she
+// finishes in Shoe.astro.
 const t = copy.tracks;
 ---
 
-<Shot src={tracks} from={{ src: ribbon, alt: "" }} alt={t.alt} far>
+<Shot src={tracks} from={{ src: lamp, alt: "" }} alt={t.alt} far>
   <Kicker text={t.kicker} />
   <p data-lead={t.line[0]}><Words text={t.line} drop /></p>
   <p class="next">{t.next}</p>

@@ -9,8 +9,9 @@ picture.
 
 The page is one night, and its pictures tell it in order: a pen rests too long on an empty sheet,
 a letter is cried on, the pen turns into a typewriter over the same lake of ink, a page full of angry
-full stops is held up to a window, a lamp is lit, her typed line crosses the first sheet as day
-breaks, and the letter stands in a boy's shoe, with the blot from the beginning on it.
+full stops is held up to a window, a lamp is lit, by its light the typewriter comes back, her typed line
+crosses the first sheet as day breaks, and the letter stands in a boy's shoe, with the blot from the
+beginning on it.
 
 What worked:
 
@@ -20,7 +21,8 @@ What worked:
   fine swirling texture on skin, paper and wood that no camera makes. Edit only for light and
   colour, or to make a matched pair.
 - An edit lies on its original to the pixel. So where one thing has to change and nothing else,
-  take that thing from the edit and all the rest from the original (`ribbon.jpg`).
+  take that thing from the edit and all the rest from the original (`ribbon.jpg`). That thing can be
+  the light alone (`ribbon-lamp.jpg`).
 - Small words come out wrong. Photograph the thing blank, photograph the words alone from straight
   above, and let `photographs.py` lay one on the other (`shoe.jpg`, `sheet.jpg`).
 - Tell it the story and what has just happened, not only what is in the frame.
@@ -128,8 +130,9 @@ Say in the report, for each edit, honestly, whether the lake, the window and the
 
 The third round, take 4. The first round made the holes and the second the paper, and in the third the
 typed lines moved so that they end where the holes are. `photographs.py` makes `stars.jpg` from it, which
-is only the light that comes through. It closes the holes that lie between the lines in `sky.jpg`, where
-nobody typed a full stop. The first round's prompt:
+is only the light that comes through. In `sky.jpg` it closes the holes that lie between the lines, where
+nobody typed a full stop, and takes the blot away: this is her first try, and the blot is on the sheet
+she sends. The first round's prompt:
 
 The FIRST and SECOND attached images are two takes of one picture. The THIRD is the story's opening shot, for the blue of the ink and the shore of the blot.
 
@@ -181,6 +184,10 @@ Say in the report for each edit whether the holes register with the original and
 The first image is a take of the same idea from a round that also tried two drops on paper and
 a stained handkerchief. The first idea of all, two threads falling through water, looked like a
 stock photograph.
+
+The prompt wants one page that stops both stains, and that came out as a line drawn with a ruler. No
+liquid ends so. Five more takes let the stains creep on, but none was as good as this one, so
+`photographs.py` lets them creep a few leaves further.
 
 The FIRST attached image is the photograph to beat. It stands beside a medieval sentence that weighs the ink of scholars against the blood of martyrs, and concludes: "The better of the two is the truer." An old closed book seen from its edge. Two stains have soaked into its pages, one of blue ink, one of blood gone brown, and both have stopped at exactly the same page. Neither went further.
 
@@ -285,6 +292,35 @@ Idea A (takes 1, 2): the room, low and quiet, basin and heap in the lower third,
 Idea B (takes 3, 4): close on the little heap, sharp, every curl separate, ink on their tips, the basin and its breath of steam large and soft behind.
 Idea C (takes 5, 6): your own. Beat A and B.
 
+## ribbon-dry.jpg and ribbon-lamp.jpg
+
+Somebody who read the page noticed that the typewriter came back over a lake that was still wet, in
+the window's cold light, right after the words had said that her lamp was lit. So here it is hours
+later. These are plate 1 and lamp 3. `photographs.py` takes only their light: the paper, the ribbon and
+the hammer are those of `ribbon.jpg`, and the lake has dried to the stain that `tracks.jpg` has. The
+second image was the finished `tracks.jpg`.
+
+THIS TASK: a photograph the page already uses comes back a second time, hours later. It is the last hour of the night, and then day breaks.
+
+The FIRST image is that photograph: the type hammer of an old typewriter, and its ribbon soaked in blue ink, over a sheet of paper on which a pen has left a lake of wet ink. It is lit by the cold light of a window.
+The SECOND image is what it will dissolve into on the page: the same sheet from the same camera at daybreak. The lake has dried, a line has been typed, and the cold blue morning comes from the right.
+Between the two something is missing. The words on the page say: “The last lamp in the building is hers.” So before the morning comes, we see the hammer and the ribbon by the light of that lamp.
+
+TASK 1, “plate”: two EDITS of the FIRST image, each made from the original in a separate call. The lake of ink is gone, and so is the thin thread of ink that hangs from the ribbon down to it. In their place lies the same paper as around them: the same tone, the same fine fibre, dry, clean and even, with nothing on it but the faint soft shadow of the ribbon and of the hammer. Hammer, ribbon, the row of other hammers at the right, horizon, light, black sky, camera and framing stay exactly where they are, pixel for pixel. Save them as plate-1.png and plate-2.png.
+
+TASK 2, “lamp”: three EDITS of the better plate, each in a separate call. Nothing in the picture moves, not by one pixel: only the light is another. The window's cold light is gone. All the light there is comes from one small old desk lamp with a weak bulb under a cloth shade, standing out of the frame at the left, about a metre away and a little above the sheet.
+- Its light runs low across the paper from the left. The sheet is warm and dim at the left edge and falls off steadily into near-darkness at the right edge.
+- The left faces of the hammer's block and arm catch it as a soft warm line. Their right sides sink into the dark. The other hammers at the right are only a hint.
+- The ribbon stays blue, darker and deeper than before, and its wet weave catches a few small warm points where the block hangs over it.
+- The far edge of the sheet disappears softly into a black sky. There is nothing in the sky.
+- The colour is that of paper under an old bulb, seen by a camera set for the night: a muted, brownish, tired amber. Never orange, never golden, never cosy. No lamp in the picture, no glow in the air, no rays, no bokeh, no flare.
+It is quiet and a little lonely: somebody is still awake.
+Save them as lamp-1.png to lamp-3.png.
+
+TASK 3: one take of the best lamp picture photographed from nothing, with that picture as the reference, so that no swirling, wormy texture is anywhere. Same camera, same places. Save it as lamp-4.png.
+
+Say in the report which plate and which lamp picture register best with the first image, and where they don't.
+
 ## tracks.jpg and tracks-dawn.jpg
 
 The third round. The sheet is take 5 and the dawn above it take 4. `photographs.py` lays the hole
@@ -315,57 +351,60 @@ Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5.
 
 ## shoe.jpg, shoe-phone.jpg and sheet.jpg
 
-The third round. In the second the letter was folded, with typing nobody could read shining through,
+The fourth round. In the second the letter was folded, with typing nobody could read shining through,
 and the hall looked like a cabin's. Somebody who saw the page for the first time took the letter for
-something much worse than an apology, so now it can be read. A round with her sleeping hand at dawn was
-left out for the same reason.
+something much worse than an apology, so now it can be read. In the third the shoe was torn and the
+floor dirty, and somebody else feared for the boy. A round with her sleeping hand at dawn was left out
+for the same reason.
 
-The shoe is take 3 and the telephone's is its second take. The first image is the shoe of the round
-before, and the second `tower-dawn.jpg`:
+The shoe is take 4 and the telephone's is its second take. The first image is the shoe of the round
+before, and the second `tower-dawn.jpg`. `photographs.py` lays the letter on the blank sheet along its
+upper edge and its folds, and darkens the door towards its top:
 
-THIS TASK: the last shot of the film. It exists already (the FIRST image) and people who saw it said it was the strongest picture of all. It has two faults, and it has to come nearer.
+THIS TASK: the last shot of the film. It exists already (the FIRST image). It is strong, and it has one serious fault.
 
-The story: a mother shouted at her twelve-year-old son. She spent the night trying to write to him, first with a pen, then on an old typewriter. In the morning the letter stands in his shoe by the front door, where he will find it before school.
+The story: a mother shouted at her twelve-year-old son. She was afraid for him. She spent the night trying to write to him, first with a pen, then on an old typewriter. Now it is morning, and the letter stands in his shoe by the front door, where he will find it before school. The last thing she writes in it is “Eat something before you go.”
 
-The FIRST image is the shot as it is: keep its silence, its darkness, the trodden-down heel, the lining worn through, the loose lace, the thin cold line of daybreak under the door.
-The SECOND image is the building they live in, the same night: an old concrete apartment block with many families. Hers is the one lit window.
+THE FAULT. The shoe in the first image is torn, its lining hangs in threads, the floor is gritty and the paint is falling off the door. People who saw it thought that the boy had died, or that the place was abandoned. It has to be the opposite: a home where somebody looks after somebody. It is poor and old, and it is clean. In ten minutes a boy comes running down this hall.
+The SECOND image is the building they live in: an old concrete apartment block with many families.
 
-What has to change:
-1. WHERE WE ARE. The first image looks like a wooden cabin in a forest. This is the narrow front hall of a flat in that concrete building. The floor is old linoleum or small worn terrazzo tiles, dull, scuffed, with a little grit from outdoor shoes. The front door is a plain flat flush door with many coats of dark paint, chipped along its foot where shoes have kicked it, and a worn metal strip on the threshold. Beside it is a painted plaster wall with a low plain skirting board, a little scraped. No wood panelling, no floorboards, no mouldings, no rural or antique things.
-2. NEARER. The letter is what we look at. The camera is low, close to the floor, about sixty centimetres from the shoe. The heel, the opening of the shoe and the letter standing in it fill the right half of the frame; the toe runs into the dark and may leave the frame at the right. The left 45 percent is only the dark foot of the door and the line of light under it, coming in from the left edge.
-3. THE LETTER IS BLANK. One single sheet of old, soft, thin cream letter paper, about 10 by 15 centimetres, upright (portrait). It stands up out of the shoe with its lower quarter hidden inside it, its face turned squarely to the camera, leaning back a little, bowed only very slightly, one upper corner a little bent, two faint fold lines across it. All its three visible edges are in the picture. It is about a quarter of the frame wide. There is NOTHING on it: no writing, no lines, no stain, no blot, no mark, no shadow of writing. Her words are photographed onto it afterwards. The cold daylight from the door grazes it from the left, so it is the lightest thing in the picture, but it is still dawn: dim, soft, no brighter than paper is in a dark hall.
-4. The second shoe lies behind, half turned away, out of focus, as he kicked them off. Dark canvas, no logo, no stripe, no label, no text.
+What one sees:
+1. THE SHOES. A pair of a boy's plain dark canvas lace-up shoes. They have been worn every day for a year: the canvas is a little faded and creased where the foot bends, the rubber edge is scuffed. They are whole: no hole, no tear, no fray, no loose thread, no dirt. His mother has put them side by side, straight, laces loosened so that he can step right in. The near one holds the letter and is sharp. The other stands right beside it, half behind it, a little softer.
+2. HIS SCHOOL BAG. Packed, zipped and heavy, a plain dark cloth backpack leans against the wall just behind the shoes, on the right, out of focus and dim. One recognises it as a schoolboy's backpack in half a second, by its rounded top, its zip and one padded shoulder strap that hangs down. No logo, no label, no print, no charm. It never competes with the letter.
+3. THE HALL. The narrow front hall of a flat. A swept floor of old plain linoleum, dull, with a faint soft shine from years of mopping. A flat flush front door in old dark paint, whole, a little rubbed along its foot. Under the door a thin line of cold daylight, coming in from the left edge.
+4. THE LIGHT. The first daylight of a clear morning. It comes from the left, low, along the floor, from the line under the door and from a kitchen window somewhere beyond the left edge. Cold and blue, soft, and there is a little more of it than in the first image: day has come. It falls on the letter from the left.
+5. THE LETTER IS BLANK, and it belongs in the photograph. One sheet of soft, thin cream letter paper, about 10 by 15 centimetres, upright (portrait). It stands in the near shoe with its lower quarter inside it, leaning back against the tongue, its face turned to the camera. In the first image it looks like a card pasted onto the picture. It must not: it is paper, thin and a little limp. It bows gently from side to side, so its upper edge is a shallow curve and not a ruled line. Two soft fold lines cross it, and each third leans a little differently. The left part catches the daylight, and it falls off visibly towards the right edge, which is almost a third darker. Its foot is in the shadow of the shoe. A soft shadow of the letter lies on the tongue and the laces behind it. It is dim, no brighter than paper is in a dark hall at daybreak.
+There is NOTHING on it: no writing, no lines, no stain, no mark, no shadow of writing. Her words are photographed onto it afterwards. All of its three visible edges are in the picture.
+6. FRAMING. The camera is low, close to the floor, about seventy centimetres away. The letter is about a quarter of the frame wide and stands right of the middle, between 58 and 86 percent of the width. The left 45 percent of the frame is only the dark door, the line of light under it and the bare floor: words stand there.
 
-TASK: five takes, each with its own call, photographed from nothing. Do not edit the first image: edits leave a swirling, wormy texture that no camera makes. Reject and repeat every take that shows it, or whose paper has any mark on it.
+TASK: six takes, each with its own call, photographed from nothing. Do not edit the first image: edits leave a swirling, wormy texture that no camera makes. Reject and repeat every take that shows it, whose paper has any mark on it, or whose shoe is torn.
 Takes 1 to 3: landscape 16:9 as described, each from a slightly different height and distance. Take 4: the strongest of them, quieter and truer. Save them as take-1.png to take-4.png.
-Take 5: the same photograph for a telephone, portrait 9:16: the shoe with the letter in the lower half and rather large, the dark flat door filling the upper half, the line of light under it. Save it as phone-1.png. Then make it once more, better, as phone-2.png.
-It must be found, not arranged. Never sweet, never sad on purpose: an ordinary school morning.
+Then the same photograph for a telephone, portrait 9:16: the shoe with the letter in the lower half and rather large, the bag behind it, the dark door filling the upper half, the line of light under it. Save it as phone-1.png. Then make it once more, better, as phone-2.png.
+It must be found, not arranged. Never sweet, never sad: an ordinary school morning, and somebody has been up all night.
 
-Her letter is take 4. The first image is a drawing with every line in its place, and the second a detail
-of the finished `tracks.jpg`:
+Her letter is take 3: the typing of take 4 is more worn, but too faint at this size. The first image is
+a drawing with every line in its place, and the second the letter of the round before:
 
 THIS TASK is the one exception to the rule about lettering: here every word has to be read, and spelled exactly.
 
-A mother shouted at her twelve-year-old son. She spent the night trying to write to him. She began with a fountain pen, wrote the salutation, and then the nib rested on the paper for an hour, until its ink had run out into it. So she put the same sheet into an old mechanical typewriter and typed the letter across the dried stain. Last of all she took the pen again and wrote one line under it by hand.
+A mother shouted at her twelve-year-old son. She spent the night trying to write to him. She began with a fountain pen, wrote the salutation, and then the nib rested on the paper for an hour, until its ink had run out into it. So she put the same sheet into an old mechanical typewriter and typed the letter across the dried stain. Last of all she took the pen again and wrote two lines under it by hand.
 
 The picture is that sheet, photographed from straight above, flat, filling the frame from edge to edge. It is a sheet of old, soft, thin, cream letter paper, about 10 by 15 centimetres, upright, with two faint fold lines across it and a little of the paper's own unevenness. Even, soft, cool daylight; no shadows of objects, no desk, no hand, no pen. Portrait 2:3, the largest size.
 
 The FIRST image is a drawing of where everything stands: follow its layout, its line breaks, its sizes and its margins exactly. The drawing's fonts mean nothing.
-The SECOND image is a close view of the same stain and the same typing, taken from low down on the sheet: the colour of the ink, the typeface of the typewriter, the shape and the paleness of the stain, and the small hole.
+The SECOND image is an earlier version of the same letter, and it is right in everything but its words: the same paper, the same woman's handwriting, the same typewriter, the same ink, the same stain and the same small hole. Keep all of that.
 
 What stands on the sheet, from top to bottom:
 1. By hand, with the fountain pen, in royal blue ink:  To my son,
-2. Typed, in faded blue ribbon ink, all letters equally wide:
+2. Typed, in faded blue ribbon ink, all letters equally wide, four lines:
    I said it badly.
    I was afraid for you,
-   and it came out as
+   and the fear did the
    shouting.
-   (an empty line)
-   Eat something before
-   you go.
 3. By hand again, with the same pen and the same hand, in the same royal blue ink:  These words are mine.
+4. Under it, after a gap, by hand, a little smaller and quicker, as something she thought of at the door:  Eat something before you go.
 
-The hand: a grown woman's ordinary, quick, joined-up handwriting. Small, upright, a little tired, not pretty: nothing of calligraphy, no flourishes, no loops for show. Darker where the pen slowed, paler where it hurried. The last line leans a little upward.
+The hand: a grown woman's ordinary, quick, joined-up handwriting. Small, upright, a little tired, not pretty: nothing of calligraphy, no flourishes, no loops for show. Darker where the pen slowed, paler where it hurried. The last line leans a little upward and is written faster than the others.
 The typing: an old portable with a tired ribbon. Some letters are darker because the key was hit harder, some a little above or below the line, one or two filled in. Never a computer font, never perfect.
 The stain: under the end of the first typed line, about 15 by 18 millimetres. The ink ran along the fibres and dried: a pale blue wash with a darker shore and fine feathered points, transparent, so the typed word on it is perfectly readable. The full stop after "badly" was struck so hard that it is a small round hole through the paper, in the middle of the stain.
 Nothing else is on the sheet: no other word, no crossing-out, no signature, no date, no lines, no logo.

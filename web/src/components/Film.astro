@@ -14,6 +14,7 @@ const c = copy.film.controls;
     <div class="title">
       <Kicker text={copy.film.kicker} />
       <h2>{copy.film.label[0]} <em>{copy.film.label[1]}</em></h2>
+      <p>{copy.film.length}</p>
     </div>
     <figure class="cinema" data-film data-state="idle">
       <div class="screen">
@@ -118,6 +119,11 @@ const c = copy.film.controls;
   }
   em {
     display: block;
+  }
+  .title p {
+    margin-block-start: calc(2 * var(--copy-gap));
+    color: var(--shawl-light);
+    font: var(--aside);
   }
   .cinema {
     container: player / inline-size;

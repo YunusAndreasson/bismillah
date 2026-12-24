@@ -54,16 +54,16 @@ One woman, one night, one letter to her son. The page is that night, and it move
 | A quotation, alone | What leaves the heart lands in the heart. |
 | The running ink | A letter somebody cried on. Why it matters that a person wrote it. |
 | The ribbon | The pen again. *To my son,* is as far as she got an hour ago, and only the ink has moved. *So she tries the typewriter.* The page stands still, and in the same lake the pen turns into its hammer. |
-| The stars | A night sky turns out to be her page, held up to a window. What is left of the stars are full stops that went through the paper. |
+| The stars | *Her first try*, another sheet, held up to a window. It is a night sky first, and what is left of the stars are full stops that went through the paper. |
 | Six states | She begins badly, under the same three words. Then the app as others use it, restless, homesick, stubborn, tired or missing someone. |
-| The film | Hers, longer. Its still is the one picture with two people in it: her hand over her son’s, as he learns to write. Optional, and it plays in place. |
+| The film | Hers, longer. Its still is the one picture with two people in it: *She taught him to hold a pencil.* Optional, and it plays in place. |
 | The book | What ink weighs: a scholar’s against a martyr’s blood. The only red on the site. |
 | The shavings | What a life of writing leaves behind. They answer the book: a martyr is buried in his blood and isn’t washed, and this man’s washing water was heated with the shavings of his pens. The page leaves that to those who know it. |
-| The lid | She closes it. Nobody has read it but her, and it stays there until she shares it herself. |
+| The lid | Her son gets up for a glass of water, so she closes it. Nobody has read it but her, and it stays there until she shares it herself. |
 | Charcoal, then the stick | A man who had his ink taken away and wrote on, and what he wrote: *our blessings are many*. Then what you gain by taking the rest away yourself. |
 | The tower | One window is lit before dawn. A scholar lit his lamp because a thought came to him, and then: *The last lamp in the building is hers.* |
-| The tracks | The thought. The typewriter comes back and stands still, and day breaks while the lake dries and her typed line appears across it, like footprints in snow. Its full stop is a hole, right where the pen stood. *I said it badly.* And then what she meant: *I was afraid for you, and it came out as shouting.* |
-| The shoe | First light, in the hall of a flat in that building. The letter stands in her son’s shoe, and one can read it, blot and all. *At the bottom, in her own ink: These words are mine.* And under it, late and small: *He’ll find them before school.* |
+| The tracks | The thought. The typewriter is back, hours later. The lake has dried, and the light on it comes from the left, from her lamp. It stands still while day breaks from the right and her typed line appears across the stain, like footprints in snow. Its full stop is a hole, right where the pen stood. *I said it badly.* And then what she meant: *I was afraid for you, and the fear did the shouting.* |
+| The shoe | First light, in the hall of a flat in that building. His shoes stand ready beside his school bag. The letter is in one of them, and one can read it, blot and all. *At the bottom, in her own ink: These words are mine.* And under it, when she has already signed: *Eat something before you go.* |
 
 Then the story is over, and what follows is practical, as credits are: *Now write yours*, which is how to
 make the stick, the questions, and one quiet row of links.
@@ -76,31 +76,37 @@ make the stick, the questions, and one quiet row of links.
 - *She* is said first there, under the pen, and it tells the reader who is writing: his mother. A
   headline about her that comes before she does reads as a slip.
 - The ribbon’s picture says what its words say: nothing touches the page before she presses the key.
-- The sheet of paper is one place, seen three times from the same camera (`Shot.astro`): the pen in the
-  evening, the ribbon in the night and the tracks at daybreak. Each turns into the next while the page
-  stands still, and the pen’s point, the hammer and the full stop lie on the same spot. So the lake,
-  which is everything she hadn’t said, is seen to dry under the line she typed across it. The letter in
-  the last picture has the same blot. Change none of the four without the others.
+- The sheet of paper is one place, always seen from the same camera (`Shot.astro`): the pen, which turns
+  into the ribbon in the night, and hours later the typewriter by her lamp, which turns into the tracks
+  as day breaks. The pen’s point, the hammer and the full stop lie on the same spot. So the lake, which is
+  everything she hadn’t said, has dried under the line she types across it. The letter in the last
+  picture has the same blot. Change none of the five without the others.
+- She is never gone for long. Between her own scenes the small lines bring her back: over the stars, the
+  film, the lid and the lamp.
 - What stands before her last lines decides how they are read. Two people who saw the page for the
   first time took them for a farewell, and one of them for worse. So they follow the lamp and never a
-  death, the lamp is said to be hers, and she says at once what she had said badly. Whoever changes the
-  end asks somebody new to read it.
+  death, the lamp is said to be hers, and she says at once what she had said badly. A third feared for the
+  boy, because his shoe was torn and lay on a dirty floor. So his shoes are whole, somebody has put them
+  side by side, and the last thing said is about breakfast. Whoever changes the end asks somebody new to
+  read it.
 - After a story about somebody else there is black, and silence, before hers goes on.
 - *To my son,* stands large over the pen and again at the top of the tour’s first page, so a visitor
   knows early whom all this is for. Her first line there, “I don’t know how to say this, so I’ll say it
   badly”, is answered at the end of the page. The tour’s other five pages belong to other people.
 - **Why the last line is hers.** A typed letter could be from anyone, and today from anything. So under
   the typing she takes up the pen again and signs it, *in her own ink*. That is what the first headline
-  asked for, *In your own ink*, and it closes the circle: the pen, the typewriter, the pen. The small
-  line under it is about him, because without it the last line spoke of the writer alone.
-- **Her letter**, whole: *To my son,* (by hand) *I said it badly. I was afraid for you, and it came out
-  as shouting. Eat something before you go.* (typed) *These words are mine.* (by hand). It is small in
+  asked for, *In your own ink*, and it closes the circle: the pen, the typewriter, the pen. The line
+  before it leads there: the shouting was the fear’s, and these words are hers. The line under it is for
+  him, because without it the last line spoke of the writer alone. It stands in italics, as what
+  somebody adds by hand.
+- **Her letter**, whole: *To my son,* (by hand) *I said it badly. I was afraid for you, and the fear did
+  the shouting.* (typed) *These words are mine. Eat something before you go.* (by hand). It is small in
   the picture, for whoever leans in, and the picture’s description has every word.
 - A scholar’s story begins with whose it is, where and when, in small italics over the headline, as a
   film would say it (`Kicker.astro`). Until then the page has only spoken of her.
 - The scholars’ quotations, their stories and the pictures beside them stay (the author, 2026-12-24:
   “they are stunning”).
-- Of the boy one sees a hand, in the film’s still, and his shoes.
+- Of the boy one sees a hand, in the film’s still, his shoes and his school bag.
 
 Each section begins with a feeling, a person or a true story, and explains the app only after that.
 Show the app by recording it, with nothing drawn over it. Never crop a screen so that a reader has
@@ -128,8 +134,9 @@ Tokens in `Base.astro`.
 | **The caret** | `#86A6EC` | The caret, the screen chosen in the tour, a link under the pointer, focus |
 | **Old blood** | `#B0473A` | One word |
 
-Skin and the one lamp in the tower are the only warm things, and the old blood on the book is the only
-red. No gradients, glows or neon. Light always comes from a real source: a window, a screen, a lamp.
+Skin and her lamp are the only warm things: one window in the tower, and then its light on her desk. The
+old blood on the book is the only red. No gradients, glows or neon. Light always comes from a real source:
+a window, a screen, a lamp.
 
 ## What belongs together
 
@@ -223,7 +230,7 @@ way, and one that can’t be confirmed stays off the page.
 | `pens` | al-ʿAttābī | Ibn al-Nadīm, *al-Fihrist*, Dār al-Maʿrifa, [p. 15](https://archive.org/details/alfihrist-alma3rifa) |
 | `truer` | Ibn al-Qayyim, on whether ink or blood weighs more | *Miftāḥ dār al-saʿāda*, ʿAṭāʾāt al-ʿilm, [1:222–223](https://archive.org/details/mfdrs) |
 | `secrets` | Abū Firās al-Ḥamdānī, from the poem he wrote as a prisoner | His *Dīwān*, Dār al-Kitāb al-ʿArabī, no. 147, [p. 162](https://archive.org/details/DiwanAbiFarasAlhmdany). One manuscript has “not lost” for “not told” |
-| `charcoal` | Ibn ʿAbd al-Hādī, on Ibn Taymiyya’s last months | *al-ʿUqūd al-durriyya*, [p. 438](https://archive.org/details/dorrya) |
+| `charcoal` | Ibn ʿAbd al-Hādī, on Ibn Taymiyya’s last months | *al-ʿUqūd al-durriyya*, [p. 438](https://archive.org/details/dorrya). It says that he was left no paper, and that he wrote sheets to his companions afterwards. It doesn’t say where the paper came from, so the page says “somehow” |
 | `blessings` | Ibn Taymiyya, on a sheet he sent from the citadel | The same page. The book quotes it among the sheets he sent, and doesn’t say that this one was in charcoal |
 | `lamp` | al-Bukhārī’s nights | Ibn Kathīr, *al-Bidāya wa-l-nihāya*, Dār Ibn Kathīr, [11:251](https://archive.org/details/bidayawnihaya) |
 | `shavings` | Ibn al-Jawzī’s pens | Ibn Khallikān, *Wafayāt al-aʿyān*, Dār Ṣādir, [3:141](https://archive.org/details/3_20220803_20220803_0638) |
@@ -274,10 +281,10 @@ Natural scrolling: the page is never moved for the visitor.
   past starts nothing. A screen nobody has stopped at shows where its writer has got to, and one that
   has played shows the finished page, so no text a visitor is reading disappears.
 - What follows the scroll: the pen that turns into a typewriter while the page stands still, and at the
-  end the typewriter that turns into her line, the stars that turn out to be a page, the tour, the blue
-  in a line of Arabic, the word that loses its ink, the light on the keys as the laptop leaves the
-  window, the tower’s windows going dark until one is left, the day coming under the door, the last two
-  full stops, and the small line about the boy.
+  end the lamplit typewriter that turns into her line by day, the stars that turn out to be a page, the
+  tour, the blue in a line of Arabic, the word that loses its ink, the light on the keys as the laptop
+  leaves the window, the tower’s windows going dark until one is left, the day coming under the door, the
+  last two full stops, and the last thing she adds.
 - With reduced motion everything is still until asked for, and a picture shows how its film ends. So
   does a phone that refuses to play it.
 - The film and its sound start only when requested.

@@ -79,7 +79,8 @@ Never publish an image or deploy the site as part of a design review.
   `Shot.astro` fills the window with the sheet of paper, always from the same camera, and the
   words stand in its black sky. `Hero.astro` is the pen. In `Ribbon.astro` the pen comes back with
   its own words (`slot="from"`) and dissolves into the typewriter while the page stands still, and
-  in `Tracks.astro` the typewriter dissolves into her typed line at daybreak (`from`, CSS only).
+  in `Tracks.astro` the typewriter, hours later in the light of her lamp, dissolves into her typed
+  line at daybreak (`from`, CSS only).
   With reduced motion or in a low window nothing dissolves: an earlier shot with words stands
   first, and one without them stays away.
   `Ink.astro` lays its words under the letter. The pen and the letter each hold a film of the ink
@@ -118,9 +119,10 @@ Never publish an image or deploy the site as part of a design review.
   `src/assets/photographs/` the finished ones. `scripts/photographs.py` matches their black to
   `--page`, fades their edges, evens out their ink and makes the stars, the tower's four frames and the
   two films of moving ink (`scripts/media.sh ink` encodes them). Run it after changing a scene (with
-  the picture's name it writes only that one), or `--page`. The pen, the ribbon and the tracks have to lie
-  on each other to the pixel, so write all three. Words that can be read in a picture (her typed line, the
-  charcoal letter) were drawn first and photographed after the drawing (PROMPTS.md).
+  the picture's name it writes only that one), or `--page`. The pen, the ribbon, the lamp and the tracks
+  have to lie on each other to the pixel, so write all four. Words that can be read in a picture (her
+  typed line, her letter, the charcoal one) were drawn first and photographed after the drawing
+  (PROMPTS.md).
 - `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
   committed, so a build needs nothing outside `web/`.

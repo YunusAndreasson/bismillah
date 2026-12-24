@@ -43,9 +43,10 @@ const s = copy.shoe;
     letter-spacing: -0.06em;
     word-spacing: -0.12em;
   }
+  /* She thinks of it when she has already signed. */
   .after {
-    margin-block-start: 1.5em;
-    font: var(--prose);
+    margin-block-start: 1em;
+    font: italic 400 clamp(1.5rem, 2.2vw, 2.75rem) / 1.3 var(--serif);
   }
   /* Its full stop lands as the line comes into view, and has soaked in before the page ends. */
   [data-lead] :global(svg) {
@@ -66,7 +67,7 @@ const s = copy.shoe;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: view();
-      animation-range: cover 33% cover 46%;
+      animation-range: cover 22% cover 33%;
     }
   }
   @keyframes dawn {
@@ -80,7 +81,7 @@ const s = copy.shoe;
     }
   }
   /* On a phone the letter comes closer, so that it can be read, and the words stand on the
-     door above it. It begins three quarters of the picture's width down. */
+     door above it. It begins almost as far down as the picture is wide. */
   @media (orientation: portrait) {
     section {
       --wide: clamp(100vw, 68svh, 130vw);
@@ -89,12 +90,12 @@ const s = copy.shoe;
     section :global(img) {
       inline-size: var(--wide);
       max-inline-size: none;
-      margin-inline-start: max(100vw - var(--wide), 50vw - 0.57 * var(--wide));
+      margin-inline-start: max(100vw - var(--wide), 50vw - 0.55 * var(--wide));
     }
     .wrap {
       display: grid;
       align-content: end;
-      block-size: calc(0.73 * var(--wide) - 6vw);
+      block-size: calc(0.88 * var(--wide) - 7vw);
     }
     [data-lead] {
       max-inline-size: none;

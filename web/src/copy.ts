@@ -116,6 +116,7 @@ export const copy = {
   },
   // A full stop struck hard on a manual typewriter does make a hole.
   sky: {
+    kicker: "Her first try",
     heading: "An angry full stop\ngoes right through the paper.",
     line: "Hold the page up to a window and you can see where it hurt.",
     alt: "What looks like a night sky is a typed page held up to the light. Every star is a full stop that went through the paper, and three in a row are the dots of an unfinished sentence.",
@@ -176,10 +177,12 @@ export const copy = {
   // Al-Ghazālī gives the saying to al-Ḥasan, and Ibn al-Qayyim answers it (GUIDELINES.md).
   blood: {
     heading: "Which weighs more,\na scholar’s ink\nor a martyr’s blood?",
-    line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case, and then he wrote:",
+    line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case, and then he chose neither:",
     alt: "An old book lying closed, seen from the edge of its pages. A blue stain and a red one have soaked into them side by side, equally deep.",
   },
   lid: {
+    // Why she closes it, and the one time the boy is up before the morning.
+    kicker: "Her son gets up for a glass of water, so she closes the lid.",
     heading: "Nobody has read it but you.",
     line: "It can be clumsy, even wrong, while you work out what you think. emotional ink has no account and no cloud. Your draft is a plain file in a folder you chose, and it stays there until you share it yourself.",
     proof: ["Anyone can check that in the ", { text: "source code", href: source }, "."],
@@ -187,7 +190,9 @@ export const copy = {
   },
   film: {
     label: ["Prompting is not thinking,", "writing is."],
-    kicker: "A short film · 2:15",
+    // The still beside it: her hand over his, round a pencil.
+    kicker: "She taught him to hold a pencil.",
+    length: "A short film · 2:15",
     cannotPlay: "The film can’t play in this browser.",
     controls: {
       group: "Film",
@@ -207,7 +212,7 @@ export const copy = {
   charcoal: {
     kicker: "Ibn Taymiyya, Damascus, 1328",
     heading: "They took his ink,\nso he wrote in charcoal.",
-    line: "Some months before he died in prison, the sultan had his cell emptied. He was left without a book, a sheet of paper, an inkwell or a pen. He went on writing to his companions.",
+    line: "Some months before he died in prison, the sultan had his cell emptied. He was left without a book, a sheet of paper, an inkwell or a pen. Somehow he found paper, and he went on writing to his companions.",
     alt: "A sheet of rough paper on bare stone in blue half-light, covered in Arabic written in charcoal. Where the sheet ends the lines go on across the stone, as far as a small piece of charcoal.",
   },
   stick: {
@@ -232,7 +237,7 @@ export const copy = {
   },
   shavings: {
     kicker: "Ibn al-Jawzī, Baghdad, 1201",
-    line: "It is said that the shavings were gathered from the pens he wrote hadith with. When he died, as he had asked, the water to wash his body was heated over them. They were enough, and some were left over.",
+    line: "It is said that the shavings were gathered from the pens he wrote the Prophet’s sayings with. When he died, as he had asked, the water to wash his body was heated over them. They were enough, and some were left over.",
     source: "Ibn Khallikān, Wafayāt al-aʿyān",
     alt: "A curl of reed, shaved from a pen, floats in a dark basin of water. Its tip is blue, and the ink is coming loose. On the stone beside the basin lie the last of the shavings.",
   },
@@ -241,16 +246,16 @@ export const copy = {
     // The lit window in the picture before this one.
     kicker: "The last lamp in the building is hers.",
     line: "I said it badly.",
-    next: "I was afraid for you, and it came out as shouting.",
+    next: "I was afraid for you, and the fear did the shouting.",
     alt: "The same sheet, as day breaks along its horizon. The lake of ink has dried to a pale stain. One typed line runs across it in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
   },
-  // The film's last line, and fixed. A typed letter could be from anyone, or from anything, so
-  // she signs hers by hand. What stands under it is about the boy.
+  // The film's last line, and fixed. The shouting was the fear's, and these words are hers, so
+  // she writes them with the pen. The last thing she says is the kind of thing mothers say.
   shoe: {
     kicker: ["At the bottom, in her own ", { ink: "ink" }, ":"],
     line: "These words are mine.",
-    after: "He’ll find them before school.",
-    alt: "A boy’s worn canvas shoe by the front door, at first light, with her letter standing in it. “To my son,” is written by hand. Then it is typed: “I said it badly. I was afraid for you, and it came out as shouting. Eat something before you go.” The last line is by hand again, in blue ink: “These words are mine.”",
+    after: "Eat something before you go.",
+    alt: "A pair of boy’s canvas shoes by the front door at first light, side by side, with his school bag behind them. Her letter stands in one of them. “To my son,” is written by hand. Then it is typed: “I said it badly. I was afraid for you, and the fear did the shouting.” The last two lines are by hand again, in blue ink: “These words are mine.” and “Eat something before you go.”",
   },
 
   /** How to make the stick, once the story is over. */
@@ -258,7 +263,7 @@ export const copy = {
     heading: "Now write yours.",
     /** Said before there is a download, and after. */
     later:
-      "The ink stick isn’t ready to download yet. It will be free, and you’ll make one in three steps.",
+      "Any pen will do until the ink stick is ready. It will be free, and you’ll make one in three steps.",
     now: "The ink stick is free, and you make one in three steps.",
     setup: {
       line: "The first time it starts, you choose your passphrase.",
@@ -349,14 +354,6 @@ export const copy = {
             a: "Nothing. You supply the USB stick.",
           },
           {
-            q: "Can I use emotional ink without a stick?",
-            a: [
-              "Yes, if you build the app from its ",
-              { text: "source code", href: source },
-              ". There’s no desktop download yet.",
-            ],
-          },
-          {
             // PRIVACY.md describes the local grammar model.
             q: "Does emotional ink use AI?",
             a: "Only to check English grammar. A small model on your computer suggests corrections, and you decide which to take.",
@@ -366,9 +363,14 @@ export const copy = {
             a: "Yes, and so is the film. The app still never writes for you.",
           },
           {
-            // ADR-0026. The opening can be turned off in Settings (ADR-0008).
+            // The opening can be turned off in Settings (ADR-0008).
+            q: "Is it only for Muslims?",
+            a: "No. The writers quoted here were, but the app is for anyone. Every page opens with the Basmallah, and you can turn that off.",
+          },
+          {
+            // ADR-0026.
             q: "Wasn’t it called bismillah?",
-            a: "Yes. It’s the same app under a new name, and every page still opens with the Basmallah unless you turn that off.",
+            a: "Yes. It’s the same app under a new name.",
           },
           {
             /** contact@ forwards to the maker (Cloudflare Email Routing); the GitHub is his. */
@@ -386,6 +388,14 @@ export const copy = {
       {
         label: "The stick",
         items: [
+          {
+            q: "Can I use emotional ink without a stick?",
+            a: [
+              "Yes, if you build the app from its ",
+              { text: "source code", href: source },
+              ". There’s no desktop download yet.",
+            ],
+          },
           {
             q: "Will the stick work on my laptop?",
             a: "It’s made for PC laptops, but it hasn’t been tested on many yet.",
