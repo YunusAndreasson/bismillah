@@ -7,7 +7,7 @@ import Base from "../layouts/Base.astro";
 <Base title="Not found · emotional">
   <main>
     <h1>{copy.notFound[0]} <em>{copy.notFound[1]}</em> {copy.notFound[2]}</h1>
-    <p><a href="/" data-wordmark aria-label={copy.wordmark.join("")}><Wordmark /></a></p>
+    <p><a href="/" data-wordmark aria-label={copy.name}><Wordmark /></a></p>
   </main>
 </Base>
 
@@ -26,12 +26,11 @@ import Base from "../layouts/Base.astro";
     letter-spacing: -0.02em;
   }
 
-  em {
-    color: var(--caret);
-  }
-
   p {
     margin-block-start: var(--group);
-    color: var(--shawl-light);
+  }
+  a {
+    display: inline-block;
+    font-size: 2rem;
   }
 </style>

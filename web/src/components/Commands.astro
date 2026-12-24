@@ -6,7 +6,7 @@
 // can't make a stick, both stay.
 import { copy } from "../copy";
 
-const s = copy.stick;
+const s = copy.make;
 const site = Astro.site;
 if (!site) throw new Error("Commands.astro: the commands need `site` in astro.config.mjs");
 const lines = {
@@ -82,7 +82,7 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   /* An address breaks after a slash (the <wbr>s) or at a space, and inside a word only
        when a column is too narrow for anything else, so it never pushes the page wider. */
   .command code {
-    /* Room for a command's first line, curl -fsSL https://bismillah.ink/. */
+    /* Room for a command's first line, curl -fsSL https://emotional.ink/. */
     flex: 1 1 33ch;
     min-inline-size: 0;
     padding-block: 10px;
@@ -95,16 +95,16 @@ const commands = (["unix", "windows"] as const).map((os) => ({
     user-select: all;
   }
 
-  /* Green means something to press, as in the editor. */
   .command button {
     flex: none;
     min-inline-size: 8ch;
     block-size: 44px;
     padding-inline: 16px;
     border: 0;
-    background: var(--caret);
+    background: var(--ink);
     color: var(--page);
-    font: 400 var(--size-ui) / 1.4 var(--serif);
+    font: var(--control);
+    letter-spacing: var(--control-tracking);
     cursor: pointer;
 
     &:focus-visible {

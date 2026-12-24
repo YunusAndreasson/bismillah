@@ -1,0 +1,96 @@
+---
+import sky from "../assets/photographs/sky.jpg";
+import stars from "../assets/photographs/stars.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Words from "./Words.astro";
+
+const s = copy.sky;
+const picture = {
+  widths: [960, 1440, 1920, 2675],
+  sizes: "(aspect-ratio <= 1) 190vw, 100vw",
+};
+---
+
+<section>
+  <div class="sheet">
+    <Photograph src={stars} alt="" quality={80} {...picture} />
+    <Photograph src={sky} alt={s.alt} class="paper" quality={74} {...picture} />
+  </div>
+  <div class="wrap">
+    <h2 data-lead={s.heading[0]}><Words text={s.heading} /></h2>
+    <p>{s.line}</p>
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    align-items: center;
+    margin-block-end: var(--space);
+    overflow: clip;
+  }
+  section > * {
+    grid-area: 1 / 1;
+  }
+  .sheet {
+    display: grid;
+  }
+  .sheet > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .sheet :global(img) {
+    aspect-ratio: 1.776;
+    object-fit: cover;
+    object-position: 82% 50%;
+  }
+  .wrap {
+    position: relative;
+  }
+  h2 {
+    max-inline-size: 6.2em;
+    font-size: clamp(2.125rem, 4.4vw, 5rem);
+    font-weight: 440;
+    line-height: 1.04;
+    text-wrap: wrap;
+  }
+  p {
+    max-inline-size: 38%;
+    margin-block-start: calc(2 * var(--copy-gap));
+    font: var(--prose);
+    text-wrap: balance;
+  }
+  /* First one sees the night sky, and then that it is a page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet :global(.paper) {
+      /* Longhands: the minifier would fold the timeline into the shorthand, which
+         browsers refuse. */
+      animation-name: held-up;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 36% cover 58%;
+    }
+  }
+  @keyframes held-up {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (aspect-ratio <= 1), (width <= 46rem) {
+    section {
+      display: block;
+    }
+    .sheet :global(img) {
+      aspect-ratio: 0.94;
+    }
+    h2 {
+      max-inline-size: none;
+      font-size: var(--size-statement);
+      margin-block-start: -9vw;
+    }
+    p {
+      max-inline-size: 58ch;
+    }
+  }
+</style>

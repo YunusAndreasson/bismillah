@@ -2,23 +2,24 @@
 # Encode the film and the tower loops for the site. Run by hand when the film or a
 # loop changes; the output is committed (public/media/, src/assets/stills/).
 #
-#   scripts/media.sh film [cut]   # the film, from the director project's master (default cut-v35)
+#   scripts/media.sh film [cut]   # the film, from the director project's master (default cut-v36)
 #   scripts/media.sh loops        # the two tower loops in media/, and their first frames
 #   scripts/media.sh demos [name] # the app's recordings, from scripts/site-demos.ts in the
 #                                 # repository root (target/site/)
-#   scripts/media.sh letter       # the ink running down the letter (scripts/photographs.py)
+#   scripts/media.sh ink [name]   # the ink that moves: under the pen, and down the letter
+#                                 # (scripts/photographs.py)
 #
 # DRY=12 encodes only the first 12 seconds into $TMPDIR, to check the settings first.
 #
 # Why these formats: Workers static assets ignore Range and always answer 200 with the
 # whole file, and Safari won't play an MP4 without byte ranges. HLS splits a film into
 # small whole files, so Safari and Chrome (142+) play it natively, with no script.
-# Firefox and Zen have no native HLS, so they take the next <source>: one progressive
+# Firefox has no native HLS, so it takes the next <source>: one progressive
 # AV1 file, kept under 24 MiB because no asset may exceed 25 MiB.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-what="${1:?usage: media.sh film [cut] | loops | demos [name] | letter}"
+what="${1:?usage: media.sh film [cut] | loops | demos [name] | ink [name]}"
 dry="${DRY:-}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -29,7 +30,7 @@ x264=(-c:v libx264 -preset slower -tune film -x264-params aq-mode=3 -profile:v h
   -color_primaries bt709 -color_trc bt709 -colorspace bt709)
 
 film() {
-  local cut="${1:-cut-v35}"
+  local cut="${1:-cut-v36}"
   local src="$HOME/Work/director/productions/bismillah/renders/$cut.mp4"
   local out="public/media/film/$cut"
   local trim=()
@@ -53,7 +54,7 @@ film() {
     -master_pl_name master.m3u8 \
     -var_stream_map "v:0,a:0,name:1080p v:1,a:1,name:720p v:2,a:2,name:540p" "$out/hls/%v/index.m3u8"
 
-  # AV1 for Firefox and Zen: 10-bit, film grain synthesised rather than spent on bits,
+  # AV1 for Firefox: 10-bit, film grain synthesised rather than spent on bits,
   # two-pass at 1.3 Mb/s with Opus 112k, so the file stays under 24 MiB.
   local pass
   for pass in 1 2; do
@@ -101,9 +102,6 @@ demos() {
   [ -n "${1:-}" ] && names=("$1" "narrow/$1")
   for name in "${names[@]}"; do
     case "$name" in
-      # The letter on her laptop, in the shape of each photograph's display.
-      hero) size=1600:866 ;;
-      narrow/hero) size=1368:720 ;;
       narrow/*) size=960:1200 ;;
       *) size=1920:1200 ;;
     esac
@@ -114,39 +112,46 @@ demos() {
     out="public/media/demos/v2/$name"
     rm -rf "$out" && mkdir -p "$out"
     # Still text on a flat ground: few frames change, so a low CRF costs almost nothing.
-    # The app's ground, #12151c, falls between two of the film's colours, and one more red
-    # makes it the nearer one, so nothing shifts when the film starts over its still.
+    # No film can hold the app's ground, #12151c, exactly. Its two nearest colours are a little
+    # greyer and a little bluer, and this makes it the bluer one, so that the page doesn't turn
+    # grey as the film starts over its still.
     ffmpeg -hide_banner -loglevel error -f concat -i "$src/$name/frames.txt" -an \
-      -vf "lutrgb=r='min(val+1,255)',scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
+      -vf "lutrgb=r='max(val-1,0)':b='min(val+1,255)',scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
       -c:v libx264 -preset slower -tune animation -crf 15 -profile:v high -level:v 4.2 \
       -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$out/h264.mp4"
     # One segment, for Safari, as with the loops.
     ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
       -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
       -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
+    # The page before anybody writes on it, which stands there until the recording plays.
+    ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -frames:v 1 \
+      -vf "scale=in_color_matrix=bt709,format=bgra" -c:v libwebp -quality 92 "$out/first.webp"
   done
   du -sh public/media/demos/v2
 }
 
-letter() {
-  local out=public/media/letter/v1
-  rm -rf "$out" && mkdir -p "$out"
-  uv run --no-project --with pillow --with numpy --with scipy \
-    python -I scripts/photographs.py "$work/letter.mkv"
-  # One picture in which only the ink moves, so it costs little beyond its first frame.
-  ffmpeg -hide_banner -loglevel error -i "$work/letter.mkv" -an \
-    -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" "${x264[@]}" -crf 19 -g 250 \
-    -movflags +faststart "$out/h264.mp4"
-  ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
-    -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
-    -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
-  ls -l "$out"
+ink() {
+  local name out
+  for name in ${1:-pen letter}; do
+    out="public/media/$name/v1"
+    rm -rf "$out" && mkdir -p "$out"
+    uv run --no-project --with pillow --with numpy --with scipy \
+      python -I scripts/photographs.py "$name" "$work/$name.mkv"
+    # One picture in which only the ink moves, so it costs little beyond its first frame.
+    ffmpeg -hide_banner -loglevel error -i "$work/$name.mkv" -an \
+      -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" "${x264[@]}" -crf 19 -g 250 \
+      -movflags +faststart "$out/h264.mp4"
+    ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
+      -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
+      -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
+    ls -l "$out"
+  done
 }
 
 case "$what" in
   film) film "${2:-}" ;;
   loops) loops ;;
   demos) demos "${2:-}" ;;
-  letter) letter ;;
-  *) echo "usage: media.sh film [cut] | loops | demos [name] | letter" >&2 && exit 2 ;;
+  ink) ink "${2:-}" ;;
+  *) echo "usage: media.sh film [cut] | loops | demos [name] | ink [name]" >&2 && exit 2 ;;
 esac

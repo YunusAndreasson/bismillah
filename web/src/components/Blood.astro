@@ -1,0 +1,71 @@
+---
+import book from "../assets/photographs/book.jpg";
+import { copy } from "../copy";
+import Line from "./Line.astro";
+import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
+import Words from "./Words.astro";
+
+const b = copy.blood;
+---
+
+<section>
+  <h2 class="wrap" data-lead={b.heading[0]}><Words text={b.heading} /></h2>
+  <Photograph src={book} alt={b.alt} widths={[960, 1440, 1920, 2675]} quality={74}
+    sizes="(aspect-ratio <= 1) 170vw, 100vw" />
+  <div class="wrap answer">
+    <p><Line text={b.line} /></p>
+    <Quote quote={copy.quotes.truer} large />
+  </div>
+</section>
+
+<style>
+  /* The question, the two stains, the answer. The photograph is the page's black above the
+     book and below it, so the words close in on it from both sides. */
+  section {
+    margin-block-start: calc(1.4 * var(--space));
+    overflow: clip;
+  }
+  h2 {
+    position: relative;
+    z-index: 1;
+    max-inline-size: none;
+    font-size: var(--size-statement);
+    font-weight: 440;
+    line-height: 1.04;
+    margin-block-end: -4vw;
+  }
+  section :global(img) {
+    aspect-ratio: 1.776;
+    object-fit: cover;
+    object-position: 100% 50%;
+  }
+  .answer {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--split);
+    gap: var(--group) var(--split-gap);
+    margin-block-start: -1vw;
+  }
+  p {
+    /* Level with the first line of what it leads up to. */
+    margin-block-start: 0.6em;
+    color: var(--secondary);
+    font: var(--prose);
+    text-wrap: pretty;
+  }
+  @media (aspect-ratio <= 1), (width <= 46rem) {
+    h2 {
+      /* Its longest line just fits a phone. */
+      font-size: min(var(--size-statement), (100vw - 2 * var(--gutter)) / 11);
+      margin-block-end: -14vw;
+    }
+    section :global(img) {
+      aspect-ratio: 1.02;
+    }
+    .answer {
+      grid-template-columns: 1fr;
+      margin-block-start: -4vw;
+    }
+  }
+</style>

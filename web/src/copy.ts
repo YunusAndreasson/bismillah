@@ -1,10 +1,11 @@
-// Product descriptions from the README and guide, stick instructions from os/README.md.
-// The title of the film and its final line are fixed in GUIDELINES.md.
+// What the app does comes from the README and the guide, and the stick's steps from
+// os/README.md. The film's title and the last line are fixed, and every quotation and story
+// has its source, in GUIDELINES.md.
 const source = "https://github.com/YunusAndreasson/bismillah";
 
 export const copy = {
-  /** The name as it is said, with an ink dot between its parts (Wordmark.astro). */
-  wordmark: ["e", "mo", "tion", "al"],
+  /** The name alone. In a sentence it is “emotional ink” (Name.astro). */
+  name: "emotional",
   title: "emotional: a writing app that never writes for you",
   description:
     "A free, offline writing app for English and Arabic. It never writes for you, and it never sends your words anywhere.",
@@ -14,30 +15,32 @@ export const copy = {
     stick: "The stick",
     explore: "Look inside",
     watch: "Watch the film",
-    what: ["In your", "own", "ink."],
+    /** The word ink is written in ink in every headline, and this full stop is a drop of it. */
+    what: "In your own ink.",
     // One line each in a window taller than it is wide.
     intro: [
       "For the letter you keep putting off.",
       "This app never writes it for you,",
       "and never sends it anywhere.",
     ],
-    alt: "A woman in black, seen from behind, sits at her laptop on a rainy night. Her left hand rests on a letter in blue ink that stops at a word she has scratched out. On the screen, under “To my son”, she types “I have started this letter four times.”",
-    /** What plays on the laptop, for the button that pauses it. */
-    letter: "her letter, as she types it",
+    alt: "The point of an old steel pen, very close, at night. It has rested on an empty sheet for so long that its ink has spread out around it like a lake, and a window is reflected there.",
+    /** What the film shows, for the button that pauses it. */
+    spreading: "the ink spreading under the pen",
   },
   motion: { play: "Play", pause: "Pause" },
-  // The translations are ours. Where each was found is in GUIDELINES.md. The vowel marks
-  // are blue on the page, so check them with someone who reads Arabic before changing one.
+  // A headline with a \n breaks there, where a reader would breathe (Words.astro).
+  // The translations and the vowel marks are ours. Where each was found is in GUIDELINES.md.
+  // Check the marks with someone who reads Arabic before changing one.
   quotes: {
     heart: {
-      // Broken where a reader would breathe, in a window wide enough for it.
+      // Each phrase has its own line.
       english: [
         "“When a word leaves the heart,",
         "it lands in the heart.",
         "When it leaves the tongue,",
         "it gets no further than the ears.”",
       ],
-      arabic: "الْكَلِمَةُ إِذَا خَرَجَتْ مِنَ الْقَلْبِ وَقَعَتْ فِي الْقَلْبِ، وَإِذَا خَرَجَتْ مِنَ اللِّسَانِ لَمْ تُجَاوِزِ الْآذَانَ",
+      arabic: "الْكَلِمَةُ إِذَا خَرَجَتْ مِنَ الْقَلْبِ\nوَقَعَتْ فِي الْقَلْبِ،\nوَإِذَا خَرَجَتْ مِنَ اللِّسَانِ\nلَمْ تُجَاوِزِ الْآذَانَ",
       who: "ʿĀmir ibn ʿAbd Qays, seventh century",
       where: "al-Jāḥiẓ, al-Bayān wa-l-tabyīn",
     },
@@ -47,99 +50,133 @@ export const copy = {
       who: "al-ʿAttābī, ninth century",
       where: "Ibn al-Nadīm, al-Fihrist",
     },
+    truer: {
+      english: ["“The better of the two", "is the truer.”"],
+      arabic: "فَأَفْضَلُهُمَا صِدِّيقُهُمَا",
+      who: "Ibn al-Qayyim, fourteenth century",
+      where: "Miftāḥ dār al-saʿāda",
+    },
+    secrets: {
+      english: [
+        "“Yes, I am longing, and it burns.",
+        "But the secrets of someone like me",
+        "are not told.”",
+      ],
+      arabic: "بَلَى أَنَا مُشْتَاقٌ وَعِنْدِيَ لَوْعَةٌ\n\u2003وَلَكِنَّ مِثْلِي لَا يُذَاعُ لَهُ سِرُّ",
+      who: "Abū Firās, a prisoner of war, tenth century",
+      where: "Arāka ʿaṣiyy al-damʿ",
+    },
+    charcoal: {
+      english: [
+        "“I have seen a number of the sheets he sent to his companions, and some of them are written in charcoal.”",
+      ],
+      arabic: "وَقَدْ رَأَيْتُ أَوْرَاقًا عِدَّةً\nبَعَثَهَا إِلَى أَصْحَابِهِ\nوَبَعْضُهَا مَكْتُوبٌ بِفَحْمٍ",
+      who: "Ibn ʿAbd al-Hādī, his student",
+      where: "al-ʿUqūd al-durriyya",
+    },
+    blessings: {
+      english: [
+        "“Praise and\u00a0thanks be\u00a0to\u00a0God,",
+        "our blessings are many,",
+        "and they keep growing.”",
+      ],
+      arabic: "نَحْنُ وَلِلَّهِ الْحَمْدُ وَالشُّكْرُ\nفِي نِعَمٍ مُتَزَايِدَةٍ مُتَوَفِّرَةٍ",
+      who: "Ibn Taymiyya, on one of those sheets",
+      where: "al-ʿUqūd al-durriyya",
+    },
   },
   ink: {
     heading: "Ink runs when you cry on it.",
-    line: "Generated text arrives all at once, already dry. Nothing happened to anyone while it was written.",
+    line: "Generated text arrives already dry. Nothing happened to anyone while it was written.",
     alt: "A letter in blue ink, very close. One word has come apart, and its ink has run down the paper into a drop that hangs from the edge.",
     label: "the ink running down the letter",
   },
-  // Each caption says what its recording shows (scripts/site-demos.ts in the root), and each
-  // `why` the reason for one small thing in the app (DESIGN.md §6, §9.2, §11, §11.3).
+  // From her pen to the app: the opening shot comes back and turns into a typewriter's. The
+  // tour's first page begins with the same three words.
+  ribbon: {
+    pen: {
+      line: "To my son,",
+      // Each sentence stays whole on its line.
+      since: ["That was an hour ago.", "Only the ink has moved since."],
+      alt: "The pen again, still resting where it was.",
+    },
+    heading: "A typewriter has ink too.",
+    lines: [
+      "Its ribbon is soaked in it, and nothing reaches the page until you press a key.",
+      "emotional ink is a writing app that works the same way. No word gets into your text unless you put it there.",
+    ],
+    alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood, the type hammer of an old typewriter presses a ribbon soaked in blue ink down onto the paper.",
+  },
+  // A full stop struck hard on a manual typewriter does make a hole.
+  sky: {
+    heading: "An angry full stop\ngoes right through the paper.",
+    line: "Hold the page up to a window and you can see where it hurt.",
+    alt: "What looks like a night sky is a typed page held up to the light. Every star is a full stop that went through the paper, and three in a row are the dots of an unfinished sentence.",
+  },
+  // Six states people write in, and what the app does in each. A recording shows somebody's
+  // page (scripts/site-demos.ts in the root), and each `why` the reason for one small thing in
+  // the app (DESIGN.md §6, §9.2, §11).
   tour: {
-    heading: "You do the writing.",
+    heading: "Write while you still feel it.",
     enlarge: "Enlarge screenshot",
     close: "Close screenshot",
     play: "Play",
     again: "Play again",
     states: {
       writing: {
-        label: "Writing",
-        line: [
-          "You can write a whole draft without touching the mouse. Type ",
-          { keys: "#" },
-          " and a space for a heading, and the ",
-          { keys: "#" },
-          " disappears when you move on.",
-        ],
-        why: [
-          "The ",
-          { keys: "#" },
-          " hangs in the margin, so the words beside it don’t move when it disappears.",
-        ],
-        alt: "A page in the app. A # stands beside its heading, “How will we think?”",
+        label: "Afraid",
+        line: "The first line is the hardest. Write a bad one. Nothing here will offer you a better one.",
+        why: "The caret is blue because that’s where the ink comes out. Nothing else on the page is.",
+        alt: "A page called “To my son”, with one line on it: “I don’t know how to say this, so I’ll say it badly.”",
       },
       zuhd: {
-        label: "Zuhd",
-        line: "When you keep rereading what you’ve already written, turn on Zuhd. It dims everything but the sentence or paragraph you’re writing.",
+        label: "Restless",
+        line: "You keep going back to fix the last paragraph. Zuhd mode dims everything but the part you’re in, so you can finish it.",
         why: "You can still read the dimmed text, because the next sentence often depends on the last.",
-        alt: "A paragraph about the word processor stands out. The paragraphs above and below it are dimmed.",
+        alt: "A page called “Eleven radios”, about a father’s radios. Everything is dimmed but the end: “I turned one on last night. It was still tuned to his station.”",
       },
       arabic: {
-        label: "Arabic",
-        line: [
-          "Quote a verse and explain it on the same page, without hunting for\u00a0",
-          { word: "ḥ" },
-          ". With transliteration on, typing ",
-          { keys: "al-Fa=ti.ha" },
-          " gives you ",
-          { word: "al-Fātiḥa" },
-          ".",
-        ],
-        why: [
-          "The dot goes before the letter, so a full stop after ",
-          { word: "Allāh" },
-          " stays a full stop.",
-        ],
-        alt: "The heading al-Fātiḥa above a verse in Arabic with its vowel marks. A transliteration and an English translation follow.",
+        label: "Homesick",
+        line: "Some things only come in your mother’s language. Write Arabic and English on the same line, and every mark stays where you put it.",
+        why: "Only the lines with vowel marks grow taller to make room for them. The rest of the page keeps its rhythm.",
+        alt: "A page called “Sundays”: “My mother never says goodbye on the phone. She says”, then in Arabic “in God’s safekeeping”, “and waits for me to hang up. I wait too.”",
       },
       essays: {
-        label: "Essays",
-        line: "Some arguments need a table, a picture or a footnote. Type it in Markdown and keep going.",
-        why: ["A ", { keys: "[sic]" }, " keeps its brackets, because it isn’t a link."],
-        alt: "An essay with a footnote number, a quotation marked [sic], a table of tools and what each puts at risk, and a picture of a hand writing in a notebook.",
+        label: "Stubborn",
+        line: "You’ve had this argument in your head for years. Put it on the page with its footnote, and see if it holds.",
+        why: "A footnote shrinks to its number when you move on, so you can read the sentence straight through.",
+        alt: "A page called “Against writing”. A Bedouin’s saying, that one word in the blood of your heart is better than ten in your books, has a footnote. Under it: “But I only know that because somebody wrote it down.”",
       },
       suggestions: {
-        label: "Suggestions",
-        line: "It finds the typo and you choose the fix. Spelling in English and Arabic and grammar in English, all checked on your computer.",
+        label: "Tired",
+        line: "At two in the morning your hands can’t spell. It underlines the slip, in English or Arabic, and you choose the fix.",
         why: "A word isn’t underlined while you’re typing it. You may not have finished.",
-        alt: "The spelling menu suggests “the” for “teh”.",
+        alt: "A page called “Ten past two”: “She said her first word today. I’m writing it down so I remmeber.” The last word is underlined, and a menu offers “remember”.",
       },
       files: {
-        label: "Files",
-        line: "Find a draft by a few letters of its name. Each one is a plain Markdown file in your own folder, so you can still open it if you ever leave emotional ink.",
+        label: "Missing someone",
+        line: "You wrote to them once and never sent it. Type a few letters of the name and there it is.",
         why: [
-          { keys: "hadith" },
+          { keys: "ibr" },
           " finds ",
-          { file: "ḥadīth.md" },
-          ", because you won’t type the marks when you’re in a hurry.",
+          { file: "To Ibrāhīm.md" },
+          ". You don’t have to type the marks.",
         ],
-        alt: "Search, with “hadith” typed. It has found ḥadīth.md.",
+        alt: "Search, with “ibr” typed. It has found a letter called “To Ibrāhīm”.",
       },
     },
   },
+  // Al-Ghazālī gives the saying to al-Ḥasan, and Ibn al-Qayyim answers it (GUIDELINES.md).
+  blood: {
+    heading: "Which weighs more,\na scholar’s ink\nor a martyr’s blood?",
+    line: "That argument was already centuries old when Ibn al-Qayyim took it up. He let each side make its case, and then he wrote:",
+    alt: "An old book lying closed, seen from the edge of its pages. A blue stain and a red one have soaked into them side by side, equally deep.",
+  },
   lid: {
     heading: "Nobody has read it but you.",
-    line: "It can be clumsy, even wrong, while you work out what you think. emotional ink has no account and no cloud, so your draft stays in the folder you chose until you share it yourself.",
+    line: "It can be clumsy, even wrong, while you work out what you think. emotional ink has no account and no cloud. Your draft is a plain file in a folder you chose, and it stays there until you share it yourself.",
     proof: ["Anyone can check that in the ", { text: "source code", href: source }, "."],
-    alt: "A hand lowers a laptop’s lid. The last of the screen’s light falls on the keys.",
-  },
-  // AES-256 is the stick's disk encryption (LUKS2, aes-xts-plain64, 512-bit key). The
-  // desktop app saves plain files, so the claim names the stick.
-  lifetime: {
-    heading: "Some things should stay private for a lifetime.",
-    line: "Someone could copy a lost stick today and try to open it decades from now. Its AES-256 encryption is expected to withstand even quantum computers, as long as your passphrase is a strong one.",
-    alt: "The block of flats before dawn. Every window is dark except one, lit by a lamp behind its curtain.",
+    alt: "A hand with a little ink beside one nail lowers a laptop’s lid. The last of the screen’s light falls on the keys.",
   },
   film: {
     label: ["Prompting is not thinking,", "writing is."],
@@ -159,18 +196,58 @@ export const copy = {
     },
   },
 
+  // Whose story it is, where and when, as a film would say it.
+  charcoal: {
+    kicker: "Ibn Taymiyya, Damascus, 1328",
+    heading: "They took his ink,\nso he wrote in charcoal.",
+    line: "Some months before he died in prison, the sultan had his cell emptied. He was left without a book, a sheet of paper, an inkwell or a pen. He went on writing to his companions.",
+    alt: "A sheet of rough paper on bare stone in blue half-light, covered in Arabic written in charcoal. Where the sheet ends the lines go on across the stone, as far as a small piece of charcoal.",
+  },
   stick: {
-    heading: "Turn your laptop into a typewriter.",
-    palm: "A plain black USB stick in an open hand.",
+    heading: "Turn your laptop\ninto a typewriter.",
+    palm: "A plain black USB stick in an open hand, with blue ink in the creases of the palm.",
+    availability: "The download isn’t ready yet.",
+    how: "How to make one",
+    /** The same link, while there is no download. */
+    later: "How you’ll make one",
+    about: [
+      "On your laptop, everything else is on the same screen as the page. Start it from the ink stick and writing is all it can do. There’s no browser and no internet connection, so looking one thing up can’t cost you the evening.",
+      "Your writing is encrypted on the stick. Shut down and take it out, and your laptop starts as usual, with nothing you wrote left on it.",
+    ],
+  },
+
+  lamp: {
+    kicker: "Al-Bukhārī, ninth century",
+    heading: "A thought came to him,\nso he lit the lamp.",
+    line: "He would wake in the night, light the lamp, write down what had come to him and put the lamp out. Then he would wake again. It could happen close to twenty times before morning.",
+    source: "Ibn Kathīr, al-Bidāya wa-l-nihāya",
+    alt: "A block of flats at night. Every window is dark except one, lit by a lamp behind its curtain.",
+  },
+  shavings: {
+    kicker: "Ibn al-Jawzī, Baghdad, 1201",
+    line: "It is said that the shavings were gathered from the pens he wrote hadith with. When he died, as he had asked, the water to wash his body was heated over them. They were enough, and some were left over.",
+    source: "Ibn Khallikān, Wafayāt al-aʿyān",
+    alt: "A curl of reed, shaved from a pen, floats in a dark basin of water. Its tip is blue, and the ink is coming loose. On the stone beside the basin lie the last of the shavings.",
+  },
+  // Her first line in the tour is “I don’t know how to say this, so I’ll say it badly.”
+  tracks: {
+    line: "I said it badly.",
+    alt: "The same sheet, as day breaks along its horizon. The lake of ink is gone. One typed line crosses the paper in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
+  },
+  // The film's last line, and fixed. What stands under it is about the boy.
+  shoe: {
+    line: "These words are mine.",
+    after: "He’ll find them before school.",
+    alt: "A boy’s worn canvas shoes by the front door, at first light. A folded letter stands in one of them. Typed lines show through the paper, one of them crossed out, and so does the blot the pen left.",
+  },
+
+  /** How to make the stick, once the story is over. */
+  make: {
+    heading: "Now write yours.",
     setup: {
       line: "The first time it starts, you choose your passphrase.",
       alt: "The stick’s setup, step 2 of 3: “Choose a passphrase”, with two fields and a button that suggests one.",
     },
-    availability: "The download isn’t ready yet.",
-    about: [
-      "Start it from the ink stick and writing is all it can do. With no browser and no internet connection, looking one thing up can’t cost you the evening.",
-      "Your writing is encrypted on the stick. Shut down and take it out, and your laptop starts as usual, with nothing you wrote left on it.",
-    ],
     steps: [
       {
         title: "Choose a USB stick",
@@ -196,7 +273,7 @@ export const copy = {
         paste: [
           "Paste the command into Terminal and press\u00a0",
           { keys: "Enter" },
-          ". On a Mac, Terminal is in Applications › Utilities.",
+          ". On a Mac, Terminal is in Applications\u00a0› Utilities.",
         ],
       },
       windows: {
@@ -216,15 +293,13 @@ export const copy = {
     details: "The installer checks the download before it writes to the stick.",
   },
 
-  ending: "These words are mine.",
-
   footer: {
     label: "More about emotional ink",
     links: [
       { text: "Guide", href: `${source}/blob/main/docs/guide.md` },
       { text: "App privacy", href: `${source}/blob/main/PRIVACY.md` },
       { text: "Source code", href: source },
-      { text: "Contact", href: "mailto:contact@bismillah.ink" },
+      { text: "Contact", href: "mailto:contact@emotional.ink" },
     ],
     colophon: [
       "This page is set in the fonts you’ll write in: ",
@@ -271,11 +346,20 @@ export const copy = {
             a: "Only to check English grammar. A small model on your computer suggests corrections, and you decide which to take.",
           },
           {
+            q: "Are the pictures made with AI?",
+            a: "Yes, and so is the film. The app still never writes for you.",
+          },
+          {
+            // ADR-0026. The opening can be turned off in Settings (ADR-0008).
+            q: "Wasn’t it called bismillah?",
+            a: "Yes. It’s the same app under a new name, and every page still opens with the Basmallah unless you turn that off.",
+          },
+          {
             /** contact@ forwards to the maker (Cloudflare Email Routing); the GitHub is his. */
             q: "Who makes it?",
             a: [
               "Yunus Andreasson. Write to ",
-              { text: "contact@bismillah.ink", href: "mailto:contact@bismillah.ink" },
+              { text: "contact@emotional.ink", href: "mailto:contact@emotional.ink" },
               ", or find him on ",
               { text: "GitHub", href: "https://github.com/YunusAndreasson" },
               ".",
@@ -317,8 +401,9 @@ export const copy = {
             a: "When you start from the stick, emotional ink can’t open your laptop’s drives.",
           },
           {
+            // LUKS2 with aes-xts-plain64 and a 512-bit key, which is AES-256.
             q: "If someone finds my stick, can they read my writing?",
-            a: "Not without your passphrase.",
+            a: "Not without your passphrase. The stick is encrypted with AES-256, which is expected to hold for decades, even against quantum computers, as long as the passphrase is a strong one.",
           },
           {
             q: "What if I forget my passphrase?",

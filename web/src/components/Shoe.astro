@@ -1,0 +1,90 @@
+---
+import shoe from "../assets/photographs/shoe.jpg";
+import tall from "../assets/photographs/shoe-phone.jpg";
+import { copy } from "../copy";
+import Line from "./Line.astro";
+import Photograph from "./Photograph.astro";
+import Words from "./Words.astro";
+
+const s = copy.shoe;
+---
+
+<section>
+  <Photograph src={shoe} portrait={tall} alt={s.alt} quality={74} sizes="100vw"
+    widths={[960, 1440, 1920, 2675]} portraitWidths={[480, 750, 1080, 1506]} />
+  <div class="wrap">
+    <p data-lead={s.line[0]}><Words text={s.line} drop /></p>
+    <p class="after"><Line text={s.after} /></p>
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    align-items: center;
+    margin-block-start: var(--space);
+    overflow: clip;
+  }
+  section > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .wrap {
+    position: relative;
+  }
+  /* The door is dark and shut, and the last line stands in front of it. */
+  [data-lead] {
+    max-inline-size: 6.2em;
+    font-size: clamp(2.375rem, 6vw, 8.5rem);
+    font-weight: 440;
+    line-height: 1.06;
+    letter-spacing: -0.06em;
+    word-spacing: -0.12em;
+  }
+  .after {
+    margin-block-start: 1.5em;
+    font: var(--prose);
+  }
+  /* Its full stop lands as the line comes into view, and has soaked in before the page ends. */
+  [data-lead] :global(svg) {
+    animation-timeline: view();
+    animation-range: entry 100% cover 45%;
+  }
+  /* Day comes under the door. */
+  @media (prefers-reduced-motion: no-preference) {
+    section :global(img) {
+      animation-name: dawn;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 45% cover 52%;
+    }
+    .after {
+      animation-name: arrives;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 38% cover 52%;
+    }
+  }
+  @keyframes dawn {
+    from {
+      opacity: 0.22;
+    }
+  }
+  @keyframes arrives {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (orientation: portrait) {
+    section {
+      align-items: start;
+    }
+    .wrap {
+      padding-block-start: 34vw;
+    }
+    [data-lead] {
+      font-size: clamp(2.375rem, 13vw, 8rem);
+    }
+  }
+</style>

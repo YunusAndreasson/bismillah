@@ -4,7 +4,7 @@
  * web/public/media/demos/). Runs headless, never on the author's desktop, and works on
  * a scratch copy of the documents.
  *
- *   scripts/headless.sh node scripts/site-demos.ts [writing,zuhd,arabic,essays,suggestions,files,hero]
+ *   scripts/headless.sh node scripts/site-demos.ts [writing,zuhd,arabic,essays,suggestions,files,readme]
  *   scripts/headless.sh node scripts/site-demos.ts writing,zuhd,arabic,essays,suggestions,files narrow
  *
  * `narrow` records the same in a window near the app's smallest, into target/site/narrow/:
@@ -12,7 +12,8 @@
  *
  * One frame is taken after each key, so none is dropped, and frames.txt gives each its
  * time on screen at an ordinary typing pace (ffmpeg's concat format). Then, in web/:
- * scripts/media.sh demos encodes them, and scripts/screens.sh copies the stills.
+ * scripts/media.sh demos encodes them, and scripts/screens.sh copies the stills, the
+ * README's too (`readme` is its first picture, a still in the light theme).
  *
  * Needs `pnpm app:build` first. Writes target/site/<demo>/.
  */
@@ -26,74 +27,65 @@ import { capabilities, freePort, REPO, startDriver } from "../tests/driver.ts";
 
 const narrow = process.argv[3] === "narrow";
 const out = resolve(REPO, narrow ? "target/site/narrow" : "target/site");
-const herPage = readFileSync(join(REPO, "web/src/content/her-page.md"), "utf8").trim();
-const [title = "", first = "", ...sections] = readFileSync(
-  join(REPO, "MANIFESTO.md"),
-  "utf8",
-).split(/\n(?=## )/);
+/** The pages people are writing, one for each state the site names, and what else is in
+ * the folder. Each recording types what is missing. */
 const documents: Record<string, string> = {
-  "How will we think.md": herPage,
-  // The heading waits for its mark: the recording types it.
-  "Page.md": herPage.replace(/^# /, ""),
-  "Manifesto/Attention.md": `${title}\n${first}`,
-  ...Object.fromEntries(
-    sections.map((text) => [`Manifesto/${text.slice(3, text.indexOf("\n"))}.md`, text]),
-  ),
-  "al-Fatiha.md": [
+  // Afraid: an empty page.
+  "Letters/Untitled.md": "",
+  // Restless: paragraphs that were fine, and one that isn't finished. Their lengths leave an
+  // empty line at the top of either window once the last is typed, so no line is cut in half.
+  "Eleven radios.md": [
+    "# Eleven radios",
     "",
+    "My father repaired radios in the kitchen after we had gone to bed. I could tell how late it was by the voices. First the news, and long after that the hiss he seemed to like best.",
     "",
-    "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+    "When he died we found eleven of them, all working.",
     "",
-    "*al-ḥamdu li-llāhi rabbi al-ʿālamīn*: praise belongs to God, Lord of the worlds.",
+    "My brother wanted to sell them, and I agreed. Then I drove home with all eleven.",
     "",
-    "The word كتاب, *kitāb*, means book.",
+    "I turned one on last night.",
   ].join("\n"),
-  // The manifesto's own last words. The recording types the last cell of the table.
-  "Essay.md": [
-    // A narrow window has room for the question alone, with the table and picture below.
-    ...(narrow
-      ? ["An old letter has “shew”.[^1]"]
-      : [
-          "# Evolve or dissolve",
-          "",
-          "The word processor won for attention but we still attend. How will we think?[^1]",
-          "",
-          "An old letter has “shew”.",
-        ]),
+  // Homesick: what she says instead is the Arabic for “in God's safekeeping”.
+  "Sundays.md": "# Sundays\n\nMy mother never says goodbye on the phone. She says",
+  // Stubborn: the saying is in Ibn ʿAbd al-Barr, Jāmiʿ bayān al-ʿilm 1:294, and so is the
+  // answer (web/GUIDELINES.md, Quotes).
+  "Against writing.md": [
+    "# Against writing",
     "",
-    "| Tool | At risk |",
-    "|---|---|",
-    "| Book | Memory |",
-    "| Word processor | Attention |",
-    "| Language model |  |",
+    "“One word in the blood of your heart is better than ten in your books,” said a Bedouin, and some of the first scholars agreed.",
     "",
-    "![A page written by hand](notebook.jpg)",
     "",
-    "[^1]: From the manifesto, *How will we think?*",
+    "",
+    "[^1]: Ibn ʿAbd al-Barr, *Jāmiʿ bayān al-ʿilm*, on the scholars who disliked writing.",
   ].join("\n"),
-  // The letter on her laptop: a name for it, and nothing yet.
-  "To my son.md": "# To my son\n\n",
-  "Draft.md": "# A draft\n\nThis is the sentence I wrote yesterday, before",
-  "ḥadīth.md": "# Ḥadīth\n\nNotes for the essay.",
+  // Tired.
+  "Ten past two.md": "# Ten past two\n\nShe said her first word today.",
+  // Missing someone: a list for an ordinary day, and the letter that was never sent. The
+  // verse is al-Khansāʾ's, for her brother Ṣakhr.
+  "Monday.md": ["# Monday", "", "- Bread and lemons", "- Ring the school", "- Shoes"].join("\n"),
+  "Letters/To Ibrāhīm.md": [
+    "# To Ibrāhīm",
+    "",
+    "They gave me your coat. I haven’t washed it.",
+    "",
+    "> يُذَكِّرُنِي طُلُوعُ الشَّمْسِ صَخْرًا",
+    "> وَأَذْكُرُهُ لِكُلِّ غُرُوبِ شَمْسِ",
+    "",
+    "*The rising sun reminds me of Ṣakhr, and I remember him each time it sets.* Al-Khansāʾ made that for her brother, and I can’t improve on it.",
+  ].join("\n"),
+  // The film's lines, for the README.
+  "How will we think.md": readFileSync(resolve(REPO, "web/src/content/her-page.md"), "utf8"),
 };
+const page = (name: string) => documents[name] ?? "";
 
 const library = mkdtempSync(join(tmpdir(), "bismillah-site-"));
-mkdirSync(join(library, "Manifesto"));
+mkdirSync(join(library, "Letters"));
 for (const [name, text] of Object.entries(documents))
   writeFileSync(join(library, name), `${text.trimEnd()}\n`);
-// A still from the film, cropped to a strip, as a picture kept beside the text.
-execFileSync("ffmpeg", [
-  ...["-hide_banner", "-loglevel", "error"],
-  ...["-i", join(REPO, "web/src/assets/stills/22-bismillah.jpg")],
-  ...[
-    "-vf",
-    `crop=iw:iw*${narrow ? "0.36:0:(ih-oh)*0.55" : "0.16:0:(ih-oh)*0.28"}`,
-    "-q:v",
-    "2",
-    join(library, "notebook.jpg"),
-  ],
-]);
-
+// The essay's footnote names him, and its writer added his name long ago.
+const config = join(process.env.XDG_CONFIG_HOME ?? library, "bismillah");
+mkdirSync(config, { recursive: true });
+writeFileSync(join(config, "dictionary.txt"), "Ibn\n");
 const port = await freePort();
 const driver = await startDriver(port);
 const browser = await remote({
@@ -137,6 +129,11 @@ class Reel {
       window.__bismillah?.view.dom.toggleAttribute("data-caret-hidden", false);
     });
     await browser.pause(60);
+  }
+  /** A new paragraph: one Enter, which puts in the blank line. */
+  async paragraph(): Promise<void> {
+    await browser.keys(Key.Enter);
+    await this.frame(0.8);
   }
   /** Backspace held down: slow for the first letters, then faster. */
   async erase(count: number): Promise<void> {
@@ -190,180 +187,168 @@ async function caret(at: number): Promise<void> {
   await settle(browser);
 }
 
+/** Scrolls the heading to the top, as a writer does who wants to see more of the page. */
+async function scroll(): Promise<void> {
+  await browser.execute(() => {
+    const view = window.__bismillah?.view;
+    const heading = view?.contentDOM.querySelector(".cm-line");
+    if (!view || !heading) return;
+    const top = heading.getBoundingClientRect().top - view.scrollDOM.getBoundingClientRect().top;
+    view.scrollDOM.scrollTop += top - 8;
+  });
+  await browser.pause(1500); // the overlay scrollbar fades
+}
+
 const demos: Record<string, () => Promise<void>> = {
-  /** `#` and a space make the heading; leaving the line hides the mark. */
+  /** Afraid. A letter is begun on an empty page and taken back. Then it is begun badly, and
+   * nothing on the page answers. */
   async writing() {
     const reel = new Reel("writing");
-    await open("Page.md", 0);
-    await reel.frame(0.9);
-    await browser.keys("#");
-    await reel.frame(0.35);
-    await browser.keys(" ");
-    await browser.pause(250);
-    await reel.frame(1.3);
+    await open("Letters/Untitled.md", 0);
+    await reel.wait(1);
+    await reel.type("# To my son");
+    await reel.paragraph();
+    await reel.wait(1);
+    await reel.type("I was wrong about");
+    await reel.wait(1);
+    await reel.erase("I was wrong about".length);
+    await reel.wait(2);
+    await reel.type("I don't know how to say this, ", 1.15);
+    await reel.wait(1);
+    await reel.type("so I'll say it badly.");
+    await reel.wait(3);
+    await reel.frame(0.5);
     reel.still();
-    await reel.press(0.35, Key.ArrowDown);
-    await reel.press(1.2, Key.ArrowDown);
     reel.end();
   },
-  /** Zuhd dims all but the paragraph, and follows the caret. */
+  /** Restless. A word is changed and changed back, until Zuhd dims it and the last
+   * paragraph gets its ending. */
   async zuhd() {
     const reel = new Reel("zuhd");
-    const text = documents["Manifesto/Attention.md"] ?? "";
-    const at = text.indexOf(" moved and restructured");
+    const text = page("Eleven radios.md");
+    const word = "agreed";
     // Typewriter scrolling, the app's default, keeps the paragraph in the middle.
     await browser.execute(() => window.__bismillah?.setTypewriter(true));
-    await open("Manifesto/Attention.md", at);
+    await open("Eleven radios.md", text.indexOf(word) + word.length);
     await browser.pause(1500);
-    await reel.frame(1.1);
+    await reel.wait(1);
+    await reel.erase(word.length);
+    await reel.type("nodded");
+    await reel.wait(1);
+    await reel.erase("nodded".length);
+    await reel.type(word);
+    await reel.wait(1);
     await browser.execute(() => window.__bismillah?.run("editor.toggleFocus"));
     await browser.pause(500);
-    await reel.frame(1.6);
+    await reel.frame(1);
+    await caret(text.length);
+    await reel.wait(1);
+    await reel.type(" It was still tuned to his station.");
+    await reel.wait(3);
+    await reel.frame(0.5);
     reel.still();
-    // Down through the paragraph, however it wraps, and into the next one.
-    const next = text.indexOf("This was a technological");
-    let there = false;
-    while (!there) {
-      await browser.keys(Key.ArrowDown);
-      await browser.pause(250);
-      there = await browser.execute(
-        (goal: number) => (window.__bismillah?.view.state.selection.main.head ?? goal) >= goal,
-        next,
-      );
-      await reel.frame(there ? 1.6 : 0.16);
-    }
     reel.end();
     await browser.execute(() => {
       window.__bismillah?.run("editor.toggleFocus");
       window.__bismillah?.setTypewriter(false);
     });
   },
-  /** The transliteration keys, as the guide teaches them, and a full stop that stays one. */
+  /** Homesick. Arabic in the middle of an English sentence, with its vowel marks. */
   async arabic() {
     const reel = new Reel("arabic");
-    await open("al-Fatiha.md", 0);
-    await browser.execute(() => window.__bismillah?.setTransliteration(true));
-    await reel.frame(0.8);
-    await reel.type("# al-Fa=ti.ha");
-    await reel.frame(1.4);
-    reel.still();
-    await caret((documents["al-Fatiha.md"] ?? "").trimEnd().length + "# al-Fātiḥa".length);
-    await reel.frame(0.6);
-    await reel.type(" The book of God is kita=b Alla=h.");
-    await reel.frame(1.8);
-    reel.end();
-    await browser.execute(() => window.__bismillah?.setTransliteration(false));
-  },
-  /**
-   * A table row is typed as Markdown and drawn as a grid once the caret has left it. The
-   * brackets of a [sic] stay.
-   */
-  async essays() {
-    const reel = new Reel("essays");
-    const row = "| Language model | ";
-    await open("Essay.md", (documents["Essay.md"] ?? "").indexOf(row) + row.length);
-    await reel.frame(1.1);
-    await reel.type("Thinking");
-    await reel.frame(0.7);
-    await caret((documents["Essay.md"] ?? "").indexOf("“shew”") + "“shew”".length);
-    await reel.frame(1.2);
-    await reel.type(" [sic]");
-    await reel.frame(0.9);
-    await browser.keys(Key.Escape);
-    await browser.pause(700);
-    await settle(browser);
-    await reel.frame(2);
-    reel.still();
-    reel.end();
-  },
-  /** No underline while the word is typed; then one suggestion, accepted by the writer. */
-  async suggestions() {
-    const reel = new Reel("suggestions");
-    await open("Draft.md", (documents["Draft.md"] ?? "").length);
-    await reel.frame(0.8);
-    await reel.type(" teh");
-    // Long enough for the checker to have answered: the word is still being typed.
-    await browser.pause(1200);
-    await reel.frame(1.1);
-    await reel.type(" light went.");
-    await browser.pause(1500);
-    await settle(browser);
-    await reel.frame(1.3);
-    await browser.keys(Key.F7);
-    await browser.pause(700);
-    await reel.frame(1.7);
-    reel.still();
-    await browser.keys(Key.Enter);
-    await browser.pause(700);
-    await settle(browser);
-    await reel.frame(1.5);
-    reel.end();
-  },
-  /** A name typed without its marks finds the file; then four letters find another. */
-  async files() {
-    const reel = new Reel("files");
-    const find = async (text: string, rest: number) => {
-      for (const [i, ch] of [...text].entries()) {
-        await browser.keys(ch);
-        await browser.pause(300);
-        await reel.frame(i === text.length - 1 ? rest : 0.2);
-      }
-    };
-    await open("How will we think.md", 0);
-    await reel.frame(0.8);
-    await browser.keys([Key.Ctrl, "p"]);
-    await browser.pause(600);
-    await reel.frame(0.7);
-    await find("hadith", 1.8);
-    reel.still();
-    await browser.keys([Key.Ctrl, "a"]);
-    await browser.keys(Key.Backspace);
-    await browser.pause(300);
-    await reel.frame(0.5);
-    await find("memo", 1.3);
-    await browser.keys(Key.Enter);
-    await browser.pause(900);
-    await settle(browser);
-    await reel.frame(1.6);
-    reel.end();
-  },
-  /**
-   * The letter on her laptop, in a window the shape of each photograph's display
-   * (web/scripts/photographs.py, DISPLAYS). She begins, takes it back, and begins again.
-   */
-  async hero() {
-    // Large, because it is read across a room. No window is smaller than 480×360, so the
-    // phone's gets larger letters still, and room for them without the opening.
-    const [width, height, scale] = narrow ? [684, 360, 1.6] : [800, 433, 1.2];
-    await setViewport(browser, width, height);
-    await browser.execute(
-      async (s: number, opening: boolean) => {
-        window.__bismillah?.setBasmallah(opening);
-        await window.__bismillah?.setScale(s);
-      },
-      scale,
-      !narrow,
-    );
-    const letter = documents["To my son.md"] ?? "";
-    writeFileSync(join(library, "To my son.md"), letter);
-    await open("To my son.md", letter.length);
-    // She has been writing, so the status line and the scrollbar have already left
-    // (DESIGN.md §12).
-    await browser.keys(["a", Key.Backspace]);
-    await browser.pause(3000);
-    const reel = new Reel("hero");
-    await reel.frame(0.2);
-    reel.still("first");
+    await open("Sundays.md", page("Sundays.md").length);
     await reel.wait(1);
-    await reel.type("I was wrong about");
+    await reel.type(" فِي أَمَانِ اللَّهِ");
     await reel.wait(1);
-    await reel.erase("I was wrong about".length);
-    await reel.wait(2);
-    await reel.type("I have started this letter four times.", 0.8);
+    await reel.type(", in God's safekeeping, and waits for me to hang up.", 0.85);
+    await reel.wait(1);
+    await reel.paragraph();
+    await reel.type("I wait too.");
     await reel.wait(3);
     await reel.frame(0.5);
     reel.still();
     reel.end();
+  },
+  /** Stubborn. The claim gets its footnote, and then the objection to it. The note's mark
+   * becomes a number once the caret has left it. */
+  async essays() {
+    const reel = new Reel("essays");
+    const text = page("Against writing.md");
+    const claim = text.indexOf("agreed.") + "agreed.".length;
+    const note = "[^1]";
+    await open("Against writing.md", claim);
+    // A small window holds the page and its note once the opening is scrolled away.
+    if (narrow) await scroll();
+    await reel.wait(1);
+    await reel.type(note);
+    await reel.frame(0.7);
+    await caret(claim + note.length + 2);
+    await reel.wait(1);
+    await reel.type("But I only know that because somebody wrote it down.");
+    await reel.wait(3);
+    await reel.frame(0.5);
+    reel.still();
+    reel.end();
+  },
+  /** Tired. No underline while the word is typed; then one suggestion, and the writer
+   * takes it. */
+  async suggestions() {
+    const reel = new Reel("suggestions");
+    await open("Ten past two.md", page("Ten past two.md").length);
+    await reel.wait(1);
+    await reel.type(" I'm writing it down so I remmeber");
+    // Long enough for the checker to have answered: the word is still being typed.
+    await browser.pause(1200);
+    await reel.frame(0.9);
+    await reel.type(".");
+    await browser.pause(1500);
+    await settle(browser);
+    await reel.frame(1.4);
+    await browser.keys(Key.F7);
+    await browser.pause(700);
+    await reel.frame(1.8);
+    reel.still();
+    await browser.keys(Key.Enter);
+    await browser.pause(700);
+    await settle(browser);
+    await reel.wait(2);
+    await reel.frame(0.5);
+    reel.end();
+  },
+  /** Missing someone. Three letters of a name, without its marks, find the letter. */
+  async files() {
+    const reel = new Reel("files");
+    await open("Monday.md", page("Monday.md").length);
+    await reel.wait(2);
+    await browser.keys([Key.Ctrl, "p"]);
+    await browser.pause(600);
+    await reel.frame(1);
+    for (const [ch, rest] of [
+      ["i", 0.32],
+      ["b", 0.26],
+      ["r", 1.7],
+    ] as const) {
+      await browser.keys(ch);
+      await browser.pause(300);
+      await reel.frame(rest);
+    }
+    reel.still();
+    await browser.keys(Key.Enter);
+    await browser.pause(900);
+    await settle(browser);
+    await reel.wait(3);
+    await reel.frame(0.5);
+    reel.still("last");
+    reel.end();
+  },
+  /** The page at rest, with the status line under it. */
+  async readme() {
+    await browser.execute(() => window.__bismillah?.setTheme("light"));
+    await open("How will we think.md", page("How will we think.md").trimEnd().length);
+    const reel = new Reel("readme");
+    await reel.frame(1);
+    reel.still();
+    await browser.execute(() => window.__bismillah?.setTheme("dark"));
   },
 };
 

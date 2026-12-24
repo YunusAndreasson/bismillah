@@ -1,0 +1,27 @@
+---
+import ribbon from "../assets/photographs/ribbon.jpg";
+import tracks from "../assets/photographs/tracks.jpg";
+import { copy } from "../copy";
+import Shot from "./Shot.astro";
+import Words from "./Words.astro";
+
+// The typewriter once more, hours later. It dissolves into what it has written: the hole in
+// the paper lies where the hammer struck, and the lake of ink has gone into the words
+// (scripts/photographs.py). What she says here she finishes in Shoe.astro.
+const t = copy.tracks;
+---
+
+<Shot src={tracks} from={{ src: ribbon, alt: "" }} alt={t.alt} far>
+  <p data-lead={t.line[0]}><Words text={t.line} drop /></p>
+</Shot>
+
+<style>
+  /* The words stand over the typewriter while it writes them, and their full stop lands as
+     the hole appears. */
+  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+    p :global(svg) {
+      animation-timeline: --dissolve;
+      animation-range: contain 40% contain 62%;
+    }
+  }
+</style>

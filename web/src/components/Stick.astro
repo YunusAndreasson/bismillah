@@ -1,66 +1,46 @@
 ---
 import palm from "../assets/photographs/palm.jpg";
-import setup from "../assets/screens/setup-passphrase.png";
 import { copy } from "../copy";
 import { available } from "../stick";
-import Commands from "./Commands.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
+import Words from "./Words.astro";
 
 const s = copy.stick;
 ---
 
 <section id="stick" aria-labelledby="stick-heading">
-  <div class="intro">
-    <Photograph src={palm} alt={s.palm} widths={[640, 960, 1440, 1920, 2304]} quality={74}
-      sizes="(width <= 56.25rem) 100vw, 66vw" />
-    <div class="wrap">
-      <h2 id="stick-heading" data-lead={s.heading[0]}>{s.heading}</h2>
-      {s.about.map((line) => <p>{line}</p>)}
-      {!available && <p class="availability">{s.availability}</p>}
-    </div>
-  </div>
-
-  <div class="making wrap">
-    <!-- role="list": Safari drops the list's semantics once its markers are hidden. -->
-    <ol role="list">
-      {
-        s.steps.map((step, i) => (
-          <li>
-            <span class="number" aria-hidden="true">{i + 1}</span>
-            <h3>{step.title}</h3>
-            <div class="body">
-              {step.detail && <p><Line text={step.detail} /></p>}
-              {i === 1 && !available && <p>{s.preview}</p>}
-              {i === 1 && available && (
-                <Fragment>
-                  {Object.entries(s.commands).map(([os, command]) => (
-                    <p data-os={os}><Line text={command.paste} /></p>
-                  ))}
-                  <Commands />
-                </Fragment>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-    <figure>
-      <Photograph src={setup} alt={s.setup.alt} widths={[960, 1440, 1920, 2560]} quality={82}
-        sizes="(width <= 40rem) 220vw, (width <= 56.25rem) 160vw, 72vw" />
-      <figcaption>{s.setup.line}</figcaption>
-    </figure>
+  <Photograph src={palm} alt={s.palm} widths={[640, 960, 1440, 1920, 2304]} quality={74}
+    sizes="(width <= 56.25rem) 100vw, 66vw" />
+  <div class="wrap">
+    <h2 id="stick-heading" data-lead={s.heading[0]}><Words text={s.heading} /></h2>
+    {s.about.map((line) => <p><Line text={line} /></p>)}
+    <p class="next">{!available && s.availability} <a href="#make">{available ? s.how : s.later}</a></p>
   </div>
 </section>
 
 <style>
   section {
+    display: grid;
+    align-items: center;
     margin-block-start: var(--space);
+  }
+  section > :global(*) {
+    grid-area: 1 / 1;
+  }
+  section :global(picture) {
+    justify-self: end;
+    inline-size: 66vw;
+  }
+  .wrap {
+    position: relative;
+  }
+  .wrap > :not(h2) {
+    max-inline-size: min(38ch, 30vw);
   }
   p {
     color: var(--secondary);
     font: var(--prose);
-    max-inline-size: 38ch;
     text-wrap: pretty;
   }
   p + p {
@@ -69,99 +49,23 @@ const s = copy.stick;
   h2 + p {
     margin-block-start: calc(1.5 * var(--copy-gap));
   }
-  p + .availability {
+  p + .next {
     margin-block-start: 1.25rem;
     color: var(--ink);
-    font: var(--prose);
-  }
-  .intro {
-    position: relative;
-    display: grid;
-    align-items: center;
-  }
-  .intro .wrap,
-  .intro :global(picture) {
-    grid-area: 1 / 1;
-  }
-  .intro :global(picture) {
-    justify-self: end;
-    inline-size: 66vw;
-  }
-  .intro .wrap {
-    position: relative;
-  }
-  .intro .wrap > * {
-    max-inline-size: min(38ch, 30vw);
-  }
-  .making {
-    display: grid;
-    grid-template-columns: var(--split);
-    gap: var(--split-gap);
-    align-items: center;
-    margin-block-start: var(--group);
-  }
-  /* The middle of the screen, where the setup is. */
-  figure :global(img) {
-    aspect-ratio: 1.3;
-    object-fit: cover;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-  }
-  figcaption {
-    margin-block-start: 0.9em;
-    color: var(--secondary);
-    font: 400 var(--size-small) / 1.5 var(--serif);
-  }
-  ol {
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-  li {
-    display: grid;
-    grid-template-columns: 2.2ch minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 0.75em;
-    padding-block: clamp(18px, 1.8vw, 30px);
-  }
-  li + li {
-    border-block-start: 1px solid var(--rule);
-  }
-  .number {
-    color: var(--secondary);
-    font: 500 1.18em / 1 var(--mono);
-  }
-  .body {
-    grid-column: 2;
-    margin-block-start: 0.35em;
-  }
-  .body p {
-    max-inline-size: 46ch;
-    font-size: clamp(1.1875rem, 1rem + 0.35vw, 1.375rem);
-  }
-  .body :global(.commands) {
-    margin-block-start: 0.9em;
+
+    a {
+      white-space: nowrap;
+    }
   }
   @media (width <= 56.25rem) {
-    .intro .wrap,
-    .intro :global(picture) {
+    section > :global(*) {
       grid-area: auto;
     }
-    .intro :global(picture) {
+    section :global(picture) {
       inline-size: 100%;
     }
-    .intro .wrap > * {
-      max-inline-size: 38ch;
-    }
-    .making {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--group);
-    }
-  }
-  /* Only the form, so that a phone shows it at a readable size. */
-  @media (width <= 40rem) {
-    figure :global(img) {
-      aspect-ratio: 0.68;
+    .wrap > :not(h2) {
+      max-inline-size: 58ch;
     }
   }
 </style>

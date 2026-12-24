@@ -5,18 +5,21 @@ interface Props {
   src: ImageMetadata;
   /** Its own photograph for a window taller than it is wide. */
   portrait?: ImageMetadata;
+  /** The picture its film begins with, shown instead wherever that film plays by itself. */
+  before?: ImageMetadata | undefined;
   widths: number[];
   portraitWidths?: number[];
   quality: number;
   sizes: string;
   alt: string;
-  eager?: boolean;
+  eager?: boolean | undefined;
   class?: string;
 }
 
 const {
   src,
   portrait,
+  before,
   widths,
   portraitWidths = widths,
   quality,
@@ -36,11 +39,13 @@ const candidates = async (photo: ImageMetadata, sized: number[]) =>
     })),
   );
 const tall = portrait ? await candidates(portrait, portraitWidths) : [];
+const first = before ? await candidates(before, widths) : [];
 const wide = await candidates(src, widths);
 const fallback = await getImage({ src, width: widths.at(-1), quality, format: "webp" });
 ---
 
 <picture class={className}>
+  {first.map((source) => <source data-before media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" sizes={sizes} {...source} />)}
   {tall.map((source) => <source media="(orientation: portrait)" sizes={sizes} {...source} />)}
   {wide.map((source) => <source sizes={sizes} {...source} />)}
   <img src={fallback.src} width={src.width} height={src.height} alt={alt}

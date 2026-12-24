@@ -1,13 +1,21 @@
 ---
+import Blood from "../components/Blood.astro";
+import Charcoal from "../components/Charcoal.astro";
 import Film from "../components/Film.astro";
 import Hero from "../components/Hero.astro";
 import Ink from "../components/Ink.astro";
 import Lid from "../components/Lid.astro";
+import Make from "../components/Make.astro";
 import Questions from "../components/Questions.astro";
 import Quote from "../components/Quote.astro";
+import Ribbon from "../components/Ribbon.astro";
 import Screens from "../components/Screens.astro";
+import Shavings from "../components/Shavings.astro";
+import Shoe from "../components/Shoe.astro";
+import Sky from "../components/Sky.astro";
 import Stick from "../components/Stick.astro";
 import Tower from "../components/Tower.astro";
+import Tracks from "../components/Tracks.astro";
 import Wordmark from "../components/Wordmark.astro";
 import { copy } from "../copy";
 import Base from "../layouts/Base.astro";
@@ -18,7 +26,7 @@ const h = copy.header;
 <Base title={copy.title}>
   <header>
     <nav class="wrap">
-      <a href="#" data-wordmark aria-label={copy.wordmark.join("")}><Wordmark /></a>
+      <a href="#" data-wordmark aria-label={copy.name}><Wordmark /></a>
       <div class="links">
         <a href="#app">{h.app}</a>
         <a href="#film">{h.film}</a>
@@ -31,13 +39,20 @@ const h = copy.header;
     <Hero />
     <div class="voice wrap"><Quote quote={copy.quotes.heart} large /></div>
     <Ink />
+    <Ribbon />
+    <Sky />
     <Screens />
     <Film />
+    <Blood />
     <Lid />
+    <Charcoal />
     <Stick />
     <Tower />
+    <Shavings />
+    <Tracks />
+    <Shoe />
+    <Make />
     <Questions />
-    <p class="ending wrap" data-caret data-lead={copy.ending[0]}>{copy.ending}</p>
   </main>
   <footer class="wrap">
     <nav aria-label={copy.footer.label}>
@@ -66,7 +81,9 @@ const h = copy.header;
     align-items: center;
   }
   nav {
-    font: 400 var(--size-ui) / 1.3 var(--serif);
+    font: var(--control);
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
   }
   header nav {
     display: grid;
@@ -85,18 +102,17 @@ const h = copy.header;
   }
   [data-wordmark] {
     justify-self: start;
-    display: block;
-    min-block-size: 0;
-    font: 595 1.5rem / 1.2 var(--font);
+    font-size: 2.125rem;
   }
   .links {
     gap: clamp(22px, 3vw, 54px);
-    color: var(--secondary);
   }
   .stick {
     grid-column: 3;
     justify-self: end;
     white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--wet);
   }
 
   /* The first voice on the page has the whole width and nothing near it. */
@@ -109,13 +125,14 @@ const h = copy.header;
     justify-content: space-between;
     align-items: baseline;
     gap: 0.75em var(--split-gap);
+    margin-block-start: var(--space);
     padding-block: var(--group);
     border-block-start: 1px solid var(--rule);
     color: var(--secondary);
 
     nav {
       flex-wrap: wrap;
-      gap: 0 clamp(22px, 3vw, 54px);
+      gap: 0 clamp(16px, 3vw, 54px);
     }
     /* Each font named in itself, and all of them as tall as the sentence. */
     p {
@@ -139,21 +156,6 @@ const h = copy.header;
       font-family: var(--arabic);
     }
   }
-  .ending {
-    padding-block: calc(1.3 * var(--space));
-    font-size: var(--size-display);
-    text-wrap: balance;
-    font-weight: 440;
-    line-height: 1.15;
-    letter-spacing: -0.06em;
-    word-spacing: -0.12em;
-
-    /* As close to the full stop as the full stop is to the word. */
-    &::after {
-      margin-inline-start: -0.04em;
-    }
-  }
-
   @media (width <= 50rem) {
     .links {
       display: none;
@@ -165,7 +167,7 @@ const h = copy.header;
       grid-column: 2;
     }
     [data-wordmark] {
-      font-size: min(1.375rem, 7vw);
+      font-size: min(1.875rem, 9vw);
     }
   }
 </style>

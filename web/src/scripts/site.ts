@@ -74,6 +74,8 @@ function film(root: HTMLElement): void {
   if (!video || !controls || !hit || !play || !now || !total || !position || !mute || !full) return;
 
   video.controls = false;
+  // Firefox still stops at a video without controls, beside the button that plays it.
+  video.tabIndex = -1;
   controls.hidden = false;
   hit.hidden = false;
   const captions = root.querySelector<HTMLButtonElement>("[data-cc]");
@@ -297,12 +299,12 @@ function computer(): "windows" | "unix" | null {
 /** Only this computer's command and where to paste it, without the label that tells the
  * commands apart. Without the script, or on a computer that can't make a stick, both
  * stay. */
-function ownCommand(stick: HTMLElement): void {
+function ownCommand(make: HTMLElement): void {
   const own = computer();
-  const boxes = stick.querySelectorAll<HTMLElement>("[data-os]");
+  const boxes = make.querySelectorAll<HTMLElement>("[data-os]");
   if (!own || !boxes.values().some((box) => box.dataset.os === own)) return;
   for (const box of boxes) box.hidden = box.dataset.os !== own;
-  for (const label of stick.querySelectorAll<HTMLElement>(".label")) label.hidden = true;
+  for (const label of make.querySelectorAll<HTMLElement>(".label")) label.hidden = true;
 }
 
 /** Gives a video the recording in a folder of public/media/, unless it has it already. Safari
@@ -318,12 +320,19 @@ function load(video: HTMLVideoElement, base: string | undefined): void {
   video.load();
 }
 
+/** Whether a video was refused, as a phone saving its battery does, and not only stopped. */
+const refused = (error: unknown) => !(error instanceof DOMException && error.name === "AbortError");
+
 /**
- * An app screen's recording. It plays once, over the still, when the visitor picks its tab
- * or presses its button, and rests on its last frame. With reduced motion only the button
- * plays it. If it can't play, the still remains.
+ * An app screen's recording. Until it plays, the page stands as it was before anybody wrote on
+ * it (`begin`), so that no text a visitor is reading disappears when it starts. It plays once,
+ * when they stop at its screen, pick its tab or press its button, and rests on its last frame.
+ * With reduced motion only the button plays it, and until then, or if it can't play, the still
+ * shows the finished page.
  */
-function recording(panel: HTMLElement): { play: () => void; rest: () => void } | undefined {
+function recording(
+  panel: HTMLElement,
+): { begin: () => void; play: () => void; rest: () => void } | undefined {
   const video = panel.querySelector("video");
   const button = panel.querySelector<HTMLButtonElement>("[data-replay]");
   const word = button?.querySelector<HTMLElement>("[data-again]");
@@ -331,15 +340,23 @@ function recording(panel: HTMLElement): { play: () => void; rest: () => void } |
   const first = word.textContent;
   const narrow = matchMedia("(width <= 40rem)");
 
+  const folder = () => (narrow.matches ? video.dataset.narrow : video.dataset.wide);
+
   const rest = () => {
     video.pause();
     video.hidden = true;
     word.textContent = first;
   };
+  const begin = () => {
+    video.poster = `${folder()}/first.webp`;
+    video.hidden = false;
+  };
   const play = () => {
-    load(video, narrow.matches ? video.dataset.narrow : video.dataset.wide);
+    load(video, folder());
     video.currentTime = 0;
-    video.play().catch(() => undefined);
+    video.play().catch((error: unknown) => {
+      if (refused(error)) rest();
+    });
   };
   // The still stays until there is a frame to cover it with.
   video.addEventListener("playing", () => {
@@ -350,7 +367,7 @@ function recording(panel: HTMLElement): { play: () => void; rest: () => void } |
   narrow.addEventListener("change", rest);
   button.addEventListener("click", play);
   button.hidden = false;
-  return { play, rest };
+  return { begin, play, rest };
 }
 
 /**
@@ -382,11 +399,11 @@ function tour(root: HTMLElement): void {
   function select(index: number) {
     if (index === current) return;
     current = index;
-    screens.forEach(({ tab, panel, demo }, i) => {
+    screens.forEach(({ tab, panel, demo, seen }, i) => {
       tab.ariaSelected = String(i === index);
       tab.tabIndex = i === index ? 0 : -1;
       panel.hidden = i !== index;
-      if (i !== index) demo?.rest();
+      if (i !== index && seen) demo?.rest();
     });
   }
 
@@ -399,6 +416,18 @@ function tour(root: HTMLElement): void {
     const { step, offset } = held();
     select(Math.min(screens.length - 1, Math.max(0, Math.floor(offset / step))));
   };
+
+  if (!still.matches) {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        for (const { demo, seen } of screens) if (!seen) demo?.begin();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    near.observe(root);
+  }
 
   /** The recording of the screen in the middle of the window, unless it has played. */
   const arrive = () => {
@@ -500,18 +529,16 @@ function gallery(dialog: HTMLDialogElement): void {
 }
 
 /**
- * A recording over a picture (Once.astro): it is fetched a window ahead, plays once when
- * most of it is in view, and rests on its last frame, which is the picture under it. A press
- * pauses it, or plays it again. With reduced motion only a press plays it.
+ * A film over its picture (Once.astro): it is fetched a window ahead, plays once when most of
+ * it is in view, and rests on its last frame. A press pauses it, or plays it again. With
+ * reduced motion only a press plays it.
  */
 function once(root: HTMLButtonElement): void {
   const video = root.querySelector("video");
   if (!video) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const tall = matchMedia("(orientation: portrait)");
   const fetch = () => {
     video.preload = "auto";
-    load(video, tall.matches ? video.dataset.tall : video.dataset.wide);
+    load(video, video.dataset.folder);
   };
   const name = () => {
     const word = video.paused || video.ended ? root.dataset.play : root.dataset.pause;
@@ -520,7 +547,13 @@ function once(root: HTMLButtonElement): void {
   const play = () => {
     fetch();
     if (video.ended) video.currentTime = 0;
-    video.play().catch(() => undefined);
+    video.play().catch((error: unknown) => {
+      if (!refused(error)) return;
+      // The picture shows how it would end.
+      for (const source of root.parentElement?.querySelectorAll("[data-before]") ?? []) {
+        source.remove();
+      }
+    });
   };
   for (const event of ["play", "pause", "ended"]) video.addEventListener(event, name);
   video.addEventListener("playing", () => root.toggleAttribute("data-shown", true));
@@ -528,29 +561,15 @@ function once(root: HTMLButtonElement): void {
     if (video.paused || video.ended) play();
     else video.pause();
   });
-  // The other window's recording has another shape.
-  tall.addEventListener("change", () => {
-    video.pause();
-    root.toggleAttribute("data-shown", false);
-  });
   root.hidden = false;
   name();
-  if (still.matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const near = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return;
       near.disconnect();
       fetch();
-      // Its first frame is there before the visitor is, so nothing changes under their eyes.
-      video.addEventListener(
-        "loadeddata",
-        () => {
-          const box = root.getBoundingClientRect();
-          if (box.top > innerHeight) root.toggleAttribute("data-shown", true);
-        },
-        { once: true },
-      );
     },
     { rootMargin: "100% 0px" },
   );
@@ -570,26 +589,27 @@ function once(root: HTMLButtonElement): void {
   here.observe(root);
 }
 
+/** The caret at the end of a line (Ribbon.astro) starts to wait when the words have arrived. */
+function caret(line: HTMLElement): void {
+  const section = line.closest("section");
+  const waits = (event: AnimationEvent) => {
+    if (event.animationName !== "arrives") return;
+    line.dataset.caret = event.type === "animationend" ? "waits" : "";
+  };
+  section?.addEventListener("animationstart", waits);
+  section?.addEventListener("animationend", waits);
+}
+
 for (const root of document.querySelectorAll<HTMLButtonElement>("[data-once]")) once(root);
+for (const line of document.querySelectorAll<HTMLElement>("[data-caret]")) caret(line);
 const app = document.getElementById("app");
 if (app) tour(app);
 const dialog = document.querySelector("#app dialog");
 if (dialog instanceof HTMLDialogElement) gallery(dialog);
 const player = document.querySelector<HTMLElement>("[data-film]");
 if (player) film(player);
-const stick = document.getElementById("stick");
-if (stick) {
-  ownCommand(stick);
-  for (const box of stick.querySelectorAll<HTMLElement>("[data-command]")) command(box);
-}
-
-const ending = document.querySelector("[data-caret]");
-if (ending) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting) {
-      ending.toggleAttribute("data-awake", true);
-      observer.disconnect();
-    }
-  });
-  observer.observe(ending);
+const make = document.getElementById("make");
+if (make) {
+  ownCommand(make);
+  for (const box of make.querySelectorAll<HTMLElement>("[data-command]")) command(box);
 }

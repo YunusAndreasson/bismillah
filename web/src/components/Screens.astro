@@ -4,7 +4,7 @@ import { copy } from "../copy";
 import Line from "./Line.astro";
 
 const tour = copy.tour;
-const demo = (name: string) => `/media/demos/v1/${name}`;
+const demo = (name: string) => `/media/demos/v2/${name}`;
 ---
 
 <div class="tour" id="app">
@@ -16,7 +16,7 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
     ))}
   </div>
   {captures.map(({id, label, line, why, alt, image, narrow}) => (
-    <article id={`panel-${id}`}>
+    <div class="panel" id={`panel-${id}`}>
       <h3>{label}</h3>
       <div class="screen">
         <div class="frame">
@@ -38,7 +38,7 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
         </div>
       </div>
       <p class="why"><Line text={why} /></p>
-    </article>
+    </div>
   ))}
   <dialog id="zoom" closedby="any" aria-labelledby="tour-title">
     <button type="button" command="close" commandfor="zoom" aria-label={tour.close}>×</button>
@@ -80,12 +80,15 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
       block-size: calc((var(--screens) - 0.5) * var(--step));
     }
   }
-  /* One line ties the names together, and the green part of it is the caret. */
+  /* One line ties the names together, and the blue part of it is the caret. */
   .tabs {
     display: grid;
     justify-items: stretch;
     border-inline-start: 1px solid var(--rule);
-    font: 400 1.25rem / 1.4 var(--serif);
+    font: var(--control);
+    font-size: 1.1875rem;
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
   }
   button {
     background: none;
@@ -105,9 +108,13 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
     }
     &[aria-selected="true"] {
       border-color: var(--caret);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
     }
   }
-  article {
+  .panel {
     grid-column: 2;
     min-inline-size: 0;
   }
@@ -177,8 +184,11 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
     flex: none;
     align-items: center;
     gap: 0.5em;
-    color: var(--caret);
-    font: 400 var(--size-ui) / 1.4 var(--serif);
+    color: var(--ink);
+    font: var(--control);
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
+    text-align: start;
     white-space: nowrap;
 
     /* Room for the longer of its two names, so the caption keeps its lines. */
@@ -192,7 +202,7 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
       }
     }
     &:hover {
-      color: var(--ink);
+      color: var(--caret);
     }
     svg {
       inline-size: 1em;
@@ -242,7 +252,7 @@ const demo = (name: string) => `/media/demos/v1/${name}`;
       grid-template-rows: none;
       row-gap: calc(2 * var(--group));
     }
-    article {
+    .panel {
       grid-column: 1;
     }
     h3 {

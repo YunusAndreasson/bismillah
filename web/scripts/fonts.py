@@ -10,7 +10,6 @@ The WOFF2s are committed. A normal Astro build never needs Python or the app.
 from pathlib import Path
 
 from fontTools import subset
-from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.otlLib.builder import PairPosBuilder, buildValue
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables
@@ -73,18 +72,6 @@ def kern_punctuation(font):
             system.FeatureCount = len(system.FeatureIndex)
 
 
-def colour_marks(font):
-    """Give the vowel marks a colour of their own, as scribes did, set by CSS
-    (@font-palette-values). The letters keep the colour of the text."""
-    marks = [g for g, kind in font["GDEF"].table.GlyphClassDef.classDefs.items() if kind == 3]
-    glyf = font["glyf"]
-    marks = [g for g in marks if g in glyf.glyphs and glyf[g].numberOfContours != 0]
-    if not marks:
-        raise ValueError("Amiri has no marks to colour")
-    font["COLR"] = buildCOLR({g: [(g, 0)] for g in marks}, version=0)
-    font["CPAL"] = buildCPAL([[(1, 1, 1, 1)]])
-
-
 def webfont(source, target, chars, axes):
     font = TTFont(FONTS / source, recalcTimestamp=False)
     serif = target.startswith("BismillahSerif")
@@ -116,8 +103,6 @@ def webfont(source, target, chars, axes):
                 record.string = name.encode(record.getEncoding())
     if target.startswith("BismillahDuo"):
         kern_punctuation(font)
-    if target == "Amiri":
-        colour_marks(font)
     required = ARABIC if target == "Amiri" else IJMES
     if missing := required - font.getBestCmap().keys():
         raise ValueError(f"{target} is missing {sorted(missing)}")
@@ -143,4 +128,4 @@ for style in ("Regular", "Italic"):
 webfont("build/BismillahMono-Regular.ttf", "BismillahMono", PROSE, {"SPCG": 0})
 if not ARABIC:
     raise ValueError("Missing Arabic type sample in src/copy.ts")
-webfont("source/amiri/Amiri-Regular.ttf", "Amiri", ARABIC | set(map(ord, " Amiri")), {})
+webfont("source/amiri/Amiri-Regular.ttf", "Amiri", ARABIC | set(map(ord, " \u2003Amiri")), {})

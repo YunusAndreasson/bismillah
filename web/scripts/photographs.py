@@ -1,37 +1,45 @@
-# Finish the generated photographs for the page. Run from web/ after scripts/screens.sh:
+# Finish the generated photographs for the page. Run from web/:
 #   uv run --no-project --with pillow --with numpy --with scipy python -I scripts/photographs.py
 #
 # src/assets/scenes/ holds the originals and src/assets/photographs/ the finished ones:
-# - the app's real screen goes onto each blank laptop display, so no text is generated
 # - every picture's black becomes the page's (--page in Base.astro), so its edges vanish
 # - pictures are enlarged and given one fine grain, which the enlargement took away
-# - the letter's ink runs from its dry photograph to its wet one
+# - ink is the same blue in every picture
+# - the pen's ink spreads from its early photograph to its late one, and the letter's runs
+#   from its dry one to its wet one
 # - the tower gets the frames in between, in which its windows go dark a few at a time
 #
-# With the name of a file, it writes only the letter's ink running, as lossless film for
-# scripts/media.sh letter to encode.
+# With names, it writes only those pictures. With `pen` or `letter` and the name of an .mkv
+# file, it writes that ink moving, as lossless film for scripts/media.sh ink to encode.
 import heapq
 import subprocess
 import sys
+from collections.abc import Callable
+from functools import cache
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import (
+    binary_dilation,
+    binary_fill_holes,
+    binary_opening,
+    distance_transform_edt,
+    gaussian_filter,
+    grey_closing,
+    label,
+    map_coordinates,
+)
 
 PAGE = np.array([6, 8, 13], float)
-SCENES, SCREENS, OUT = "src/assets/scenes", "src/assets/screens", "src/assets/photographs"
-rng = np.random.default_rng(1)
+SCENES, OUT = "src/assets/scenes", "src/assets/photographs"
 
-# The display's inner corners in the original, clockwise from the top left. The recording
-# plays in the same place (Hero.astro has it as a share of the picture).
-DISPLAYS = {
-    "hero": ("hero", [(434, 190), (1235, 190), (1235, 624), (434, 624)]),
-    "hero-phone": ("hero-phone", [(83, 831), (857, 831), (857, 1238.5), (83, 1238.5)]),
-}
 # Each original's own black, which becomes the page's.
 BLACK = {
-    "hero": 6,
-    "hero-phone": 2,
+    "pen": 0,
+    "ribbon": 0,
+    "tracks": 0,
+    "tracks-dawn": 0,
+    "sky": 0,
     "letter": 0,
     "book": 0,
     "lid": 0,
@@ -40,79 +48,9 @@ BLACK = {
     "tower-night": 2,
     "tower-dawn": 2,
     "shavings": 9,
+    "shoe": 0,
+    "shoe-phone": 0,
 }
-
-
-def scene(name: str) -> Image.Image:
-    return Image.open(f"{SCENES}/{name}.jpg").convert("RGB")
-
-
-def grade(photo: Image.Image, black: float) -> Image.Image:
-    a = np.clip(np.asarray(photo, float) - black, 0, None) / (255 - black)
-    return Image.fromarray(np.uint8(np.round(PAGE + a * (255 - PAGE))))
-
-
-def enlarge(photo: Image.Image, scale: float) -> Image.Image:
-    size = (round(photo.width * scale), round(photo.height * scale))
-    return photo.resize(size, Image.Resampling.LANCZOS)
-
-
-def grain(photo: Image.Image, strength: float = 2.0) -> Image.Image:
-    a = np.asarray(photo, float)
-    noise = np.uint8(np.clip(rng.normal(128, 40, a.shape[:2]), 0, 255))
-    noise = Image.fromarray(noise).filter(ImageFilter.GaussianBlur(0.7))
-    noise = np.asarray(noise, float) - 128
-    noise = noise / noise.std() * strength
-    # Film shows grain in the middle tones. The blacks stay clean, so they compress well
-    # and still meet the page.
-    light = a.mean(2) / 255
-    weight = np.clip(light * 9, 0, 1) * (1 - 0.6 * light)
-    return Image.fromarray(np.uint8(np.clip(np.round(a + (noise * weight)[..., None]), 0, 255)))
-
-
-def fade(photo: Image.Image, **edges: float) -> Image.Image:
-    """Let the picture fall into the page's black at its edges, as the light in the room
-    does. Each edge takes its share of the height or width."""
-    a = np.asarray(photo, float)
-    h, w = a.shape[:2]
-    light = np.ones((h, w))
-    ease = lambda distance: (lambda t: t * t * (3 - 2 * t))(np.clip(distance, 0, 1))
-    y, x = np.arange(h)[:, None] / h, np.arange(w)[None, :] / w
-    for edge, share in edges.items():
-        distance = {"top": y, "bottom": 1 - y, "left": x, "right": 1 - x}[edge]
-        light = light * ease(distance / share)
-    return Image.fromarray(np.uint8(np.round(PAGE + (a - PAGE) * light[..., None])))
-
-
-def lay(photo: Image.Image, screen: str, quad: list[tuple[float, float]]) -> Image.Image:
-    shot = Image.open(f"{SCREENS}/{screen}.png").convert("RGB")
-    ratio = (quad[1][0] - quad[0][0]) / (quad[3][1] - quad[0][1])
-    # A display wider or taller than the capture gets more of the app's own canvas, as a
-    # larger window would. Nothing is stretched or cut.
-    fw = max(shot.width, round(shot.height * ratio))
-    fh = max(shot.height, round(fw / ratio))
-    frame = Image.new("RGB", (fw, fh), shot.getpixel((4, shot.height // 2)))
-    frame.paste(shot, ((fw - shot.width) // 2, (fh - shot.height) // 2))
-
-    rows, rhs = [], []
-    for (x, y), (u, v) in zip(quad, [(0, 0), (fw, 0), (fw, fh), (0, fh)]):
-        rows += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
-        rhs += [u, v]
-    coeffs = np.linalg.solve(np.array(rows, float), np.array(rhs, float))
-    warped = frame.transform(
-        photo.size, Image.Transform.PERSPECTIVE, tuple(coeffs), Image.Resampling.BICUBIC
-    )
-    mask = Image.new("L", (photo.width * 2, photo.height * 2), 0)
-    ImageDraw.Draw(mask).polygon([(x * 2, y * 2) for x, y in quad], fill=255)
-    mask = mask.resize(photo.size, Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(0.8))
-    out = photo.copy()
-    out.paste(warped, (0, 0), mask)
-    return out
-
-
-def save(photo: Image.Image, name: str) -> None:
-    photo.save(f"{OUT}/{name}.jpg", quality=95, subsampling=0)
-    print(name, photo.size)
 
 
 def smooth(t: np.ndarray | float) -> np.ndarray:
@@ -120,32 +58,238 @@ def smooth(t: np.ndarray | float) -> np.ndarray:
     return u * u * (3 - 2 * u)
 
 
-class Letter:
-    """A line of handwriting that gives way, and the drop it becomes. Its two photographs are
-    one picture and its edit, registered to the pixel, so at every moment each point is the
-    dry paper, the wet one or something between them."""
+def scene(name: str) -> Image.Image:
+    return Image.open(f"{SCENES}/{name}.jpg").convert("RGB")
 
-    SECONDS, RATE = 9.5, 25
-    SIZE = (2560, 1441)
-    # Everything that changes lies in here, in the original's pixels.
-    X0, X1, Y0, Y1 = 540, 1340, 230, 740
+
+def blue(a: np.ndarray) -> np.ndarray:
+    """One ink in every picture. Some were photographed more violet than the others, and ink on
+    skin looks violet too, so whatever is bluer than 224 degrees comes back to 221."""
+    red, green, full = a[..., 0], a[..., 1], np.maximum(a[..., 2], 1)
+    least = np.minimum(red, green)
+    colour = full - least
+    # Degrees past pure blue, towards violet or towards cyan.
+    past = 60 * (red - green) / np.maximum(colour, 1)
+    here = (full >= np.maximum(red, green)) * smooth((past + 16) / 6)
+    here = here * smooth((colour / full - 0.22) / 0.25)
+    a = a.copy()
+    a[..., 0] = red + (least - red) * here
+    a[..., 1] = green + (least + 0.32 * colour - green) * here
+    return a
+
+
+def grade(photo: Image.Image | np.ndarray, black: float) -> np.ndarray:
+    a = np.clip(np.asarray(photo, float) - black, 0, None) / (255 - black)
+    return PAGE + blue(a * 255) / 255 * (255 - PAGE)
+
+
+def grain(shape: tuple[int, int], strength: float) -> np.ndarray:
+    """The same for every picture of one size, so that in a film only the ink moves."""
+    noise = np.uint8(np.clip(np.random.default_rng(1).normal(128, 40, shape), 0, 255))
+    noise = np.asarray(Image.fromarray(noise).filter(ImageFilter.GaussianBlur(0.7)), float) - 128
+    return noise / noise.std() * strength
+
+
+def light(shape: tuple[int, int], **edges: float) -> np.ndarray:
+    """Let the picture fall into the page's black at its edges, as the light in the room
+    does. Each edge takes its share of the height or width."""
+    h, w = shape
+    y, x = np.arange(h)[:, None] / h, np.arange(w)[None, :] / w
+    level = np.ones(shape)
+    for edge, share in edges.items():
+        distance = {"top": y, "bottom": 1 - y, "left": x, "right": 1 - x}[edge]
+        level = level * smooth(distance / share)
+    return level
+
+
+def develop(a: np.ndarray, noise: np.ndarray, level: np.ndarray) -> np.ndarray:
+    # Film shows grain in the middle tones. The blacks stay clean, so they compress well
+    # and still meet the page.
+    tone = a.mean(2) / 255
+    a = a + (noise * np.clip(tone * 9, 0, 1) * (1 - 0.6 * tone))[..., None]
+    return np.uint8(np.clip(np.round(PAGE + (a - PAGE) * level[..., None]), 0, 255))
+
+
+def enlarge(a: np.ndarray, size: tuple[int, int], box: tuple[float, ...] | None = None) -> np.ndarray:
+    photo = Image.fromarray(np.uint8(np.clip(np.round(a), 0, 255)))
+    return np.asarray(photo.resize(size, Image.Resampling.LANCZOS, box), float)
+
+
+def finish(a: np.ndarray, scale: float, strength: float = 2.0, **edges: float) -> Image.Image:
+    large = enlarge(a, (round(a.shape[1] * scale), round(a.shape[0] * scale)))
+    shape = large.shape[:2]
+    return Image.fromarray(develop(large, grain(shape, strength), light(shape, **edges)))
+
+
+def save(photo: Image.Image, name: str) -> None:
+    photo.save(f"{OUT}/{name}.jpg", quality=95, subsampling=0)
+    print(name, photo.size)
+
+
+class Ink:
+    """A photograph in which only the ink moves. Its two states are one picture and its edit,
+    registered to the pixel, so at every moment each point is one of them or in between."""
+
+    SIZE, RATE = (2560, 1441), 25
+    SECONDS: float
+    # Everything that changes lies in here, in the original's pixels: left, top, right, bottom.
+    BOX: tuple[int, int, int, int]
+    EDGES: dict[str, float]
+    first: np.ndarray
+    last: np.ndarray
+
+    def at(self, t: float) -> np.ndarray:
+        """The part that changes, t seconds in."""
+        raise NotImplementedError
+
+    def still(self, state: np.ndarray) -> Image.Image:
+        shape = self.SIZE[::-1]
+        return Image.fromarray(
+            develop(enlarge(state, self.SIZE), grain(shape, 2.0), light(shape, **self.EDGES))
+        )
+
+    def film(self, path: str) -> None:
+        """Every frame, losslessly, for scripts/media.sh to encode."""
+        width, height = self.SIZE[0], self.SIZE[1] // 2 * 2
+        ffmpeg = subprocess.Popen(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo"]
+            + ["-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(self.RATE), "-i", "-"]
+            + ["-c:v", "libx264rgb", "-preset", "ultrafast", "-qp", "0", path],
+            stdin=subprocess.PIPE,
+        )
+        assert ffmpeg.stdin
+        x0, y0, x1, y1 = self.BOX
+        state = self.first.copy()
+        frame = np.array(self.still(state))
+        # Only what lies in the box is developed again, on the whole picture's own grid.
+        sx, sy = self.SIZE[0] / state.shape[1], self.SIZE[1] / state.shape[0]
+        left, top = int(x0 * sx) - 4, int(y0 * sy) - 4
+        right, bottom = min(int(x1 * sx) + 4, self.SIZE[0]), min(int(y1 * sy) + 4, self.SIZE[1])
+        part = np.s_[top:bottom, left:right]
+        shape = self.SIZE[::-1]
+        noise, level = grain(shape, 2.0)[part], light(shape, **self.EDGES)[part]
+        source = (left / sx, top / sy, right / sx, bottom / sy)
+        for number in range(round(self.SECONDS * self.RATE)):
+            state[y0:y1, x0:x1] = self.at(number / self.RATE)
+            large = enlarge(state, (right - left, bottom - top), source)
+            frame[part] = develop(large, noise, level)
+            ffmpeg.stdin.write(frame[:height].tobytes())
+        ffmpeg.stdin.close()
+        if ffmpeg.wait():
+            raise SystemExit("ffmpeg failed")
+
+
+class Pen(Ink):
+    """A pen has rested on the page so long that its ink runs out into the paper."""
+
+    SECONDS, EDGES = 10.0, {"top": 0.14, "bottom": 0.2}
+    BOX = (440, 540, 1672, 790)
+    # The point of the nib, and how much the low camera flattens the paper there.
+    X, Y, FLAT = 1207.0, 644.0, 5.4
+    # What a film of this ink lets through, of red, green and blue.
+    THROUGH = np.array([0.17, 0.28, 0.84])
+
+    def __init__(self) -> None:
+        early, late = (grade(scene(f"pen-{state}"), BLACK["pen"]) for state in ("early", "late"))
+        h, w = late.shape[:2]
+        # The lake is where the two differ. The nib hides a little of its far shore.
+        changed = gaussian_filter(np.abs(early - late).mean(2), 1.0) > 7
+        changed[:560] = changed[770:] = False
+        parts, _ = label(binary_opening(changed))
+        lake = binary_fill_holes(parts == np.argmax(np.bincount(parts.ravel())[1:]) + 1)
+        shore = [(1100, 574), (1180, 574), (1290, 583), (1410, 590), (1410, 665), (1100, 665)]
+        lake = lake | (drawn(shore, (w, h)) > 0)
+
+        # The earlier photograph takes the later one's light, measured outside the lake.
+        dry = np.float64(gaussian_filter(np.float64(lake), 4) < 0.01)
+        near = gaussian_filter(dry, 60)
+        for c in range(3):
+            gain = gaussian_filter(late[..., c] * dry, 60) / np.maximum(
+                gaussian_filter(early[..., c] * dry, 60), 1e-3
+            )
+            early[..., c] *= np.clip(np.where(near > 1e-3, gain, 1), 0.85, 1.1)
+
+        y, x = np.mgrid[0:h, 0:w].astype(float)
+        inside = distance_transform_edt(lake, sampling=(self.FLAT, 1))
+        out = np.hypot(x - self.X, (y - self.Y) * self.FLAT)
+        # When the ink reaches each point: 0 at the nib, 1 on the last shore. It follows the
+        # fibres of the paper, so its edge is never smooth on the way.
+        arrival = np.where(lake, out / (out + inside + 1e-6), 1.0)
+        rng = np.random.default_rng(3)
+        fibres = np.zeros((h, w))
+        for share, tall, wide in ((0.5, 0.7, 3.4), (0.35, 1.4, 11), (0.35, 4, 26)):
+            noise = gaussian_filter(rng.standard_normal((h, w)), (tall, wide))
+            fibres += share * noise / noise.std()
+        arrival += 0.03 * fibres * np.clip(3 * arrival, 0, 1) * np.clip((1 - arrival) * 7, 0, 1)
+
+        # How deep the ink ends up, from the paper it has covered.
+        deep = smooth((inside - 50) / 60)
+        kept = np.clip(late[..., 0] / np.maximum(early[..., 0], 1), 0.02, 1)
+        ink = np.maximum(np.clip(np.log(kept) / np.log(self.THROUGH[0]), 0, 1), deep)
+        shallow = (0.55 * smooth(ink / 0.35) * (1 - deep) * lake)[..., None]
+        stained = early * np.exp(np.log(self.THROUGH) * ink[..., None])
+        # The shore of the finished lake is a little bluer than the photograph has it.
+        self.last = late * (1 - shallow) + stained * shallow
+        x0, y0, x1, y1 = self.BOX
+        self.part = np.s_[y0:y1, x0:x1]
+        self.arrival, self.ink, self.deep = arrival[self.part], ink[self.part], deep[self.part]
+        whole = gaussian_filter(np.float64(binary_dilation(lake, iterations=5)), 2.5)
+        self.whole = np.clip(whole, 0, 1)[self.part][..., None]
+        # The nib stands in front of the ink.
+        left = [(1194, 632), (1201, 590), (1206, 550), (1209, 510), (1220, 420)]
+        right = [(1383, 420), (1318, 510), (1289, 550), (1273, 570), (1256, 590), (1242, 610)]
+        nib = drawn([*left, *right, (1229, 632)], (w, h))
+        self.whole *= 1 - gaussian_filter(nib, 0.8)[self.part][..., None]
+        self.y, self.x = y[self.part], x[self.part]
+        # The film begins on its own first picture.
+        self.first = self.last.copy()
+        self.paper = early[self.part]
+        self.first[self.part] = self.at(0)
+
+    def at(self, t: float) -> np.ndarray:
+        begun = np.clip((t - 0.6) / 8.6, 0, 1)
+        # It seeps before it runs, and slows as it spreads.
+        begun = begun * smooth(begun / 0.12 * 0.5 + 0.5)
+        front = 0.115 + 1.165 * (1 - (1 - begun) ** 1.9)
+        width = 0.10 + 0.13 * np.clip(front, 0, 1)
+        wet = np.clip((front - self.arrival) / width, 0, 1)
+        last = self.last[self.part]
+        # The paper darkens with water just ahead of the ink.
+        damp = np.exp(-np.clip(self.arrival - front, 0, None) / 0.03)
+        damp = damp * (self.arrival > front) * (self.arrival < 0.999)
+        paper = self.paper * (1 - 0.07 * damp * smooth(begun * 10))[..., None]
+        ink = smooth(wet / 0.40) * self.ink
+        stained = paper * np.exp(np.log(self.THROUGH) * ink[..., None])
+        # Deep enough, it is a surface, and the window lies on it and trembles.
+        sway = 1.5 * (1 - begun) ** 1.6 * self.deep
+        rows = self.y - self.BOX[1]
+        columns = self.x - self.BOX[0] + sway * np.sin(rows / 3.1 + t * 3.4)
+        surface = moved(last, rows, columns)
+        settled = smooth((wet - 0.22) / 0.70)[..., None]
+        moving = stained * (1 - settled) + surface * settled
+        return last * (1 - self.whole) + moving * self.whole
+
+
+class Letter(Ink):
+    """A line of handwriting that gives way, and the drop it becomes."""
+
+    SECONDS, EDGES = 9.5, {"top": 0.3, "bottom": 0.1}
+    BOX = (540, 230, 1340, 740)
     # The drop hangs from here.
     X, EDGE = 1133.0, 560.0
 
     def __init__(self) -> None:
-        self.dry, self.wet = (
-            np.asarray(grade(scene(f"letter-{state}"), BLACK["letter"]), float)
-            for state in ("dry", "run")
+        self.first, self.last = (
+            grade(scene(f"letter-{state}"), BLACK["letter"]) for state in ("dry", "run")
         )
-        self.scale = self.SIZE[0] / self.dry.shape[1]
         self.arrival = self.spread()
 
     def spread(self) -> np.ndarray:
         """When the ink reaches each point, if it reaches the paper's edge at 1. It runs along
         its own dark core and only creeps out into the dry paper, so the feathered edge comes
         last (Dijkstra, at half the size)."""
-        h, w = self.dry.shape[:2]
-        taken = gaussian_filter(np.clip(self.dry - self.wet, 0, None)[..., 0], 2.2)
+        h, w = self.first.shape[:2]
+        taken = gaussian_filter(np.clip(self.first - self.last, 0, None)[..., 0], 2.2)
         core = np.clip(taken / np.percentile(taken[300:560, 600:1240], 99.5), 0, 1)
         speed = (0.10 + 2.2 * core**1.3)[::2, ::2]
         time = np.full(speed.shape, np.inf)
@@ -173,12 +317,12 @@ class Letter:
         y, x = np.mgrid[0:h, 0:w]
         word = smooth(1.5 - np.hypot((x - 742) / 62, (y - 350) / 24))
         full = full * (1 - word) + np.minimum(full, 0.45) * word
-        return full[self.Y0 : self.Y1, self.X0 : self.X1]
+        x0, y0, x1, y1 = self.BOX
+        return full[y0:y1, x0:x1]
 
     def at(self, t: float) -> np.ndarray:
-        """The part that changes, t seconds in."""
-        box = np.s_[self.Y0 : self.Y1, self.X0 : self.X1]
-        dry, wet = self.dry[box], self.wet[box]
+        x0, y0, x1, y1 = self.BOX
+        dry, wet = self.first[y0:y1, x0:x1], self.last[y0:y1, x0:x1]
         front = 1.02 * (1 - (1 - np.clip((t - 0.5) / 3.8, 0, 1)) ** 1.5)
         front += 1.5 * smooth((t - 3.8) / 4.6)
         soak = 0.10 + 0.16 * np.clip(self.arrival, 0, 1)
@@ -189,68 +333,28 @@ class Letter:
         tremble = 0.016 * np.sin(late * 7.5) * np.exp(-late * 2.2)
         tall = 0.10 + 0.90 * grown + tremble
         wide = 0.74 + 0.26 * smooth(grown * 1.15) - tremble / 2
-        y, x = np.mgrid[self.Y0 : self.Y1, self.X0 : self.X1].astype(float)
+        y, x = np.mgrid[y0:y1, x0:x1].astype(float)
         hangs = smooth((y - (self.EDGE - 14)) / 22)
         ys = np.where(y > self.EDGE, self.EDGE + (y - self.EDGE) / tall, y)
         xs = x * (1 - hangs) + (self.X + (x - self.X) / wide) * hangs
-        drop = np.stack(
-            [map_coordinates(self.wet[..., c], [ys, xs], order=1, mode="nearest") for c in range(3)],
-            axis=-1,
-        )
+        drop = moved(self.last, ys, xs)
         near = smooth((y - (self.EDGE - 10)) / 10) * smooth((122 - np.abs(x - self.X)) / 18)
         near = (near * smooth((t - 4.0) / 0.5))[..., None]
         return (dry * (1 - ink) + wet * ink) * (1 - near) + drop * near
 
-    def finish(self, picture: np.ndarray) -> Image.Image:
-        global rng
-        rng = np.random.default_rng(1)  # the same grain in every frame, so only the ink moves
-        photo = Image.fromarray(np.uint8(np.clip(np.round(picture), 0, 255)))
-        return fade(grain(photo.resize(self.SIZE, Image.Resampling.LANCZOS)), top=0.3, bottom=0.1)
 
-    def film(self, path: str) -> None:
-        """Every frame, losslessly, for scripts/media.sh to encode."""
-        width, height = self.SIZE[0], self.SIZE[1] // 2 * 2
-        ffmpeg = subprocess.Popen(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo"]
-            + ["-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(self.RATE), "-i", "-"]
-            + ["-c:v", "libx264rgb", "-preset", "ultrafast", "-qp", "0", path],
-            stdin=subprocess.PIPE,
-        )
-        assert ffmpeg.stdin
-        still = self.dry.copy()
-        for frame in range(round(self.SECONDS * self.RATE)):
-            still[self.Y0 : self.Y1, self.X0 : self.X1] = self.at(frame / self.RATE)
-            ffmpeg.stdin.write(np.asarray(self.finish(still))[:height].tobytes())
-        ffmpeg.stdin.close()
-        if ffmpeg.wait():
-            raise SystemExit("ffmpeg failed")
+def drawn(corners: list[tuple[int, int]], size: tuple[int, int]) -> np.ndarray:
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).polygon(corners, fill=1)
+    return np.asarray(mask, float)
 
 
-if len(sys.argv) > 1:
-    Letter().film(sys.argv[1])
-    raise SystemExit
-
-letter = Letter()
-save(letter.finish(letter.wet), "letter")
-
-for name, (screen, corners) in DISPLAYS.items():
-    foot = 0.07 if name == "hero-phone" else 0.03
-    photo = grain(enlarge(grade(scene(name), BLACK[name]), 2))
-    save(lay(fade(photo, top=0.16, bottom=foot), screen, [(2 * x, 2 * y) for x, y in corners]), name)
-
-lid = grain(enlarge(grade(scene("lid"), BLACK["lid"]), 1.5))
-save(fade(lid, top=0.12, bottom=0.2), "lid")
-for name, top, bottom in (("book", 0.12, 0.22), ("charcoal", 0.24, 0.24), ("shavings", 0.16, 0.2)):
-    save(fade(grain(enlarge(grade(scene(name), BLACK[name]), 1.6)), top=top, bottom=bottom), name)
-palm = grain(enlarge(grade(scene("palm"), BLACK["palm"]), 1.5))
-save(fade(palm, top=0.1, bottom=0.14, left=0.2), "palm")
-
-# The tower. Night and dawn are one photograph and its edit, registered to the pixel. The
-# window that stays lit is taken from the night, so it never changes.
-night = np.asarray(grade(scene("tower-night"), BLACK["tower-night"]), float)
-dawn_photo = scene("tower-dawn").resize((night.shape[1], night.shape[0]), Image.Resampling.LANCZOS)
-dawn = np.asarray(grade(dawn_photo, BLACK["tower-dawn"]), float)
-h, w = night.shape[:2]
+def moved(a: np.ndarray, rows: np.ndarray, columns: np.ndarray) -> np.ndarray:
+    """The picture with each point taken from another place in it."""
+    return np.stack(
+        [map_coordinates(a[..., c], [rows, columns], order=1, mode="nearest") for c in range(3)],
+        axis=-1,
+    )
 
 
 def soft(mask: np.ndarray, blur: float) -> np.ndarray:
@@ -258,29 +362,196 @@ def soft(mask: np.ndarray, blur: float) -> np.ndarray:
     return np.asarray(image, float)[..., None] / 255
 
 
-lit = np.zeros((h, w))
-lit[round(0.352 * h) : round(0.452 * h), round(0.601 * w) : round(0.698 * w)] = 1
-lit = soft(lit, 3)
-dawn = dawn * (1 - lit) + night * lit
+@cache
+def pen() -> Pen:
+    return Pen()
 
-# One cell for each flat, cut along the pillars and floors.
-columns = [0, 0.105, 0.206, 0.304, 0.411, 0.511, 0.599, 0.703, 0.802, 0.899, 1]
-floors = [0, 0.183, 0.341, 0.5, 0.659, 0.82, 1]
-turn = np.random.default_rng(7).permutation(60).reshape(6, 10)
-frames = {"tower-1": night}
-for step, gone in ((2, 20), (3, 42)):
-    dark = np.zeros((h, w))
-    for f in range(6):
-        for c in range(10):
-            if turn[f, c] < gone:
-                dark[
-                    round(floors[f] * h) : round(floors[f + 1] * h),
-                    round(columns[c] * w) : round(columns[c + 1] * w),
-                ] = 1
-    dark = soft(dark, 5)
-    frames[f"tower-{step}"] = night * (1 - dark) + dawn * dark
-frames["tower-4"] = dawn
-for name, frame in frames.items():
-    rng = np.random.default_rng(1)  # the same grain in all four, so only the light moves
-    photo = enlarge(Image.fromarray(np.uint8(np.round(frame))), 1.5)
-    save(fade(grain(photo, 1.6), top=0.14, bottom=0.2), name)
+
+@cache
+def letter() -> Letter:
+    return Letter()
+
+
+def ribbon() -> Image.Image:
+    """The pen's photograph with a typewriter where the pen stood. Only what differs between
+    the two originals is exchanged, so one can dissolve into the other while the lake lies
+    still."""
+    exchanged = grade(mirrored(), BLACK["ribbon"]) - grade(scene("pen-late"), BLACK["pen"])
+    return pen().still(pen().last + exchanged)
+
+
+def mirrored() -> np.ndarray:
+    """In the original the lake still shows the pen that is gone. Now it shows the ribbon, as
+    ink would."""
+    a = np.asarray(scene("ribbon"), float)
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    # Where the nib was reflected, each row runs on from the ink on one side to the other.
+    left, right = 1178, 1330
+    across = np.clip((x - left) / (right - left), 0, 1)[..., None]
+    before = gaussian_filter(a[:, left - 10 : left].mean(1), (3, 0))[:, None]
+    after = gaussian_filter(a[:, right : right + 14].mean(1), (3, 0))[:, None]
+    nib = [(1187, 651), (1232, 650), (1262, 674), (1312, 716), (1300, 722), (1196, 722)]
+    gone = (gaussian_filter(drawn(nib, (w, h)), 2.2) * smooth((721 - y) / 9))[..., None]
+    ink = a * (1 - gone) + np.minimum(a, before * (1 - across) + after * across) * gone
+
+    # The cloth between the hammer and the lake, folded down along the waterline.
+    under = [(860, 585), (960, 589), (1040, 594), (1100, 599), (1150, 604), (1185, 608)]
+    under += [(1207, 609), (1228, 607), (1248, 600), (1280, 594), (1340, 586), (1500, 562)]
+    over = [(1500, 498), (1420, 516), (1340, 541), (1290, 560), (1262, 577), (1240, 580)]
+    over += [(1180, 573), (1150, 562), (1100, 551), (1040, 543), (960, 533), (860, 520)]
+    cloth = gaussian_filter(a * drawn(under + over, (w, h))[..., None], (1.6, 2.6, 0))
+    line = Pen.Y + 0.5
+    cloth = moved(cloth, 2 * line - y, x + 1.2 * np.sin(y / 3))
+    # Only where the ink is deep and shows nothing else, such as the window.
+    deep = smooth((40 - gaussian_filter(ink.max(2), 2)) / 22) * smooth((719 - y) / 14)
+    near = smooth(1 - np.abs(x - 1215) / 330) * smooth((y - line) / 10)
+    return ink + cloth * (0.3 * deep * near)[..., None]
+
+
+def tracks() -> Image.Image:
+    """The pen's sheet at daybreak, in the same frame. What she typed crosses it, and its full
+    stop has gone through where the pen stood. The dawn comes from a second photograph of the
+    same line."""
+    sheet, sky = (grade(scene(name), BLACK[name]) - PAGE for name in ("tracks", "tracks-dawn"))
+    h, w = sheet.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    # Both were photographed from a hair higher up. Their horizon and the hole go where the
+    # pen's horizon and its point are.
+    horizon = 433.0
+    sheet = moved(sheet, 440 + (y - horizon) * (646 - 440) / (Pen.Y - horizon), x)
+    sky = moved(sky, np.minimum(y, horizon - 16) + 12, x)
+    # The far edge of the sheet is as soft as the pen's was.
+    then = pen().first - PAGE
+    near = smooth((470 - y) / 40)[..., None]
+    sheet = sheet * (1 - near) + gaussian_filter(sheet, (10, 0, 0)) * near
+    edge, was = (rows[:, 100:1000].mean((1, 2)) for rows in (sheet, then))
+    edge, was = edge / edge[480:500].mean(), was / was[480:500].mean()
+    edge = np.where(np.arange(h) < 480, np.clip(was / np.maximum(edge, 0.01), 0, 1.6), 1)
+    sheet *= edge[:, None, None]
+    # The sky goes on behind that softness, so no dark line parts the two.
+    sky *= (1 - smooth(was / 1.1))[:, None, None]
+
+    # The ink of the line, as strong as in the first picture. How much of it lies on the paper
+    # is what the red has lost.
+    paper = grey_closing(gaussian_filter(sheet, (0.6, 0.6, 0)), size=(35, 61, 1))
+    paper = gaussian_filter(paper, (7, 12, 0)) + 1e-3
+    lost = np.clip(sheet[..., 0] / paper[..., 0], 0.02, 1)
+    ink = np.clip(np.log(lost) / np.log(Pen.THROUGH[0]), 0, 1.15)
+    line = smooth((y - 520) / 14) * smooth((668 - y) / 12) * smooth((1240 - x) / 20)
+    hole = smooth(1.6 - np.hypot((x - Pen.X) / 24, (y - Pen.Y - 1) / 8))
+    letters = smooth(gaussian_filter(np.float64(ink > 0.2), 3) * 6)
+    typed = (smooth((ink - 0.08) / 0.14) * letters * line * (1 - hole))[..., None]
+    written = paper * np.exp(np.log(Pen.THROUGH) * ink[..., None])
+    sheet = sheet * (1 - typed) + (0.85 * written + 0.15 * sheet) * typed
+
+    # Half way back to the light the pen's paper had, taken from the left, where nothing stood
+    # on it. The dawn lights the far edge, and most of all the side it comes from.
+    was, now = (gaussian_filter(rows[:, 100:560].mean((1, 2)), 24) for rows in (then, sheet))
+    gain = 1 + (np.clip(was / np.maximum(now, 1), 0.6, 2.2) ** 0.5 - 1) * smooth((y[:, 0] - horizon - 14) / 40)
+    glow = gaussian_filter(sky[380:400].mean(0), (60, 0)) / 60
+    fall = np.exp(-np.clip(y - horizon, 0, None) / 90)[..., None]
+    sheet = sheet * gain[:, None, None] * (1 + glow * fall)
+    return finish(PAGE + sheet + sky, Ink.SIZE[0] / w, **Pen.EDGES)
+
+
+def stars() -> Image.Image:
+    """Only the light that comes through the holes in her page, for the moment before one sees
+    the paper."""
+    a = grade(scene("sky"), BLACK["sky"])
+    tone = a.mean(2)
+    # The paper as it would be without the holes, and what is brighter than that near one.
+    away = 1 - smooth(gaussian_filter(np.float64(tone > 110), 9) * 40)
+    paper = gaussian_filter(a * away[..., None], (26, 26, 0))
+    paper /= gaussian_filter(away, 26)[..., None] + 1e-6
+    near = smooth(gaussian_filter(np.clip(tone - 130, 0, None), 15) * 1.6)
+    hole = smooth((tone - 70) / 70)[..., None]
+    light = np.clip(a - paper * (1 - hole) - 2, 0, None) * np.maximum(near[..., None], hole)
+    return finish(PAGE + light, 1.6, 1.0, **SKY)
+
+
+@cache
+def tower() -> list[np.ndarray]:
+    """Night and dawn are one photograph and its edit, registered to the pixel. In between the
+    windows go dark a few at a time. The one that stays lit is taken from the night, so it
+    never changes."""
+    night = grade(scene("tower-night"), BLACK["tower-night"])
+    size = (night.shape[1], night.shape[0])
+    dawn = grade(scene("tower-dawn").resize(size, Image.Resampling.LANCZOS), BLACK["tower-dawn"])
+    h, w = night.shape[:2]
+    lit = np.zeros((h, w))
+    lit[round(0.352 * h) : round(0.452 * h), round(0.601 * w) : round(0.698 * w)] = 1
+    lit = soft(lit, 3)
+    dawn = dawn * (1 - lit) + night * lit
+
+    # One cell for each flat, cut along the pillars and floors.
+    columns = [0, 0.105, 0.206, 0.304, 0.411, 0.511, 0.599, 0.703, 0.802, 0.899, 1]
+    floors = [0, 0.183, 0.341, 0.5, 0.659, 0.82, 1]
+    turn = np.random.default_rng(7).permutation(60).reshape(6, 10)
+    frames = [night]
+    for gone in (20, 42):
+        dark = np.zeros((h, w))
+        for f in range(6):
+            for c in range(10):
+                if turn[f, c] < gone:
+                    dark[
+                        round(floors[f] * h) : round(floors[f + 1] * h),
+                        round(columns[c] * w) : round(columns[c + 1] * w),
+                    ] = 1
+        dark = soft(dark, 5)
+        frames.append(night * (1 - dark) + dawn * dark)
+    return [*frames, dawn]
+
+
+def charcoal() -> Image.Image:
+    """Set a little smaller into the dark, so that the words beside it have bare stone."""
+    a = grade(scene("charcoal"), BLACK["charcoal"])
+    h, w = a.shape[:2]
+    small = enlarge(a, (round(w * 0.92), round(h * 0.92)))
+    wide = np.full((h, w, 3), PAGE)
+    top = (h - small.shape[0]) // 2
+    wide[top : top + small.shape[0], w - small.shape[1] :] = small
+    # The light comes through one small opening, and falls off all round.
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    lit = smooth((1.0 - np.hypot((x / w - 0.74) / 0.72, (y / h - 0.5) / 0.47)) / 0.5)
+    return finish(PAGE + (wide - PAGE) * lit[..., None], 1.6)
+
+
+def lid() -> Image.Image:
+    """Its metal was photographed a little greener than the night in the other pictures."""
+    a = grade(scene("lid"), BLACK["lid"]) - PAGE
+    return finish(PAGE + a * np.array([1.0, 0.955, 1.09]), 1.5, top=0.12, bottom=0.2)
+
+
+def plain(name: str, scale: float, **edges: float) -> Callable[[], Image.Image]:
+    return lambda: finish(grade(scene(name), BLACK[name]), scale, **edges)
+
+
+SKY = {"top": 0.14, "bottom": 0.18}
+STILLS: dict[str, Callable[[], Image.Image]] = {
+    "pen-early": lambda: pen().still(pen().first),
+    "pen": lambda: pen().still(pen().last),
+    "letter-dry": lambda: letter().still(letter().first),
+    "letter": lambda: letter().still(letter().last),
+    "ribbon": ribbon,
+    "stars": stars,
+    "sky": plain("sky", 1.6, **SKY),
+    "book": plain("book", 1.6, top=0.12, bottom=0.22),
+    "lid": lid,
+    "charcoal": charcoal,
+    "palm": plain("palm", 1.5, top=0.1, bottom=0.14, left=0.2),
+    **{
+        f"tower-{i + 1}": lambda i=i: finish(tower()[i], 1.5, 1.6, top=0.14, bottom=0.2)
+        for i in range(4)
+    },
+    "shavings": plain("shavings", 1.6, top=0.16, bottom=0.2),
+    "tracks": tracks,
+    "shoe": plain("shoe", 1.6, top=0.16, bottom=0.16),
+    "shoe-phone": plain("shoe-phone", 1.6, top=0.12, bottom=0.14),
+}
+
+if len(sys.argv) == 3 and sys.argv[2].endswith(".mkv"):
+    {"pen": pen, "letter": letter}[sys.argv[1]]().film(sys.argv[2])
+else:
+    for name in sys.argv[1:] or STILLS:
+        save(STILLS[name](), name)

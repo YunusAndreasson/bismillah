@@ -1,0 +1,233 @@
+---
+import type { ImageMetadata } from "astro";
+import Once from "./Once.astro";
+import Photograph from "./Photograph.astro";
+
+/**
+ * The sheet of paper as a plain at night, filling the window, with the words in its black
+ * sky. The story comes back to it three times, always from the same camera: the pen, the
+ * typewriter's ribbon, and the line she has typed when day breaks. The point of the pen, the
+ * hammer and the full stop lie on the same spot, so each can dissolve into the next.
+ */
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Its first moment, and the film between the two (Once.astro). */
+  before?: ImageMetadata;
+  film?: { folder: string; label: string };
+  /** An earlier shot it dissolves out of, while the page stands still. Words in the slot of
+      the same name are that shot's, and leave with it. Without them, this shot's own words
+      stand over both. */
+  from?: { src: ImageMetadata; alt: string };
+  /** In a tall window it is seen from further away, because it is about a distance. */
+  far?: boolean;
+  eager?: boolean;
+}
+
+const { src, alt, before, film, from, far, eager } = Astro.props;
+const picture = {
+  quality: 76,
+  widths: [960, 1440, 1920, 2560],
+  sizes: "(orientation: portrait) 180vw, max(100vw, 178svh)",
+};
+---
+
+<section class:list={{ dissolve: from, spoken: Astro.slots.has("from"), far }}>
+  <div class="shot">
+    {from && (
+      <div class="frame earlier">
+        <div class="page"><Photograph {...from} {...picture} /></div>
+        <div class="wrap"><slot name="from" /></div>
+      </div>
+    )}
+    <div class="frame">
+      <div class="page">
+        <Photograph src={src} before={before} alt={alt} eager={eager} {...picture} />
+        {film && <Once film={film.folder} label={film.label} />}
+      </div>
+      <div class="wrap"><slot /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    --size: calc(100svh - var(--bar));
+    --least: 30rem;
+  }
+  .frame {
+    position: relative;
+    display: grid;
+    align-content: start;
+    block-size: var(--size);
+    min-block-size: var(--least);
+    overflow: clip;
+  }
+  .page {
+    --look: 100% 55%;
+    position: absolute;
+    inset: 0;
+
+    /* However the window cuts the picture, it begins and ends in the page's black. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(var(--page), transparent 26%, transparent 76%, var(--page));
+      pointer-events: none;
+    }
+  }
+  .page :global(:is(picture, img, button)) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--look);
+  }
+  .wrap {
+    position: relative;
+    z-index: 2;
+    padding-block-start: clamp(20px, min(7svh, 14svh - 3.75rem), 96px);
+    /* Beside the words, a press still reaches the picture. */
+    pointer-events: none;
+
+    :global(:is(a, p, h1, h2)) {
+      pointer-events: auto;
+    }
+    :global([data-lead]) {
+      inline-size: fit-content;
+      /* The words stay in the sky, so in a low window they are smaller. */
+      font-size: clamp(2.5rem, min(6.4vw, 22svh - 5rem), 9rem);
+      font-weight: 440;
+      letter-spacing: -0.065em;
+      word-spacing: -0.13em;
+      line-height: 1.04;
+      text-box: normal;
+    }
+    :global(p:not([data-lead])) {
+      inline-size: fit-content;
+      font: var(--prose);
+      line-height: 1.35;
+    }
+  }
+  @media (orientation: landscape) and (height < 43rem) {
+    .page {
+      --look: 100% 42%;
+    }
+  }
+  @media (orientation: portrait) {
+    section {
+      --size: auto;
+      --least: calc(100svh - var(--bar));
+    }
+    .frame {
+      grid-template-rows: auto 1fr;
+    }
+    .page {
+      --look: 78% 100%;
+      grid-row: 2;
+      position: relative;
+      min-block-size: 96vw;
+      margin-block-start: -16vw;
+    }
+    .far .page {
+      --look: 66% 100%;
+      align-self: end;
+      block-size: 112vw;
+    }
+    .page :global(:is(picture, img)) {
+      position: absolute;
+    }
+    .wrap {
+      grid-row: 1;
+      padding-block-start: clamp(12px, 3svh, 64px);
+
+      :global([data-lead]) {
+        font-size: clamp(2rem, var(--fill, 15vw), 8rem);
+      }
+    }
+  }
+
+  /* Where nothing may move, a shot that has something to say comes first, and one that
+     doesn't stays away. */
+  @media (prefers-reduced-motion: reduce) or (height < 34rem) {
+    section:not(.spoken) .earlier {
+      display: none;
+    }
+  }
+  /* Otherwise the earlier shot comes back, stands still, and turns into this one as the page
+     scrolls. Both lie in the same place, with room for the longer of their words. */
+  @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+    .dissolve {
+      --hold: 85svh;
+      --leaves: 12%;
+      --gone: 58%;
+      view-timeline-name: --dissolve;
+
+      &::after {
+        content: "";
+        display: block;
+        block-size: var(--hold);
+      }
+      .shot {
+        position: sticky;
+        inset-block-start: var(--bar);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        block-size: var(--size);
+        min-block-size: var(--least);
+      }
+      .frame {
+        grid-area: 1 / 1 / span 2;
+        grid-template-rows: subgrid;
+      }
+      .earlier {
+        pointer-events: none;
+      }
+      .earlier .page {
+        z-index: 1;
+        animation-name: leaves;
+        animation-range: contain var(--leaves) contain var(--gone);
+      }
+      .earlier .page,
+      &.spoken .wrap {
+        /* Longhands: the minifier would fold the timeline into the shorthand, which
+           browsers refuse. */
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --dissolve;
+      }
+    }
+    /* There are words to read before and after, so it takes longer. */
+    .spoken {
+      --hold: 130svh;
+      --leaves: 28%;
+      --gone: 62%;
+
+      .wrap {
+        animation-name: arrives;
+        animation-range: contain 48% contain 66%;
+      }
+      .earlier .wrap {
+        animation-name: fades;
+        animation-range: contain 24% contain 40%;
+      }
+    }
+  }
+  @keyframes leaves {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes fades {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes arrives {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

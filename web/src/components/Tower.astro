@@ -7,7 +7,7 @@ import { copy } from "../copy";
 import Photograph from "./Photograph.astro";
 import Statement from "./Statement.astro";
 
-const t = copy.lifetime;
+const t = copy.lamp;
 const picture = {
   widths: [960, 1440, 1920, 2400],
   quality: 68,
@@ -22,7 +22,7 @@ const picture = {
       <Photograph src={photo} alt="" class="lit" {...picture} />
     ))}
   </div>
-  <Statement heading={t.heading} lines={[t.line]} />
+  <Statement kicker={t.kicker} heading={t.heading} lines={[t.line]} source={t.source} />
 </section>
 
 <style>

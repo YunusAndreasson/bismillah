@@ -1,4 +1,6 @@
 ---
+import Name from "./Name.astro";
+
 type Part =
   string | { keys: string } | { file: string } | { word: string } | { href: string; text: string };
 
@@ -8,21 +10,26 @@ interface Props {
 
 const { text } = Astro.props;
 const parts = typeof text === "string" ? [text] : text;
-/** Abbreviations, with any figure that belongs to them: USB, AES-256, 2 GB. */
-const abbreviation = /((?:\d+\s)?\b[A-Z]{2,}(?:-\d+)?\b)/;
+/** The name, and abbreviations with any figure that belongs to them: USB, AES-256, 2 GB. */
+const special = /(emotional ink|(?:\d+\s)?\b[A-Z]{2,}(?:-\d+)?\b)/;
+/** The last word takes the one before it along to a new line, so it never stands there
+    alone. `text-wrap: pretty` does that too, but Firefox doesn’t have it. */
+const together = (end: string) => end.replace(/ (?=\S+$)/, "\u00a0");
 ---
 
 {
-  parts.map((part) => {
+  parts.map((part, at) => {
     if (typeof part !== "string") {
       if ("keys" in part) return <kbd>{part.keys}</kbd>;
       if ("word" in part) return <i lang="ar-Latn">{part.word}</i>;
       if ("file" in part) return <code>{part.file}</code>;
       return <a href={part.href}><Astro.self text={part.text} /></a>;
     }
-    return part
-      .split(abbreviation)
-      .map((piece, i) => (i % 2 ? <span class="caps">{piece}</span> : piece));
+    return part.split(special).map((piece, i, pieces) => {
+      if (i % 2 === 0)
+        return at === parts.length - 1 && i === pieces.length - 1 ? together(piece) : piece;
+      return piece === "emotional ink" ? <Name /> : <span class="caps">{piece}</span>;
+    });
   })
 }
 
@@ -39,11 +46,6 @@ const abbreviation = /((?:\d+\s)?\b[A-Z]{2,}(?:-\d+)?\b)/;
     letter-spacing: 0.045em;
   }
   a {
-    color: var(--caret);
-    text-decoration-thickness: 1px;
-
-    &:hover {
-      text-decoration-thickness: 2px;
-    }
+    color: var(--ink);
   }
 </style>

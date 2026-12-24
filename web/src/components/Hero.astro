@@ -1,88 +1,33 @@
 ---
-import hero from "../assets/photographs/hero.jpg";
-import portrait from "../assets/photographs/hero-phone.jpg";
-import last from "../assets/screens/hero-last.png";
-import lastTall from "../assets/screens/hero-phone-last.png";
+import pen from "../assets/photographs/pen.jpg";
+import early from "../assets/photographs/pen-early.jpg";
 import { copy } from "../copy";
-import Once from "./Once.astro";
-import Photograph from "./Photograph.astro";
+import Shot from "./Shot.astro";
+import Words from "./Words.astro";
 
 const h = copy.header;
 ---
 
-<section>
-  <div class="wrap">
-    <h1>{h.what[0]} <em>{h.what[1]}</em> {h.what[2]}</h1>
-    <p>{h.intro.map((line) => <span>{line} </span>)}</p>
-    <div class="actions">
-      <a href="#app" class="primary">{h.explore}</a>
-      <a href="#film">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
-        {h.watch}
-      </a>
-    </div>
+<Shot src={pen} before={early} film={{ folder: "/media/pen/v1", label: h.spreading }} alt={h.alt} eager>
+  <h1 data-lead={h.what[0]}><Words text={h.what} drop /></h1>
+  <p>{h.intro.map((line) => <span>{line} </span>)}</p>
+  <div class="actions">
+    <a href="#app" class="primary">{h.explore}</a>
+    <a href="#film">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+      {h.watch}
+    </a>
   </div>
-  <div class="room">
-    <Photograph src={hero} portrait={portrait} alt={h.alt} eager quality={74} sizes="100vw"
-      widths={[960,1440,1920,2560,3344]} portraitWidths={[480,750,1080,1440,1882]} />
-    <Photograph src={last} portrait={lastTall} alt="" class="display finished" quality={90}
-      sizes="(orientation: portrait) 82vw, 48vw" widths={[800,1200,1600]} portraitWidths={[684,1026,1368]} />
-    <Once wide="/media/demos/v2/hero" tall="/media/demos/v2/narrow/hero" label={h.letter} class="display" />
-  </div>
-</section>
+</Shot>
 
 <style>
-  /* The blind in the photograph is as black as the page, so the words stand in front of it
-     and her hands reach the bottom of the window. */
-  section {
-    overflow: clip;
-    text-align: center;
-  }
-  .wrap {
-    position: relative;
-    z-index: 1;
-    inline-size: calc(100% - 2 * var(--gutter));
-    padding-block-start: clamp(8px, 1.6svh, 28px);
-  }
-  .room {
-    position: relative;
-    margin-block-start: -8vw;
-  }
-  /* Her display, in the photograph's own measure (DISPLAYS in scripts/photographs.py). */
-  .room :global(.display) {
-    position: absolute;
-    inset-block-start: 20.19%;
-    inset-inline-start: 25.96%;
-    inline-size: 47.91%;
-    block-size: 46.12%;
-  }
-  .room :global(.finished img) {
-    block-size: 100%;
-  }
-  /* The finished sentence, for a visitor who won't see her type it. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .room :global(.finished) {
-      display: none;
-    }
-  }
-  h1 {
-    font-size: clamp(2.5rem, 5.4vw, 8rem);
-    font-weight: 440;
-    letter-spacing: -0.065em;
-    word-spacing: -0.13em;
-    line-height: 1.04;
-  }
-  em {
-    font-weight: 480;
-    color: var(--caret);
+  /* The full stop falls once the line has been read. */
+  h1 :global(svg) {
+    animation-duration: 1.6s;
+    animation-delay: 0.9s;
   }
   p {
-    margin-block: 0.7em 0.35em;
-    color: var(--secondary);
-    font: var(--prose);
-    font-size: clamp(1.1875rem, 0.95rem + 0.5vw, 1.75rem);
-    line-height: 1.35;
-    text-wrap: balance;
+    margin-block: 0.85em 0.5em;
   }
   .actions,
   a {
@@ -90,48 +35,31 @@ const h = copy.header;
     align-items: center;
   }
   .actions {
-    justify-content: center;
     gap: 0.5em 2em;
     flex-wrap: wrap;
-    font: 400 var(--size-ui) / 1.3 var(--serif);
+    font: var(--control);
+    letter-spacing: var(--control-tracking);
+    word-spacing: var(--control-spacing);
   }
   a {
-    gap: 0.65em;
+    gap: 0.5em;
     min-block-size: 44px;
+  }
+  a:not(.primary) {
     text-decoration: none;
-
-    &:hover {
-      color: var(--caret);
-    }
   }
-  .primary {
-    color: var(--caret);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-  svg {
+  .actions svg {
     inline-size: 1em;
     fill: currentColor;
   }
-
+  @media (orientation: landscape) {
+    p span:first-child {
+      display: block;
+    }
+  }
   @media (orientation: portrait) {
-    .wrap {
-      padding-block-start: clamp(12px, 3svh, 64px);
-    }
-    .room {
-      margin-block-start: -62vw;
-    }
-    .room :global(.display) {
-      inset-block-start: 49.7%;
-      inset-inline-start: 8.82%;
-      inline-size: 82.25%;
-      block-size: 24.37%;
-    }
     h1 {
-      font-size: clamp(2.25rem, 12vw, 6.5rem);
-    }
-    p {
-      margin-block: 0.7em 0.45em;
+      max-inline-size: 5em;
     }
     span {
       display: block;

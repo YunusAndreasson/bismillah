@@ -2,6 +2,7 @@
 import lid from "../assets/photographs/lid.jpg";
 import { copy } from "../copy";
 import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
 import Statement from "./Statement.astro";
 
 const l = copy.lid;
@@ -10,7 +11,9 @@ const l = copy.lid;
 <section>
   <Photograph src={lid} alt={l.alt} widths={[960, 1440, 1920, 2560, 3200]} quality={78}
     sizes="(width <= 50rem) 190vw, 100vw" />
-  <Statement heading={l.heading} lines={[l.line, l.proof]} />
+  <Statement heading={l.heading} lines={[l.line, l.proof]}>
+    <Quote quote={copy.quotes.secrets} />
+  </Statement>
 </section>
 
 <style>

@@ -1,23 +1,23 @@
 ---
 import letter from "../assets/photographs/letter.jpg";
+import dry from "../assets/photographs/letter-dry.jpg";
 import { copy } from "../copy";
 import Once from "./Once.astro";
 import Photograph from "./Photograph.astro";
 import Quote from "./Quote.astro";
+import Statement from "./Statement.astro";
 
 const i = copy.ink;
 ---
 
 <section>
   <div class="paper">
-    <Photograph src={letter} alt={i.alt} widths={[960, 1440, 1920, 2560]} quality={74}
+    <Photograph src={letter} before={dry} alt={i.alt} widths={[960, 1440, 1920, 2560]} quality={74}
       sizes="(aspect-ratio <= 1) 190vw, 100vw" />
-    <Once wide="/media/letter/v1" label={i.label} class="run" />
+    <Once film="/media/letter/v1" label={i.label} />
   </div>
-  <div class="wrap">
-    <h2 data-lead={i.heading[0]}>{i.heading}</h2>
-    <p>{i.line}</p>
-    <Quote quote={copy.quotes.pens} />
+  <div class="words">
+    <Statement heading={i.heading} lines={[i.line]}><Quote quote={copy.quotes.pens} /></Statement>
   </div>
 </section>
 
@@ -31,55 +31,34 @@ const i = copy.ink;
     --look: 50% 50%;
     position: relative;
   }
-  .paper :global(img),
-  .paper :global(.run) {
+  .paper :global(:is(img, button)) {
     object-fit: cover;
     object-position: var(--look);
   }
   .paper :global(img) {
     aspect-ratio: var(--shape);
   }
-  .paper :global(.run) {
-    inset: 0;
+  .paper :global(button) {
     inline-size: 100%;
     block-size: 100%;
   }
   /* The lower half of the photograph is black but for the drop, so the words stand in it
      to the left of the drop. */
-  .wrap {
+  .words {
     position: relative;
-    display: grid;
-    grid-template-columns: var(--split);
-    column-gap: var(--split-gap);
     margin-block-start: -20vw;
-  }
-  h2 {
-    grid-column: 1 / -1;
-    max-inline-size: 9.5em;
-    font-size: var(--size-statement);
-    font-weight: 440;
-    line-height: 1.04;
-  }
-  p {
-    margin-block-start: calc(2.2 * var(--copy-gap));
-    color: var(--secondary);
-    font: var(--prose);
-    text-wrap: balance;
-  }
-  .wrap > :global(figure) {
-    margin-block-start: calc(2.2 * var(--copy-gap));
+
+    :global(h2) {
+      max-inline-size: 9.5em;
+    }
   }
   @media (aspect-ratio <= 1) {
     .paper {
       --shape: 0.94;
       --look: 66% 50%;
     }
-    .wrap {
-      display: block;
+    .words {
       margin-block-start: -8vw;
-    }
-    .wrap > :global(figure) {
-      margin-block-start: calc(1.6 * var(--group));
     }
   }
 </style>

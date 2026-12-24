@@ -1,0 +1,33 @@
+---
+/** The name in a sentence, as the wordmark says it: e·mo·tion·al ink. It is read out, found
+ * and copied as the plain words. */
+const parts = ["e", "mo", "tion", "al"];
+---
+
+<span class="name"><span class="visually-hidden">emotional ink</span><span aria-hidden="true">{
+  parts.map((part, i) => <Fragment>{i > 0 && <i />}{part}</Fragment>)
+} <b>ink</b></span></span>
+
+<style>
+  .name {
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .visually-hidden {
+    user-select: none;
+  }
+  /* Drops, at half the height of the small letters. */
+  i {
+    display: inline-block;
+    inline-size: 0.115em;
+    block-size: 0.115em;
+    margin-inline: 0.055em;
+    border-radius: 50%;
+    vertical-align: 0.19em;
+    background: var(--fresh);
+  }
+  b {
+    font-weight: inherit;
+    color: var(--fresh);
+  }
+</style>

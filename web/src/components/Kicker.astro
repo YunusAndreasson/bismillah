@@ -1,0 +1,16 @@
+---
+/** A line above a story, as a film would set it: whose it is, where and when. */
+interface Props {
+  text: string;
+}
+---
+
+<p>{Astro.props.text}</p>
+
+<style>
+  p {
+    margin-block-end: var(--copy-gap);
+    color: var(--shawl-light);
+    font: var(--aside);
+  }
+</style>
