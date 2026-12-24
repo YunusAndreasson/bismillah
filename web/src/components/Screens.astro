@@ -232,8 +232,10 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     padding: 0;
     background: var(--surface);
     color: var(--ink);
-    inline-size: min(98vw, max(1000px, 153.6dvh));
-    max-inline-size: 98vw;
+    /* As wide as the app's window was, at least. The rest isn't in vw, which would count a scrollbar. */
+    --own: 960px;
+    inline-size: min(98%, max(var(--own), 153.6dvh));
+    max-inline-size: none;
     max-block-size: 96dvh;
 
     &::backdrop {
@@ -261,7 +263,7 @@ const demo = (name: string) => `/media/demos/v3/${name}`;
     max-block-size: 96dvh;
 
     :global(img) {
-      inline-size: max(1000px, min(98vw, 153.6dvh));
+      inline-size: max(var(--own), 100%);
     }
   }
   /* The screens lie side by side, and the next one looks in from the edge of the window. */
