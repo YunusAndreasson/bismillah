@@ -104,7 +104,7 @@ const picture = {
       line-height: 1.04;
       text-box: normal;
     }
-    :global(p:not([data-lead])) {
+    :global(p:not([data-lead], .kicker)) {
       inline-size: fit-content;
       font: var(--prose);
       line-height: 1.35;
@@ -197,6 +197,9 @@ const picture = {
         animation-fill-mode: both;
         animation-timeline: --dissolve;
       }
+    }
+    .dissolve.far {
+      --hold: 110svh;
     }
     /* There are words to read before and after, so it takes longer. */
     .spoken {

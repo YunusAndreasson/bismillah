@@ -98,7 +98,7 @@ export const copy = {
   ribbon: {
     pen: {
       line: "To my son,",
-      since: ["That was an hour ago.", ["Only the ", { ink: "ink" }, " has moved since."]],
+      since: ["She got that far an hour ago.", ["Only the ", { ink: "ink" }, " has moved since."]],
       alt: "The pen again, still resting where it was.",
     },
     heading: "So she tries\nthe typewriter.",
@@ -112,7 +112,7 @@ export const copy = {
         "No word gets into your text unless you put it there.",
       ],
     ],
-    alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood, the type hammer of an old typewriter presses a ribbon soaked in blue ink down onto the paper.",
+    alt: "The same sheet and the same lake of ink, with the window still in it. Where the pen stood, the type hammer of an old typewriter hangs over the page, with a ribbon soaked in blue ink under it. Nothing touches the paper yet.",
   },
   // A full stop struck hard on a manual typewriter does make a hole.
   sky: {
@@ -162,7 +162,7 @@ export const copy = {
       },
       files: {
         label: "Missing someone",
-        line: "You wrote to them once and never sent it. Type a few letters of the name and there it is.",
+        line: "You wrote to him once and never sent it. Type a few letters of his name. Every word is still there.",
         why: [
           { keys: "ibr" },
           " finds ",
@@ -238,14 +238,19 @@ export const copy = {
   },
   // Her first line in the tour is “I don’t know how to say this, so I’ll say it badly.”
   tracks: {
+    // The lit window in the picture before this one.
+    kicker: "The last lamp in the building is hers.",
     line: "I said it badly.",
+    next: "I was afraid for you, and it came out as shouting.",
     alt: "The same sheet, as day breaks along its horizon. The lake of ink has dried to a pale stain. One typed line runs across it in blue, “I said it badly”, and its full stop has gone right through, where the pen stood.",
   },
-  // The film's last line, and fixed. What stands under it is about the boy.
+  // The film's last line, and fixed. A typed letter could be from anyone, or from anything, so
+  // she signs hers by hand. What stands under it is about the boy.
   shoe: {
+    kicker: ["At the bottom, in her own ", { ink: "ink" }, ":"],
     line: "These words are mine.",
     after: "He’ll find them before school.",
-    alt: "A boy’s worn canvas shoes by the front door, at first light. A folded letter stands in one of them. Typed lines show through the paper, one of them crossed out, and so does the blot the pen left.",
+    alt: "A boy’s worn canvas shoe by the front door, at first light, with her letter standing in it. “To my son,” is written by hand. Then it is typed: “I said it badly. I was afraid for you, and it came out as shouting. Eat something before you go.” The last line is by hand again, in blue ink: “These words are mine.”",
   },
 
   /** How to make the stick, once the story is over. */

@@ -2,6 +2,7 @@
 import ribbon from "../assets/photographs/ribbon.jpg";
 import tracks from "../assets/photographs/tracks.jpg";
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
 import Shot from "./Shot.astro";
 import Words from "./Words.astro";
 
@@ -12,16 +13,36 @@ const t = copy.tracks;
 ---
 
 <Shot src={tracks} from={{ src: ribbon, alt: "" }} alt={t.alt} far>
+  <Kicker text={t.kicker} />
   <p data-lead={t.line[0]}><Words text={t.line} drop /></p>
+  <p class="next">{t.next}</p>
 </Shot>
 
 <style>
-  /* The words stand over the typewriter while it writes them, and their full stop lands as
-     the hole appears. */
+  /* She types on, in the same letters as the line above. */
+  [data-lead] + .next:not([data-lead]) {
+    margin-block-start: 0.9em;
+    font-family: var(--font);
+    text-wrap: balance;
+  }
+  /* The words stand over the typewriter while it writes them. Their full stop lands as the
+     hole appears, and then comes what she meant. */
   @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
     p :global(svg) {
       animation-timeline: --dissolve;
       animation-range: contain 40% contain 62%;
+    }
+    .next {
+      animation-name: arrives;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --dissolve;
+      animation-range: contain 64% contain 78%;
+    }
+  }
+  @keyframes arrives {
+    from {
+      opacity: 0;
     }
   }
 </style>

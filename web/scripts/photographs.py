@@ -49,7 +49,7 @@ BLACK = {
     "tower-dawn": 2,
     "shavings": 9,
     "shoe": 0,
-    "shoe-phone": 0,
+    "shoe-phone": 5,
 }
 
 
@@ -396,18 +396,22 @@ def ribbon() -> Image.Image:
 
 
 def mirrored() -> np.ndarray:
-    """In the original the lake still shows the pen that is gone. Now it shows the ribbon, as
-    ink would."""
+    """In the original the lake still shows the pen that is gone, and ink runs down to it from
+    the ribbon. Now it shows the ribbon, as ink would, and nothing touches the page before she
+    presses the key."""
     a = np.asarray(scene("ribbon"), float)
     h, w = a.shape[:2]
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    # Where the nib was reflected, each row runs on from the ink on one side to the other.
+    # Where the nib was reflected and the thread hung, each row runs on from the ink on one side
+    # to the other.
     left, right = 1178, 1330
     across = np.clip((x - left) / (right - left), 0, 1)[..., None]
     before = gaussian_filter(a[:, left - 10 : left].mean(1), (3, 0))[:, None]
     after = gaussian_filter(a[:, right : right + 14].mean(1), (3, 0))[:, None]
     nib = [(1187, 651), (1232, 650), (1262, 674), (1312, 716), (1300, 722), (1196, 722)]
-    gone = (gaussian_filter(drawn(nib, (w, h)), 2.2) * smooth((721 - y) / 9))[..., None]
+    thread = [(1184, 612), (1206, 611), (1230, 609), (1262, 632), (1262, 644), (1230, 654), (1184, 654)]
+    mask = np.maximum(gaussian_filter(drawn(nib, (w, h)), 2.2), gaussian_filter(drawn(thread, (w, h)), 1))
+    gone = (mask * smooth((721 - y) / 9))[..., None]
     ink = a * (1 - gone) + np.minimum(a, before * (1 - across) + after * across) * gone
 
     # The cloth between the hammer and the lake, folded down along the waterline.
@@ -487,6 +491,20 @@ def stars() -> Image.Image:
     return finish(PAGE + light, 1.6, 1.0, **SKY)
 
 
+def sky() -> Image.Image:
+    """Her page. Holes were photographed between the lines too, where nothing is typed. They
+    are stars and go out with the night, so what is left are her full stops."""
+    a = grade(scene("sky"), BLACK["sky"])
+    y, x = np.mgrid[0 : a.shape[0], 0 : a.shape[1]]
+    stray = [(935, 162), (1457, 75), (1249, 238), (1479, 383), (843, 415), (1474, 581)]
+    stray += [(1512, 665), (1111, 710), (706, 770), (1156, 822), (1399, 854)]
+    gone = sum(smooth(2.4 - np.hypot(x - u, y - v) / 6) for u, v in stray)[..., None]
+    # The paper round about gives its tone, and the paper beside it its grain.
+    tone = gaussian_filter(a * (1 - gone), (9, 9, 0)) / (gaussian_filter(1 - gone, (9, 9, 0)) + 1e-6)
+    beside = np.roll(a - gaussian_filter(a, (5, 5, 0)), (0, 34), (0, 1))
+    return finish(a * (1 - gone) + (tone + beside) * gone, 1.6, **SKY)
+
+
 @cache
 def tower() -> list[np.ndarray]:
     """Night and dawn are one photograph and its edit, registered to the pixel. In between the
@@ -555,6 +573,60 @@ def lid() -> Image.Image:
     return finish(PAGE + np.concatenate([a[LOWER:], below]) * [0.95, 0.98, 1.07], 1.5, **LID)
 
 
+@cache
+def written() -> tuple[np.ndarray, np.ndarray]:
+    """Her letter from straight above: how much ink lies on it, and what else the light meets
+    on the way, such as the folds and the hole the full stop made."""
+    a = gaussian_filter(np.asarray(scene("sheet"), float), (0.6, 0.6, 0))
+    clean = 1 - smooth(gaussian_filter(np.float64(a[..., 2] - a[..., 0] > 4), 3) * 6)
+    clean[a.mean(2) < 120] = 0
+    clean = clean[..., None]
+    paper = gaussian_filter(a * clean, (50, 50, 0)) / (gaussian_filter(clean, (50, 50, 0)) + 1e-6)
+    kept = np.clip(a / paper, 0.02, 1.3)
+    hole = smooth((0.5 - kept[..., 2]) / 0.2)
+    ink = np.log(np.clip(kept[..., 0], 0.02, 1)) / np.log(Pen.THROUGH[0])
+    ink = np.clip(ink - 0.02, 0, 1) * (1 - clean[..., 0]) * (1 - hole)
+    texture = 1 + (gaussian_filter(kept.mean(2), 0.8) - 1) * clean[..., 0]
+    # It was folded in three, so each part leans a little differently into the light.
+    down = np.arange(len(a))[:, None]
+    leans = 0.93 + 0.1 * smooth((down - 398) / 14) - 0.07 * smooth((down - 922) / 14)
+    return ink, texture * leans * (1 - 0.93 * hole)
+
+
+def shoe(name: str, corners: list[tuple[float, float]], **edges: float) -> Image.Image:
+    """The sheet in the shoe was photographed blank, and her letter from straight above, so
+    that its words are the right ones. The corners are the blank sheet's in the photograph,
+    from the top left clockwise. The lower ones are inside the shoe."""
+    a = grade(scene(name), BLACK[name])
+    h, w = a.shape[:2]
+    a = enlarge(a, (round(w * 1.6), round(h * 1.6)))
+    ink, texture = written()
+    y, x = np.mgrid[0 : a.shape[0], 0 : a.shape[1]] / 1.6
+    # From the photograph's pixels to the letter's: the eight numbers of a perspective.
+    right, low = ink.shape[1], ink.shape[0]
+    rows, there = [], []
+    for (px, py), (u, v) in zip(corners, [(0, 0), (right, 0), (right, low), (0, low)], strict=True):
+        rows += [[px, py, 1, 0, 0, 0, -u * px, -u * py], [0, 0, 0, px, py, 1, -v * px, -v * py]]
+        there += [u, v]
+    m = np.append(np.linalg.solve(np.array(rows), there), 1).reshape(3, 3)
+    depth = m[2, 0] * x + m[2, 1] * y + 1
+    u = (m[0, 0] * x + m[0, 1] * y + m[0, 2]) / depth
+    v = (m[1, 0] * x + m[1, 1] * y + m[1, 2]) / depth
+    lies = lambda layer, blur, beyond: map_coordinates(  # noqa: E731
+        gaussian_filter(layer, blur), [v, u], order=1, cval=beyond
+    )
+    # Whatever is as bright as paper, inside its edges, is the sheet. The shoe is not.
+    sheet = smooth((gaussian_filter(a.mean(2), 2) - 52) / 26)
+    sheet = sheet * smooth(u / 14) * smooth((right - u) / 14) * smooth(v / 14)
+    # The same paper in the same light, in the wide picture and in the tall one.
+    seen = (a * sheet[..., None]).sum((0, 1)) / sheet.sum()
+    a = a * (1 + (np.array([124, 126, 128]) / seen - 1) * sheet[..., None])
+    a = PAGE + (a - PAGE) * (1 + (lies(texture, 0.7, 1.0) - 1) * sheet)[..., None]
+    strength = np.clip(1.45 * lies(ink, 0.55, 0.0), 0, 1.1) * sheet
+    a = a * np.exp(np.log(Pen.THROUGH) * strength[..., None])
+    return finish(a, 1, **edges)
+
+
 def plain(name: str, scale: float, **edges: float) -> Callable[[], Image.Image]:
     return lambda: finish(grade(scene(name), BLACK[name]), scale, **edges)
 
@@ -567,7 +639,7 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     "letter": lambda: letter().still(letter().last),
     "ribbon": ribbon,
     "stars": stars,
-    "sky": plain("sky", 1.6, **SKY),
+    "sky": sky,
     "book": plain("book", 1.6, top=0.12, bottom=0.22),
     "lid": lid,
     "charcoal": charcoal,
@@ -578,8 +650,16 @@ STILLS: dict[str, Callable[[], Image.Image]] = {
     },
     "shavings": plain("shavings", 1.6, top=0.16, bottom=0.2),
     "tracks": tracks,
-    "shoe": plain("shoe", 1.6, top=0.16, bottom=0.16),
-    "shoe-phone": plain("shoe-phone", 1.6, top=0.12, bottom=0.14),
+    "shoe": lambda: shoe(
+        "shoe",
+        [(1060, 94), (1451, 94.5), (1375, 650), (1005, 650)],
+        top=0.16,
+        bottom=0.16,
+        right=0.12,
+    ),
+    "shoe-phone": lambda: shoe(
+        "shoe-phone", [(321, 704), (750, 684), (667, 1296), (278, 1296)], top=0.12, bottom=0.14
+    ),
 }
 
 if len(sys.argv) == 3 and sys.argv[2].endswith(".mkv"):

@@ -2,6 +2,7 @@
 import shoe from "../assets/photographs/shoe.jpg";
 import tall from "../assets/photographs/shoe-phone.jpg";
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
 import Line from "./Line.astro";
 import Photograph from "./Photograph.astro";
 import Words from "./Words.astro";
@@ -10,9 +11,11 @@ const s = copy.shoe;
 ---
 
 <section>
-  <Photograph src={shoe} portrait={tall} alt={s.alt} quality={74} sizes="100vw"
+  <Photograph src={shoe} portrait={tall} alt={s.alt} quality={80}
+    sizes="(orientation: portrait) 130vw, 100vw"
     widths={[960, 1440, 1920, 2675]} portraitWidths={[480, 750, 1080, 1506]} />
   <div class="wrap">
+    <Kicker text={s.kicker} />
     <p data-lead={s.line[0]}><Words text={s.line} drop /></p>
     <p class="after"><Line text={s.after} /></p>
   </div>
@@ -56,14 +59,14 @@ const s = copy.shoe;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: view();
-      animation-range: entry 45% cover 52%;
+      animation-range: entry 45% cover 46%;
     }
     .after {
       animation-name: arrives;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: view();
-      animation-range: cover 38% cover 52%;
+      animation-range: cover 33% cover 46%;
     }
   }
   @keyframes dawn {
@@ -76,14 +79,25 @@ const s = copy.shoe;
       opacity: 0;
     }
   }
+  /* On a phone the letter comes closer, so that it can be read, and the words stand on the
+     door above it. It begins three quarters of the picture's width down. */
   @media (orientation: portrait) {
     section {
+      --wide: clamp(100vw, 68svh, 130vw);
       align-items: start;
     }
+    section :global(img) {
+      inline-size: var(--wide);
+      max-inline-size: none;
+      margin-inline-start: max(100vw - var(--wide), 50vw - 0.57 * var(--wide));
+    }
     .wrap {
-      padding-block-start: 34vw;
+      display: grid;
+      align-content: end;
+      block-size: calc(0.73 * var(--wide) - 6vw);
     }
     [data-lead] {
+      max-inline-size: none;
       font-size: clamp(2.375rem, 13vw, 8rem);
     }
   }

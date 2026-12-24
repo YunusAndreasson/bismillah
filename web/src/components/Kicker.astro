@@ -1,11 +1,14 @@
 ---
+import type { ComponentProps } from "astro/types";
+import Line from "./Line.astro";
+
 /** A line above a story, as a film would set it: whose it is, where and when. */
 interface Props {
-  text: string;
+  text: ComponentProps<typeof import("./Line.astro").default>["text"];
 }
 ---
 
-<p>{Astro.props.text}</p>
+<p class="kicker"><Line text={Astro.props.text} /></p>
 
 <style>
   p {

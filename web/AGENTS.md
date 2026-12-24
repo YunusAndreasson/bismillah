@@ -17,7 +17,7 @@ The page tells one story, a woman's night with a letter to her son: the pen and 
 quotation, the running ink, the pen that turns into a typewriter, the stars that are full stops, six
 states with the app's screens, the film, the book with its two stains, the pen shavings, the closing
 laptop, the charcoal letter, the stick, the tower before dawn, her typed line at daybreak, and the
-letter in her son's shoe with the last line. How to make the stick and the questions come after
+letter in her son's shoe, signed by hand with the last line. How to make the stick and the questions come after
 it (GUIDELINES.md, The story). The film is optional and plays in place. The masthead keeps the stick
 in reach.
 While `public/stick/current` reads `none`, explain availability and omit the commands

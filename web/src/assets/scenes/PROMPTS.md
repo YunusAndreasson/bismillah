@@ -10,7 +10,7 @@ picture.
 The page is one night, and its pictures tell it in order: a pen rests too long on an empty sheet,
 a letter is cried on, the pen turns into a typewriter over the same lake of ink, a page full of angry
 full stops is held up to a window, a lamp is lit, her typed line crosses the first sheet as day
-breaks, and the letter stands in a boy's shoe with the blot from the beginning showing through it.
+breaks, and the letter stands in a boy's shoe, with the blot from the beginning on it.
 
 What worked:
 
@@ -20,7 +20,9 @@ What worked:
   fine swirling texture on skin, paper and wood that no camera makes. Edit only for light and
   colour, or to make a matched pair.
 - An edit lies on its original to the pixel. So where one thing has to change and nothing else,
-  take that thing from the edit and all the rest from the original (`ribbon.jpg`, `shoe.jpg`).
+  take that thing from the edit and all the rest from the original (`ribbon.jpg`).
+- Small words come out wrong. Photograph the thing blank, photograph the words alone from straight
+  above, and let `photographs.py` lay one on the other (`shoe.jpg`, `sheet.jpg`).
 - Tell it the story and what has just happened, not only what is in the frame.
 - Where words have to be right, draw them in the picture's perspective from real type, attach the
   drawing, and say that only its geometry counts (`tracks.jpg`, `charcoal.jpg`). Without a drawing it
@@ -103,7 +105,9 @@ The bridge from the pen to the app. Rounds before it tried the typewriter from o
 them had the ribbon and the window in the ink that is attached here as the second image. The hammer,
 the ribbon and the thread of ink are from take 3, an edit of `pen-late.jpg`, and everything else in the
 picture is `pen-late.jpg` itself, so the page can dissolve from one into the other. Only the lake's
-reflection is new: `photographs.py` turns the ribbon over in it, where the nib had been.
+reflection is new: `photographs.py` turns the ribbon over in it, where the nib had been. It also takes
+the thread of ink away that ran from the cloth to the lake, because the words beside the picture say
+that nothing reaches the page until she presses a key.
 
 The FIRST attached image is the opening shot of the story: a pen has rested so long on an empty sheet that its ink ran out into the paper, and a window lies in the lake. The SECOND is a take of its match cut: where the pen stood, the type hammer of an old typewriter presses the inked ribbon down onto the same sheet, and the same window lies in the ink.
 
@@ -124,7 +128,8 @@ Say in the report, for each edit, honestly, whether the lake, the window and the
 
 The third round, take 4. The first round made the holes and the second the paper, and in the third the
 typed lines moved so that they end where the holes are. `photographs.py` makes `stars.jpg` from it, which
-is only the light that comes through. The first round's prompt:
+is only the light that comes through. It closes the holes that lie between the lines in `sky.jpg`, where
+nobody typed a full stop. The first round's prompt:
 
 The FIRST and SECOND attached images are two takes of one picture. The THIRD is the story's opening shot, for the blue of the ink and the shore of the blot.
 
@@ -308,41 +313,61 @@ TASK 3: two takes of the picture of task 1 photographed from nothing, with the f
 
 Save the edits as take-1 to take-3 and the new photographs as take-4 and take-5. Say in the report, for each: does the line read "I said it badly." letter for letter, does the hole lie where the drawing has it, how wide is it compared with a letter, and do paper and horizon register with the first image. Say honestly which one looks like a photograph of a real typed line.
 
-## shoe.jpg and shoe-phone.jpg
+## shoe.jpg, shoe-phone.jpg and sheet.jpg
 
-The second round. The first images are two takes of the round before, and the third is the pen.
-A round with her sleeping hand at dawn was left out: right after the water that washed a body, it
-could look like a dead one.
+The third round. In the second the letter was folded, with typing nobody could read shining through,
+and the hall looked like a cabin's. Somebody who saw the page for the first time took the letter for
+something much worse than an apology, so now it can be read. A round with her sleeping hand at dawn was
+left out for the same reason.
 
-The FIRST and SECOND attached images are two takes of the last shot of the story. The THIRD is its opening shot: a pen that rested so long on the empty sheet, before the first word, that its ink ran out into the paper. That is the blot on the letter in the shoe.
+The shoe is take 3 and the telephone's is its second take. The first image is the shoe of the round
+before, and the second `tower-dawn.jpg`:
 
-A mother couldn't say it to her twelve-year-old son's face. She wrote all night. In the morning the letter stands folded in his shoe, by the front door, where he will find it.
+THIS TASK: the last shot of the film. It exists already (the FIRST image) and people who saw it said it was the strongest picture of all. It has two faults, and it has to come nearer.
 
-What is right: the trodden-down heel, the lining worn through, the loose lace, the light under the door, the dark. The first image has the better shoe and the better light. The second has the better distance, with empty darkness at the left for a line of text.
-What is wrong: the paper looks like a stiff card. In the first image nothing shines through it, in the second the writing is a row of regular waves. The blot is a round puff.
+The story: a mother shouted at her twelve-year-old son. She spent the night trying to write to him, first with a pen, then on an old typewriter. In the morning the letter stands in his shoe by the front door, where he will find it before school.
 
-TASK: five takes of one landscape 16:9 photograph, photographed again from nothing. Do not edit either image: edits leave a swirling, wormy texture that no camera makes. Reject every take that shows it.
-- The distance and the empty left 45 percent of the second image. The shoe and the light of the first: a thin, bright, cold line of daybreak under the door, running in from the left edge towards the shoes, and a breath of it on the floorboards.
-- The letter is one sheet of old, soft, uneven cream letter paper, folded twice by hand, not quite evenly, springing open a little along its folds, one corner bent. It stands up in the shoe. It is the lightest thing in the picture.
-- The blot has gone through the paper and dried: the size of a coin, longer than it is high, darkest in the middle, its edge feathered into fine points where the ink ran along the fibres, exactly the kind of shore the ink has in the third image. Deep blue, never purple, never a star, never a puff.
-- Beside the blot, from the inside of the fold, a few lines of handwriting shine through: faint, reversed, uneven in length and weight, one of them crossed out. Soft enough that no letter can be made out in any script.
-- The other shoe stands behind it, turned a little away, as he kicked them off.
-- Dark worn floorboards with real grit, the foot of an old painted door, chipped. At the right edge only a hint of a window at the end of the hall.
-- Nobody. No logo, no stripe, no label.
-It must be found, not arranged. Never sweet.
+The FIRST image is the shot as it is: keep its silence, its darkness, the trodden-down heel, the lining worn through, the loose lace, the thin cold line of daybreak under the door.
+The SECOND image is the building they live in, the same night: an old concrete apartment block with many families. Hers is the one lit window.
 
-Takes 1 to 3: as described, each from a slightly different height and distance. Take 4: the strongest, quieter and truer. Take 5: the same photograph for a telephone, portrait 9:16: the shoes in the lower half, the dark door filling the upper half, the line of light under it.
-Save the portrait as phone.png. Say in the report which take you would end a film with, and why.
+What has to change:
+1. WHERE WE ARE. The first image looks like a wooden cabin in a forest. This is the narrow front hall of a flat in that concrete building. The floor is old linoleum or small worn terrazzo tiles, dull, scuffed, with a little grit from outdoor shoes. The front door is a plain flat flush door with many coats of dark paint, chipped along its foot where shoes have kicked it, and a worn metal strip on the threshold. Beside it is a painted plaster wall with a low plain skirting board, a little scraped. No wood panelling, no floorboards, no mouldings, no rural or antique things.
+2. NEARER. The letter is what we look at. The camera is low, close to the floor, about sixty centimetres from the shoe. The heel, the opening of the shoe and the letter standing in it fill the right half of the frame; the toe runs into the dark and may leave the frame at the right. The left 45 percent is only the dark foot of the door and the line of light under it, coming in from the left edge.
+3. THE LETTER IS BLANK. One single sheet of old, soft, thin cream letter paper, about 10 by 15 centimetres, upright (portrait). It stands up out of the shoe with its lower quarter hidden inside it, its face turned squarely to the camera, leaning back a little, bowed only very slightly, one upper corner a little bent, two faint fold lines across it. All its three visible edges are in the picture. It is about a quarter of the frame wide. There is NOTHING on it: no writing, no lines, no stain, no blot, no mark, no shadow of writing. Her words are photographed onto it afterwards. The cold daylight from the door grazes it from the left, so it is the lightest thing in the picture, but it is still dawn: dim, soft, no brighter than paper is in a dark hall.
+4. The second shoe lies behind, half turned away, out of focus, as he kicked them off. Dark canvas, no logo, no stripe, no label, no text.
 
-She types the letter, so the handwriting had to go. Only the face of the letter is from this edit, its
-paper calmed a little, and everything else is from the takes above:
+TASK: five takes, each with its own call, photographed from nothing. Do not edit the first image: edits leave a swirling, wormy texture that no camera makes. Reject and repeat every take that shows it, or whose paper has any mark on it.
+Takes 1 to 3: landscape 16:9 as described, each from a slightly different height and distance. Take 4: the strongest of them, quieter and truer. Save them as take-1.png to take-4.png.
+Take 5: the same photograph for a telephone, portrait 9:16: the shoe with the letter in the lower half and rather large, the dark flat door filling the upper half, the line of light under it. Save it as phone-1.png. Then make it once more, better, as phone-2.png.
+It must be found, not arranged. Never sweet, never sad on purpose: an ordinary school morning.
 
-The FIRST attached image is the last shot of the story: at first light a mother's letter stands folded in her son's shoe. The SECOND is the same shot for a telephone. Both are right and stay as they are. The THIRD is the story's opening shot, for the shape of the blot.
+Her letter is take 4. The first image is a drawing with every line in its place, and the second a detail
+of the finished `tracks.jpg`:
 
-One thing has changed in the story. She began with a pen, and got no further than the blot. Then she put the same sheet into an old typewriter and typed the letter. So what shines through the folded paper can't be handwriting.
+THIS TASK is the one exception to the rule about lettering: here every word has to be read, and spelled exactly.
 
-TASK 1, for the FIRST image and then for the SECOND: an EDIT in which only the surface of the letter changes. Camera, framing, shoes, folds, edges, light, colour, grain and the blue blot stay in exactly the same place, pixel for pixel. Every trace of handwriting and the crossing-out is gone, and the sheet is plain old cream paper with its soft creases, stains and shadows, and the blot. Save them as clean-wide.png and clean-phone.png.
+A mother shouted at her twelve-year-old son. She spent the night trying to write to him. She began with a fountain pen, wrote the salutation, and then the nib rested on the paper for an hour, until its ink had run out into it. So she put the same sheet into an old mechanical typewriter and typed the letter across the dried stain. Last of all she took the pen again and wrote one line under it by hand.
 
-TASK 2, for the FIRST image and then for the SECOND: an EDIT in which, instead of the handwriting, typing shines through from the inside of the fold: five or six short straight lines, evenly spaced, parallel to the top edge of the sheet and following its curve and its perspective, small letters of equal width in faded blue ribbon ink, reversed because one sees them from behind, very soft, some a little darker because the key was hit harder. One of the lines has been typed over with a row of x's. The lines are of uneven length. Nothing can be read in any script, but one sees at once that it was typed. The blot stays. Save them as typed-wide.png and typed-phone.png.
+The picture is that sheet, photographed from straight above, flat, filling the frame from edge to edge. It is a sheet of old, soft, thin, cream letter paper, about 10 by 15 centimetres, upright, with two faint fold lines across it and a little of the paper's own unevenness. Even, soft, cool daylight; no shadows of objects, no desk, no hand, no pen. Portrait 2:3, the largest size.
 
-Do each with a separate call, from the attached original and not from an earlier edit. Keep the full size. State honestly for each whether it registers with its original, and whether the edit has put a swirling or wormy texture anywhere.
+The FIRST image is a drawing of where everything stands: follow its layout, its line breaks, its sizes and its margins exactly. The drawing's fonts mean nothing.
+The SECOND image is a close view of the same stain and the same typing, taken from low down on the sheet: the colour of the ink, the typeface of the typewriter, the shape and the paleness of the stain, and the small hole.
+
+What stands on the sheet, from top to bottom:
+1. By hand, with the fountain pen, in royal blue ink:  To my son,
+2. Typed, in faded blue ribbon ink, all letters equally wide:
+   I said it badly.
+   I was afraid for you,
+   and it came out as
+   shouting.
+   (an empty line)
+   Eat something before
+   you go.
+3. By hand again, with the same pen and the same hand, in the same royal blue ink:  These words are mine.
+
+The hand: a grown woman's ordinary, quick, joined-up handwriting. Small, upright, a little tired, not pretty: nothing of calligraphy, no flourishes, no loops for show. Darker where the pen slowed, paler where it hurried. The last line leans a little upward.
+The typing: an old portable with a tired ribbon. Some letters are darker because the key was hit harder, some a little above or below the line, one or two filled in. Never a computer font, never perfect.
+The stain: under the end of the first typed line, about 15 by 18 millimetres. The ink ran along the fibres and dried: a pale blue wash with a darker shore and fine feathered points, transparent, so the typed word on it is perfectly readable. The full stop after "badly" was struck so hard that it is a small round hole through the paper, in the middle of the stain.
+Nothing else is on the sheet: no other word, no crossing-out, no signature, no date, no lines, no logo.
+
+TASK: four takes, each with its own call. Check every letter of every word after each take. A take with one wrong, missing or doubled letter is thrown away and made again. Take 4 is the best of them, truer: the handwriting less even, the typing more worn. Save them as take-1.png to take-4.png.
