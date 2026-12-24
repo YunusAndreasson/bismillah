@@ -286,6 +286,8 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       }
     }
     .panels {
+      /* It holds what is in it, hidden text too, which would make the whole page as wide as the row. */
+      position: relative;
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: min(100% - 1.5rem, 104svh);

@@ -509,7 +509,7 @@ function tour(root: HTMLElement): void {
     if (roomy.matches && held().offset < 0) go(Math.max(current, 0));
     const panel = target.closest<HTMLElement>(".panel");
     const row = panel?.parentElement;
-    if (panel && row) row.scrollTo({ left: panel.offsetLeft - row.offsetLeft });
+    if (panel && row) row.scrollTo({ left: panel.offsetLeft });
   });
   roomy.addEventListener("change", arrange);
   document.addEventListener(
