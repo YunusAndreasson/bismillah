@@ -62,10 +62,10 @@ for check in \
   "media/film/cut-v36/hls/1080p/000.m4s video/" \
   "media/film/cut-v36/film-av1.mp4 video/mp4" \
   "media/captions/cut-v36.en.vtt text/vtt" \
-  "media/demos/v2/writing/index.m3u8 mpegurl" \
-  "media/demos/v2/narrow/writing/h264.mp4 video/mp4" \
-  "media/pen/v1/index.m3u8 mpegurl" \
-  "media/letter/v1/h264.mp4 video/mp4"; do
+  "media/demos/v3/writing/index.m3u8 mpegurl" \
+  "media/demos/v3/narrow/writing/h264.mp4 video/mp4" \
+  "media/pen/v2/index.m3u8 mpegurl" \
+  "media/letter/v2/h264.mp4 video/mp4"; do
   read -r path type <<<"$check"
   got="$(curl "${opts[@]}" --fail --head "$base/$path" | tr -d '\r' | grep -i '^content-type:' || true)"
   if [[ "$got" != *"$type"* ]]; then

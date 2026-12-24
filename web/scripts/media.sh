@@ -28,6 +28,10 @@ trap 'rm -rf "$work"' EXIT
 # rates keep the whole film near 100 MB; the dark scenes need far less than the cap.
 x264=(-c:v libx264 -preset slower -tune film -x264-params aq-mode=3 -profile:v high -pix_fmt yuv420p
   -color_primaries bt709 -color_trc bt709 -colorspace bt709)
+# What lies on the page has to be exactly as dark as it. Its colours are those of a picture, so it says
+# so: where nothing is said, Safari's engine takes them for a camera's and shows black as grey.
+# (ffmpeg ignores the options above for frames that come without colours of their own.)
+page="setparams=color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709"
 
 film() {
   local cut="${1:-cut-v36}"
@@ -109,7 +113,7 @@ demos() {
       echo "no $src/$name: run scripts/headless.sh node scripts/site-demos.ts in the root" >&2
       exit 1
     }
-    out="public/media/demos/v2/$name"
+    out="public/media/demos/v3/$name"
     rm -rf "$out" && mkdir -p "$out"
     # Still text on a flat ground: few frames change, so a low CRF costs almost nothing.
     # No film can hold the app's dark ground, #12151c, exactly. Its two nearest colours are a
@@ -118,27 +122,27 @@ demos() {
     ground="lutrgb=r='max(val-1,0)':b='min(val+1,255)',"
     [[ "$name" == *letter ]] && ground=""
     ffmpeg -hide_banner -loglevel error -f concat -i "$src/$name/frames.txt" -an \
-      -vf "${ground}scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p" \
+      -vf "${ground}scale=$size:flags=lanczos:out_color_matrix=bt709,fps=30,format=yuv420p,$page" \
       -c:v libx264 -preset slower -tune animation -crf 15 -profile:v high -level:v 4.2 \
-      -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$out/h264.mp4"
+      -movflags +faststart "$out/h264.mp4"
     # One segment, for Safari, as with the loops.
     ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
       -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \
       -hls_fmp4_init_filename init.mp4 -hls_segment_filename "$out/%03d.m4s" "$out/index.m3u8"
   done
-  du -sh public/media/demos/v2
+  du -sh public/media/demos/v3
 }
 
 ink() {
   local name out
   for name in ${1:-pen letter}; do
-    out="public/media/$name/v1"
+    out="public/media/$name/v2"
     rm -rf "$out" && mkdir -p "$out"
     uv run --no-project --with pillow --with numpy --with scipy \
       python -I scripts/photographs.py "$name" "$work/$name.mkv"
     # One picture in which only the ink moves, so it costs little beyond its first frame.
     ffmpeg -hide_banner -loglevel error -i "$work/$name.mkv" -an \
-      -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" "${x264[@]}" -crf 19 -g 250 \
+      -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,$page" "${x264[@]}" -crf 19 -g 250 \
       -movflags +faststart "$out/h264.mp4"
     ffmpeg -hide_banner -loglevel error -i "$out/h264.mp4" -c copy \
       -f hls -hls_time 60 -hls_playlist_type vod -hls_segment_type fmp4 \

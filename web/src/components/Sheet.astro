@@ -29,7 +29,7 @@ const still = await screen("letter-still");
     {pictures.map(({ src, before, ...source }) => <source srcset={src} data-before={before} {...source} />)}
     <img src={still.src} width={still.width} height={still.height} alt={sheet.alt} />
   </picture>
-  <Once film="/media/demos/v2/letter" narrow="/media/demos/v2/narrow/letter" label={sheet.label} />
+  <Once film="/media/demos/v3/letter" narrow="/media/demos/v3/narrow/letter" label={sheet.label} />
   <div class="dark">
     <img src={begins.src} width={begins.width} height={begins.height} alt="" loading="lazy" />
   </div>

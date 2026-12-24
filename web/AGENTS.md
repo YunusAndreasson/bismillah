@@ -199,7 +199,9 @@ sample version. Never publish an image or deploy the site as part of a design re
   write all of those. The letters of the scan are equally wide, and `Tracks.astro` counts on it.
 - `public/media/`: the film as HLS and one AV1 file, the loops, the app's recordings, and the captions, in
   versioned folders (`scripts/media.sh`). Encoded from the director project's master;
-  committed, so a build needs nothing outside `web/`.
+  committed, so a build needs nothing outside `web/`. The recordings and the two films of ink lie on the
+  page, so they say that their colours are a picture's (`page` in `media.sh`). Safari's engine
+  showed their black as grey while they said nothing.
 - `public/favicon.svg`: the app's icon (a single cursor), copied from `../src-tauri/icons/source.svg`.
   Copy it again when the icon changes.
 - `public/install.sh`, `public/install.ps1`: the stick's install commands (macOS and
