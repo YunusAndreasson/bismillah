@@ -38,6 +38,8 @@ const ways = [
 <style>
   section {
     --look: 100% 100%;
+    /* Clear of the hand, however widely the letters are spaced. */
+    --measure: min(14em, 52%);
   }
   .ways {
     display: grid;
@@ -51,6 +53,9 @@ const ways = [
     margin-block-end: 0.5em;
   }
   @container style(--window: narrow) {
+    section {
+      --measure: 14em;
+    }
     .laid {
       --shape: 1.02;
     }

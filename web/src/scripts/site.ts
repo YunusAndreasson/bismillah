@@ -435,7 +435,7 @@ function tour(root: HTMLElement): void {
     screens.forEach(({ tab, panel, demo }, i) => {
       tab.ariaSelected = String(i === index);
       tab.tabIndex = i === index ? 0 : -1;
-      panel.hidden = i !== index;
+      panel.toggleAttribute("data-shown", i === index);
       if (i !== index) demo?.rest();
     });
   }
@@ -491,7 +491,6 @@ function tour(root: HTMLElement): void {
     for (const { tab, panel } of screens) {
       panel.role = hold ? "tabpanel" : null;
       panel.ariaLabelledByElements = hold ? [tab] : null;
-      panel.hidden = false;
     }
     if (hold) follow();
     else bring(chosen);

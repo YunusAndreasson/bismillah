@@ -22,7 +22,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
   </div>
   <div class="panels">
   {captures.map(({id, label, line, why, alt, image, narrow}, i) => (
-    <div class="panel" id={`panel-${id}`}>
+    <div class="panel" id={`panel-${id}`} data-shown={i ? undefined : ""}>
       <h3>{label}</h3>
       <div class="screen">
         <div class="frame">
@@ -99,8 +99,11 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     }
     &[aria-selected="true"] {
       border-color: var(--caret);
+    }
+    @media (forced-colors: active) {
+      border-color: Canvas;
 
-      @media (forced-colors: active) {
+      &[aria-selected="true"] {
         border-color: Highlight;
       }
     }
@@ -215,9 +218,8 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
       inline-size: max(1000px, min(98vw, 153.6dvh));
     }
   }
-  /* In a tall window, or one too narrow for two columns, the screens lie side by side, and the next
-     one looks in from the edge of the window. */
-  @media (orientation: portrait), (width <= 62rem) {
+  /* The screens lie side by side, and the next one looks in from the edge of the window. */
+  @container style(--tour: row) {
     .tour {
       margin-block-start: calc(2 * var(--group));
     }
@@ -306,8 +308,7 @@ const demo = (name: string) => `/media/demos/v2/${name}`;
     .panel {
       display: contents;
     }
-    /* Until the script chooses one, it is the first. */
-    .panel:not([role]) ~ .panel,
+    .panel:not([data-shown]),
     h3 {
       display: none;
     }

@@ -58,6 +58,13 @@ const { quote, large } = Astro.props;
       animation-range: entry 100% cover 78%;
     }
   }
+  /* Neither paper nor the visitor's own colours keep a background, and the letters are cut from it. */
+  @media (forced-colors: active), print {
+    [lang="ar"] {
+      color: var(--dry);
+      background: none;
+    }
+  }
   @keyframes run {
     from {
       background-position-x: 21%;

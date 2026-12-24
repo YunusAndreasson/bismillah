@@ -185,6 +185,16 @@ const close = lake ? { sizes: "(orientation: portrait) 300vw, max(170vw, 300svh)
     }
   }
 
+  /* On paper the words are dark, and the picture begins under them. */
+  @media print {
+    .frame {
+      overflow: visible;
+    }
+    .page {
+      margin-block-start: var(--group);
+    }
+  }
+
   /* Where nothing may move, a shot that has something to say comes first, and one that
      doesn't stays away. */
   @container style(--shots: follow) {

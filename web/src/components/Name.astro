@@ -27,5 +27,8 @@ const parts = ["e", "mo", "tion", "al"];
     border-radius: 50%;
     vertical-align: 0.165em;
     background: var(--wet);
+    /* On paper and in the visitor's own colours too, or there would be gaps in the name. */
+    print-color-adjust: exact;
+    forced-color-adjust: none;
   }
 </style>

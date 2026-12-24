@@ -329,6 +329,15 @@ const c = copy.film.controls;
     outline-offset: -8px;
   }
 
+  /* Its parts are only backgrounds, which the visitor's own colours would take away. */
+  @media (forced-colors: active) {
+    .position {
+      --shawl: CanvasText;
+      --caret: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+
   @container player (inline-size <= 480px) {
     .controls {
       gap: 2px;

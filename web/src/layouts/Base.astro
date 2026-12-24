@@ -189,17 +189,21 @@ const previewUrl = new URL(preview.src, Astro.site).href;
        next (Shot.astro), or shows them one after the other. */
     --shots: follow;
     /* Whether the app's screens stand still beside their names while the page scrolls through them
-       (Screens.astro), or lie in a row. */
-    --tour: row;
+       (Screens.astro), lie in a row, or simply follow one another. */
+    --tour: follow;
     scroll-padding-block-start: var(--bar);
 
     @media (orientation: portrait), (width <= 50rem) {
       --window: narrow;
     }
-    @media (prefers-reduced-motion: no-preference) and (height >= 34rem) {
+    @media screen and (prefers-reduced-motion: no-preference) and (height >= 34rem) {
       --shots: dissolve;
     }
-    @media (scripting: enabled) and (orientation: landscape) and (width > 62rem) and (height >= 42rem) {
+    /* In a tall window, or one too narrow for two columns. */
+    @media screen and ((orientation: portrait) or (width <= 62rem)) {
+      --tour: row;
+    }
+    @media screen and (scripting: enabled) and (orientation: landscape) and (width > 62rem) and (height >= 42rem) {
       --tour: held;
     }
 
@@ -229,6 +233,13 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     }
     .day {
       position: relative;
+    }
+    /* On paper it is always day. */
+    @media print {
+      &,
+      main {
+        color-scheme: light;
+      }
     }
   }
   /* What the sections share. In a layer, so that a section's own rule always wins. */
@@ -417,6 +428,34 @@ const previewUrl = new URL(preview.src, Astro.site).href;
     [hidden] {
       display: none !important;
     }
+    /* On paper the words are dark, so they stand under their photograph and not on it, the answers
+       are open, and there is nothing to press. What lies over a picture as a gradient would be
+       printed as solid white. */
+    @media print {
+      ::before,
+      ::after {
+        background: none !important;
+      }
+      .laid {
+        display: block !important;
+      }
+      section > .wrap,
+      .laid > .wrap {
+        margin-block-start: var(--group) !important;
+      }
+      picture,
+      figure,
+      p,
+      li {
+        break-inside: avoid;
+      }
+      ::details-content {
+        content-visibility: visible;
+      }
+      button {
+        display: none !important;
+      }
+    }
   }
 
   @keyframes caret-blink {
@@ -452,7 +491,7 @@ const previewUrl = new URL(preview.src, Astro.site).href;
       opacity: 1;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), print {
     *,
     ::before,
     ::after {
