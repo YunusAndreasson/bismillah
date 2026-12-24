@@ -46,10 +46,11 @@
     padding: var(--space-4);
     color: var(--text-primary);
   }
+  /* The wordmark, about as wide as the ﷽ above a page (DESIGN.md §7), as in About. */
   .title {
-    margin: 0 var(--space-3) var(--space-2);
-    font-size: 1.25rem;
-    font-weight: 600;
+    margin: 0 var(--space-3) var(--space-4);
+    font-size: 3rem;
+    line-height: 1;
   }
   .actions {
     display: grid;

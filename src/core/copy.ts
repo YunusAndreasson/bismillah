@@ -239,8 +239,6 @@ export const copy = {
     keyboardUnsaved: "Your text isn't saved yet, so the layouts weren't changed. Save first.",
     keyboardInvalid: "That keyboard layout isn't one this stick knows.",
   },
-  /** The name as it is said, with an ink dot between its parts (ADR-0026). */
-  wordmark: ["e", "mo", "tion", "al"],
   welcome: {
     title: "emotional",
     openFolder: "Open a folder…",

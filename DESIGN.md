@@ -157,7 +157,9 @@ One drop of blue ink (`#24468F`) on a rounded tile in the light page colour (`#F
 
 ### Wordmark
 
-`e·mo·tion·al`: the word as it is said, in Bismillah Duo, with a dot of ink in `accent` where each part ends. The three dots differ in size and outline, as drops do, and sit at half the height of the small letters. The first screen and About show it (`src/ui/Wordmark.svelte`), and the heading around it carries the plain name for assistive technology. Everywhere else the name is set as text, always in lowercase: **emotional** as a label or title, **emotional ink** in a sentence.
+`e·mo·tion·al`, drawn as a dictionary prints a headword: the word in a light book face, divided as it is said, with a dot of ink in `accent` where each part ends. The three dots differ in size and outline, as drops do, and sit at half the height of the small letters. The letters are outlines of Source Serif 4 at weight 350 and optical size 40, a cut no bundled font has, so the word is one drawing in `text-primary` and is never set as type (`fonts/tools/build_ink.py`, ADR-0026).
+
+The first screen and About show it at one size, 42px, about as wide as the ﷽ above a page (`src/ui/Wordmark.svelte`), and the heading around it carries the plain name for assistive technology. Everywhere else the name is set as text, always in lowercase: **emotional** as a label or title, **emotional ink** in a sentence.
 
 ### Window decorations
 

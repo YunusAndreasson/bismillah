@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Draw the ink dots: the app's icon and the three dots of the wordmark e·mo·tion·al.
+"""Draw the ink: the app's icon, and the wordmark e·mo·tion·al with its three drops.
 
 A dot is a drop of blue ink that fell on paper: flat, never quite round, and in the icon
 with the one speck it threw (ADR-0026, DESIGN.md §7). No two are alike. They are drawn
 from fixed seeds, so every size and place shows the same dots.
+
+The wordmark is a dictionary's headword: the word in a light book face, divided as it is
+said. Its letters are outlines of Source Serif 4, at a weight and optical size that no
+bundled font has, so the app, the site and the film draw one and the same word.
 
 Writes:
 
@@ -11,8 +15,8 @@ Writes:
   and the source of the PNG and ICO sizes.
 - src-tauri/icons/macos.svg: the same on Apple's icon grid (an 824 px tile with a 100 px
   margin in 1024), so it sits with the other icons in the Dock and Finder.
-- src/ui/inkDots.ts: the wordmark's dots for the app (src/ui/Wordmark.svelte).
-- web/src/ink.ts: the same dots for the site.
+- src/ui/wordmark.ts: the wordmark for the app (src/ui/Wordmark.svelte).
+- web/src/ink.ts: the same for the site, and one drop alone, its full stop.
 - web/public/favicon.svg: the icon, for the site.
 
 Then make the other sizes:
@@ -27,7 +31,7 @@ Then make the other sizes:
 
 (iOS rounds the corners itself, so its icon is paper to the edge.)
 
-Run: python3 -I fonts/tools/build_ink.py
+Run: uv run --no-project --with fonttools python -I fonts/tools/build_ink.py
 """
 
 from __future__ import annotations
@@ -36,6 +40,13 @@ import math
 import random
 from collections.abc import Callable
 from pathlib import Path
+
+from fontTools.misc.transform import Transform
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[2]
 ICONS = ROOT / "src-tauri/icons"
@@ -46,9 +57,13 @@ INK = "#24468F"  # accent, light (DESIGN.md §9.2)
 # The icon's drop and its speck: seed, how far from round, centre and radius, in
 # thousandths of the tile. The drop sits off centre by the speck's weight.
 ICON = ((4, 0.014, 484, 516, 223), (9, 0.03, 727, 299, 21.5))
-# The wordmark's dots, in reading order: seed and size in em. No two fell from the same
-# height.
-WORDMARK = ((3, 0.26), (8, 0.2), (24, 0.3))
+# The wordmark, in thousandths of its size: the parts of the word, the face they are cut
+# from, the space added after each letter and the clear space on each side of a drop. Then
+# each drop's seed and diameter, in reading order. No two fell from the same height.
+PARTS = ("e", "mo", "tion", "al")
+FACE = (ROOT / "fonts/source/source-serif-4/SourceSerif4Variable-Roman.ttf", {"wght": 350, "opsz": 40})
+SPACING, CLEAR = 3, 55
+DROPS = ((3, 114), (8, 100), (24, 125))
 
 Point = tuple[float, float]
 Radius = Callable[[float], float]
@@ -109,15 +124,52 @@ def tile(size: float, radius: float) -> str:
 
 
 def wordmark() -> str:
-    """The three dots, each filling a 100-unit box around its centre."""
-    lines = "\n".join(
-        f'  {{\n    size: {size},\n    d: "{path(drop(seed, 0.085), 18, 50, 50, 44, 1)}",\n  }},'
-        for seed, size in WORDMARK
-    )
+    """The word and its drops as outlines, on a baseline at 0."""
+    path_to, axes = FACE
+    font = instantiateVariableFont(TTFont(path_to), axes)
+    glyphs, names = font.getGlyphSet(), font.getBestCmap()
+    unit = 1000 / font["head"].unitsPerEm
+    middle = font["OS/2"].sxHeight * unit / 2
+    word = SVGPathPen(glyphs, ntos=lambda v: f"{v:.0f}")
+    drops: list[str] = []
+    pen, right, top, foot = 0.0, 0.0, 0.0, 0.0
+    for i, part in enumerate(PARTS):
+        for j, letter in enumerate(part):
+            glyph = glyphs[names[ord(letter)]]
+            bounds = BoundsPen(glyphs)
+            glyph.draw(bounds)
+            x0, y0, x1, y1 = (v * unit for v in bounds.bounds)
+            if j == 0:
+                # From the drop's edge, or the edge of the drawing, to the letter's own.
+                if i:
+                    seed, size = DROPS[i - 1]
+                    centre = right + CLEAR + size / 2
+                    drops.append(path(drop(seed, 0.04), 18, centre, -middle, size / 2, 1))
+                    right = centre + size / 2 + CLEAR
+                pen = right - x0
+            glyph.draw(TransformPen(word, Transform(unit, 0, 0, -unit, pen, 0)))
+            right, top, foot = pen + x1, max(top, y1), min(foot, y0)
+            pen += glyph.width * unit + SPACING
+    width, height, depth = math.ceil(right), math.ceil(top) + math.ceil(-foot), math.ceil(-foot)
+    lines = "\n".join(f'    "{d}",' for d in drops)
     return (
-        "/** The three dots of e·mo·tion·al, each in a 100 × 100 box, and its size in em: blue\n"
-        " * ink, no two alike. Written by fonts/tools/build_ink.py; change them there. */\n"
-        f"export const INK_DOTS = [\n{lines}\n] as const;\n"
+        "/** The wordmark e·mo·tion·al: its letters, and three drops of blue ink, no two alike.\n"
+        " * Drawn in thousandths of its size with the baseline at 0, and measured in em. Written\n"
+        " * by fonts/tools/build_ink.py; change it there. */\n"
+        "export const WORDMARK = {\n"
+        f'  viewBox: "0 {depth - height} {width} {height}",\n'
+        f"  width: {width / 1000:g},\n  height: {height / 1000:g},\n"
+        f"  /** How far it reaches below the line. */\n  depth: {depth / 1000:g},\n"
+        f'  letters:\n    "{word.getCommands()}",\n'
+        f"  dots: [\n{lines}\n  ],\n}} as const;\n"
+    )
+
+
+def full_stop() -> str:
+    """One drop alone, for the site."""
+    return (
+        "\n/** One drop alone, in a 100 × 100 box: a full stop in ink. */\n"
+        f'export const DROP =\n  "{path(drop(DROPS[0][0], 0.04), 18, 50, 50, 44, 1)}";\n'
     )
 
 
@@ -127,8 +179,9 @@ def main() -> None:
     (ROOT / "web/public/favicon.svg").write_text(icon, encoding="utf-8")
     # Apple's grid: 824 in 1024, corner radius about 22.5% of the tile.
     (ICONS / "macos.svg").write_text(tile(824, 185.4), encoding="utf-8")
-    for path in ("src/ui/inkDots.ts", "web/src/ink.ts"):
-        (ROOT / path).write_text(wordmark(), encoding="utf-8")
+    word = wordmark()
+    (ROOT / "src/ui/wordmark.ts").write_text(word, encoding="utf-8")
+    (ROOT / "web/src/ink.ts").write_text(word + full_stop(), encoding="utf-8")
 
 
 if __name__ == "__main__":

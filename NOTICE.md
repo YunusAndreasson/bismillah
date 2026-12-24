@@ -28,7 +28,7 @@ product (GPL-3.0, section 7(e)).
   License 1.1. Each family's licence sits next to its files, and
   [fonts/README.md](fonts/README.md) lists the sources and reserved names.
   `web/src/assets/fonts/` holds the site's copies of Bismillah Duo, under the same
-  licence.
+  licence. The wordmark's letters are outlines of Source Serif 4.
 - `dictionaries/ar/`: the Ayaspell Arabic dictionary, under the GPL 2.0 or later,
   the LGPL 2.1 or later or the MPL 1.1 or later
   ([COPYING.txt](dictionaries/ar/COPYING.txt), [AUTHORS.txt](dictionaries/ar/AUTHORS.txt)).

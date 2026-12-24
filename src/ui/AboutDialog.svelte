@@ -96,15 +96,15 @@
   }
   :global(.about-title) {
     margin: 0;
-    font-size: 1.4rem;
-    font-weight: 600;
+    font-size: 3rem;
+    line-height: 1;
   }
   p {
     margin: var(--space-2) 0 0;
     max-inline-size: 44rem;
   }
   .tagline {
-    margin-block-start: var(--space-1);
+    margin-block-start: var(--space-3);
   }
   /* In capitals; aria-label keeps the name as written for screen readers. */
   h2 {

@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Replaces** the green accent (DESIGN.md §9, 2026-10-18) and the caret icon (§7, 2026-11-03)
+- **Amended:** 2026-12-24 (author's request: "something more refined"). The wordmark is a dictionary's headword in a light book face, drawn from outlines of Source Serif 4. It was set in Bismillah Duo, the app's typewriter face.
 
 ## Context
 
@@ -15,9 +16,9 @@ Some names are contracts rather than words. Settings, recovery copies, encrypted
 **What people see is new.**
 
 - The app is **emotional** as a label or title, and **emotional ink** in a sentence, because "emotional couldn't start" reads as a feeling. Always lowercase.
-- The wordmark is `e·mo·tion·al`, the word as it is said, in Bismillah Duo, the app's typewriter face, with three dots of blue ink between its parts. No two dots are alike. Early Qurʾan scribes used coloured dots in the same way, to show how a word is pronounced.
+- The wordmark is `e·mo·tion·al`, the word as it is said and as a dictionary prints it, with three dots of blue ink between its parts. No two dots are alike. Early Qurʾan scribes used coloured dots in the same way, to show how a word is pronounced.
 - The icon is one drop of blue ink on paper, with the one speck it threw.
-- The accent is ink blue, and the neutrals lean towards it: blue-black ink on the same warm page, and a blue-black night. DESIGN.md §9 has the values. `fonts/tools/build_ink.py` draws the dots and the icon.
+- The accent is ink blue, and the neutrals lean towards it: blue-black ink on the same warm page, and a blue-black night. DESIGN.md §9 has the values. `fonts/tools/build_ink.py` draws the wordmark and the icon.
 - The stick is **the ink stick**.
 
 **What the computer uses stays `bismillah`:** the command, the package and `--version`; the settings, data and recovery folders; the app identifiers and window class; the stick's partition labels, tokens and helper; the theme id, `BISMILLAH_*`, sockets, log prefixes, crate names and the repository. Nobody's settings, recovery copies or stick need to be moved.
