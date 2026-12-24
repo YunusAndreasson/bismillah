@@ -30,8 +30,15 @@ const out = resolve(REPO, narrow ? "target/site/narrow" : "target/site");
 /** Her pages, one for each state the site names: tonight's letter to her son, and what she
  * wrote on five other nights. Each recording types what is missing. */
 const documents: Record<string, string> = {
-  // Afraid: an empty page.
-  "Letters/Untitled.md": "",
+  // A letter, begun badly on purpose. The rest is typed. The second paragraph is as long as it is
+  // so that the top of the window ends on an empty line, and cuts no line in half.
+  "Letters/To my son.md": [
+    "# To my son",
+    "",
+    "I don’t know how to say this, so I’ll say it badly.",
+    "",
+    "You said eight. At nine I rang Yusuf’s mother, and then I rang her again. By half past I had stopped pretending to read, and I stood at the window and counted the buses. The last one went by without stopping.",
+  ].join("\n"),
   // Restless: her father, whose typewriter she has. Paragraphs that were fine, and one that isn't finished. Their lengths leave an
   // empty line at the top of either window once the last is typed, so no line is cut in half.
   "Eleven radios.md": [
@@ -46,7 +53,7 @@ const documents: Record<string, string> = {
     "I turned one on last night.",
   ].join("\n"),
   // Homesick: what she says instead is the Arabic for “in God's safekeeping”.
-  "Sundays.md": "# Sundays\n\nMy mother never says goodbye on the phone. She says",
+  "Sundays.md": "# Sundays\n\nMy mother never says goodbye on the phone. She says فِي",
   // Stubborn: the saying is in Ibn ʿAbd al-Barr, Jāmiʿ bayān al-ʿilm 1:294, and so is the
   // answer (web/GUIDELINES.md, Quotes).
   "Against writing.md": [
@@ -59,7 +66,7 @@ const documents: Record<string, string> = {
     "[^1]: Ibn ʿAbd al-Barr, *Jāmiʿ bayān al-ʿilm*, on the scholars who disliked writing.",
   ].join("\n"),
   // Tired: her son, years ago.
-  "Ten past two.md": "# Ten past two\n\nHe said his first word today.",
+  "Ten past two.md": "# Ten past two\n\nHe said his first word today. I’m writing it down so I",
   // Missing someone: a list for an ordinary day, and the letter to her brother, which can't be
   // sent. The verse is al-Khansāʾ's, for her own brother, Ṣakhr.
   "Monday.md": ["# Monday", "", "- Bread and lemons", "- Ring the school", "- Shoes"].join("\n"),
@@ -82,10 +89,10 @@ const library = mkdtempSync(join(tmpdir(), "bismillah-site-"));
 mkdirSync(join(library, "Letters"));
 for (const [name, text] of Object.entries(documents))
   writeFileSync(join(library, name), `${text.trimEnd()}\n`);
-// The essay's footnote names him, and its writer added his name long ago.
+// Names in the letter and in the essay's footnote, which their writer added long ago.
 const config = join(process.env.XDG_CONFIG_HOME ?? library, "bismillah");
 mkdirSync(config, { recursive: true });
-writeFileSync(join(config, "dictionary.txt"), "Ibn\n");
+writeFileSync(join(config, "dictionary.txt"), "Ibn\nYusuf\n");
 const port = await freePort();
 const driver = await startDriver(port);
 const browser = await remote({
@@ -95,7 +102,8 @@ const browser = await remote({
   capabilities: capabilities([]),
 });
 
-/** One demo's frames, each with the seconds it stays on screen. */
+/** One demo's frames, each with the seconds it stays on screen. What a demo is named for has to
+ * be there from its first frame, or within three seconds, because few visitors wait longer. */
 class Reel {
   private readonly frames: string[] = [];
   private readonly dir: string;
@@ -134,13 +142,6 @@ class Reel {
   async paragraph(): Promise<void> {
     await browser.keys(Key.Enter);
     await this.frame(0.8);
-  }
-  /** Backspace held down: slow for the first letters, then faster. */
-  async erase(count: number): Promise<void> {
-    for (let i = 0; i < count; i++) {
-      await browser.keys(Key.Backspace);
-      await this.frame(i === 0 ? 0.34 : 0.045);
-    }
   }
   /** Types at an uneven pace, as hands do, without chance: the same reel every run. */
   async type(text: string, pace = 1): Promise<void> {
@@ -200,33 +201,30 @@ async function scroll(): Promise<void> {
 }
 
 const demos: Record<string, () => Promise<void>> = {
-  /** Afraid. A letter is begun on an empty page and taken back. Then it is begun badly, and
-   * nothing on the page answers. What she writes next is what the two sentences she keeps at
-   * the end of the site came from. */
+  /** Typewriter scrolling: the line being written stays where it is, and the page moves up. There
+   * is enough above it for that from the first letter. The last two sentences are the ones she
+   * keeps: at the end of the site she types them on paper (web/src/components/Tracks.astro). */
   async writing() {
     const reel = new Reel("writing");
-    await open("Letters/Untitled.md", 0);
-    await reel.wait(1);
-    await reel.type("# To my son");
-    await reel.paragraph();
-    await reel.type("I was wrong");
-    await reel.wait(1);
-    await reel.erase("I was wrong".length);
-    await reel.wait(1);
-    await reel.type("I don't know how to say this, so I'll say it badly.");
+    await browser.execute(() => window.__bismillah?.setTypewriter(true));
+    await open("Letters/To my son.md", page("Letters/To my son.md").length);
     await reel.wait(1);
     await reel.paragraph();
-    await reel.type("For two hours I listened to the stairs.");
+    await reel.type(
+      "For two hours I listened to the stairs. Then it was you, and I shouted.",
+      0.55,
+    );
     await reel.wait(1);
     await reel.paragraph();
-    await reel.type("Then it was you, and I shouted.");
+    await reel.type("I said it badly. I was afraid for you, and the fear did the shouting.", 0.55);
     await reel.wait(3);
     await reel.frame(0.5);
     reel.still();
     reel.end();
+    await browser.execute(() => window.__bismillah?.setTypewriter(false));
   },
-  /** Restless. A word is changed and changed back, until Zuhd dims it and the last
-   * paragraph gets its ending. */
+  /** Restless. Zuhd lights only the paragraph she is stuck in, and goes with her to the last one,
+   * which gets its ending. */
   async zuhd() {
     const reel = new Reel("zuhd");
     const text = page("Eleven radios.md");
@@ -234,17 +232,9 @@ const demos: Record<string, () => Promise<void>> = {
     // Typewriter scrolling, the app's default, keeps the paragraph in the middle.
     await browser.execute(() => window.__bismillah?.setTypewriter(true));
     await open("Eleven radios.md", text.indexOf(word) + word.length);
-    await browser.pause(1500);
-    await reel.wait(1);
-    await reel.erase(word.length);
-    await reel.type("nodded");
-    await reel.wait(1);
-    await reel.erase("nodded".length);
-    await reel.type(word);
-    await reel.wait(1);
     await browser.execute(() => window.__bismillah?.run("editor.toggleFocus"));
-    await browser.pause(500);
-    await reel.frame(1);
+    await browser.pause(1500);
+    await reel.wait(2);
     await caret(text.length);
     await reel.wait(1);
     await reel.type(" It was still tuned to his station.");
@@ -262,12 +252,9 @@ const demos: Record<string, () => Promise<void>> = {
     const reel = new Reel("arabic");
     await open("Sundays.md", page("Sundays.md").length);
     await reel.wait(1);
-    await reel.type(" فِي أَمَانِ اللَّهِ");
+    await reel.type(" أَمَانِ اللَّهِ");
     await reel.wait(1);
     await reel.type(", in God's safekeeping, and waits for me to hang up.", 0.85);
-    await reel.wait(1);
-    await reel.paragraph();
-    await reel.type("I wait too.");
     await reel.wait(3);
     await reel.frame(0.5);
     reel.still();
@@ -299,11 +286,11 @@ const demos: Record<string, () => Promise<void>> = {
   async suggestions() {
     const reel = new Reel("suggestions");
     await open("Ten past two.md", page("Ten past two.md").length);
-    await reel.wait(1);
-    await reel.type(" I'm writing it down so I remmeber");
+    await reel.frame(0.4);
+    await reel.type(" remmeber");
     // Long enough for the checker to have answered: the word is still being typed.
     await browser.pause(1200);
-    await reel.frame(0.9);
+    await reel.frame(0.6);
     await reel.type(".");
     await browser.pause(1500);
     await settle(browser);
@@ -323,10 +310,9 @@ const demos: Record<string, () => Promise<void>> = {
   async files() {
     const reel = new Reel("files");
     await open("Monday.md", page("Monday.md").length);
-    await reel.wait(2);
     await browser.keys([Key.Ctrl, "p"]);
     await browser.pause(600);
-    await reel.frame(1);
+    await reel.frame(1.2);
     for (const [ch, rest] of [
       ["i", 0.32],
       ["b", 0.26],
