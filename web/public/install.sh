@@ -1,8 +1,8 @@
 #!/bin/sh
-# Puts bismillah on a USB stick, or updates a bismillah stick and keeps its texts.
+# Puts emotional ink on a USB stick, or updates an ink stick and keeps its texts.
 # On macOS and Linux:
 #
-#   curl -fsSL https://bismillah.ink/install.sh | sh
+#   curl -fsSL https://emotional.ink/install.sh | sh
 #
 # It downloads the stick's image from the same site, checks every part against its
 # sha256, lists the USB disks and asks which one to use. It writes only to a disk
@@ -19,7 +19,7 @@
 # script runs nothing.
 set -eu
 
-BASE=${BISMILLAH_STICK_URL:-https://bismillah.ink/stick}
+BASE=${BISMILLAH_STICK_URL:-https://emotional.ink/stick}
 
 say() { printf '%s\n' "$*"; }
 die() {
@@ -161,13 +161,13 @@ main() {
       ;;
   esac
 
-  say "bismillah: putting the editor on a USB stick"
+  say "emotional: putting the editor on a USB stick"
   say ""
   # Not in a pipe, which would hide curl's failure.
   version=$(curl -fsSL "$BASE/current") ||
     die "Couldn't reach $BASE. Check the connection and run the command again."
   version=$(printf '%s\n' "$version" | head -n 1 | tr -d '\r')
-  [ "$version" != none ] || die "No bismillah stick image is published yet."
+  [ "$version" != none ] || die "No ink stick image is published yet."
   case $version in *[!A-Za-z0-9.-]* | "" | .*) die "The site gave an unexpected version name ($version)." ;; esac
   dir=$cache/$version
   mkdir -p "$dir" "$state"
@@ -180,7 +180,7 @@ main() {
   while read -r kind a b c d; do
     case $kind in part) bytes=$((bytes + b)) ;; esac
   done <"$dir/manifest"
-  say "Downloading bismillah $version ($((bytes / 1000000)) MB) to $dir"
+  say "Downloading emotional $version ($((bytes / 1000000)) MB) to $dir"
   while read -r kind a b c d; do
     case $kind in part) fetch "$a" "$c" ;; esac
   done <"$dir/manifest"
@@ -204,8 +204,8 @@ main() {
       macos-*) choose_macos ;;
     esac
   fi
-  [ "$sector" = 512 ] || die "$dev has $sector-byte sectors; bismillah needs a stick with 512-byte sectors."
-  [ "$size" -ge "$raw_size" ] || die "$dev is too small ($shown). bismillah needs $((raw_size / 1000000 + 1)) MB or more."
+  [ "$sector" = 512 ] || die "$dev has $sector-byte sectors; emotional ink needs a stick with 512-byte sectors."
+  [ "$size" -ge "$raw_size" ] || die "$dev is too small ($shown). emotional ink needs $((raw_size / 1000000 + 1)) MB or more."
   # A stick without a model name is confirmed by its device name.
   [ -n "$model" ] || model=${dev##*/}
   say ""
@@ -215,7 +215,7 @@ main() {
   action=install
   if [ "${kind%% *}" = bismillah ]; then
     say ""
-    say "$dev is a bismillah stick: $model ($shown)."
+    say "$dev is an ink stick: $model ($shown)."
     say "  1  Update it to $version. Your texts stay."
     say "  2  Erase it and start again. Its texts are lost."
     ask "1 or 2?"
@@ -229,7 +229,7 @@ main() {
   if [ "$action" = update ]; then
     say "This rewrites the system on $dev: $model ($shown). The texts stay."
   else
-    say "This ERASES everything on $dev: $model ($shown), and puts bismillah on it."
+    say "This ERASES everything on $dev: $model ($shown), and puts emotional ink on it."
   fi
   ask "Type the stick's name to confirm ($model):"
   [ "$answer" = "$model" ] || die "That isn't the name. Nothing was written."
@@ -240,7 +240,7 @@ main() {
       die "The update didn't finish. Run the command again to finish it; your texts are untouched."
   else
     as_root "$tool" install "$dir" "$raw" --size "$size" >/dev/null ||
-      die "Writing failed, so bismillah isn't on the stick. Run the command again."
+      die "Writing failed, so emotional ink isn't on the stick. Run the command again."
   fi
   sync
   case $platform in macos-*) diskutil eject "$dev" >/dev/null 2>&1 || true ;; esac

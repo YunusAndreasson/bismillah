@@ -48,7 +48,7 @@ impl Manifest {
         let bad = |why: &str| Error::Refused(format!("the download's manifest is damaged: {why}"));
         let mut lines = text.lines();
         if lines.next() != Some(FORMAT) {
-            return Err(bad("not a bismillah stick manifest, or a newer one"));
+            return Err(bad("not an ink stick's manifest, or a newer one"));
         }
         let (mut version, mut raw_size, mut raw_sha256, mut stickid_offset) =
             (None, None, None, None);

@@ -9,12 +9,26 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-URL="https://bismillah.ink"
+DOMAIN="emotional.ink"
+URL="https://$DOMAIN"
 
-# The site is half remade for a new name and address (AGENTS.md, Status). Until its route is
-# emotional.ink, a deploy would put it on the old one.
-if ! grep -q '"pattern": "emotional.ink"' wrangler.jsonc; then
-  echo "The site is being remade for emotional.ink, and its route is still the old address: not shipping." >&2
+# The domain has to be in this Cloudflare account, and the contact address the site names
+# (src/copy.ts) has to take mail. wrangler uploads the site before it attaches a domain, so
+# without the zone a deploy would fail halfway, with this site on the Worker's old address.
+if ! node --input-type=module -e '
+  import { resolveMx, resolveNs } from "node:dns/promises";
+  const domain = process.argv[1];
+  const ask = (lookup) => lookup(domain).catch(() => []);
+  if (!(await ask(resolveNs)).some((server) => server.endsWith(".ns.cloudflare.com"))) {
+    console.error(`${domain} is not on Cloudflare yet.`);
+    process.exit(1);
+  }
+  if (!(await ask(resolveMx)).some((mail) => mail.exchange)) {
+    console.error(`contact@${domain} takes no mail yet.`);
+    process.exit(1);
+  }
+' "$DOMAIN" >&2; then
+  echo "Not shipping until $DOMAIN is ready." >&2
   exit 1
 fi
 

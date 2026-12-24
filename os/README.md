@@ -15,16 +15,16 @@ while typing. Physical clicks and two-finger scrolling remain available.
 On a Mac or a Linux computer, in a terminal:
 
 ```bash
-curl -fsSL https://bismillah.ink/install.sh | sh
+curl -fsSL https://emotional.ink/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://bismillah.ink/install.ps1 | iex
+irm https://emotional.ink/install.ps1 | iex
 ```
 
-The command downloads the published image (about 350 MB) and checks each part against its sha256. It then lists the USB disks and asks which one is the stick. It refuses a disk that isn't USB, that holds the computer's own system, or that is too small, and it writes nothing until you type the stick's name back. It asks for your password (on Windows, for permission) only to read and write the stick. On a ink stick it offers to update the system and keep the texts, or to erase the stick and start again. Everything it writes is read back. How it works, and why it is trusted: [ADR-0017](../docs/decisions/0017-published-stick.md).
+The command downloads the published image (about 350 MB) and checks each part against its sha256. It then lists the USB disks and asks which one is the stick. It refuses a disk that isn't USB, that holds the computer's own system, or that is too small, and it writes nothing until you type the stick's name back. It asks for your password (on Windows, for permission) only to read and write the stick. On an ink stick it offers to update the system and keep the texts, or to erase the stick and start again. Everything it writes is read back. How it works, and why it is trusted: [ADR-0017](../docs/decisions/0017-published-stick.md).
 
 No image is published yet (the hosting is still to be chosen), so for now the command says so and stops. `pnpm os:installer` builds the installer for each OS, and `pnpm os:publish` turns a release build into the download (`os/out/publish/`).
 
