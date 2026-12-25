@@ -7,7 +7,7 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
-import { isResting, restChanged } from "./rest.ts";
+import { heldStill, isResting, restChanged } from "./rest.ts";
 
 /**
  * Zuhd mode (زهد), the focus mode (DESIGN.md §11.1): text outside the current paragraph
@@ -83,19 +83,23 @@ export function focusedRange(state: EditorState, granularity: FocusGranularity):
   return last;
 }
 
-function dimmed(view: EditorView): DecorationSet {
-  // With the pen down (rest.ts) no part is lit, so none is dimmed either.
-  if (isResting(view.state)) return Decoration.none;
+/** With the pen down (rest.ts) no part is lit, so none is dimmed either. */
+const WHOLE: Range = { from: 0, to: Infinity };
+
+function litIn(state: EditorState): Range | null {
+  return isResting(state) ? WHOLE : focusedRange(state, state.facet(focusGranularity));
+}
+
+function dimmed(view: EditorView, lit: Range | null): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
-  const focus = focusedRange(view.state, view.state.facet(focusGranularity));
   const mark = Decoration.mark({ class: "cm-zuhd-dim" });
   for (const { from, to } of view.visibleRanges) {
-    if (!focus) {
+    if (!lit) {
       builder.add(from, to, mark);
       continue;
     }
-    if (from < focus.from) builder.add(from, Math.min(to, focus.from), mark);
-    if (to > focus.to) builder.add(Math.max(from, focus.to), to, mark);
+    if (from < lit.from) builder.add(from, Math.min(to, lit.from), mark);
+    if (to > lit.to) builder.add(Math.max(from, lit.to), to, mark);
   }
   return builder.finish();
 }
@@ -103,19 +107,22 @@ function dimmed(view: EditorView): DecorationSet {
 const plugin = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet;
+    private lit: Range | null;
     constructor(view: EditorView) {
-      this.decorations = dimmed(view);
+      this.lit = litIn(view.state);
+      this.decorations = dimmed(view, this.lit);
     }
     update(update: ViewUpdate) {
-      if (
+      const moved =
         update.docChanged ||
         update.selectionSet ||
-        update.viewportChanged ||
         restChanged(update.startState, update.state) ||
         syntaxTree(update.state) !== syntaxTree(update.startState) ||
-        update.state.facet(focusGranularity) !== update.startState.facet(focusGranularity)
-      )
-        this.decorations = dimmed(update.view);
+        update.state.facet(focusGranularity) !== update.startState.facet(focusGranularity);
+      const still = heldStill(update.state) && !update.docChanged;
+      if (moved && !still) this.lit = litIn(update.state);
+      else if (!update.viewportChanged) return;
+      this.decorations = dimmed(update.view, this.lit);
     }
   },
   { decorations: (v) => v.decorations },

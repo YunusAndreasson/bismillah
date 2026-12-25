@@ -83,6 +83,7 @@
   /** The list is up to date before it shows, or its rows would move under the finger. A slow
    * disk doesn't keep the sheet shut. */
   async function search(): Promise<void> {
+    page.rest();
     const current = phone.keep().then(() => phone.refreshOwn());
     await Promise.race([current, new Promise((done) => setTimeout(done, 300))]);
     sheetOpen = true;

@@ -1,11 +1,11 @@
 import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
 import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin } from "@codemirror/view";
-import { tablePosAt } from "../editor/previewTables.ts";
 import { setResting } from "../editor/rest.ts";
 import { createEditor, type Editor, type EditorConfig } from "../editor/setup.ts";
 import { remeasure } from "../editor/typography.ts";
 import { phoneKeys } from "./keys.ts";
+import { phoneTouch } from "./touch.ts";
 
 export interface Shown {
   /** What a screen reader calls the page. */
@@ -77,38 +77,6 @@ const caretAboveKeyboard = ViewPlugin.fromClass(
   },
 );
 
-/** Where a tap that has just ended is in the text. */
-function tapped(view: EditorView, event: MouseEvent): EditorSelection | null {
-  // A drawn table holds none of its source, so only the table can say.
-  const cell = tablePosAt(view, event.clientX, event.clientY);
-  if (cell) return EditorSelection.create([EditorSelection.cursor(cell.pos, cell.assoc)]);
-  const at = document.getSelection();
-  if (!at?.anchorNode || !at.focusNode || !view.contentDOM.contains(at.focusNode)) return null;
-  return EditorSelection.single(
-    view.posAtDOM(at.anchorNode, at.anchorOffset),
-    view.posAtDOM(at.focusNode, at.focusOffset),
-  );
-}
-
-/**
- * CodeMirror leaves a finger's tap to the browser, which puts the caret down at once and says so
- * a moment later. In between, the release shows the tapped block's Markdown (livePreview.ts), and
- * drawing that would put the caret back where it was before. So the tap is read first.
- */
-const tap = ViewPlugin.define(() => ({ finger: false }), {
-  eventHandlers: {
-    pointerdown(event) {
-      this.finger = event.pointerType !== "mouse";
-    },
-    mouseup(event, view) {
-      if (!this.finger || event.button !== 0) return;
-      const selection = tapped(view, event);
-      if (selection && !selection.eq(view.state.selection))
-        view.dispatch({ selection, userEvent: "select.pointer" });
-    },
-  },
-});
-
 /** The editor on a phone: a finger, and a keyboard that comes and goes. */
 export class WritingPage implements Page {
   #parent: () => HTMLElement | undefined;
@@ -122,7 +90,7 @@ export class WritingPage implements Page {
   }
 
   /** What only a text that's being written needs. */
-  #touch(): Extension {
+  #writing(): Extension {
     return [
       // The keyboard's own shift key, as in any other app. Nothing typed is changed by it.
       EditorView.contentAttributes.of({ autocapitalize: "sentences" }),
@@ -131,7 +99,6 @@ export class WritingPage implements Page {
       EditorView.updateListener.of((update) => {
         if (update.focusChanged) this.#on.writing(update.view.hasFocus);
       }),
-      tap,
       phoneKeys,
       caretAboveKeyboard,
     ];
@@ -153,7 +120,7 @@ export class WritingPage implements Page {
         grammar: false,
         formatBar: false,
       },
-      extensions: readOnly ? alwaysAtRest : this.#touch(),
+      extensions: [phoneTouch, readOnly ? alwaysAtRest : this.#writing()],
       onChange: () => this.#on.edited(),
     });
     this.#editor = editor;
@@ -205,6 +172,8 @@ export class WritingPage implements Page {
       selection: EditorSelection.cursor(view.state.selection.main.head),
       effects: setResting.of(true),
     });
+    // The browser would keep what was chosen, and the phone its handles and its menu there.
+    document.getSelection()?.removeAllRanges();
   }
 
   can(step: "undo" | "redo"): boolean {

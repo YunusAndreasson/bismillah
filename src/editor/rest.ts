@@ -1,5 +1,6 @@
 import {
   EditorSelection,
+  Facet,
   Prec,
   StateEffect,
   StateField,
@@ -41,6 +42,19 @@ export function isResting(state: EditorState): boolean {
 /** Whether a transaction put the pen down or picked it up. */
 export function restChanged(start: EditorState, end: EditorState): boolean {
   return isResting(start) !== isResting(end);
+}
+
+/**
+ * Whether choosing text leaves the page as it's drawn. A phone puts its own handles and menu on
+ * the chosen text, and takes them away as soon as that text is drawn again.
+ */
+export const stillWhileChoosing = Facet.define<boolean, boolean>({
+  combine: (values) => values.includes(true),
+});
+
+/** Whether text is chosen, and nothing else on the page may change because of it. */
+export function heldStill(state: EditorState): boolean {
+  return state.facet(stillWhileChoosing) && !state.selection.main.empty;
 }
 
 function putDown(view: EditorView): boolean {

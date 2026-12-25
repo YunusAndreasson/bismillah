@@ -28,6 +28,16 @@
   );
 }
 
+/* “Select all” in a phone's own menu gives up where the page begins or ends with something that
+   can't be edited, as the Basmallah or a drawn table. What can't be chosen is passed over. Where
+   nothing can be edited it takes the whole window, and so the quiet line as well. */
+.cm-content [contenteditable="false"],
+.cm-content [contenteditable="false"] *,
+.quiet {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* Text size and margins, the phone's own settings. */
 :root {
   --phone-margin: 20px;

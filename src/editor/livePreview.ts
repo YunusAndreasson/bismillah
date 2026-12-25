@@ -20,7 +20,7 @@ import {
 } from "@codemirror/view";
 import type { SyntaxNode, Tree } from "@lezer/common";
 import { lineHang, prefixWidth } from "./hangingMarks.ts";
-import { isResting, restChanged } from "./rest.ts";
+import { heldStill, isResting, restChanged } from "./rest.ts";
 import { remeasureTypography } from "./typography.ts";
 
 /**
@@ -238,7 +238,8 @@ export const revealed = StateField.define<Reveal>({
     if (held && (tr.docChanged || (tr.selection && !tr.isUserEvent("select.pointer")))) {
       held = false;
     }
-    if (held) return value.held ? value : { lines: value.lines, held };
+    if (held || (heldStill(tr.state) && !tr.docChanged))
+      return value.held === held ? value : { lines: value.lines, held };
     const stale =
       value.held ||
       tr.docChanged ||
