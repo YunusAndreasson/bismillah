@@ -102,6 +102,7 @@ await test("a new print takes over, and the abandoned one leaves nothing", async
 });
 
 await test("other codes and garbage change nothing", async (page) => {
+  await page.waitForStatus("Tap the page to write.");
   const before = await page.status();
   const result = await page.feed([
     "https://example.com",
@@ -445,8 +446,9 @@ await test("the phone's key stays through a restart, and the sheet shows it to t
   check(before.words.split(" ").length === 4, before.words);
   await page.openSheet();
   await page.tapRow("Pair with a stick");
-  const shown = await page.evaluate<string>(
-    "document.querySelector('.pairing')?.textContent ?? ''",
+  const shown = await until(
+    () => page.evaluate<string>("document.querySelector('.pairing')?.textContent ?? ''"),
+    (text) => text.includes(before.key),
   );
   check(shown.includes(before.key) && shown.includes(before.words), shown);
   page.close();

@@ -32,16 +32,16 @@ for (const theme of ["light", "dark"] as const) {
     await page.closeSheet();
     await shot(`empty-${theme}`);
 
-    await page.tapEnd("New");
+    await page.write();
     await page.type("## Bread");
     await shot(`heading-${theme}`);
-    await page.tapEnd("Done");
+    await page.rest();
     await wait(700);
-    await page.tapEnd("New");
+    await page.write();
     await page.type(LETTER);
     await page.waitForSaving("Saved");
     await shot(`writing-${theme}`);
-    await page.tapEnd("Done");
+    await page.rest();
     await shot(`written-${theme}`);
 
     for (const draft of ["first", "second", "third"]) {

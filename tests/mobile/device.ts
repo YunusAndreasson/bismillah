@@ -52,15 +52,33 @@ export interface Device {
   picture(): Promise<Buffer>;
   /** Gives the app a screen of this size, in CSS pixels, where that's ours to say. */
   resize?(width: number, height: number): Promise<void>;
+  /** Rests a finger on this word, and picks from the menu that Android shows over it. */
+  menu?(page: Page, word: string, ...picks: MenuEntry[]): Promise<void>;
+  /** From here on, a keyboard that types as the suite says, where there's Android to have one. */
+  keyboard?(): Promise<Keyboard>;
   /** Lets go of what the suite started. */
   done(): Promise<void>;
 }
+
+export type MenuEntry = "Copy" | "Paste" | "Select all";
+
+export interface Keyboard {
+  /** Holds each word open until it's whole, as many keyboards do. */
+  words(text: string): Promise<void>;
+  /** Puts in letter by letter, and makes sure that the keyboard still knows where the caret is. */
+  letters(text: string): Promise<void>;
+  /** Hands over every key at once, as a phone does that was busy meanwhile. */
+  atOnce(text: string): Promise<void>;
+}
+
+/** A place on the page, in CSS pixels. */
+export type Point = { x: number; y: number };
 
 /** The app's page, and what the suites do on it. */
 export abstract class Page {
   /** An expression's value in the page, awaited if it's a promise. */
   abstract evaluate<T>(expression: string): Promise<T>;
-  /** Types where the caret is, through the webview's own input. */
+  /** Types where the caret is, a letter at a time, through the webview's own input. */
   abstract type(text: string): Promise<void>;
   /** Pastes there what was copied last. */
   abstract paste(): Promise<void>;
@@ -111,20 +129,27 @@ export abstract class Page {
     if (said !== word) throw new Error(`it never said "${word}": ${said}, ${await this.status()}`);
   }
 
-  /** Taps the point that `place` finds, once it finds one: an expression for `{ x, y }`. */
-  async #tapAt(place: string, what: () => string | Promise<string>): Promise<void> {
-    type Point = { x: number; y: number } | null;
-    const at = await until(() => this.evaluate<Point>(place), Boolean);
+  /** The point that `place` finds, once it finds one: an expression for a `Point`. */
+  async #point(place: string, what: () => string | Promise<string>): Promise<Point> {
+    const at = await until(() => this.evaluate<Point | null>(place), Boolean);
     if (!at) throw new Error(await what());
-    await this.tap(at.x, at.y);
+    return at;
+  }
+
+  async #tapAt({ x, y }: Point): Promise<void> {
+    await this.tap(x, y);
     // What a tap does, the editor's part of it above all, isn't done when the finger lifts.
     // Fingers and keyboards take longer than this too.
     await wait(150);
   }
 
   /** Taps the first of these buttons that says `label`. */
-  #tapButton(buttons: string, label: string, what: () => string | Promise<string>) {
-    return this.#tapAt(
+  async #tapButton(
+    buttons: string,
+    label: string,
+    what: () => string | Promise<string>,
+  ): Promise<void> {
+    const at = await this.#point(
       `(() => {
         const button = [...document.querySelectorAll(${JSON.stringify(buttons)})]
           .find((b) => b.textContent.includes(${JSON.stringify(label)}));
@@ -135,17 +160,22 @@ export abstract class Page {
       })()`,
       what,
     );
+    await this.#tapAt(at);
   }
 
-  openSheet = () => this.#tapButton(".quiet button", "Search", () => "there's no Search");
+  /** Search opens once its list is up to date, which takes a slow disk a moment. */
+  async openSheet(): Promise<void> {
+    await this.#tapButton(".quiet button", "Search", () => "there's no Search");
+    const rows = await until(this.rows, (list) => list.length > 0);
+    if (rows.length === 0) throw new Error("Search didn't open");
+  }
   closeSheet = () => this.#tapButton(".sheet .close", "Close", () => "no sheet is open");
 
   /** The sheet's rows, as they read. */
-  rows(): Promise<string[]> {
-    return this.evaluate<string[]>(
+  rows = () =>
+    this.evaluate<string[]>(
       "[...document.querySelectorAll('.sheet li button')].map((b) => b.textContent.trim())",
     );
-  }
 
   async search(query: string): Promise<void> {
     await this.evaluate(`(() => {
@@ -169,9 +199,52 @@ export abstract class Page {
     return this.#tapButton(".quiet .end", says, () => `the button doesn't say ${says}`);
   }
 
+  /** It says *Done* once the page has the keyboard. What's typed before that goes nowhere. */
+  async waitForEnd(says: "New" | "Done"): Promise<void> {
+    const label = () =>
+      this.evaluate<string>("document.querySelector('.quiet .end').textContent.trim()");
+    const said = await until(label, (text) => text === says);
+    if (said !== says) throw new Error(`the button never said ${says}: ${said}`);
+  }
+
+  /** Takes up the pen on a new page. */
+  async write(): Promise<void> {
+    await this.tapEnd("New");
+    await this.waitForEnd("Done");
+  }
+
+  /** Takes up the pen where these words begin. */
+  async writeAt(words: string): Promise<void> {
+    await this.tapWords(words);
+    await this.waitForEnd("Done");
+  }
+
+  /** Puts the pen down. */
+  async rest(): Promise<void> {
+    await this.tapEnd("Done");
+    await this.waitForEnd("New");
+  }
+
   /** Taps the page where these words begin. */
-  tapWords(text: string): Promise<void> {
-    return this.#tapAt(
+  async tapWords(text: string): Promise<void> {
+    await this.#tapAt(await this.whereIs(text));
+  }
+
+  /** Taps the empty page below the text. */
+  async tapBelow(): Promise<void> {
+    const at = await this.#point(
+      `(() => {
+        const last = [...document.querySelectorAll('.cm-line')].at(-1)?.getBoundingClientRect();
+        return last && { x: last.left + last.width / 2, y: last.bottom + 60 };
+      })()`,
+      () => "there's no text on the page",
+    );
+    await this.#tapAt(at);
+  }
+
+  /** Where these words begin on the page. */
+  whereIs(text: string): Promise<Point> {
+    return this.#point(
       `(() => {
         const texts = document.createTreeWalker(
           document.querySelector('.cm-content'), NodeFilter.SHOW_TEXT);

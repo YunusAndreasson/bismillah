@@ -50,13 +50,41 @@ device() {
   until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 }
 
-tauri() { (cd "$here" && ../node_modules/.bin/tauri "$@"); }
+# Gradle keeps its debug key in one of two folders, depending on whether the shell sets
+# XDG_CONFIG_HOME, and Android refuses an update that's signed with another key.
+android_user=$HOME/.config/.android
+tauri() { (cd "$here" && ANDROID_USER_HOME=$android_user ../node_modules/.bin/tauri "$@"); }
 
 # What the suites print and read back comes from the root workspace, on the system's Rust like
 # the rest of it.
 frames() {
   (cd "$here/.." && env -u CARGO_HOME -u RUSTUP_HOME PATH="/usr/bin:$PATH" \
     cargo build -q -p bismillah-print --example frames --example library_frames --locked)
+}
+
+# With the key Gradle signs debug builds with, so that a release installs over one.
+sign() {
+  local keystore=$android_user/debug.keystore
+  [ -f "$keystore" ] || keytool -genkeypair -keystore "$keystore" -storepass android \
+    -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US"
+  "$build_tools/zipalign" -f 4 "$1" "$2.aligned"
+  "$build_tools/apksigner" sign --ks "$keystore" --ks-pass pass:android --out "$2" "$2.aligned"
+  rm -f "$2.aligned" "$2.idsig"
+}
+
+# The suite's own keyboard (tests/mobile/keyboard), without Gradle: it's one class.
+keyboard() {
+  local from=$here/../tests/mobile/keyboard out=$here/src-tauri/target/keyboard android
+  android=$(ls "$ANDROID_HOME"/platforms/*/android.jar | sort -V | tail -1)
+  mkdir -p "$out"
+  "$JAVA_HOME/bin/javac" -d "$out" -cp "$android" "$from/Keys.java"
+  "$build_tools/d8" --lib "$android" --min-api 29 --output "$out" "$out"/keys/*.class
+  "$build_tools/aapt2" compile --dir "$from/res" -o "$out/res.zip"
+  "$build_tools/aapt2" link -I "$android" --manifest "$from/AndroidManifest.xml" \
+    -o "$out/unsigned.apk" "$out/res.zip"
+  zip -qj "$out/unsigned.apk" "$out/classes.dex"
+  sign "$out/unsigned.apk" "$out/keyboard.apk"
 }
 
 refuse_internet() {
@@ -85,14 +113,7 @@ case "${1:-}" in
     tauri android build --apk --target x86_64 --target aarch64
     unsigned=$outputs/universal/release/app-universal-release-unsigned.apk
     signed=$outputs/universal/release/bismillah-release.apk
-    # The key Gradle signs debug builds with, so that either build installs over the other.
-    keystore=$HOME/.config/.android/debug.keystore
-    [ -f "$keystore" ] || keytool -genkeypair -keystore "$keystore" -storepass android \
-      -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 \
-      -dname "CN=Android Debug,O=Android,C=US"
-    "$build_tools/zipalign" -f 4 "$unsigned" "$signed.aligned"
-    "$build_tools/apksigner" sign --ks "$keystore" --ks-pass pass:android --out "$signed" "$signed.aligned"
-    rm -f "$signed.aligned" "$signed.idsig"
+    sign "$unsigned" "$signed"
     refuse_internet "$signed"
     refuse_backup "$signed"
     ;;
@@ -120,11 +141,15 @@ case "${1:-}" in
   test)
     (cd "$here/src-tauri" && cargo test)
     frames
+    keyboard
     tauri android build --debug --apk --target x86_64
     device
     adb install -r "$outputs/universal/debug/app-universal-debug.apk"
-    node "$here/../tests/mobile/receive.ts"
-    node "$here/../tests/mobile/write.ts"
+    adb install -r "$here/src-tauri/target/keyboard/keyboard.apk"
+    failed=0
+    node "$here/../tests/mobile/receive.ts" || failed=1
+    node "$here/../tests/mobile/write.ts" || failed=1
+    exit $failed
     ;;
   *)
     echo "usage: mobile/run.sh build|dev|show|shot|test" >&2

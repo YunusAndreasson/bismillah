@@ -1,9 +1,22 @@
 import { execFileSync } from "node:child_process";
-import { PACKAGE, Page, wait, type Device } from "./device.ts";
+import {
+  PACKAGE,
+  Page,
+  until,
+  wait,
+  type Device,
+  type Keyboard,
+  type MenuEntry,
+} from "./device.ts";
+import { TestKeyboard } from "./keyboard.ts";
 
 export function adb(...args: string[]): Buffer {
   return execFileSync("adb", args, { maxBuffer: 1 << 28 });
 }
+
+/** Between two letters, in milliseconds. Nobody types faster, and DevTools answers before the page
+ * has drawn what it was sent. */
+export const STROKE = 40;
 
 /** pidof fails while there's no such process, which only says so. */
 function running(): string {
@@ -12,6 +25,23 @@ function running(): string {
   } catch {
     return "";
   }
+}
+
+/** The first thing in any of the screen's windows that has one of these attributes, and its edges
+ * in the screen's own pixels. A busy phone may have no answer, so it's asked until it has one. */
+function onScreen(...attributes: string[]): Promise<number[] | null> {
+  const look = (): number[] | null => {
+    try {
+      adb("shell", "rm -f /sdcard/screen.xml; uiautomator dump --windows /sdcard/screen.xml");
+      const nodes = adb("exec-out", "cat", "/sdcard/screen.xml").toString().split("<node ");
+      const node = nodes.find((each) => attributes.some((attribute) => each.includes(attribute)));
+      const edges = node && /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node);
+      return edges ? edges.slice(1).map(Number) : null;
+    } catch {
+      return null;
+    }
+  };
+  return until(look, Boolean);
 }
 
 /** Chrome DevTools on the app's WebView, the only line into a phone's page we have. */
@@ -66,24 +96,15 @@ export class DevTools extends Page {
     return result.value;
   }
 
-  /** As Android's keyboards do: a word stays open until it's whole, with an apostrophe in it as
-   * part of it, and what stands between words goes in by itself. */
+  /** As Gboard does on this page: each letter and each mark goes in by itself. */
   async type(text: string): Promise<void> {
-    const parts = text.matchAll(/\n|[\p{L}\p{M}\p{N}]+(?:'[\p{L}\p{M}\p{N}]+)*|[^]/gu);
-    for (const [part] of parts) {
-      if (part === "\n") {
-        const key = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
-        await this.#ask("Input.dispatchKeyEvent", { type: "keyDown", text: "\r", ...key });
-        await this.#ask("Input.dispatchKeyEvent", { type: "keyUp", ...key });
-        continue;
-      }
-      let word = "";
-      for (const letter of /^[\p{L}\p{M}\p{N}]/u.test(part) ? part : "") {
-        word += letter;
-        const caret = { selectionStart: word.length, selectionEnd: word.length };
-        await this.#ask("Input.imeSetComposition", { text: word, ...caret });
-      }
-      await this.#ask("Input.insertText", { text: part });
+    const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+    for (const letter of text) {
+      if (letter === "\n") {
+        await this.#ask("Input.dispatchKeyEvent", { type: "keyDown", text: "\r", ...enter });
+        await this.#ask("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+      } else await this.#ask("Input.insertText", { text: letter });
+      await wait(STROKE);
     }
   }
 
@@ -94,8 +115,12 @@ export class DevTools extends Page {
   }
 
   protected async tap(x: number, y: number): Promise<void> {
-    await this.#ask("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-    await this.#ask("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // Together, because on a busy machine the first answer can take as long as a finger that
+    // rests, and that's no tap.
+    await Promise.all([
+      this.#ask("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }),
+      this.#ask("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }),
+    ]);
   }
 
   close = () => this.#socket.close();
@@ -104,8 +129,10 @@ export class DevTools extends Page {
 /** Android's own emulator, which `mobile/run.sh test` starts and installs the app on. */
 export class Emulator implements Device {
   readonly emulator = true;
+  #keyboard: TestKeyboard | null = null;
 
   async open(): Promise<Page> {
+    await clearSystemDialog();
     adb("shell", "am", "force-stop", PACKAGE);
     adb("shell", "am", "start", "-n", `${PACKAGE}/.MainActivity`);
     let lastError: unknown;
@@ -162,7 +189,31 @@ export class Emulator implements Device {
     return adb("exec-out", "screencap", "-p");
   }
 
+  /** Through Android itself, because the menu isn't the page's. */
+  async menu(page: Page, word: string, ...picks: MenuEntry[]): Promise<void> {
+    const { x, y } = await page.whereIs(word);
+    const scale = await page.evaluate<number>("devicePixelRatio");
+    const [left = 0, top = 0] = (await onScreen('class="android.webkit.WebView"')) ?? [];
+    const at = [left + x * scale, top + y * scale].map((edge) => String(Math.round(edge)));
+    // Android asks for half a second, and a busy emulator is late with the beginning.
+    adb("shell", "input", "swipe", ...at, ...at, "1200");
+    for (const pick of picks) {
+      const place = await onScreen(`text="${pick}"`, `content-desc="${pick}"`);
+      if (!place) throw new Error(`no menu over “${word}” offers “${pick}”`);
+      const [from = 0, above = 0, to = 0, below = 0] = place;
+      adb("shell", "input", "tap", String((from + to) / 2), String((above + below) / 2));
+      await wait(500);
+    }
+  }
+
+  async keyboard(): Promise<Keyboard> {
+    this.#keyboard ??= await TestKeyboard.take();
+    return this.#keyboard;
+  }
+
   done(): Promise<void> {
+    if (this.#keyboard) TestKeyboard.putBack();
+    this.#keyboard?.close();
     return Promise.resolve();
   }
 }

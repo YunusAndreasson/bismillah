@@ -25,7 +25,7 @@ function expectText(text: string): void {
 }
 
 async function begin(page: Page, text: string): Promise<void> {
-  await page.tapEnd("New");
+  await page.write();
   await page.type(text);
   await page.waitForSaving("Saved");
 }
@@ -42,17 +42,17 @@ await test("vocalised Arabic is on the disk as it was typed", async (page) => {
 
 await test("a page nothing is written on leaves nothing behind", async (page) => {
   await page.waitForStatus("Tap the page to write.");
-  await page.tapEnd("New");
-  await page.tapEnd("Done");
+  await page.write();
+  await page.rest();
   await wait(600);
   check(written().length === 0, written().join(" "));
   check((await page.saving()) === "", await page.saving());
 });
 
 await test("the app comes back to the text and to the place in it", async (page) => {
-  const lines = Array.from({ length: 40 }, (_, i) => `Line ${i} of the letter`);
+  const lines = Array.from({ length: 30 }, (_, i) => `Line ${i}`);
   await begin(page, lines.join("\n"));
-  await page.tapEnd("Done");
+  await page.rest();
   const top = () =>
     page.evaluate<string>(`(() => {
       const box = document.querySelector('.cm-scroller').getBoundingClientRect();
@@ -100,7 +100,7 @@ await test("a copy keeps the BOM and CRLF, and the received text stays exact", a
   await page.openSheet();
   await page.tapRow("Edit a copy");
   await page.waitForStatus("Your copy of Letters/a.md.");
-  await page.tapWords("line one");
+  await page.writeAt("line one");
   await page.type("Mine: ");
   await page.waitForSaving("Saved");
   const mine = () => String(onlyText());
@@ -138,15 +138,30 @@ await test("a tap puts the caret where the finger is, on a page just opened too"
     // Its marks come back into sight around it.
     ["long", "very "],
   ] as const) {
-    await page.tapWords(words);
+    await page.writeAt(words);
     await page.type(more);
     await until(page.shown, (text) => text.includes(more + words));
     check((await page.shown()).includes(more + words), await page.shown());
-    await page.tapEnd("Done");
+    await page.rest();
     await wait(700);
   }
   await page.waitForSaving("Saved");
   expectText(await page.shown());
+});
+
+await test("a tap below the text writes on at its end, with the pen down or up", async (page) => {
+  await begin(page, "She baked it.");
+  await page.rest();
+  await wait(700);
+  for (const more of [" We ate", " it."]) {
+    await page.tapBelow();
+    await page.waitForEnd("Done");
+    await page.type(more);
+  }
+  const all = "She baked it. We ate it.";
+  await until(page.shown, (text) => text === all);
+  await page.waitForSaving("Saved");
+  expectText(all);
 });
 
 await test("the whole text can be copied, and pasted again byte for byte", async (page) => {
@@ -154,7 +169,7 @@ await test("the whole text can be copied, and pasted again byte for byte", async
   await page.openSheet();
   await page.tapRow("Copy the whole text");
   await page.waitForStatus("The whole text is copied.");
-  await page.tapEnd("New");
+  await page.write();
   await page.paste();
   await until(page.shown, (text) => text === TYPED);
   await until(written, (all) => all.length === 2);
@@ -186,7 +201,7 @@ await test("words that can't be saved stay on the page, and it says so until the
     await page.waitForStatus("Not saved");
     expectText("First.");
     // Neither a new page nor another text takes these away.
-    await page.tapEnd("Done");
+    await page.rest();
     await wait(700);
     await page.tapEnd("New");
     await page.openSheet();
@@ -227,7 +242,7 @@ await test("undo and redo work from the sheet, and what they leave is saved", as
 
 await test("a print that arrives while writing waits for the words to be saved", async (page) => {
   const frames = print(VOCALISED, 1, "نص.md", "whole");
-  await page.tapEnd("New");
+  await page.write();
   await page.type("Half a sent");
   await page.feed(frames);
   await page.waitForStatus("نص.md. Exact, ");
@@ -240,7 +255,7 @@ const resize = device.resize?.bind(device);
 if (resize) {
   await test("the line being written stays above the keyboard", async (page) => {
     await begin(page, Array.from({ length: 24 }, (_, i) => `Line ${i}`).join("\n"));
-    await page.tapEnd("Done");
+    await page.rest();
     // A tap on the lowest line in view, and then the keyboard.
     const tapped = await page.evaluate<string>(`(() => {
       const foot = document.querySelector('.cm-scroller').getBoundingClientRect().bottom;
@@ -303,6 +318,79 @@ if (resize) {
       check(found.length === 0, `the sheet: ${found.join(", ")}`);
       await page.closeSheet();
     }
+  });
+}
+
+const menu = device.menu?.bind(device);
+if (menu) {
+  await test("Android's own menu copies, pastes and chooses all, each in its place", async (page) => {
+    await begin(page, "She baked **warm** loaves.\nAnd we ate them.");
+    await menu(page, "loaves", "Copy");
+    await page.type(" again");
+    await menu(page, "them", "Paste");
+    await page.type("!");
+    const both = "She baked **warm** loaves again.\n\nAnd we ate loaves!.";
+    await until(page.shown, (text) => text === both);
+    await page.waitForSaving("Saved");
+    expectText(both);
+    await menu(page, "baked", "Select all");
+    await page.type("x");
+    await until(page.shown, (text) => text === "x");
+    await page.waitForSaving("Saved");
+    expectText("x");
+  });
+
+  await test("a word and the whole of a received text can be copied from it", async (page) => {
+    const text = "She baked it.\n\n| Day | Loaves |\n| --- | --- |\n| Monday | two |";
+    await page.feed(print(Buffer.from(text), 1, "bread.md", "whole"));
+    for (const [picks, copied] of [
+      [["Copy"], "baked"],
+      [["Select all", "Copy"], text],
+    ] as const) {
+      await page.openSheet();
+      await page.tapRow("bread.md");
+      await menu(page, "baked", ...picks);
+      await page.write();
+      await page.paste();
+      await until(page.shown, (shown) => shown === copied);
+      check((await page.shown()) === copied, await page.shown());
+    }
+  });
+}
+
+// Last, because they leave the emulator with the suite's keyboard until the end.
+const keyboard = device.keyboard?.bind(device);
+if (keyboard) {
+  await test("words that a keyboard holds open are on the disk as they were typed", async (page) => {
+    const keys = await keyboard();
+    await page.write();
+    await keys.words(TYPED);
+    await page.waitForSaving("Saved");
+    expectText(TYPED);
+    check((await page.shown()) === TYPED, await page.shown());
+  });
+
+  await test("a keyboard still knows its place after a dash", async (page) => {
+    const keys = await keyboard();
+    await page.write();
+    await keys.letters("so -- sure---and");
+    await page.waitForSaving("Saved");
+    expectText("so – sure—and");
+  });
+
+  await test("no key is lost when a busy phone hands over many at once", async (page) => {
+    const keys = await keyboard();
+    await page.write();
+    await keys.atOnce("كَتَبَ\nthree\n- four\nfive");
+    await page.waitForSaving("Saved");
+    if (await page.evaluate<boolean>("!!document.querySelector('.cm-content').editContext")) {
+      expectText("كَتَبَ\n\nthree\n\n- four\n- five");
+      return;
+    }
+    // Below WebView 126 an Enter that comes with letters is only a line break (ARCHITECTURE.md
+    // §12.5), so there it's the words that count.
+    const words = String(onlyText()).split(/\n+(?:- )?/);
+    check(words.join(" ") === "كَتَبَ three four five", words.join(" "));
   });
 }
 
