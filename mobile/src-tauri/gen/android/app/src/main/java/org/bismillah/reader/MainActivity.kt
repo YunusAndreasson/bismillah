@@ -30,6 +30,8 @@ class MainActivity : TauriActivity() {
   }
 
   override fun onWebViewCreate(webView: WebView) {
+    // Until the page is drawn, the window's colour shows, and not a white or black gap.
+    webView.setBackgroundColor(Color.TRANSPARENT)
     webView.addJavascriptInterface(Bars(), "bismillahBars")
   }
 
@@ -38,8 +40,7 @@ class MainActivity : TauriActivity() {
     @JavascriptInterface
     fun set(dark: Boolean) {
       runOnUiThread {
-        // The page's surface-editor (src/styles/tokens.css), as in res/values*/themes.xml.
-        val colour = Color.parseColor(if (dark) "#12151c" else "#f7f6f2")
+        val colour = getColor(if (dark) R.color.night else R.color.paper)
         window.setBackgroundDrawable(ColorDrawable(colour))
         WindowCompat.getInsetsController(window, window.decorView).apply {
           isAppearanceLightStatusBars = !dark

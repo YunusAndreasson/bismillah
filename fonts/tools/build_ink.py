@@ -18,6 +18,8 @@ Writes:
 - src/ui/wordmark.ts: the wordmark for the app (src/ui/Wordmark.svelte).
 - web/src/ink.ts: the same for the site, and one drop alone, its full stop.
 - web/public/favicon.svg: the icon, for the site.
+- mobile/src-tauri/gen/android/app/src/main/res/drawable/ic_launcher_foreground.xml: the drop
+  alone. Android cuts the paper around it in the shape that the phone's maker chose.
 
 Then make the other sizes:
 
@@ -28,8 +30,13 @@ Then make the other sizes:
     cp target/scratch/icons-mac/icon.icns src-tauri/icons/
     pnpm exec tauri icon src-tauri/icons/source.svg -o target/scratch/icons-ios --ios-color '#F7F6F2'
     cp target/scratch/icons-ios/ios/*.png mobile/src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/
+    for d in hdpi mdpi xhdpi xxhdpi xxxhdpi; do
+      cp target/scratch/icons/android/mipmap-$d/ic_launcher.png \
+         mobile/src-tauri/gen/android/app/src/main/res/mipmap-$d/
+    done
 
-(iOS rounds the corners itself, so its icon is paper to the edge.)
+(iOS rounds the corners itself, so its icon is paper to the edge. Android 7 can't cut one, and
+shows those last five.)
 
 Run: uv run --no-project --with fonttools python -I fonts/tools/build_ink.py
 """
@@ -50,6 +57,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[2]
 ICONS = ROOT / "src-tauri/icons"
+ANDROID = ROOT / "mobile/src-tauri/gen/android/app/src/main/res"
 
 CANVAS = 1024
 PAPER = "#F7F6F2"  # surface-editor, light (DESIGN.md §9.2)
@@ -100,9 +108,9 @@ def path(radius: Radius, points: int, cx: float, cy: float, r: float, places: in
     return "".join(d) + "Z"
 
 
-def tile(size: float, radius: float) -> str:
-    offset = (CANVAS - size) / 2
-    drops = "".join(
+def icon_drops(size: float, offset: float) -> str:
+    """The icon's drop and its speck, on a tile of this size."""
+    return "".join(
         path(
             drop(seed, rough),
             36 if r > 100 else 16,
@@ -113,13 +121,34 @@ def tile(size: float, radius: float) -> str:
         )
         for seed, rough, x, y, r in ICON
     )
+
+
+def tile(size: float, radius: float) -> str:
+    offset = (CANVAS - size) / 2
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CANVAS} {CANVAS}">\n'
         "  <!-- A drop of blue ink on paper. fonts/tools/build_ink.py -->\n"
         f'  <rect x="{offset:g}" y="{offset:g}" width="{size:g}" height="{size:g}" '
         f'rx="{radius:g}" fill="{PAPER}"/>\n'
-        f'  <path fill="{INK}" d="{drops}"/>\n'
+        f'  <path fill="{INK}" d="{icon_drops(size, offset)}"/>\n'
         "</svg>\n"
+    )
+
+
+def layer() -> str:
+    """The drop for Android, which shows the middle 72 of a layer's 108 and moves the rest."""
+    whole = CANVAS * 108 / 72
+    return (
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    android:width="108dp"\n'
+        '    android:height="108dp"\n'
+        f'    android:viewportWidth="{whole:g}"\n'
+        f'    android:viewportHeight="{whole:g}">\n'
+        "    <!-- A drop of blue ink. fonts/tools/build_ink.py -->\n"
+        "    <path\n"
+        f'        android:fillColor="{INK}"\n'
+        f'        android:pathData="{icon_drops(CANVAS, (whole - CANVAS) / 2)}" />\n'
+        "</vector>\n"
     )
 
 
@@ -179,6 +208,7 @@ def main() -> None:
     (ROOT / "web/public/favicon.svg").write_text(icon, encoding="utf-8")
     # Apple's grid: 824 in 1024, corner radius about 22.5% of the tile.
     (ICONS / "macos.svg").write_text(tile(824, 185.4), encoding="utf-8")
+    (ANDROID / "drawable/ic_launcher_foreground.xml").write_text(layer(), encoding="utf-8")
     word = wordmark()
     (ROOT / "src/ui/wordmark.ts").write_text(word, encoding="utf-8")
     (ROOT / "web/src/ink.ts").write_text(word + full_stop(), encoding="utf-8")
