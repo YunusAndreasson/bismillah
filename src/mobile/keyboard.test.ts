@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { followKeyboard } from "./keyboard.ts";
+import { AWAY, BACK, followKeyboard } from "./keyboard.ts";
 
 /** A phone's screen, which the keyboard covers (iOS) or makes smaller (Android). */
 class Screen extends EventTarget {
@@ -24,6 +24,7 @@ const free = () => [
 ];
 
 beforeEach(() => {
+  vi.useFakeTimers();
   document.body.innerHTML = "<div contenteditable='true' tabindex='0'></div>";
   screen = new Screen();
   vi.stubGlobal("innerHeight", 763);
@@ -33,6 +34,7 @@ beforeEach(() => {
 afterEach(() => {
   stop();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 const write = () => document.querySelector<HTMLElement>("div")?.focus();
 
@@ -72,8 +74,50 @@ describe("the keyboard being put away", () => {
     write();
     screen.change({ height: 427 });
     screen.change({ height: 467 });
+    vi.advanceTimersByTime(AWAY);
     expect(gone).not.toHaveBeenCalled();
     screen.change({ height: 763 });
+    vi.advanceTimersByTime(AWAY);
+    expect(gone).toHaveBeenCalledOnce();
+  });
+
+  it("isn't believed while the writer switches to another keyboard", () => {
+    write();
+    screen.change({ height: 427 });
+    screen.change({ height: 763 });
+    vi.advanceTimersByTime(AWAY - 1);
+    screen.change({ height: 459 });
+    vi.advanceTimersByTime(AWAY);
+    expect(gone).not.toHaveBeenCalled();
+  });
+
+  it("gets more time after another app, where a slow phone takes a while to bring it back", () => {
+    write();
+    screen.change({ height: 427 });
+    document.dispatchEvent(new Event("visibilitychange"));
+    screen.change({ height: 763 });
+    vi.advanceTimersByTime(BACK - 1);
+    expect(gone).not.toHaveBeenCalled();
+    screen.change({ height: 427 });
+    // By now the writer is back on the page, and puts it away.
+    vi.advanceTimersByTime(BACK);
+    expect(gone).not.toHaveBeenCalled();
+    screen.change({ height: 763 });
+    vi.advanceTimersByTime(AWAY);
+    expect(gone).toHaveBeenCalledOnce();
+  });
+
+  it("leaves text that's chosen as it is, until it no longer is", () => {
+    write();
+    const page = document.querySelector("div");
+    page?.append("a word");
+    if (page) document.getSelection()?.selectAllChildren(page);
+    screen.change({ height: 427 });
+    screen.change({ height: 763 });
+    vi.advanceTimersByTime(AWAY * 3);
+    expect(gone).not.toHaveBeenCalled();
+    document.getSelection()?.collapseToEnd();
+    vi.advanceTimersByTime(AWAY);
     expect(gone).toHaveBeenCalledOnce();
   });
 
@@ -82,6 +126,7 @@ describe("the keyboard being put away", () => {
     screen.change({ height: 427 });
     screen.change({ width: 763, height: 180 });
     screen.change({ height: 220 });
+    vi.advanceTimersByTime(AWAY);
     expect(gone).not.toHaveBeenCalled();
     // Without the pen the whole height shows, and the next time it's known again.
     document.querySelector<HTMLElement>("div")?.blur();
@@ -89,6 +134,7 @@ describe("the keyboard being put away", () => {
     write();
     screen.change({ height: 180 });
     screen.change({ height: 390 });
+    vi.advanceTimersByTime(AWAY);
     expect(gone).toHaveBeenCalledOnce();
   });
 });
