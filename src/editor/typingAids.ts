@@ -419,7 +419,10 @@ function isTableRow(state: EditorState, pos: number, before: string): boolean {
  * The conversion as its own transaction, applied to `typed`, the transaction that put the
  * key in. Isolated in history, so `Mod-Z` returns to the typed keys.
  */
-export function convert(typed: Transaction, conversion: Conversion): Transaction {
+export function convert(
+  typed: Pick<Transaction, "changes" | "state">,
+  conversion: Conversion,
+): Transaction {
   // The end of the typed key: the caret before it, mapped past the insertion.
   const to = typed.changes.mapPos(conversion.to, 1);
   return typed.state.update({

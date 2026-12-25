@@ -1,10 +1,11 @@
 import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
-import { EditorSelection, EditorState, findClusterBreak, type Extension } from "@codemirror/state";
-import { EditorView, runScopeHandlers, ViewPlugin } from "@codemirror/view";
+import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
+import { EditorView, ViewPlugin } from "@codemirror/view";
 import { tablePosAt } from "../editor/previewTables.ts";
 import { setResting } from "../editor/rest.ts";
 import { createEditor, type Editor, type EditorConfig } from "../editor/setup.ts";
 import { remeasure } from "../editor/typography.ts";
+import { phoneKeys } from "./keys.ts";
 
 export interface Shown {
   /** What a screen reader calls the page. */
@@ -108,18 +109,6 @@ const tap = ViewPlugin.define(() => ({ finger: false }), {
   },
 });
 
-/**
- * Chrome on Android takes a letter with all its marks when a keyboard sends Backspace as a key.
- * On the desktop the last mark goes first, so that a wrong one can be mended by itself, and here
- * the key does what it does there.
- */
-export const backspace = EditorView.inputHandler.of((view, from, to, text) => {
-  const { empty, head } = view.state.selection.main;
-  if (text || !empty || to !== head || to - from < 2) return false;
-  if (findClusterBreak(view.state.sliceDoc(from, to), 0) !== to - from) return false;
-  return runScopeHandlers(view, new KeyboardEvent("keydown", { key: "Backspace" }), "editor");
-});
-
 /** The editor on a phone: a finger, and a keyboard that comes and goes. */
 export class WritingPage implements Page {
   #parent: () => HTMLElement | undefined;
@@ -143,7 +132,7 @@ export class WritingPage implements Page {
         if (update.focusChanged) this.#on.writing(update.view.hasFocus);
       }),
       tap,
-      backspace,
+      phoneKeys,
       caretAboveKeyboard,
     ];
   }
