@@ -1,8 +1,20 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index a75cdaf6caef51a98adee80a57536a9ca12a1e85..f408ac19353c34c24abb207934ab1ee78f6ae45e 100644
+index a75cdaf6caef51a98adee80a57536a9ca12a1e85..456b9684049d4ebda2b878e29b2bbe13db1329df 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -3398,29 +3398,11 @@ class DocView {
+@@ -3065,7 +3065,10 @@ class DocView {
+             // to detect that situation.
+             let track = browser.chrome || browser.ios ? { node: observer.selectionRange.focusNode, written: false } : undefined;
+             this.tile.sync(track);
+-            if (track && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
++            // bismillah: with nothing selected there's nothing to get confused about, and on a page
++            // without focus the flag would wait for the next selection. Setting that once more
++            // takes Android's handles and menu away.
++            if (track && track.node && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
+                 this.forceSelection = true;
+             this.tile.dom.style.height = "";
+         });
+@@ -3398,29 +3401,11 @@ class DocView {
          return getComputedStyle(tile.dom).direction == "rtl" ? exports.Direction.RTL : exports.Direction.LTR;
      }
      measureTextSize() {
@@ -37,11 +49,34 @@ index a75cdaf6caef51a98adee80a57536a9ca12a1e85..f408ac19353c34c24abb207934ab1ee7
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
+@@ -8078,7 +8063,9 @@ class EditorView {
+                 }
+                 for (let e of tr.effects)
+                     if (e.is(scrollIntoView))
+-                        scrollTarget = e.value.clip(this.state);
++                        // bismillah: within the document this transaction made, not the one
++                        // before it. Typewriter scrolling follows the caret past the old end.
++                        scrollTarget = e.value.clip(tr.state);
+             }
+             this.viewState.update(update, scrollTarget);
+             this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
 diff --git a/dist/index.js b/dist/index.js
-index bda68ef32c8741c3c3f85bcf877953496ccf6e20..760a60c93b58d8069bd4337acb30531324ed61db 100644
+index bda68ef32c8741c3c3f85bcf877953496ccf6e20..94418e2d3da5d21285a572a7a5aba3f1dec76c7a 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -3394,29 +3394,11 @@ class DocView {
+@@ -3061,7 +3061,10 @@ class DocView {
+             // to detect that situation.
+             let track = browser.chrome || browser.ios ? { node: observer.selectionRange.focusNode, written: false } : undefined;
+             this.tile.sync(track);
+-            if (track && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
++            // bismillah: with nothing selected there's nothing to get confused about, and on a page
++            // without focus the flag would wait for the next selection. Setting that once more
++            // takes Android's handles and menu away.
++            if (track && track.node && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
+                 this.forceSelection = true;
+             this.tile.dom.style.height = "";
+         });
+@@ -3394,29 +3397,11 @@ class DocView {
          return getComputedStyle(tile.dom).direction == "rtl" ? Direction.RTL : Direction.LTR;
      }
      measureTextSize() {
@@ -76,3 +111,14 @@ index bda68ef32c8741c3c3f85bcf877953496ccf6e20..760a60c93b58d8069bd4337acb305313
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
+@@ -8073,7 +8058,9 @@ class EditorView {
+                 }
+                 for (let e of tr.effects)
+                     if (e.is(scrollIntoView))
+-                        scrollTarget = e.value.clip(this.state);
++                        // bismillah: within the document this transaction made, not the one
++                        // before it. Typewriter scrolling follows the caret past the old end.
++                        scrollTarget = e.value.clip(tr.state);
+             }
+             this.viewState.update(update, scrollTarget);
+             this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);

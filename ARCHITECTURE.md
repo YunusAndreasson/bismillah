@@ -70,8 +70,15 @@ always uses its existing undecorated measuring line. Sampling a short heading or
 code line instead can give unseen prose the heading's padding/font metrics, causing
 viewport estimates to oscillate and leaving visible virtual spacers after the
 measure retry limit. The patch changes only the default estimate, preserving actual
-per-line measurements, typography and virtualization. The scrolling regression
-(`tests/e2e/scrolling.e2e.ts`) covers all four bundled profiles. Re-evaluate this
+per-line measurements, typography and virtualization. A second change (2026-12-25)
+keeps the place to scroll to within the document that the edit made, where CodeMirror
+cuts it to the one before the edit. Without it typewriter scrolling lost the caret when the
+text grew past its old end: a long paste stayed out of sight, and after Enter the caret
+was a line too low. The scrolling regression (`tests/e2e/scrolling.e2e.ts`) covers all
+four bundled profiles and both kinds of growth. A third change, of the same day, is for
+phones: a page drawn while nothing on it is selected no longer has its next selection set
+a second time, which took Android's handles and menu off the first word that was chosen in
+a received text (§12.5). Re-evaluate this
 patch when upgrading CodeMirror; do not silently carry it to a new version.
 
 
