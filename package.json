@@ -30,6 +30,7 @@
     "mobile:show": "mobile/run.sh show",
     "mobile:shot": "mobile/run.sh shot",
     "mobile:test": "mobile/run.sh test",
+    "mobile:ios": "mobile/run.sh ios",
     "mobile:host": "mobile/host.sh",
     "os:fetch": "os/scripts/fetch.sh",
     "os:app": "os/build/build-app.sh",

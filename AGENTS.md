@@ -87,6 +87,7 @@ pnpm mobile:show                 # the installed phone app, on an emulator with 
 pnpm mobile:build                # release APK, refused if it declares INTERNET
 pnpm mobile:shot <dir> [pages]   # its screens in both themes, on the emulator; clears the app's texts there
 pnpm mobile:test                 # the same suites on the emulator; clears the app's texts there
+pnpm mobile:ios                  # checks the types of the iPhone's Rust on Linux, without Apple's SDK
 ```
 
 TypeScript's strict compiler options and ESLint's type-aware checks cover the app,

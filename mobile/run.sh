@@ -5,6 +5,7 @@
 #   show              the installed app, on an emulator with a window
 #   shot [out-dir] [pages]   the app's screens and the specimen's first pages, light and dark
 #   test              the storage's unit tests, then receiving and writing in the debug app
+#   ios               the types of the Rust that only the iPhone runs. Building it needs a Mac
 #
 # shot and test start the app from nothing, so the texts in it on that emulator are lost.
 set -euo pipefail
@@ -151,8 +152,17 @@ case "${1:-}" in
     node "$here/../tests/mobile/write.ts" || failed=1
     exit $failed
     ;;
+  ios)
+    rustup target add aarch64-apple-ios
+    # The one file in the tree that isn't Rust includes no headers, so an empty SDK will do.
+    export SDKROOT=$here/src-tauri/target/iPhoneOS.sdk IPHONEOS_DEPLOYMENT_TARGET=16.2
+    export CC_aarch64_apple_ios=clang AR_aarch64_apple_ios=llvm-ar
+    mkdir -p "$SDKROOT"
+    cd "$here/src-tauri"
+    cargo check --locked --lib --target aarch64-apple-ios
+    ;;
   *)
-    echo "usage: mobile/run.sh build|dev|show|shot|test" >&2
+    echo "usage: mobile/run.sh build|dev|show|shot|test|ios" >&2
     exit 2
     ;;
 esac

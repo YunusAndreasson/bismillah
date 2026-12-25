@@ -26,7 +26,7 @@ Keep this section current as milestones finish.
 
 **On the emulator:** `pnpm mobile:show` opens the installed app in an emulator with a window, `pnpm mobile:dev` builds and installs a debug build, `pnpm mobile:build` makes the release APK, `pnpm mobile:shot <dir> [pages]` takes the same screens there, and `pnpm mobile:test` installs a new debug build and runs both suites in it. **`mobile:shot` and `mobile:test` begin with an empty app, so the texts in it on that emulator are lost.** The emulator is driven with `adb` through `mobile/run.sh`, which finds the `bismillah` AVD by name because other sessions may have their own running. These commands are for Android on the Linux machine: `mobile/env.sh` points at its SDK and private Rust.
 
-**On the Mac,** iOS runs through the Tauri CLI from `mobile/`, as in `../node_modules/.bin/tauri ios build --debug --target aarch64-sim`.
+**On the Mac,** iOS runs through the Tauri CLI from `mobile/`, as in `../node_modules/.bin/tauri ios build --debug --target aarch64-sim`. The Linux machine can't build that, but `pnpm mobile:ios` checks the types of the Rust that only the iPhone runs.
 
 ## What the Linux machine has (checked 2026-10-31)
 
@@ -39,7 +39,7 @@ Keep this section current as milestones finish.
 | Java | `JAVA_HOME` is Java 17, while `java` on the path is Java 27 |
 | Rust Android targets | **Missing.** Rust comes from pacman (1.99.0), with the host target only and no rustup |
 | `@tauri-apps/cli` | 2.12.3 in the repo |
-| Xcode | None, so nothing for iOS can be built here |
+| Xcode | None, so nothing for iOS can be built here. The private toolchain has Rust's `aarch64-apple-ios` for checking types (2026-12-25) |
 
 ## What the Mac has (checked 2026-11-03)
 
