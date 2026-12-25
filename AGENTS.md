@@ -186,8 +186,8 @@ cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
 The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
 checker batch progress, viewport underlines, Linux caret repainting and memory.
 Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
-The current gate covers 690 frontend and 264 Rust tests, 35 end-to-end suites
-and 25 visual checks. The phone app adds 56 Rust tests and 40 in its debug app.
+The current gate covers 716 frontend and 264 Rust tests, 35 end-to-end suites
+and 25 visual checks. The phone app adds 56 Rust tests and 41 in its debug app.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).

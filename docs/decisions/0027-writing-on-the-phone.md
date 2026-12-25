@@ -26,4 +26,4 @@ Such a text differs from a received one in what a loss costs. The stick holds th
 - **Whoever loses the phone loses what they wrote on it.** Before anybody but the author uses the app, it needs a way out (the share sheet, a folder in Files, or the phone's backup), or has to say plainly that it has none.
 - The keyboard belongs to the phone. What it suggests, learns or sends is out of our hands, and PRIVACY.md says so.
 - A change in `src/editor` now reaches the phone as well. `pnpm mobile:host` runs the phone app's suites on the Linux machine, in the engine that iPhones use and without Android's tools.
-- Neither that nor an emulator has a real keyboard. M5 is accepted only when vocalised Arabic typed on the iPhone gives the expected bytes.
+- That computer has no phone's keyboard, and the emulator has only Google's. M5 is accepted only when vocalised Arabic typed on the iPhone gives the expected bytes.

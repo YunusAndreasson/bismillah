@@ -6,14 +6,13 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 ## Where we are
 
-**One can write on the phone now, as far as the Linux machine can show (M5, 2026-12-24).** The app opens on a page, keeps the writer's own texts beside the stick's prints, and saves as the desktop does ([ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), still *Proposed*). **It hasn't run on Android or on an iPhone yet:** the author asked that day to prepare the code and leave the emulator alone. What was checked instead, and how, is in M5's result.
+**One can write on the phone now, as far as an emulator can show (M5, 2026-12-25).** The app opens on a page, keeps the writer's own texts beside the stick's prints, and saves as the desktop does ([ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), still *Proposed*). Both suites pass on Android 15. On Android 17 all but two tests do, which can't read the menu there, so that menu was gone through step by step (*Open decisions*). Vocalised Arabic typed by touch on Google's own keyboard is on the disk as it was typed. **It hasn't run on a real phone yet.** What was checked, and what Android showed that the Linux machine couldn't, is in M5's result.
 
 Next, in this order:
 
-1. **`pnpm mobile:test`** on the emulator, which runs the writing suite there for the first time.
-2. **M6,** the build on the author's iPhone. It needs the author's Apple credentials and their Mac.
-3. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
-4. **How a text leaves the phone,** which is the author's decision (*Open decisions*). Nobody else should write in the app before it's made.
+1. **M6,** the build on the author's iPhone. It needs the author's Apple credentials and their Mac.
+2. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
+3. **How a text leaves the phone,** which is the author's decision (*Open decisions*). Nobody else should write in the app before it's made.
 
 M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the sheet, which has changed since: it now lists the writer's own texts first. A VM run can now do M4's early-boot check.
 
@@ -236,11 +235,11 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 
 **Accepted when:** vocalised Arabic typed on the phone produces the expected bytes and marks stay intact, on the iPhone. **If this fails, the app ships as a reader with notes.**
 
-**Result, 2026-12-24: built, and not run on a phone or an emulator yet.** The decision is [ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), and how it looks and behaves is in DESIGN.md §20. It does more than this milestone asked for, because a writer can also begin a text on the phone. A copy says *Copy of …* instead of *Edited from exact*, so that the word *exact* never stands beside a text that isn't.
+**Result, 2026-12-24, and on Android's emulator the day after: built, and not run on a real phone yet.** The decision is [ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), and how it looks and behaves is in DESIGN.md §20. It does more than this milestone asked for, because a writer can also begin a text on the phone. A copy says *Copy of …* instead of *Edited from exact*, so that the word *exact* never stands beside a text that isn't.
 
-| Check, on the Linux machine | State |
+| Check, on the Linux machine and on the emulator | State |
 |---|---|
-| Vocalised Arabic, mixed lines and unnormalised letters are on the disk as they were typed | Yes, through the app in WebKit's Linux port, and read back from outside it. In Chromium, with words composed as Android's keyboards do, the page holds the same text (versions 131 and 159, each as an old and as a new WebView) |
+| Vocalised Arabic, mixed lines and unnormalised letters are on the disk as they were typed | Yes, in both. On Android also from Google's own keyboard, touched key by key (the whole Basmallah with its marks, and Arabic within an English line), and from a keyboard of the suite's own that holds words open, corrects them, or hands over many keys at once (`tests/mobile/keyboard`) |
 | A copy keeps the BOM and CRLF, and the received text is still *Exact* | Yes |
 | Killed while writing | What was called *Saved* is there at the next start |
 | Words that can't be saved | They stay on the page, the quiet line says why, and nothing replaces them until they're saved. A read-only folder, a rename that can't happen and a killed write are unit tests in `writing.rs`, and a full disk is one in `store.rs`, which does the writing |
@@ -249,23 +248,37 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 | Back in the app | The same text, at the same row |
 | A tap puts the caret where the finger is | Yes, on the first tap and later ones: in text, headings, quotes and tables |
 | Nothing is wider than the screen | Yes, at 320, 390 and 430 px in every text size. The test fails without the rule that prevents it |
-| The release APK | Builds with the new Kotlin and manifest, 27.7 MB for two architectures, without `INTERNET` and without backup. **It hasn't been installed** |
+| Choosing text on Android | A long press, Copy, Cut, Paste and *Select all* in Android's own menu work in plain text, Markdown, links, lists, quotes and Arabic, in a text that's written and in a received one |
+| Left for another app, turned, or with the system's text at 200% | The words, the place and the keyboard are there, and nothing is wider than the screen |
+| The release APK | 27.7 MB for two architectures, without `INTERNET` and without backup. Installed over a debug build, written in, killed, and opened again on the same text |
 
 **Found while building it:**
-- **The first tap put the caret at the start of the text.** CodeMirror leaves a finger's tap to the browser and reads the caret a moment later. In between, live preview showed the tapped block's Markdown, and drawing it put the old caret back. `page.ts` now reads the tap as the finger lifts.
+- **The first tap put the caret at the start of the text.** CodeMirror leaves a finger's tap to the browser and reads the caret a moment later. In between, live preview showed the tapped block's Markdown, and drawing it put the old caret back. `touch.ts` now reads the tap as the finger lifts.
 - **Search moved every row by 84 px** shortly after it opened, when the newest text arrived in its list. It's now brought up to date before it opens, which takes about a tenth of a second.
-- **An apostrophe within a word stays straight,** because Android's keyboards hold a word open until it's whole, and changing text under one that does loses what's typed next. Quotes and dashes around words are converted as on the desktop.
-- **Backspace took a letter with all its marks** where a keyboard sends it as a key, in WebViews from 126 on. Chrome deletes by whole letters there. `page.ts` hands such a deletion to the editor's own Backspace, so the last mark goes first, as on the desktop.
-- **How old a WebView the app should accept is open.** Its styles need 111. Below 126, which the emulator's is, CodeMirror reads the keyboard in another way. In the imitation, at the speed of a hand, words that were composed, corrected or opened again came out the same in both, and so did quotes, dashes and three dots.
+- **An apostrophe within a word stays straight,** because many of Android's keyboards hold a word open until it's whole (Google's doesn't on this page), and changing text under one that does loses what's typed next. Quotes and dashes around words are converted as on the desktop.
+- **Backspace took a letter with all its marks** where a keyboard sends it as a key, in WebViews from 126 on. Chrome deletes by whole letters there. `keys.ts` hands the key to the editor's own Backspace, so the last mark goes first, as on the desktop.
+
+**Found on Android's emulator (2026-12-25), and mended:**
+- **A long text pasted at the end stayed out of sight,** and after Enter the caret was a line too low. This was CodeMirror's own fault, so the desktop app and the stick had it too. It's in our patch of the library (ARCHITECTURE.md §2).
+- **Enter was lost** when a busy phone handed over several keys at once. After a dash the keyboard took everything to be one place further on. The full stop that a keyboard makes of two spaces came out as a third space.
+- **Android's menu put the caret in the wrong place.** After Copy, Cut or Paste it was near the start of the text, or in the Basmallah with the keyboard gone. *Select all* gave up beside the Basmallah or a table, and a word in a link or in code, and the first one in a received text, was chosen without a menu.
+- **A tap below the text went into its last line,** above the finger. It goes to the end now, as a click does on the desktop, because that's where one writes on.
+- **Coming back from another app put the pen down,** where the keyboard took more than a second to return.
+- **Search still opened before its list was up to date** when the phone was busy, and its rows moved under the finger. It now waits for the list as long as a second.
+- **The icon was a paper square in a white circle,** because it had no layers for Android to cut. While the app starts, the screen now has the page's own colour, by day and by night.
+
+How each of them works now is in ARCHITECTURE.md §12.5.
+
+**How old a WebView the app should accept is open,** and the suggestion is 126. Its styles need 111. Below 126 CodeMirror reads the keyboard in another way, so asking for 126 leaves one way to keep right. Phones have newer ones, because the WebView is updated like an app, but the project's emulator has 124 on Android 15. There an Enter that a busy phone hands over together with letters is a line break and not a new paragraph. Nor does it show what phones do: most of the list above came from a second one, with Android 17 and WebView 149 (*Open decisions*).
 
 **What only a real phone can prove.** Go through it on the iPhone, and again on an Android phone:
-- Arabic with its marks, typed on the phone's own keyboard, gives the expected bytes. So does a word that was corrected, or taken from the suggestions.
-- One Backspace takes the last mark of a letter, and the next one the letter. In the imitation it does.
+- Arabic with its marks, typed on the phone's own keyboard, gives the expected bytes. So does a word that was corrected, taken from the suggestions, or written by sliding over the keys.
+- One Backspace takes the last mark of a letter, and the next one the letter. On the emulator it does.
 - The caret is where the finger was. iOS likes to put it at the edge of a word.
 - The line being written stays above the keyboard, also when the phone is turned.
 - Words are on the disk after the app was left for another one and then ended.
-- Selecting, copying and pasting with the system's own handles, across Markdown that's out of sight, and *Copy the whole text* into another app.
-- VoiceOver and TalkBack read the page, the quiet line and Search.
+- Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy the whole text* into another app.
+- VoiceOver and TalkBack read the page, the quiet line and Search. On the emulator the names and roles that TalkBack goes by are right.
 
 ### M6 — The iPhone
 
@@ -300,8 +313,8 @@ A second way in, for books and paper only, marked *Read by camera, unverified*. 
 
 | Linux machine (`mobile:host`) | Emulator (`mobile:test`) | Only a real phone |
 |---|---|---|
-| Every byte, kills and failing folders, through the real app and its files | The same on Android's own file system, with its build and permissions | Real keyboards: this image has no Play Store, so no Gboard, and `adb` can't produce real Arabic composition |
-| Layout and typography in WebKit, the iPhone's engine, in a window of a phone's size | The WebView's typography, the system bars, touch, and words composed as Android's keyboards do | How the iPhone's own WebKit differs (M6) |
+| Every byte, kills and failing folders, through the real app and its files | The same on Android's own file system, with its build and permissions | The iPhone's keyboard, and those of other makers than Google |
+| Layout and typography in WebKit, the iPhone's engine, in a window of a phone's size | The WebView's typography, the system bars, touch, Android's menu, and words composed as Android's keyboards do | How the iPhone's own WebKit differs (M6) |
 | Decoding from injected frames | The same | Camera speed and hand-held scanning, performance and battery |
 
 `mobile:host` isn't part of `pnpm verify`. A change in `src/editor`, `src/mobile` or `mobile/` has to pass it too.
@@ -320,7 +333,7 @@ The app makes fewer promises than the stick, and it says which:
 
 | Decision | Assumed until the author says otherwise | Needed by |
 |---|---|---|
-| How a text written on the phone leaves it: the share sheet, a folder in Files, or the phone's backup. ADR-0015 hands nothing to other apps, and backup is off on Android | Only by *Copy the whole text* | Before anybody but the author writes in it |
+| How a text written on the phone leaves it: the share sheet, a folder in Files, or the phone's backup. ADR-0015 hands nothing to other apps, and backup is off on Android. Android's own menu does offer *Share* for words chosen in a received text, but not while writing | Only by *Copy the whole text*, and by copying what's chosen | Before anybody but the author writes in it |
 | Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
 | Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
@@ -328,4 +341,5 @@ The app makes fewer promises than the stick, and it says which:
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |
 | The app's display name | *emotional* on Android, in the app and in the print dialog (ADR-0026). The iPhone's label is set in `gen/apple` and has to be checked on the Mac. The bundle ID is settled: `org.bismillah.reader` | Before release |
 | Where the TestFlight upload runs | From the author's Mac. A GitHub macOS runner was chosen before there was a Mac | M6 |
+| Whether the project's emulator gets Android 17 | It stays on Android 15, whose WebView is older than those of phones in use. The newer image is several GB in the SDK, and `mobile/run.sh` names the image. There the system draws the menu over chosen text. The app works with it (tried with Copy, Cut, Paste and *Select all*), but Android doesn't always tell the suite what its entries are called, so its two menu tests can fail although the menu is right | Before Android ships |
 | Which Android phone to test on | None for now: Android stays on the emulator, and M5's keyboard check waits for a real phone | Before Android ships |
