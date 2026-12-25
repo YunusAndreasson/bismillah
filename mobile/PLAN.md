@@ -1,6 +1,6 @@
 # The emotional phone app — plan
 
-emotional on a phone: the same writing page, for texts written there and for those the stick prints as animated QR codes. It shares the desktop editor's code. It's built with Tauri 2 for Android first, then iOS (ADR-0022, ADR-0027). Android development goes on against the emulator on the Linux machine, and iOS development on the author's Mac. The only real phone is the author's iPhone.
+emotional on a phone: the same writing page, for texts written there and for those the stick prints as animated QR codes. It shares the desktop editor's code. It's built with Tauri 2 for Android first, then iOS (ADR-0022, ADR-0027). Android development goes on against the emulator on the Linux machine. The iPhone's goes on on the author's Mac, or from the Linux machine through one of GitHub's (M6). The only real phone is the author's iPhone.
 
 *Written 2026-10-31. Each milestone stops at its acceptance check for the author's review.*
 
@@ -12,7 +12,7 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 Next, in this order:
 
-1. **M6,** the build on the author's iPhone. It needs the author's Apple credentials and their Mac.
+1. **M6,** the build on the author's iPhone. They asked for it from the Linux machine alone (2026-12-25), so one of GitHub's Macs builds it and TestFlight puts it on the phone: `pnpm mobile:testflight`. The first build, 1.0.0 (1.0.0.1), was on their iPhone the same evening (iOS 27.2.1). What's left is the specimen, looked at there.
 2. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
 3. **Whether the phone's own backup takes the writer's texts,** which is the author's decision (*Open decisions*). Sharing takes one text at a time, so whoever loses the phone loses the rest. Nobody else should write in the app before it's made.
 
@@ -28,7 +28,7 @@ Keep this section current as milestones finish.
 
 **On the emulator:** `pnpm mobile:show` opens the installed app in an emulator with a window, `pnpm mobile:dev` builds and installs a debug build, `pnpm mobile:build` makes the release APK, `pnpm mobile:shot <dir> [pages]` takes the same screens there, and `pnpm mobile:test` installs a new debug build and runs both suites in it. **`mobile:shot` and `mobile:test` begin with an empty app, so the texts in it on that emulator are lost.** The emulator is driven with `adb` through `mobile/run.sh`, which finds the `bismillah` AVD by name because other sessions may have their own running. These commands are for Android on the Linux machine: `mobile/env.sh` points at its SDK and private Rust.
 
-**On the Mac,** iOS runs through the Tauri CLI from `mobile/`, as in `../node_modules/.bin/tauri ios build --debug --target aarch64-sim`. The Linux machine can't build that, but `pnpm mobile:ios` checks the types of the Rust that only the iPhone runs.
+**On the Mac,** iOS runs through the Tauri CLI from `mobile/`, as in `../node_modules/.bin/tauri ios build --debug --target aarch64-sim`. The Linux machine can't build that, but `pnpm mobile:ios` checks the types of the Rust that only the iPhone runs, and `pnpm mobile:testflight` has one of GitHub's Macs build the app for TestFlight.
 
 ## What the Linux machine has (checked 2026-10-31)
 
@@ -63,6 +63,8 @@ mobile/
   PLAN.md
   host.sh                      the suites on this computer, without Android
   run.sh, env.sh               the emulator's commands, and their toolchain
+  testflight.sh                has GitHub build the iPhone app and send it to TestFlight
+  refuse-network.sh            stops an iPhone build that holds network code
   index.html, vite.config.ts   the phone app's frontend entry
   src-tauri/                   crate bismillah-mobile; gen/android, gen/apple
   plugins/camera/              Kotlin, later Swift
@@ -288,15 +290,18 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 
 ### M6 — The iPhone
 
-*Later, when the author chooses. Its steps are ready. Question: does the app install on the author's iPhone, and is the specimen right in WKWebView?*
+*Question: does the app install on the author's iPhone, and is the specimen right in WKWebView?*
 
-Every Tauri iOS command needs macOS, so iOS builds run on the author's Mac (see *What the Mac has*), not on the Linux machine.
+Every Tauri iOS command needs macOS, and Apple's licence keeps its tools on its own computers. So the app is built on the author's Mac (see *What the Mac has*) or on one of GitHub's, which the Linux machine can start. The author wants it from the Linux machine alone (2026-12-25), so GitHub's it is.
 
-1. **Commit the phone work.** Done on 2026-11-01. A runner builds a committed ref, so anything since needs committing before a build sees it.
-2. **Repeat the network check on the iOS binary.** On Android a missing permission refuses network access whatever the code does. iOS has no such switch, so *no network code* has to be true of the build itself. Android's release library passed (see *Network crates* under M0), and the iOS one needs the same inspection.
-3. **The Apple side, in the author's hands:** the author has an active Developer Program membership. They create the App Store Connect record for `org.bismillah.reader` and an API key with Admin access, and add the issuer, key ID, `.p8` and team ID as repository secrets. Tauri's automatic signing then needs `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_PATH` and `APPLE_DEVELOPMENT_TEAM`.
+1. **Commit the phone work.** A build holds only what is committed.
+2. **Repeat the network check on the iOS binary.** On Android a missing permission refuses network access whatever the code does. iOS has no such switch, so *no network code* has to be true of the build itself. Android's release library passed (see *Network crates* under M0). For the iPhone `mobile/refuse-network.sh` reads each finished app and stops the build if it finds any. Tried on the Linux machine on 2026-12-25, on the iPhone's Rust library linked with LLVM's linker: the release passes, and the development build is refused with `reqwest`, `hyper` and the sockets by name. The first real build, which has Tauri's Swift part as well, passed too.
+3. **The Apple side.** Done on 2026-12-25 in the author's browser, at their request. The app's ID is `ink.emotional.app` (ADR-0026), and its record in App Store Connect is called emotional. The author is the one tester in the group *Author*, which gets every new build by itself. The key *emotional GitHub build* has Admin access, because only then does Apple make the certificate and the profile itself. `org.bismillah.reader` was registered first and is unused. GitHub needs five secrets: `APPLE_API_KEY_P8` (the key's file), `APPLE_API_KEY` (its ID), `APPLE_API_ISSUER`, `APPLE_DEVELOPMENT_TEAM` and `APPLE_TEAM_NAME`. They're in the private copy (5). In this repository, which is public, they'd belong in the environment `testflight`, for `main` alone.
 4. **Backup.** iOS puts an app's folder into the phone's backup unless the app says otherwise (`isExcludedFromBackup`), and this one doesn't yet. ADR-0023 has the phone's key left out of it, as it is on Android. The writer's own texts are in the same folder, so decide both with *Whether the phone's own backup takes the writer's texts* (*Open decisions*).
-5. **The build,** on the author's Mac. `gen/apple` was made there on 2026-11-03, for iOS 15. The page's styles need 16.2 (`color-mix`), so raise that first. `tauri ios build --export-method app-store-connect` builds the upload for TestFlight. The author chose a GitHub macOS runner when there was no Mac. Whether the upload now runs from the Mac or on a runner is open (*Open decisions*), and AGENTS.md's "no hosted CI" changes only if it's the runner.
+5. **The build** (`pnpm mobile:testflight`, `.github/workflows/mobile.yml`), started by hand. It runs in a private copy of this repository, `YunusAndreasson/bismillah-build`, so that a build doesn't have to publish anything (the author's yes, 2026-12-25). GitHub's free plan has about 190 minutes a month on a Mac for private repositories, and a build takes about four. One job builds the app unsigned and checks it for network code. A second signs it and sends it to Apple. Only that one has the key, which can change everything in the author's Apple account, and none of the app's dependencies run there.
+   - *Mended first:* the project's build script named a file that isn't there. Apple refuses icons with an alpha channel, and an app that doesn't say why it reads the size and time of its files (`PrivacyInfo.xcprivacy`). The least iOS was 15.0, while the page's styles need 16.2 (`color-mix`).
+   - *Xcode 26 and not 27.* An app that's built with the iOS 27 SDK doesn't start without Apple's scenes ([TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle)). tao uses them only if `Info.plist` has `UIApplicationSceneManifest`, and Tauri's project doesn't. So that comes before a build on the author's Mac, which has Xcode 27, and before April 2027, when Apple stops taking builds from Xcode 26.
+   - *Apple asks about encryption* after a build, because the app opens sealed prints itself (ADR-0023), and no tester gets it before that's answered. The answer is the author's. On 2026-12-25 it was *Standard encryption algorithms instead of, or in addition to, using or accessing the encryption within Apple's operating system*.
 6. **The specimen,** compared with the desktop's and the Android emulator's screenshots, using photos or screenshots from the iPhone.
 
 **Accepted when:**
@@ -309,7 +314,7 @@ The macOS desktop app is built on the same Mac (ARCHITECTURE.md §12.3).
 
 ### M7 — Publishing
 
-One command, `gh workflow run mobile.yml`, builds both apps and uploads them to TestFlight and Play's internal track. iOS builds on a macOS runner and uploads with `altool`, which M6 brings forward. Android uploads with `eas submit --path` or `fastlane supply`. The first Android upload is done by hand, as Google Play requires.
+One command builds both apps and uploads them to TestFlight and Play's internal track. The iPhone's half, `pnpm mobile:testflight`, is there since M6. Android uploads with `eas submit --path` or `fastlane supply`. The first Android upload is done by hand, as Google Play requires.
 
 ### Later — OCR
 
@@ -346,7 +351,6 @@ The app makes fewer promises than the stick, and it says which:
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |
-| The app's display name | *emotional* on Android, in the app and in the print dialog (ADR-0026). The iPhone's label is set in `gen/apple` and has to be checked on the Mac. The bundle ID is settled: `org.bismillah.reader` | Before release |
-| Where the TestFlight upload runs | From the author's Mac. A GitHub macOS runner was chosen before there was a Mac | M6 |
+| Android's application ID | `org.bismillah.reader`, as it was. The iPhone's is `ink.emotional.app`, because the author wants the name to be emotional. Google shows an app's ID in its address on Play and never lets it change | Before Android ships |
 | Whether the project's emulator gets Android 17 | It stays on Android 15, whose WebView is older than those of phones in use. The newer image is several GB in the SDK, and `mobile/run.sh` names the image. There the system draws the menu over chosen text. The app works with it (tried with Copy, Cut, Paste and *Select all*), but Android doesn't always tell the suite what its entries are called, so its two menu tests can fail although the menu is right | Before Android ships |
 | Which Android phone to test on | None for now: Android stays on the emulator, and M5's keyboard check waits for a real phone | Before Android ships |

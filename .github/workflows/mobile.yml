@@ -1,0 +1,108 @@
+# The phone app, built and sent to its testers (mobile/PLAN.md, M6 and M7). So far that's the
+# iPhone's, on one of GitHub's Macs, because Apple's tools run nowhere else. TestFlight then puts
+# it on the phone.
+#
+#   mobile/testflight.sh
+#
+# It never runs by itself. The key it sends with can change everything in the author's Apple
+# account, so it's in a job of its own. There only GitHub's and Apple's own tools run, while the
+# app and its hundreds of dependencies are built in a job that has no key. In a public repository
+# the secrets belong in the environment `testflight`, for main alone.
+name: Phone
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  iphone:
+    # Xcode 26. An app that's built with the iOS 27 SDK needs Apple's scenes, which Tauri's
+    # project doesn't have yet (mobile/PLAN.md, M6).
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-apple-ios
+          rustup default stable
+
+      # Unsigned, because the key isn't here. Apple takes a build's number once, so it's this run's.
+      - name: Build
+        working-directory: mobile
+        run: |
+          ../node_modules/.bin/tauri ios build --ci --archive-only --no-sign \
+            --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: Refuse network code
+        run: |
+          mobile/refuse-network.sh \
+            mobile/src-tauri/gen/apple/build/bismillah-mobile_iOS.xcarchive/Products/Applications/emotional.app/emotional
+
+      # In a tar, because an artifact forgets which files may run.
+      - name: Pack
+        run: tar -C mobile/src-tauri/gen/apple/build -cf iphone.tar bismillah-mobile_iOS.xcarchive
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone
+          path: iphone.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  testflight:
+    needs: iphone
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: testflight
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: iphone
+
+      # Apple keeps the certificate and makes the profile itself (-allowProvisioningUpdates), which
+      # is why the key needs Admin access.
+      - name: Sign and send
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+          # Only so that GitHub leaves it out of the log, which a public repository shows everybody.
+          TEAM_NAME: ${{ secrets.APPLE_TEAM_NAME }}
+          API_PRIVATE_KEYS_DIR: ${{ runner.temp }}/keys
+        run: |
+          key="$API_PRIVATE_KEYS_DIR/AuthKey_$KEY_ID.p8"
+          mkdir -m 700 "$API_PRIVATE_KEYS_DIR"
+          printf '%s\n' "$KEY" >"$key"
+
+          tar -xf iphone.tar
+          plutil -create xml1 export.plist
+          plutil -insert method -string app-store-connect export.plist
+          plutil -insert signingStyle -string automatic export.plist
+          plutil -insert teamID -string "$TEAM" export.plist
+          xcodebuild -exportArchive -archivePath bismillah-mobile_iOS.xcarchive \
+            -exportOptionsPlist export.plist -exportPath export -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER"
+
+          xcrun altool --upload-app -f export/*.ipa --platform ios \
+            --api-key "$KEY_ID" --api-issuer "$ISSUER"

@@ -437,7 +437,7 @@ Search feedback extends CodeMirror's existing panel with a polite status region 
   - The test of stale temporary names canonicalizes its scratch paths, as `open` does: macOS's temp directory, `/var/folders`, is a link into `/private/var`.
   - Driving the app on 2026-11-03 (through the accessibility API) found four more, now fixed: the menu bar was Tauri's default, a second launch started a second app, Move to trash waited for permission to control Finder and Undo couldn't put it back, and shortcuts read Ctrl. Still open: macOS reserves ⌘H for Hide, so *Replace…* (`Mod-h`) has no shortcut there.
 - **A macOS release is planned (ADR-0024, PLAN.md):** a signed, notarized, universal `.dmg` from `pnpm release:mac`. Until it exists, `pnpm app:mac` is a debug bundle for the author, and its gaps from the Linux app's promises (the WKWebView lockdown, the macOS folders in PRIVACY.md) are the release's to close.
-- **Checks run locally.** `pnpm verify` runs every suite: tests, clippy, fmt, check, lint, `cargo deny`. The repo has a private GitHub remote, but hosted CI so far covers only the website (`web/`).
+- **Checks run locally.** `pnpm verify` runs every suite: tests, clippy, fmt, check, lint, `cargo deny`. The repository on GitHub is public. Its workflows repeat `pnpm verify --fast` and the website's checks on every push. The iPhone app is built in a private copy of it (§12.5).
 - All platform code lives in `platform.rs`. Paths go through Tauri and `dirs`. Shortcuts use `Mod-`.
 - Font rendering and CSS support differ between engines, so typography is checked in the real webviews.
 - **Linux specifics:**
@@ -481,6 +481,7 @@ The stick runs this app with `--appliance` under cage, as its only program (os/P
   - *A dash* takes the place of its hyphens one frame after the last of them. The caret has the same number after `--` has become `–` as before the second hyphen, and Android tells a keyboard only of a number that changes, so the keyboard would look for everything after that one place too far.
   - *Two spaces* stay the full stop that the keyboard made of them. CodeMirror undoes it where autocorrection is off, on the iPhone and in WebViews before 126.
 - **The start** (`MainActivity.kt`, `res/values*`): the window has the page's colour from the first frame, and the WebView is transparent until the page is drawn, so there's no white or black in between.
+- **The iPhone's build** (`.github/workflows/mobile.yml`) runs on one of GitHub's Macs, in a private copy of this repository that `mobile/testflight.sh` fills with the last commit. `mobile/refuse-network.sh` stops one whose finished app imports a socket, a name lookup or one of Apple's own ways to load an address, or holds an HTTP or TLS crate, because iOS can't refuse an app the network as Android does (§10). `tauri.ios.conf.json` has the iPhone's own ID and name (ADR-0026).
 
 ## 13. Testing strategy
 

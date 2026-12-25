@@ -32,6 +32,7 @@
     "mobile:test": "mobile/run.sh test",
     "mobile:ios": "mobile/run.sh ios",
     "mobile:host": "mobile/host.sh",
+    "mobile:testflight": "mobile/testflight.sh",
     "os:fetch": "os/scripts/fetch.sh",
     "os:app": "os/build/build-app.sh",
     "os:build": "os/scripts/build.sh",
