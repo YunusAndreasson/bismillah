@@ -27,3 +27,18 @@ thiserror = "2"
 bismillah-text = { version = "1", path = "../../crates/bismillah-text" }
 # The reading side of Print to Phone (ADR-0021).
 bismillah-print = { version = "1", path = "../../crates/bismillah-print" }
+
+# The iPhone's own list of apps for a text that's shared (ADR-0028). All three come with Tauri.
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSArray", "NSURL"] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = [
+    "UIActivity",
+    "UIActivityViewController",
+    "UIPopoverPresentationController",
+    "UIPresentationController",
+    "UIResponder",
+    "UIView",
+    "UIViewController",
+    "block2",
+] }

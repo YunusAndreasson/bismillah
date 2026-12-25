@@ -162,6 +162,18 @@ await test("a name holding a path stays a name", async (page) => {
   check(everything.length === 0, `the name reached the disk: ${everything.join(" ")}`);
 });
 
+await test("another app is given every byte of a print, under its own name", async (page) => {
+  await page.feed(print(AWKWARD, 2, "Letters/نص.md", "selection"));
+  const said = await page.status();
+  await page.openSheet();
+  await page.tapRow("Share this text");
+  const { name, bytes } = await device.shared();
+  check(name === "Part of نص.md", `it's called ${name}`);
+  check(bytes.equals(AWKWARD), `it was given ${JSON.stringify(String(bytes))}`);
+  expectStored(AWKWARD, []);
+  check((await page.status()) === said, await page.status());
+});
+
 await test("a copy altered on the disk is not called exact", async () => {
   const first = await device.open();
   await first.feed(print(VOCALISED, 1, "a.md", "whole"));

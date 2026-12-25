@@ -1,6 +1,7 @@
 mod key;
 mod place;
 mod settings;
+mod share;
 mod store;
 mod writing;
 
@@ -217,6 +218,40 @@ async fn document_open(app: AppHandle, id: String) -> Result<Opened, LibraryErro
     .map_err(|_| LibraryError::Unavailable)?
 }
 
+/// Shows the phone's own list of apps for a copy of this text (ADR-0028). A name is only what
+/// the copy is called there.
+fn hand_over(app: &AppHandle, name: &str, bytes: &[u8]) -> Result<(), SaveError> {
+    let cache = app
+        .path()
+        .app_cache_dir()
+        .map_err(|_| SaveError::Unavailable)?;
+    let copy = share::copy(&cache, name, bytes, now_ms()).map_err(|e| SaveError::from_io(&e))?;
+    share::offer(app, &copy)
+}
+
+/// A received text for another app, as it is on the disk. `name` is what the page calls it: the
+/// text is found by its digest.
+#[tauri::command]
+async fn document_share(
+    app: AppHandle,
+    id: String,
+    name: String,
+    selection: bool,
+) -> Result<(), SaveError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = root(&app).map_err(|_| SaveError::Unavailable)?;
+        let bytes = Library::new(&root)
+            .read(&id)
+            .map_err(|e| SaveError::from_io(&e))?
+            .ok_or(SaveError::Removed)?;
+        let file = name.rsplit('/').next().unwrap_or_default();
+        let part = if selection { "Part of " } else { "" };
+        hand_over(&app, &format!("{part}{file}"), &bytes)
+    })
+    .await
+    .map_err(|_| SaveError::Unavailable)?
+}
+
 /// What the writer types into the stick, and the words both sides then show.
 #[derive(Serialize)]
 struct PairingKey {
@@ -269,9 +304,14 @@ async fn with_writing<T: Send + 'static>(
     .map_err(|_| SaveError::Unavailable)?
 }
 
+/// The page asks at every start and whenever Search opens, so what has had its time goes here.
 #[tauri::command]
 async fn writing_list(app: AppHandle) -> Result<Listing, SaveError> {
+    let cache = app.path().app_cache_dir();
     with_writing(app, |writing, now| {
+        if let Ok(cache) = cache {
+            share::sweep(&cache, now);
+        }
         writing.list(now).map_err(|e| SaveError::from_io(&e))
     })
     .await
@@ -317,6 +357,17 @@ async fn writing_copy(
     .await
 }
 
+/// One of the writer's own texts for another app, as it is on the disk.
+#[tauri::command]
+async fn writing_share(app: AppHandle, id: String) -> Result<(), SaveError> {
+    let (title, bytes) = with_writing(app.clone(), move |writing, _| writing.read(&id)).await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        hand_over(&app, &title.unwrap_or_default(), &bytes)
+    })
+    .await
+    .map_err(|_| SaveError::Unavailable)?
+}
+
 #[tauri::command]
 async fn writing_remove(app: AppHandle, id: String) -> Result<(), SaveError> {
     with_writing(app, move |writing, now| writing.remove(&id, now)).await
@@ -350,19 +401,24 @@ fn settings_set(app: AppHandle, settings: Settings) -> Result<(), LibraryError> 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(share::android::plugin());
+    builder
         .manage(Receiving::default())
         .manage(Changing::default())
         .invoke_handler(tauri::generate_handler![
             receive_frame,
             documents,
             document_open,
+            document_share,
             run_latest,
             phone_key,
             writing_list,
             writing_open,
             writing_save,
             writing_copy,
+            writing_share,
             writing_remove,
             writing_restore,
             place_get,

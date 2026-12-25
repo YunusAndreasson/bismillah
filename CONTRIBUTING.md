@@ -61,7 +61,8 @@ needs a strong case and an ADR:
   grammar checking only flags and suggests.
 - Text is saved exactly as typed: no Unicode normalisation, no stripped diacritics,
   no rewritten frontmatter.
-- Links never open, and nothing is handed to another app (ADR-0015).
+- Links never open, and nothing is handed to another app (ADR-0015). The one exception
+  is a text that its writer shares from the phone (ADR-0028).
 - No executable plugins. Themes are declarative (ADR-0005).
 - No streaks, nagging goals or badges.
 - The app and the stick are desktop only. The phone app is a separate shell in

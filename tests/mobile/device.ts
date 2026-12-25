@@ -54,6 +54,10 @@ export interface Device {
   resize?(width: number, height: number): Promise<void>;
   /** Rests a finger on this word, and picks from the menu that Android shows over it. */
   menu?(page: Page, word: string, ...picks: MenuEntry[]): Promise<void>;
+  /** What another app is given when a text is shared. On the emulator it's an app of the suite's
+   * own, picked from Android's list. This computer has no such list, so here it's the copy that
+   * would have been handed over. */
+  shared(): Promise<Shared>;
   /** From here on, a keyboard that types as the suite says, where there's Android to have one. */
   keyboard?(): Promise<Keyboard>;
   /** Lets go of what the suite started. */
@@ -61,6 +65,7 @@ export interface Device {
 }
 
 export type MenuEntry = "Copy" | "Paste" | "Select all";
+export type Shared = { name: string; bytes: Buffer };
 
 export interface Keyboard {
   /** Holds each word open until it's whole, as many keyboards do. */

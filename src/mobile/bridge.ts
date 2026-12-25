@@ -93,6 +93,11 @@ export const bridge = {
     invoke<OpenedOwn>("writing_copy", { digest, name }),
   remove: (id: string) => invoke<null>("writing_remove", { id }),
   restore: (id: string, removedMs: number) => invoke<string>("writing_restore", { id, removedMs }),
+  /** This and the next show the phone's own list of apps for a copy of the text (ADR-0028). Which
+   * one is picked isn't known here. They reject with a `SaveError` if there's nothing to show. */
+  shareOwn: (id: string) => invoke<null>("writing_share", { id }),
+  shareReceived: (digest: string, name: string, selection: boolean) =>
+    invoke<null>("document_share", { id: digest, name, selection }),
   place: () => invoke<Place | null>("place_get"),
   setPlace: (place: Place) => invoke<null>("place_set", { place }),
   phoneKey: () => invoke<PairingKey>("phone_key"),

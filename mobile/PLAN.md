@@ -8,11 +8,13 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 **One can write on the phone now, as far as an emulator can show (M5, 2026-12-25).** The app opens on a page, keeps the writer's own texts beside the stick's prints, and saves as the desktop does ([ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), still *Proposed*). Both suites pass on Android 15. On Android 17 all but two tests do, which can't read the menu there, so that menu was gone through step by step (*Open decisions*). Vocalised Arabic typed by touch on Google's own keyboard is on the disk as it was typed. **It hasn't run on a real phone yet.** What was checked, and what Android showed that the Linux machine couldn't, is in M5's result.
 
+**A text can be shared** with any app on the phone that takes files ([ADR-0028](../docs/decisions/0028-sharing-from-the-phone.md), the author's decision of 2026-12-25). It works on Android's emulator. The iPhone's half is written, and only its types are checked.
+
 Next, in this order:
 
 1. **M6,** the build on the author's iPhone. It needs the author's Apple credentials and their Mac.
 2. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
-3. **How a text leaves the phone,** which is the author's decision (*Open decisions*). Nobody else should write in the app before it's made.
+3. **Whether the phone's own backup takes the writer's texts,** which is the author's decision (*Open decisions*). Sharing takes one text at a time, so whoever loses the phone loses the rest. Nobody else should write in the app before it's made.
 
 M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the sheet, which has changed since: it now lists the writer's own texts first. A VM run can now do M4's early-boot check.
 
@@ -248,9 +250,10 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 | Back in the app | The same text, at the same row |
 | A tap puts the caret where the finger is | Yes, on the first tap and later ones: in text, headings, quotes and tables |
 | Nothing is wider than the screen | Yes, at 320, 390 and 430 px in every text size. The test fails without the rule that prevents it |
+| Shared with another app | The app that's picked from Android's own list gets every byte, in a file that goes by the text's first line or by a received text's name. The suite picks an app of its own there, and reads what that was given |
 | Choosing text on Android | A long press, Copy, Cut, Paste and *Select all* in Android's own menu work in plain text, Markdown, links, lists, quotes and Arabic, in a text that's written and in a received one |
 | Left for another app, turned, or with the system's text at 200% | The words, the place and the keyboard are there, and nothing is wider than the screen |
-| The release APK | 27.7 MB for two architectures, without `INTERNET` and without backup. Installed over a debug build, written in, killed, and opened again on the same text |
+| The release APK | 28.1 MB for two architectures, without `INTERNET` and without backup. Installed over a debug build, written in, killed, and opened again on the same text |
 
 **Found while building it:**
 - **The first tap put the caret at the start of the text.** CodeMirror leaves a finger's tap to the browser and reads the caret a moment later. In between, live preview showed the tapped block's Markdown, and drawing it put the old caret back. `touch.ts` now reads the tap as the finger lifts.
@@ -269,6 +272,8 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 
 How each of them works now is in ARCHITECTURE.md §12.5.
 
+**A known limit:** when Android starts the app afresh over the one that's running, Tauri ends the whole process, and the app usually has to be opened again. Android 17 did so once, after a new build was installed while the app was in front. Asked to do so on Android 15 right after a word was typed, it had every word on the disk in all eight tries, four of them on a busy phone.
+
 **How old a WebView the app should accept is open,** and the suggestion is 126. Its styles need 111. Below 126 CodeMirror reads the keyboard in another way, so asking for 126 leaves one way to keep right. Phones have newer ones, because the WebView is updated like an app, but the project's emulator has 124 on Android 15. There an Enter that a busy phone hands over together with letters is a line break and not a new paragraph. Nor does it show what phones do: most of the list above came from a second one, with Android 17 and WebView 149 (*Open decisions*).
 
 **What only a real phone can prove.** Go through it on the iPhone, and again on an Android phone:
@@ -278,6 +283,7 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 - The line being written stays above the keyboard, also when the phone is turned.
 - Words are on the disk after the app was left for another one and then ended.
 - Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy the whole text* into another app.
+- *Share this text* brings up the iPhone's own list, and Mail, Messages and Files get the whole text under its first line. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
 - VoiceOver and TalkBack read the page, the quiet line and Search. On the emulator the names and roles that TalkBack goes by are right.
 
 ### M6 — The iPhone
@@ -289,7 +295,7 @@ Every Tauri iOS command needs macOS, so iOS builds run on the author's Mac (see 
 1. **Commit the phone work.** Done on 2026-11-01. A runner builds a committed ref, so anything since needs committing before a build sees it.
 2. **Repeat the network check on the iOS binary.** On Android a missing permission refuses network access whatever the code does. iOS has no such switch, so *no network code* has to be true of the build itself. Android's release library passed (see *Network crates* under M0), and the iOS one needs the same inspection.
 3. **The Apple side, in the author's hands:** the author has an active Developer Program membership. They create the App Store Connect record for `org.bismillah.reader` and an API key with Admin access, and add the issuer, key ID, `.p8` and team ID as repository secrets. Tauri's automatic signing then needs `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_PATH` and `APPLE_DEVELOPMENT_TEAM`.
-4. **Backup.** iOS puts an app's folder into the phone's backup unless the app says otherwise (`isExcludedFromBackup`), and this one doesn't yet. ADR-0023 has the phone's key left out of it, as it is on Android. The writer's own texts are in the same folder, so decide both with *How a text written on the phone leaves it* (*Open decisions*).
+4. **Backup.** iOS puts an app's folder into the phone's backup unless the app says otherwise (`isExcludedFromBackup`), and this one doesn't yet. ADR-0023 has the phone's key left out of it, as it is on Android. The writer's own texts are in the same folder, so decide both with *Whether the phone's own backup takes the writer's texts* (*Open decisions*).
 5. **The build,** on the author's Mac. `gen/apple` was made there on 2026-11-03, for iOS 15. The page's styles need 16.2 (`color-mix`), so raise that first. `tauri ios build --export-method app-store-connect` builds the upload for TestFlight. The author chose a GitHub macOS runner when there was no Mac. Whether the upload now runs from the Mac or on a runner is open (*Open decisions*), and AGENTS.md's "no hosted CI" changes only if it's the runner.
 6. **The specimen,** compared with the desktop's and the Android emulator's screenshots, using photos or screenshots from the iPhone.
 
@@ -315,6 +321,7 @@ A second way in, for books and paper only, marked *Read by camera, unverified*. 
 |---|---|---|
 | Every byte, kills and failing folders, through the real app and its files | The same on Android's own file system, with its build and permissions | The iPhone's keyboard, and those of other makers than Google |
 | Layout and typography in WebKit, the iPhone's engine, in a window of a phone's size | The WebView's typography, the system bars, touch, Android's menu, and words composed as Android's keyboards do | How the iPhone's own WebKit differs (M6) |
+| The copy that's made for another app | Android's list, and what the other app gets | The iPhone's list |
 | Decoding from injected frames | The same | Camera speed and hand-held scanning, performance and battery |
 
 `mobile:host` isn't part of `pnpm verify`. A change in `src/editor`, `src/mobile` or `mobile/` has to pass it too.
@@ -326,14 +333,14 @@ AGENTS.md's rule that mobile tooling doesn't apply still holds for the desktop a
 The app makes fewer promises than the stick, and it says which:
 
 - **It can promise:** no network code in the app, no accounts, no telemetry, received text stored as untouched bytes, no false *Exact*, and the writer's own words on the disk as they were typed.
-- **It can't promise:** what the phone's keyboard sees, what the OS does outside the app, or that a text written on the phone outlives the phone.
+- **It can't promise:** what the phone's keyboard sees, what another app does with a text that was shared with it, what the OS does outside the app, or that a text written on the phone outlives the phone.
 - **Android can prove offline** through the missing permission. iOS has no such switch, so there it rests on the app having no network code.
 
 ## Open decisions
 
 | Decision | Assumed until the author says otherwise | Needed by |
 |---|---|---|
-| How a text written on the phone leaves it: the share sheet, a folder in Files, or the phone's backup. ADR-0015 hands nothing to other apps, and backup is off on Android. Android's own menu does offer *Share* for words chosen in a received text, but not while writing | Only by *Copy the whole text*, and by copying what's chosen | Before anybody but the author writes in it |
+| Whether the phone's own backup takes the writer's texts. It's off on Android, while iOS takes them unless the app says otherwise. A text can be shared since ADR-0028, one at a time | Left out, so what was never shared is lost with the phone | Before anybody but the author writes in it |
 | Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
 | Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |

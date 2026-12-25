@@ -3,7 +3,8 @@
 //! `removed/<id>.<when>.md` is a text the writer removed, kept a month to be put back.
 //!
 //! An ID is the moment its text was begun, in hex. A title is only ever read from a text and
-//! shown, so nothing the writer types becomes a path, and every path here is built from hex.
+//! shown, so nothing the writer types becomes a path here, and every one is built from hex.
+//! Only the copy that another app is given has a title for its name (`share.rs`).
 //! The contract is the desktop's (ARCHITECTURE.md §5): the exact words, in the same kind of
 //! bytes as before, through a write that leaves the old text or the new one and never half.
 //! Only this app can reach its folder, so there are no outside changes to look for.
@@ -183,6 +184,13 @@ impl Writing {
         })
     }
 
+    /// A text's title and its very bytes, for another app (ADR-0028).
+    pub fn read(&self, id: &str) -> Result<(Option<String>, Vec<u8>), SaveError> {
+        let path = self.text(id)?;
+        let bytes = fs::read(&path).map_err(|e| missing(&e))?;
+        Ok((head(&path).as_deref().and_then(title), bytes))
+    }
+
     /// Writes the words on the page, with the line endings and BOM the text was opened with.
     /// A text that is gone is written anew, because the page may be the last place its words
     /// are.
@@ -309,12 +317,12 @@ impl Writing {
 }
 
 /// A moment as twelve hex digits, which sort as time does until the year 10889.
-fn stamp(ms: u64) -> String {
+pub fn stamp(ms: u64) -> String {
     format!("{:012x}", ms & 0xffff_ffff_ffff)
 }
 
 /// Twelve lower-case hex digits and nothing else, so it can't name anything but a text.
-fn is_stamp(id: &str) -> bool {
+pub fn is_stamp(id: &str) -> bool {
     id.len() == 12 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
@@ -850,6 +858,20 @@ mod tests {
                 "{text:?}"
             );
         }
+    }
+
+    #[test]
+    fn another_app_gets_the_very_bytes_under_the_title_that_is_listed() {
+        let (_, writing) = scratch("read");
+        let bytes = "\u{feff}# رِسَالَة\r\n\r\ne\u{301}\r\n".as_bytes();
+        let id = writing.copy(bytes, &origin("a.md"), NOW).unwrap();
+        let (title, read) = writing.read(&id).unwrap();
+        assert_eq!(read, bytes);
+        assert_eq!(title, writing.list(NOW).unwrap().texts[0].title);
+        assert_eq!(title.as_deref(), Some("رِسَالَة"));
+        writing.remove(&id, NOW).unwrap();
+        assert_eq!(writing.read(&id), Err(SaveError::Removed));
+        assert_eq!(writing.read("../key"), Err(SaveError::Outside));
     }
 
     #[test]

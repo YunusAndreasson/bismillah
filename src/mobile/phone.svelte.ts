@@ -415,7 +415,24 @@ export class Phone {
     await this.refreshOwn();
   }
 
-  /** The one way out of this phone for a text that was written on it (ADR-0027). */
+  /** Shows the phone's own list of apps for the text on the page (ADR-0028), with every word on
+   * it. Nothing is said of what comes of that, because only the app that's picked knows. */
+  async share(): Promise<void> {
+    const open = this.open;
+    if (!(await this.#settled(this.#turning))) return;
+    // Android stops drawing the page once its list is over it, and Search would stay behind that.
+    await this.#page.drawn();
+    try {
+      if (open?.kind === "own" && open.id !== null) await this.#io.shareOwn(open.id);
+      else if (open?.kind === "received")
+        await this.#io.shareReceived(open.digest, open.name ?? UNNAMED, open.selection);
+      // An earlier try that failed isn't true any more.
+      if (this.#message.tone === "error") this.say("");
+    } catch (error) {
+      this.say(`This text couldn't be shared — ${why(error)}. It wasn't changed.`, "error");
+    }
+  }
+
   async copyText(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.#page.text());

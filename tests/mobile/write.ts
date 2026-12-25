@@ -178,6 +178,20 @@ await test("the whole text can be copied, and pasted again byte for byte", async
   for (const path of both) check(String(read(path)) === TYPED, String(read(path)));
 });
 
+await test("another app is given a shared text byte for byte, under its first line", async (page) => {
+  await begin(page, "Dear Ibrāhīm: أَمَانَةٌ?\nبِسْمِ ٱللَّهِ, e\u0301 beside \u00e9.");
+  // Words that are on their way to the disk go with it.
+  await page.type(" The last ones.");
+  await page.openSheet();
+  await page.tapRow("Share this text");
+  const { name, bytes } = await device.shared();
+  check(name === "Dear Ibrāhīm أَمَانَةٌ.md", `it's called ${name}`);
+  check(String(bytes).endsWith("The last ones."), `it was given ${String(bytes)}`);
+  check(bytes.equals(onlyText()), "it isn't the text on the disk");
+  check((await page.shown()) === String(bytes), "the page isn't as it was");
+  check((await page.status()) === "", await page.status());
+});
+
 await test("a removed text can be put back, byte for byte", async (page) => {
   await begin(page, TYPED);
   await page.openSheet();

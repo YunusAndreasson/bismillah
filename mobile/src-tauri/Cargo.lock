@@ -116,6 +116,9 @@ version = "1.0.0"
 dependencies = [
  "bismillah-print",
  "bismillah-text",
+ "objc2",
+ "objc2-foundation",
+ "objc2-ui-kit",
  "serde",
  "serde_json",
  "tauri",

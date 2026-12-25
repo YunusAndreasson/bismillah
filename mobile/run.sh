@@ -74,12 +74,13 @@ sign() {
   rm -f "$2.aligned" "$2.idsig"
 }
 
-# The suite's own keyboard (tests/mobile/keyboard), without Gradle: it's one class.
+# The suite's own app (tests/mobile/keyboard), a keyboard and a taker of what's shared. Without
+# Gradle: it's two classes.
 keyboard() {
   local from=$here/../tests/mobile/keyboard out=$here/src-tauri/target/keyboard android
   android=$(ls "$ANDROID_HOME"/platforms/*/android.jar | sort -V | tail -1)
   mkdir -p "$out"
-  "$JAVA_HOME/bin/javac" -d "$out" -cp "$android" "$from/Keys.java"
+  "$JAVA_HOME/bin/javac" -d "$out" -cp "$android" "$from"/*.java
   "$build_tools/d8" --lib "$android" --min-api 29 --output "$out" "$out"/keys/*.class
   "$build_tools/aapt2" compile --dir "$from/res" -o "$out/res.zip"
   "$build_tools/aapt2" link -I "$android" --manifest "$from/AndroidManifest.xml" \

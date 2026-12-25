@@ -36,7 +36,7 @@ These five rules protect the people who write in bismillah. Each one is a promis
 - **No generative AI** (ADR-0004, author's decision 2026-10-18): nothing may write, rewrite or summarise the writer's text or do their thinking. Grammar checking smarter than a spell checker, including small local models, is fine when it only flags and suggests and the writer accepts each change.
 - **Extensibility is declarative themes only.** Loading user JavaScript would give it the app's full authority, so executable plugins wait for an ADR on isolation (ADR-0005).
 - **Live preview never renders raw HTML** (it shows as text), so a document can never run script (ADR-0012).
-- **No links, file manager or rich copy** (ADR-0015): links never open, and there is no *Show in file manager* or *Copy as rich text*, because the stick has no browser, file manager or other app. Plain copy and paste stay.
+- **No links, file manager or rich copy** (ADR-0015): links never open, and there is no *Show in file manager* or *Copy as rich text*, because the stick has no browser, file manager or other app. Plain copy and paste stay. The phone app alone hands something on: a text that its writer shares, to the app they pick (ADR-0028).
 - **The Basmallah opening is a presentation element**, outside the file, the CodeMirror document, counts and linting (ADR-0008).
 - **Arabic and mixed-script text are first-class.** Check every editor or typography change against RTL, vocalised Arabic and mixed lines in `docs/specimen.md`.
 - **Add a dependency only for a hard problem**: correctness, accessibility or security work we would otherwise hand-write. Record its job in ARCHITECTURE.md §2.
@@ -187,8 +187,8 @@ cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
 The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
 checker batch progress, viewport underlines, Linux caret repainting and memory.
 Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
-The current gate covers 716 frontend and 264 Rust tests, 35 end-to-end suites
-and 25 visual checks. The phone app adds 56 Rust tests and 41 in its debug app.
+The current gate covers 722 frontend and 264 Rust tests, 35 end-to-end suites
+and 25 visual checks. The phone app adds 64 Rust tests and 43 in its debug app.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).

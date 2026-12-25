@@ -26,6 +26,8 @@ export interface Page {
   write(): void;
   /** Puts the pen down, and the keyboard with it. */
   rest(): void;
+  /** Waits until what the screen shows is the page as it is now. */
+  drawn(): Promise<void>;
   /** Whether there is something to undo, or to do again. */
   can(step: "undo" | "redo"): boolean;
   step(step: "undo" | "redo"): void;
@@ -162,6 +164,11 @@ export class WritingPage implements Page {
 
   write(): void {
     this.#editor?.view.focus();
+  }
+
+  /** The next frame is drawn with what changed, and is on the screen by the third. */
+  async drawn(): Promise<void> {
+    for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
   }
 
   rest(): void {

@@ -80,6 +80,9 @@ function commandRows(phone: Phone, page: Page, pair: () => void): Row[] {
     if (copy) add("edit", "Open your copy", () => void phone.openOwn(copy.id), "edit");
     else add("edit", "Edit a copy", () => void phone.editCopy(), "write");
   }
+  // The sample is nobody's text, and it isn't on the disk.
+  if (written && open.kind !== "sample")
+    add("share", "Share this text", () => void phone.share(), "send", "export");
   if (written) add("copy", "Copy the whole text", () => void phone.copyText());
   add("new", "New text", () => void phone.begin(), "write");
   if (run && run.have < run.count) {

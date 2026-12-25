@@ -35,6 +35,7 @@ class FakePage implements Page {
     this.pen = false;
     this.phone?.wrote(false);
   }
+  drawn = () => Promise.resolve();
   can = () => false;
   step = () => undefined;
 
@@ -160,6 +161,14 @@ class FakeRust implements Bridge {
     this.texts.set(id, stored);
     return id;
   };
+  shareOwn = async (id: string) => {
+    await this.#do("shareOwn", this.#open(id).text);
+    return null;
+  };
+  shareReceived = async (digest: string, name: string, selection: boolean) => {
+    await this.#do("shareReceived", `${digest} ${name}${selection ? " part" : ""}`);
+    return null;
+  };
   place = async () => {
     await this.#do("place");
     return this.at;
@@ -174,6 +183,7 @@ class FakeRust implements Bridge {
   setSettings = () => Promise.reject(new Error("not here"));
 
   saved = () => this.calls.filter((call) => call.startsWith("save"));
+  shared = () => this.calls.filter((call) => call.startsWith("share"));
 }
 
 const said = (phone: Phone) => phone.line.before + phone.line.stem + phone.line.after;
@@ -565,6 +575,70 @@ describe("copies, and removing", () => {
   });
 });
 
+describe("sharing", () => {
+  it("hands over the text with its last words, and says nothing of what comes of it", async () => {
+    await phone.start();
+    page.write();
+    page.type("one");
+    await vi.advanceTimersByTimeAsync(500);
+    page.type("one two");
+    await phone.share();
+    expect(rust.shared()).toEqual(["shareOwn one two"]);
+    expect(said(phone)).toBe("");
+    expect(page.content).toBe("one two");
+    expect(page.shows).toBe(1);
+  });
+
+  it("begins a text for words that were never saved", async () => {
+    await phone.start();
+    page.type("one");
+    await phone.share();
+    expect(rust.shared()).toEqual(["shareOwn one"]);
+  });
+
+  it("hands over a received text under the name it's shown by, and leaves its line alone", async () => {
+    const digest = rust.print("Letters/a.md", "exact");
+    await phone.start();
+    await phone.share();
+    expect(rust.shared()).toEqual([`shareReceived ${digest} Letters/a.md`]);
+    expect(said(phone)).toContain("Letters/a.md. Exact, 5 bytes");
+  });
+
+  it("waits until Search is off the screen", async () => {
+    rust.write("mine");
+    await phone.start();
+    let drawn = (): void => undefined;
+    page.drawn = () => new Promise((done) => (drawn = done));
+    const sharing = phone.share();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(rust.shared()).toEqual([]);
+    drawn();
+    await sharing;
+    expect(rust.shared()).toEqual(["shareOwn mine"]);
+  });
+
+  it("hands over nothing while the last words can't be saved", async () => {
+    await phone.start();
+    page.type("mine");
+    rust.fail.save = { kind: "disk_full" };
+    await phone.share();
+    expect(rust.shared()).toEqual([]);
+    expect(said(phone)).toContain("Not saved — the disk is full");
+  });
+
+  it("says why it couldn't, until it can", async () => {
+    rust.write("mine");
+    await phone.start();
+    rust.fail.shareOwn = { kind: "disk_full" };
+    await phone.share();
+    expect(phone.line.tone).toBe("error");
+    expect(said(phone)).toBe("This text couldn't be shared — the disk is full. It wasn't changed.");
+    delete rust.fail.shareOwn;
+    await phone.share();
+    expect(said(phone)).toBe("");
+  });
+});
+
 describe("what Search lists", () => {
   it("offers what fits the page that's open, and removing last of all", async () => {
     const always = ["New text", "Pair with a stick", "Show the sample"];
@@ -572,11 +646,23 @@ describe("what Search lists", () => {
     expect(labels("Commands")).toEqual(always);
     page.type("mine");
     await phone.keep();
-    expect(labels("Commands")).toEqual(["Copy the whole text", ...always, "Remove this text"]);
+    expect(labels("Commands")).toEqual([
+      "Share this text",
+      "Copy the whole text",
+      ...always,
+      "Remove this text",
+    ]);
     const digest = rust.print("a.md", "exact");
     rust.frames = [stored("a.md", "exact", digest)];
     await phone.receive("x");
-    expect(labels("Commands")).toEqual(["Edit a copy", "Copy the whole text", ...always]);
+    expect(labels("Commands")).toEqual([
+      "Edit a copy",
+      "Share this text",
+      "Copy the whole text",
+      ...always,
+    ]);
+    await phone.showSample();
+    expect(labels("Commands")).toEqual(["Copy the whole text", ...always]);
   });
 
   it("says which text is on the page, and what a copy is a copy of", async () => {

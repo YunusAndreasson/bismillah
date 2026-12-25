@@ -1,11 +1,11 @@
 import { execFileSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { Key, remote } from "webdriverio";
 import { setViewport } from "../app.ts";
 import { freePort, REPO, startDriver, started } from "../driver.ts";
-import { PACKAGE, Page, SCREEN, until, type Device } from "./device.ts";
+import { PACKAGE, Page, SCREEN, until, type Device, type Shared } from "./device.ts";
 
 const BINARY = join(REPO, "mobile/src-tauri/target/debug/bismillah-mobile");
 
@@ -43,6 +43,9 @@ export class Host implements Device {
   readonly #root: string;
   /** Where the app keeps its folder: another place for each test. */
   #home = "";
+  get #cache(): string {
+    return join(this.#home, "cache");
+  }
   #driver: ChildProcess | null = null;
   #page: HostPage | null = null;
 
@@ -59,7 +62,10 @@ export class Host implements Device {
   async open(): Promise<HostPage> {
     await this.kill();
     const port = await freePort();
-    this.#driver = await startDriver(port, { XDG_DATA_HOME: this.#home });
+    this.#driver = await startDriver(port, {
+      XDG_DATA_HOME: this.#home,
+      XDG_CACHE_HOME: this.#cache,
+    });
     const browser = await remote({
       hostname: "127.0.0.1",
       port,
@@ -122,6 +128,16 @@ export class Host implements Device {
   async picture(): Promise<Buffer> {
     if (!this.#page) throw new Error("the app isn't running");
     return Buffer.from(await this.#page.browser.takeScreenshot(), "base64");
+  }
+
+  async shared(): Promise<Shared> {
+    const [copy, ...more] = await until(
+      () => globSync(join(this.#cache, PACKAGE, "shared/*/*")),
+      (copies) => copies.length > 0,
+    );
+    if (!copy || more.length > 0)
+      throw new Error(`the copies to share: ${[copy, ...more].join(" ")}`);
+    return { name: basename(copy), bytes: readFileSync(copy) };
   }
 
   async resize(width: number, height: number): Promise<void> {

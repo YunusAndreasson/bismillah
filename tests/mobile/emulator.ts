@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { basename } from "node:path";
 import {
   PACKAGE,
   Page,
@@ -7,8 +8,12 @@ import {
   type Device,
   type Keyboard,
   type MenuEntry,
+  type Shared,
 } from "./device.ts";
 import { TestKeyboard } from "./keyboard.ts";
+
+/** The suite's own app (keyboard/), which `mobile/run.sh test` installs beside the phone app. */
+const HELPER = "org.bismillah.keys";
 
 export function adb(...args: string[]): Buffer {
   return execFileSync("adb", args, { maxBuffer: 1 << 28 });
@@ -42,6 +47,11 @@ function onScreen(...attributes: string[]): Promise<number[] | null> {
     }
   };
   return until(look, Boolean);
+}
+
+/** Touches the middle of what has these edges. */
+function tapMiddle([left = 0, top = 0, right = 0, bottom = 0]: number[]): void {
+  adb("shell", "input", "tap", String((left + right) / 2), String((top + bottom) / 2));
 }
 
 /** Chrome DevTools on the app's WebView, the only line into a phone's page we have. */
@@ -176,12 +186,27 @@ export class Emulator implements Device {
     await this.kill();
     // A test may have made its folders read-only.
     this.shell(
-      "chmod -R u+w . 2>/dev/null; find . -type d \\( -name received -o -name about -o -name runs -o -name writing -o -name removed \\) -exec rm -rf {} +; rm -f $(find . -name settings.json -o -name place.json); true",
+      "chmod -R u+w . 2>/dev/null; find . -type d \\( -name received -o -name about -o -name runs -o -name writing -o -name removed -o -name shared \\) -exec rm -rf {} +; rm -f $(find . -name settings.json -o -name place.json); true",
     );
+    this.#helper("rm -f files/*");
   }
 
   shell(command: string): Buffer {
     return adb("exec-out", "run-as", PACKAGE, "sh", "-c", command);
+  }
+
+  /** A command in the folder of the suite's own app, where it keeps what it's given. */
+  #helper(command: string): Buffer {
+    return adb("exec-out", "run-as", HELPER, "sh", "-c", command);
+  }
+
+  async shared(): Promise<Shared> {
+    const place = await onScreen('text="Test taker"');
+    if (!place) throw new Error("Android's list doesn't offer the suite's own app");
+    tapMiddle(place);
+    // Not `ls`, which puts a backslash before every space.
+    const kept = () => this.#helper("find files -type f 2>/dev/null").toString().trim();
+    return { name: basename(await until(kept, Boolean)), bytes: this.#helper("cat files/*") };
   }
 
   async picture(): Promise<Buffer> {
@@ -200,8 +225,7 @@ export class Emulator implements Device {
     for (const pick of picks) {
       const place = await onScreen(`text="${pick}"`, `content-desc="${pick}"`);
       if (!place) throw new Error(`no menu over “${word}” offers “${pick}”`);
-      const [from = 0, above = 0, to = 0, below = 0] = place;
-      adb("shell", "input", "tap", String((from + to) / 2), String((above + below) / 2));
+      tapMiddle(place);
       await wait(500);
     }
   }

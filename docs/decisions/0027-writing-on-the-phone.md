@@ -19,11 +19,11 @@ Such a text differs from a received one in what a loss costs. The stick holds th
 - **A removed text can be put back for 30 days,** from Search. The days go by the phone's clock, like those of the desktop's recovery copies, so a clock set a month ahead ends them early.
 - **The reader's quiet line stays,** with one button more at its end: *New*, which reads *Done* while the keyboard is up. The keyboard comes only to a page or a field that was tapped.
 - **Left out for now:** spelling and grammar, the formatting bar, transliteration, and finding words within a text.
-- **How a text leaves the phone is for the author to decide.** [0015](0015-nothing-handed-on.md) hands nothing to other apps, and backup is off on Android, which cost nothing while the stick held every text. Until then the only way out is *Copy the whole text*.
+- **How a text leaves the phone** was left to the author here, and is [0028](0028-sharing-from-the-phone.md) since 2026-12-25: its writer shares it.
 
 ## Consequences
 
-- **Whoever loses the phone loses what they wrote on it.** Before anybody but the author uses the app, it needs a way out (the share sheet, a folder in Files, or the phone's backup), or has to say plainly that it has none.
+- **Whoever loses the phone loses what they wrote on it** and never shared. Backup is off on Android, which cost nothing while the stick held every text.
 - The keyboard belongs to the phone. What it suggests, learns or sends is out of our hands, and PRIVACY.md says so.
 - A change in `src/editor` now reaches the phone as well. `pnpm mobile:host` runs the phone app's suites on the Linux machine, in the engine that iPhones use and without Android's tools.
 - That computer has no phone's keyboard, and the emulator has only Google's. M5 is accepted only when vocalised Arabic typed on the iPhone gives the expected bytes.
