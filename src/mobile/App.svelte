@@ -80,12 +80,12 @@
       : [],
   );
 
-  /** The list is up to date before it shows, or its rows would move under the finger. A slow
-   * disk doesn't keep the sheet shut. */
+  /** The pen goes down at once, which answers the tap. The list is up to date before it shows, or
+   * its rows would move under the finger, but a disk that hangs doesn't keep the sheet shut. */
   async function search(): Promise<void> {
     page.rest();
     const current = phone.keep().then(() => phone.refreshOwn());
-    await Promise.race([current, new Promise((done) => setTimeout(done, 300))]);
+    await Promise.race([current, new Promise((done) => setTimeout(done, 1000))]);
     sheetOpen = true;
   }
 
