@@ -5,6 +5,7 @@
 - **Replaces** the green accent (DESIGN.md §9, 2026-10-18) and the caret icon (§7, 2026-11-03)
 - **Amended:** 2026-12-24 (author's request: one word is easier to remember). The app is **emotional** in every sentence too. Until then a sentence said *emotional ink*.
 - **Amended:** 2026-12-24 (author's request: "something more refined"). The wordmark is a dictionary's headword in a light book face, drawn from outlines of Source Serif 4. It was set in Bismillah Duo, the app's typewriter face.
+- **Amended:** 2026-12-25 (author's request: "the name should be emotional"). The iPhone app's ID at Apple is `ink.emotional.app`, and the file Xcode makes is called emotional too. Nobody had the app yet, so nothing is looked for under the old name, and Apple never lets the ID change once a build has been sent.
 
 ## Context
 

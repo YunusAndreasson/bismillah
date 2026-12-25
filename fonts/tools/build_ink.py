@@ -29,14 +29,16 @@ Then make the other sizes:
     pnpm exec tauri icon src-tauri/icons/macos.svg -o target/scratch/icons-mac
     cp target/scratch/icons-mac/icon.icns src-tauri/icons/
     pnpm exec tauri icon src-tauri/icons/source.svg -o target/scratch/icons-ios --ios-color '#F7F6F2'
+    magick mogrify -background '#F7F6F2' -alpha remove -alpha off -strip -define png:color-type=2 \
+       target/scratch/icons-ios/ios/*.png
     cp target/scratch/icons-ios/ios/*.png mobile/src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/
     for d in hdpi mdpi xhdpi xxhdpi xxxhdpi; do
       cp target/scratch/icons/android/mipmap-$d/ic_launcher.png \
          mobile/src-tauri/gen/android/app/src/main/res/mipmap-$d/
     done
 
-(iOS rounds the corners itself, so its icon is paper to the edge. Android 7 can't cut one, and
-shows those last five.)
+(iOS rounds the corners itself, so its icon is paper to the edge, and Apple refuses one with an
+alpha channel. Android 7 can't cut one, and shows those last five.)
 
 Run: uv run --no-project --with fonttools python -I fonts/tools/build_ink.py
 """

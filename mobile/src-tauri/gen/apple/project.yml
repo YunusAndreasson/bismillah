@@ -1,8 +1,8 @@
 name: bismillah-mobile
 options:
-  bundleIdPrefix: org.bismillah.reader
+  bundleIdPrefix: ink.emotional
   deploymentTarget:
-    iOS: 15.0
+    iOS: 16.2
 fileGroups: [../../src]
 configs:
   debug: debug
@@ -10,8 +10,8 @@ configs:
 settingGroups:
   app:
     base:
-      PRODUCT_NAME: bismillah
-      PRODUCT_BUNDLE_IDENTIFIER: org.bismillah.reader
+      PRODUCT_NAME: emotional
+      PRODUCT_BUNDLE_IDENTIFIER: ink.emotional.app
 targetTemplates:
   app:
     type: application
@@ -41,6 +41,8 @@ targets:
         buildPhase: resources
         type: folder
       - path: LaunchScreen.storyboard
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: bismillah-mobile_iOS/Info.plist
       properties:
@@ -87,7 +89,7 @@ targets:
       - sdk: WebKit.framework
     preBuildScripts:
       - script: |
-          node tauri ios xcode-script -v --platform "${PLATFORM_DISPLAY_NAME:?}" --sdk-root "${SDKROOT:?}" --framework-search-paths "${FRAMEWORK_SEARCH_PATHS:?}" --header-search-paths "${HEADER_SEARCH_PATHS:?}" --gcc-preprocessor-definitions "${GCC_PREPROCESSOR_DEFINITIONS:-}" --configuration "${CONFIGURATION:?}" ${FORCE_COLOR} ${ARCHS:?}
+          node ../../../../node_modules/@tauri-apps/cli/tauri.js ios xcode-script -v --platform "${PLATFORM_DISPLAY_NAME:?}" --sdk-root "${SDKROOT:?}" --framework-search-paths "${FRAMEWORK_SEARCH_PATHS:?}" --header-search-paths "${HEADER_SEARCH_PATHS:?}" --gcc-preprocessor-definitions "${GCC_PREPROCESSOR_DEFINITIONS:-}" --configuration "${CONFIGURATION:?}" ${FORCE_COLOR} ${ARCHS:?}
         name: Build Rust Code
         basedOnDependencyAnalysis: false
         outputFiles:
