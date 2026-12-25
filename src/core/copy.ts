@@ -34,7 +34,7 @@ const SAVE_REASONS: Record<SaveError["kind"], string> = {
   closed: "the document was closed",
   exists: "a file with that name already exists",
   outside: "only the library is kept on the stick",
-  other: "of an input/output error",
+  other: "there was an input/output error",
 };
 
 const OPEN_REASONS: Record<OpenError["kind"], string> = {
@@ -42,7 +42,7 @@ const OPEN_REASONS: Record<OpenError["kind"], string> = {
   permission_denied: "the app isn't allowed to read it",
   not_a_file: "it isn't a file",
   outside: "it leads outside the library",
-  other: "of an input/output error",
+  other: "there was an input/output error",
 };
 
 const LIBRARY_REASONS: Record<Exclude<LibraryError["kind"], "invalid_name">, string> = {
@@ -54,7 +54,7 @@ const LIBRARY_REASONS: Record<Exclude<LibraryError["kind"], "invalid_name">, str
   read_only_volume: "the disk is read-only",
   disk_full: "the disk is full",
   unavailable: "the library folder isn't available",
-  other: "of an input/output error",
+  other: "there was an input/output error",
 };
 
 /** Why a typed name can't be used, as a sentence shown under the name field. */
