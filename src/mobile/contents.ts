@@ -1,5 +1,6 @@
 import { contiguousCommand, fold, rankCommands } from "../core/fuzzy.ts";
 import type { Found } from "./bridge.ts";
+import type { About } from "./rows.ts";
 
 /** One text in the contents (rows.ts). */
 export interface TextRow {
@@ -22,6 +23,16 @@ export interface TextRow {
   here?: boolean;
   /** Opens it, where these words are if it was found by them. */
   run(found?: Found): void;
+  /** What can be done with it, for a finger that holds it. */
+  about?: () => About;
+  /** Deletes it, for a finger that swipes it away. */
+  remove?: () => Promise<void>;
+}
+
+/** A folder of the writer's own, which may have nothing in it. */
+export interface Folder {
+  name: string;
+  about?: () => About;
 }
 
 /** Every text there is. */
@@ -33,6 +44,7 @@ export interface Contents {
   /** How a library print stands that hasn't all arrived. */
   standing: string;
   removed: TextRow[];
+  folders: Folder[];
 }
 
 /** What the contents can be narrowed to: a folder, or what was removed. */
@@ -41,38 +53,45 @@ export interface Shelf {
   label: string;
   /** Where a text belongs that's begun while this is in view. */
   folder: string | null;
+  /** What can be done with the folder, for a finger that holds its name. */
+  about?: () => About;
 }
 
 export const ALL: Shelf = { id: "all", label: "All", folder: null };
-export const REMOVED: Shelf = { id: "removed", label: "Removed", folder: null };
+export const REMOVED: Shelf = { id: "removed", label: "Recently Deleted", folder: null };
 
-/** The stick may write a folder's name with marks that somebody leaves out on the phone. */
-const key = (folder: string) => `in ${fold(folder)}`;
+/** The ID of a folder's shelf. The stick may write its name with marks that somebody leaves out on
+ * the phone. */
+export const shelfOf = (folder: string) => `in ${fold(folder)}`;
 
 const inOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 /** The folders by name, so that each keeps its place, whatever was written last. */
-export function folders({ own, stick }: Pick<Contents, "own" | "stick">): string[] {
-  const names = new Map<string, string>();
-  for (const { folder } of [...own, ...stick])
-    if (folder !== null && !names.has(key(folder))) names.set(key(folder), folder);
-  return [...names.values()].sort((a, b) => inOrder.compare(a, b));
+function folderShelves({ own, stick, folders }: Contents): Shelf[] {
+  const all = new Map<string, Shelf>();
+  const add = (folder: string | null, about?: () => About): void => {
+    const id = folder === null ? "" : shelfOf(folder);
+    if (folder !== null && !all.has(id))
+      all.set(id, { id, label: folder, folder, ...(about && { about }) });
+  };
+  for (const { name, about } of folders) add(name, about);
+  for (const { folder } of [...own, ...stick]) add(folder);
+  return [...all.values()].sort((a, b) => inOrder.compare(a.label, b.label));
 }
 
-/** There's nothing to choose between until there is a folder, or a text to put back. */
+export const folders = (contents: Contents): string[] =>
+  folderShelves(contents).map(({ label }) => label);
+
+/** There's nothing to choose between until there is a folder, or a text to recover. */
 export function shelves(contents: Contents): Shelf[] {
-  const all = [
-    ALL,
-    ...folders(contents).map((folder) => ({ id: key(folder), label: folder, folder })),
-    ...(contents.removed.length > 0 ? [REMOVED] : []),
-  ];
+  const all = [ALL, ...folderShelves(contents), ...(contents.removed.length > 0 ? [REMOVED] : [])];
   return all.length > 1 ? all : [];
 }
 
 /** A folder that's here already, if it's that one which is meant. */
 export function sameFolder(typed: string, all: readonly string[]): string {
   const name = typed.trim();
-  return all.find((folder) => key(folder) === key(name)) ?? name;
+  return all.find((folder) => shelfOf(folder) === shelfOf(name)) ?? name;
 }
 
 export interface Section {
@@ -89,7 +108,7 @@ const STICK = "From the stick";
 export function onShelf(contents: Contents, shelf: Shelf): Section[] {
   if (shelf.id === REMOVED.id) return [{ note: "Kept for 30 days", rows: contents.removed }];
   const here = ({ folder }: TextRow) =>
-    shelf.id === ALL.id || (folder !== null && key(folder) === shelf.id);
+    shelf.id === ALL.id || (folder !== null && shelfOf(folder) === shelf.id);
   const [own, stick] = [contents.own.filter(here), contents.stick.filter(here)];
   const note = shelf.id === ALL.id ? contents.standing : "";
   return [

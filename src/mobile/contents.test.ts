@@ -26,6 +26,7 @@ const contents = (some: Partial<Contents>): Contents => ({
   stick: [],
   standing: "",
   removed: [],
+  folders: [],
   ...some,
 });
 /** Each section as its heading and its rows. */
@@ -39,7 +40,7 @@ describe("the shelves", () => {
     expect(shelves(contents({ removed: [text("a")] }))).toEqual([ALL, REMOVED]);
   });
 
-  it("are the folders of both, by name, between all and what was removed", () => {
+  it("are the folders of both, by name, between all and what was deleted", () => {
     const all = contents({
       own: [
         text("a", { folder: "Poems" }),
@@ -48,15 +49,19 @@ describe("the shelves", () => {
       ],
       stick: [text("d", { folder: "Books" }), text("e", { folder: "poems" })],
       removed: [text("f")],
+      // Nothing is in one of them yet.
+      folders: [{ name: "Poems" }, { name: "Drafts" }],
     });
     expect(shelves(all).map(({ label }) => label)).toEqual([
       "All",
       "Books",
+      "Drafts",
       "Letters 2",
       "Letters 10",
       "Poems",
-      "Removed",
+      "Recently Deleted",
     ]);
+    expect(onShelf(all, shelves(all)[2] ?? ALL)).toEqual([]);
   });
 
   it("hold a folder's texts, however its name is marked, and the stick's by themselves", () => {
@@ -90,7 +95,7 @@ describe("the shelves", () => {
 
   it("never take a folder for one of the other two", () => {
     const all = contents({
-      own: [text("a", { folder: "Removed" }), text("b", { folder: "All" })],
+      own: [text("a", { folder: "Recently Deleted" }), text("b", { folder: "All" })],
       removed: [text("c")],
     });
     const [every, one, two, gone] = shelves(all);
@@ -129,7 +134,7 @@ describe("searching the contents", () => {
   it("looks on every shelf, and keeps them in order", () => {
     expect(found("theme")).toEqual([
       ["From the stick", "c"],
-      ["Removed", "d"],
+      ["Recently Deleted", "d"],
     ]);
   });
 
@@ -164,7 +169,7 @@ describe("searching the contents", () => {
     expect(read(sections)).toEqual([
       ["", "a", "b"],
       ["From the stick", "c"],
-      ["Removed", "d"],
+      ["Recently Deleted", "d"],
     ]);
     // Its name says already why it's here.
     expect(sections[0]?.rows.map(({ under }) => under)).toEqual([

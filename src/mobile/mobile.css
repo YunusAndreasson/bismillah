@@ -244,17 +244,28 @@
 
 .top h1 {
   flex: 1;
+  display: flex;
+  gap: var(--space-2);
   min-inline-size: 0;
-  /* Room for the marks over and under a line of Arabic, which would be cut off. */
-  margin: calc(-1 * var(--space-2)) 0;
-  padding-block: var(--space-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin: 0;
   font: inherit;
 }
 .top .when {
-  margin-inline-start: var(--space-1);
+  flex: none;
+}
+/* A name on one line, which is cut at its end, wherever that is. It has room for the marks over and
+   under a line of Arabic, which would be cut off too. */
+.top bdi,
+.sheet > .title > :is(.words, bdi) {
+  display: block;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block: -0.5em;
+  padding-block: 0.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* What isn't needed goes, and comes back in its place. */
@@ -399,8 +410,20 @@
   padding: 0;
   list-style: none;
 }
-.contents li button {
+/* What's behind a row stands beside it, and the two give way together (swipe.ts). */
+.contents li {
   position: relative;
+  overflow: clip;
+}
+.contents .row,
+.contents .behind {
+  translate: calc(-1 * var(--by, 0px)) 0;
+  transition: translate var(--turn);
+}
+.contents [data-held] :is(.row, .behind) {
+  transition: none;
+}
+.contents .row {
   display: flex;
   align-items: baseline;
   gap: var(--space-4);
@@ -409,13 +432,32 @@
   padding: 10px var(--phone-margin);
   text-align: start;
 }
+.contents .behind {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  inline-size: 100%;
+  padding: 0;
+  background: var(--surface-selected);
+  color: var(--action-destructive);
+  text-align: start;
+}
+.contents .behind span {
+  display: inline-block;
+  padding-inline: var(--phone-margin);
+}
+/* Letting go does it now, and then it's on its way. */
+.contents :is([data-held="loose"], [data-gone]) .behind {
+  background: var(--action-destructive);
+  color: var(--surface-editor);
+}
 
 /* The writer's words are set as on the page, and what the app says of them is quieter. */
 .contents .text {
   flex: 1;
   min-inline-size: 0;
 }
-.contents .title {
+.contents .words {
   display: -webkit-box;
   /* From its own edge, and where that is depends on its first letter. */
   inline-size: fit-content;
@@ -426,13 +468,15 @@
   /* Room for the marks over and under a line of Arabic, which would be cut off. */
   margin-block: -0.5em -0.3em;
   padding-block: 0.5em 0.3em;
+}
+.words {
   /* Smaller than on the page, by as much in every font. */
   font:
     calc(0.85 * var(--doc-size) * var(--doc-scale)) / 1.6 var(--doc-font),
     var(--doc-font-arabic),
     var(--ui-font);
 }
-.contents .title [lang="ar"] {
+.words [lang="ar"] {
   font-family: var(--doc-font-arabic);
   font-size: calc(var(--doc-arabic-scale) * 1em);
   line-height: 1.7;
@@ -452,17 +496,16 @@
   flex: none;
 }
 
-/* The text that's on the page, marked with a drop of its ink. */
-.contents [aria-current]::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 7px;
-  inset-block-start: calc(10px + 0.68 * var(--doc-size) * var(--doc-scale));
-  inline-size: 7px;
-  block-size: 7px;
-  border-radius: 54% 46% 49% 51% / 47% 52% 48% 53%;
-  background: var(--accent);
-  translate: 0 -50%;
+/* The text that's on the page. */
+.contents [aria-current] {
+  background: var(--surface-panel);
+}
+/* While a sheet is open over them, it's what that is about. */
+.contents:has(.held) [aria-current]:not(.held) {
+  background: none;
+}
+.contents .held {
+  background: var(--surface-selected);
 }
 
 .contents .pair {
@@ -485,10 +528,30 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-inline-size: 56px;
   min-block-size: 48px;
+}
+.contents .pen {
+  min-inline-size: 56px;
   margin-inline-start: auto;
   padding-inline: 12px var(--phone-margin);
+}
+.contents .field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  border-radius: 10px;
+  background: var(--surface-panel);
+}
+.contents .clear {
+  min-inline-size: 40px;
+  /* As high as the field, and the rest of what a finger needs is around that. */
+  margin-block: -4px;
+  padding-inline: var(--space-2);
+  color: var(--text-secondary);
+}
+.contents .clear .icon {
+  inline-size: calc(20px * var(--chrome-scale));
 }
 .contents [type="search"] {
   flex: 1;
@@ -497,20 +560,42 @@
   padding: 0 var(--space-3);
   appearance: none;
   border: 0;
-  border-radius: 10px;
-  background: var(--surface-panel);
+  background: none;
   color: inherit;
   font: inherit;
   /* As high as the field, because Arabic reaches further down than Latin and would be cut off. */
   line-height: 2.5;
   user-select: text;
 }
-/* Its caret and the keyboard say that it has the focus. */
-.contents [type="search"]:focus-visible,
+/* The app has one of its own. */
+.contents ::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* A folder's name, while it's typed (NameField.svelte). */
+.contents [type="text"],
+.sheet [type="text"] {
+  min-inline-size: 0;
+  /* As high as the word that it takes the place of. */
+  block-size: 36px;
+  margin-block: -6px;
+  scroll-margin-block: var(--shade);
+  padding: 0 var(--space-3);
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 36px;
+  user-select: text;
+}
+/* Their caret and the keyboard say that they have the focus. */
+.contents input:focus-visible,
 .sheet [type="text"]:focus-visible {
   outline: none;
 }
-.contents [type="search"]::placeholder,
+.contents input::placeholder,
 .sheet [type="text"]::placeholder {
   color: var(--text-secondary);
 }
@@ -605,8 +690,10 @@
   max-block-size: var(--page-size, 100%);
 }
 
-/* The bar that says on any phone that a sheet can be pulled down. A tap closes it as well. */
+/* The bar that says on any phone that a sheet can be pulled down. A tap closes it as well, so it's
+   over the room that a title has for its marks. */
 .sheet .grip {
+  position: relative;
   flex: none;
   align-self: center;
   inline-size: 88px;
@@ -636,8 +723,16 @@
   margin: var(--space-2) var(--phone-margin);
 }
 .sheet .title {
-  font-size: calc(20px * var(--chrome-scale));
   font-weight: 600;
+}
+.pairing .title {
+  font-size: calc(20px * var(--chrome-scale));
+}
+/* What a sheet over the contents is about. */
+.sheet > .title {
+  flex: none;
+  margin-block: 0;
+  padding-block: var(--space-1);
 }
 .sheet .quietly {
   margin-block: 0 var(--space-2);
@@ -690,23 +785,15 @@
 }
 .sheet .choice > .sideways {
   flex: 0 0 calc(100% + 2 * var(--phone-margin));
-  box-sizing: border-box;
   margin-inline: calc(-1 * var(--phone-margin));
 }
 .sheet [type="text"] {
   flex: 1;
-  min-inline-size: 0;
-  /* As high as the word that it takes the place of. */
-  block-size: 36px;
-  margin-block: -6px;
-  padding: 0 var(--space-3);
-  appearance: none;
-  border: 0;
-  border-radius: 8px;
-  background: var(--surface-panel);
-  color: inherit;
-  font: inherit;
-  line-height: 36px;
+}
+/* Nothing else is asked for meanwhile. */
+.sheet .renaming {
+  display: flex;
+  padding: var(--space-3) var(--phone-margin) var(--space-4);
 }
 
 /* ---- One of a few words (Values.svelte) --------------------------------------------------- */
@@ -716,18 +803,36 @@
   flex-wrap: wrap;
   color: var(--text-secondary);
 }
-.values.sideways {
-  flex-wrap: nowrap;
+.values label {
+  position: relative;
+  flex: none;
+  padding: var(--space-3) var(--space-2);
+  border-radius: 8px;
+}
+.sideways {
+  display: flex;
+  align-items: baseline;
+  box-sizing: border-box;
   overflow-x: auto;
   padding-inline: calc(var(--phone-margin) - var(--space-2));
   scroll-padding-inline: var(--phone-margin);
   scrollbar-width: none;
   touch-action: pan-x pan-y pinch-zoom;
 }
-.values label {
-  position: relative;
+.sideways .values {
   flex: none;
+  flex-wrap: nowrap;
+}
+/* What makes another one stands at the far end. */
+.sideways > button {
+  flex: none;
+  margin-inline-start: auto;
   padding: var(--space-3) var(--space-2);
+  border-radius: 8px;
+}
+.sideways > [type="text"] {
+  flex: 1 0 10em;
+  margin-inline: var(--space-2);
 }
 /* Said by a line as well as in ink, and without a heavier letter, which would move the others. */
 .values :has(:checked) {
@@ -771,7 +876,10 @@
 
 /* In a writer's own colours a background isn't there, and these are nothing else. */
 @media (forced-colors: active) {
-  .contents [aria-current]::before,
+  .contents [aria-current] {
+    outline: 1px solid;
+    outline-offset: -4px;
+  }
   .sheet .grip::before,
   .cm-line::before {
     forced-color-adjust: none;

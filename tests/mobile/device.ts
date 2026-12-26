@@ -102,7 +102,8 @@ export type Point = { x: number; y: number };
 export abstract class Page {
   /** An expression's value in the page, awaited if it's a promise. */
   abstract evaluate<T>(expression: string): Promise<T>;
-  /** Types where the caret is, a letter at a time, through the webview's own input. */
+  /** Types where the caret is, a letter at a time, through the webview's own input. `\n` is the
+   * return key, and `\b` takes back. */
   abstract type(text: string): Promise<void>;
   /** Pastes there what was copied last. */
   abstract paste(): Promise<void>;
@@ -222,7 +223,7 @@ export abstract class Page {
   }
 
   /** The texts in view, each as it reads. */
-  rows = () => this.#read(".contents li button");
+  rows = () => this.#read(".contents .row");
   /** What the contents can be narrowed to. */
   shelves = () => this.#read(".contents .values label");
   readonly #read = (selector: string) =>
@@ -233,7 +234,7 @@ export abstract class Page {
   /** Taps a text in the contents. */
   tapRow(label: string): Promise<void> {
     return this.#tapButton(
-      ".contents.open li button",
+      ".contents.open .row",
       label,
       async () => `nothing says "${label}": ${JSON.stringify(await this.rows())}`,
     );
@@ -262,6 +263,72 @@ export abstract class Page {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await wait(100);
+  }
+
+  /** A finger on the first of these that says this, as the page hears of one. It comes down near the
+   * right edge, rests for so long, goes so far to the left, and lifts. */
+  async #finger(on: string, label: string, { rest = 0, left = 0 }): Promise<void> {
+    const there = await this.evaluate<boolean>(`(async () => {
+      const on = [...document.querySelectorAll(${JSON.stringify(on)})]
+        .find((e) => e.textContent.includes(${JSON.stringify(label)}));
+      if (!on) return false;
+      on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const { right, top, height } = on.getBoundingClientRect();
+      const fire = (type, gone) => {
+        const touch = { target: on, clientX: right - 10 - gone, clientY: top + height / 2 };
+        on.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+          touches: type === 'touchend' ? [] : [touch],
+          changedTouches: [touch],
+        }));
+      };
+      fire('touchstart', 0);
+      await new Promise((done) => setTimeout(done, ${rest}));
+      for (let gone = 10; gone <= ${left}; gone += 10) fire('touchmove', gone);
+      fire('touchend', ${left});
+      return true;
+    })()`);
+    if (!there) throw new Error(`nothing to touch says "${label}"`);
+    // What gives way takes a moment, and so does what comes.
+    await wait(400);
+  }
+
+  /** Swipes a text in the contents this far to the left. */
+  swipeRow = (label: string, left: number) => this.#finger(".contents.open .row", label, { left });
+
+  /** The words that a swipe has brought into view beside a text. */
+  beside = () =>
+    this.evaluate<string[]>(`[...document.querySelectorAll('.contents .behind span')]
+      .filter((e) => e.getBoundingClientRect().right <= innerWidth).map((e) => e.innerText)`);
+
+  /** Taps them. */
+  tapBeside = () =>
+    this.#tapButton(".contents .behind span", "", () => "nothing is beside any of the texts");
+
+  /** Holds a text in the contents, or the name of a folder there, until it says what can be done. */
+  async hold(what: "row" | "folder", label: string): Promise<void> {
+    const on = what === "row" ? ".contents.open .row" : ".contents.open .values label";
+    await this.#finger(on, label, { rest: 600 });
+    await this.expectSheet(true);
+  }
+
+  /** Makes a folder in the contents. */
+  async makeFolder(name: string): Promise<void> {
+    await this.#tapButton(".contents .sideways > button", "New folder", () => "there's no way to");
+    await this.#name(".contents [type=text]", name);
+  }
+
+  /** Gives the folder that's held another name. */
+  async rename(name: string): Promise<void> {
+    await this.act("Rename");
+    await this.#name(".sheet [type=text]", name);
+    await this.expectSheet(false);
+  }
+
+  async #name(field: string, name: string): Promise<void> {
+    await this.#expect(field, true, "it can't be named");
+    await this.#fill(field, name);
+    await this.evaluate(`document.querySelector(${JSON.stringify(field)}).blur()`);
+    await this.#expect(field, false, "it's still being named");
   }
 
   /** The first line of the page that isn't more than halfway under its edge, without its marks. */
@@ -337,8 +404,7 @@ export abstract class Page {
   /** Keeps the text in a folder that isn't there yet. */
   async fileInNew(folder: string): Promise<void> {
     await this.nameFolder();
-    await this.#fill(".sheet [type=text]", folder);
-    await this.evaluate("document.querySelector('.sheet [type=text]').blur()");
+    await this.#name(".sheet [type=text]", folder);
     // The first folder makes the sheet a line higher.
     const { chosen } = await until(
       () => this.values("folder"),
@@ -368,7 +434,7 @@ export abstract class Page {
     );
 
   /** What stands beside the search, for a new text. */
-  takePen = () => this.#tapButton(".contents .bar button", "", () => "there's no pen");
+  takePen = () => this.#tapButton(".contents .pen", "", () => "there's no pen");
 
   /** Takes up the pen on a new page, in the folder that's in view. */
   async write(): Promise<void> {

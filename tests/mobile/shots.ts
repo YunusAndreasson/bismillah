@@ -110,8 +110,19 @@ for (const theme of ["light", "dark"] as const) {
     await shot("pairing");
     await page.putAway();
     await page.openText("Shopping");
-    await page.act("Remove");
-    await shot("removed");
+    await page.act("Delete");
+    await shot("deleted");
+    await page.swipeRow("Bread", 90);
+    await shot("aside");
+    await page.tapRow("Bread");
+    await page.hold("row", "Notes for Friday");
+    await shot("held");
+    await page.putAway();
+    await page.hold("folder", "Letters");
+    await shot("held-folder");
+    await page.act("Rename");
+    await shot("renaming");
+    await page.putAway();
 
     const specimen = readFileSync(new URL("../../docs/specimen.md", import.meta.url));
     await page.feed(print(specimen, 3, "specimen.md", "whole"));

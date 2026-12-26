@@ -10,7 +10,7 @@
   import { onBack } from "./back.ts";
   import { bridge, type PairingKey, type Settings } from "./bridge.ts";
   import Contents from "./Contents.svelte";
-  import { called, folders } from "./contents.ts";
+  import { called } from "./contents.ts";
   import { arrivedAt } from "./dates.ts";
   import Icon from "./Icon.svelte";
   import { followKeyboard } from "./keyboard.ts";
@@ -20,7 +20,7 @@
   import Pairing from "./Pairing.svelte";
   import { Phone } from "./phone.svelte.ts";
   import { pull } from "./pull.ts";
-  import { aboutText, contentsOf } from "./rows.ts";
+  import { aboutText, contentsOf, type About } from "./rows.ts";
   import Sheet from "./Sheet.svelte";
   import { followTextSize, setTextSize } from "./size.ts";
 
@@ -28,6 +28,7 @@
   let top = $state<HTMLElement>();
   let paper = $state<HTMLElement>();
   let contents = $state<HTMLElement>();
+  let over = $state<HTMLElement | null>(null);
   /** Counts what changes on the page, because Svelte can't watch what can be undone there. */
   let edits = $state(0);
   /** The line that the text goes by is out of view. */
@@ -45,7 +46,8 @@
   });
   const phone = new Phone(bridge, page);
 
-  let sheet = $state(false);
+  /** What the sheet is about, while it's open. */
+  let subject = $state.raw<(() => About) | null>(null);
   let pairing = $state.raw<PairingKey | null>(null);
   let settings = $state.raw<Settings>({
     profile: "duo",
@@ -70,6 +72,7 @@
   async function change(patch: Partial<Settings>): Promise<void> {
     settings = { ...settings, ...patch };
     void apply(settings);
+    if ("lit" in patch && over) page.showZuhd(over.getBoundingClientRect().top);
     try {
       await bridge.setSettings(settings);
     } catch {
@@ -89,11 +92,9 @@
     }
   }
 
-  const all = $derived(contentsOf(phone));
   const about = $derived.by(() => {
-    if (!sheet) return null;
     void edits;
-    return aboutText(phone, page, settings, (patch) => void change(patch));
+    return subject?.() ?? null;
   });
 
   /** What's open. The writer's own text goes by its first line, which says so itself while it's
@@ -120,7 +121,8 @@
     page.rest();
   }
   function more(): void {
-    if (performance.now() - doneAt > 600) sheet = true;
+    if (performance.now() - doneAt > 600)
+      subject = () => aboutText(phone, page, settings, (patch) => void change(patch));
   }
 
   /** The phone's clock goes while somebody writes, and on some phones the room for it as well. The
@@ -134,9 +136,13 @@
   const contrast = window.matchMedia("(prefers-contrast: more)");
   const followContrast = (): void => setHighContrast(contrast.matches);
 
+  $effect(() => {
+    if (!subject) page.showZuhd(null);
+  });
+
   // The contents are where the app begins, so from there Android's own way back leaves it.
   $effect(() =>
-    phone.browsing || sheet || pairing ? undefined : onBack(() => void phone.browse()),
+    phone.browsing || subject || pairing ? undefined : onBack(() => void phone.browse()),
   );
 
   // They lie to the left of the page, and come with a finger from that edge as well.
@@ -260,21 +266,28 @@
 </main>
 
 <Contents
-  bind:open={phone.browsing}
+  open={phone.browsing}
+  bind:shelf={phone.shelf}
   bind:self={contents}
-  contents={all}
+  contents={contentsOf(phone)}
   find={(words: string) => phone.find(words)}
   begin={(folder: string | null) => void phone.begin(folder)}
+  add={(folder: string) => phone.addFolder(folder)}
+  more={(about: () => About) => (subject = about)}
+  asking={subject !== null}
   pair={reads ? () => void pair() : null}
   touch={bridge.touch}
 />
 <Notice line={phone.line} lifted={phone.browsing} />
 <Sheet
-  bind:open={sheet}
+  bind:open={
+    () => subject !== null,
+    (open) => {
+      if (!open) subject = null;
+    }
+  }
+  bind:self={over}
   {about}
-  folder={phone.open?.kind === "own" ? phone.open.folder : null}
-  folders={folders(all)}
-  file={phone.open?.kind === "own" ? (folder: string | null) => void phone.file(folder) : null}
   touch={bridge.touch}
 />
 <Pairing bind:shown={pairing} touch={bridge.touch} />

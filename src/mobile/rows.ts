@@ -1,8 +1,8 @@
 import type { Settings } from "./bridge.ts";
-import { called, pathParts, type Contents, type TextRow } from "./contents.ts";
+import { called, folders, pathParts, shelfOf, type Contents, type TextRow } from "./contents.ts";
 import { arrivedAt, lately } from "./dates.ts";
 import type { Page } from "./page.ts";
-import type { Phone } from "./phone.svelte.ts";
+import type { Phone, Which } from "./phone.svelte.ts";
 import { exact, runStanding } from "./receiving.ts";
 
 /** What stands in the contents and in the sheet, from what the app holds now. */
@@ -25,6 +25,8 @@ function ownRows(phone: Phone): TextRow[] {
     detail: lately(edited_ms),
     here: open?.kind === "own" && open.id === id,
     run: (found) => void phone.openOwn(id, found),
+    about: () => aboutOwn(phone, id, title ?? UNTITLED),
+    remove: () => phone.remove({ kind: "own", id }),
   }));
 }
 
@@ -34,8 +36,8 @@ function removedRows(phone: Phone): TextRow[] {
     file: `${text.id}.${text.removed_ms.toString(16).padStart(12, "0")}`,
     label: text.title ?? UNTITLED,
     folder: null,
-    verb: "Put back",
-    run: () => void phone.putBack(text),
+    verb: "Recover",
+    run: () => void phone.recover(text),
   }));
 }
 
@@ -58,6 +60,14 @@ function receivedRows(phone: Phone): TextRow[] {
         open.name === name &&
         versions.some((version) => version.digest === open.digest),
       run: (found) => void phone.openReceived(text, latest, found),
+      ...(latest && {
+        about: () =>
+          said({
+            title: called(name),
+            written: true,
+            acts: handOver(phone, { kind: "received", name, selection, digest: latest.digest }),
+          }),
+      }),
     };
   });
 }
@@ -69,10 +79,11 @@ export function contentsOf(phone: Phone): Contents {
     stick: receivedRows(phone),
     standing: run && run.have < run.count ? runStanding(run) : "",
     removed: removedRows(phone),
+    folders: phone.folders.map((name) => ({ name, about: () => aboutFolder(phone, name) })),
   };
 }
 
-/** Something to do with the text on the page. */
+/** Something to do with a text or a folder. */
 export interface Act {
   id: string;
   label: string;
@@ -87,6 +98,10 @@ export interface Value {
   label: string;
   on: boolean;
   choose: () => void;
+  /** Shows what can be done with it, for a finger that holds it. */
+  more?: () => void;
+  /** That's what is shown now. */
+  held?: boolean;
 }
 
 /** Something that has one of a few values, all of them in sight (Values.svelte). */
@@ -96,33 +111,96 @@ export interface Choice {
   values: readonly Value[];
 }
 
-/** What the sheet over the page holds: this text, and then how a page looks. */
+/** What a sheet holds. */
 export interface About {
-  /** What's known about the text, in as few words as it takes. */
+  /** What it's about, if that isn't the text on the page behind it. */
+  title: string;
+  /** That's a text, so its title is set as on the page. */
+  written: boolean;
+  /** Gives it another name. */
+  rename: ((name: string) => void) | null;
+  /** What's known about it, in as few words as it takes. */
   note: string;
   acts: Act[];
+  /** Where the writer's own text is kept, and what else there is. */
+  folder: { name: string | null; all: string[]; file: (folder: string | null) => void } | null;
   /** The printed versions of a received text, when there's more than the one. */
   versions: Choice | null;
+  /** How a page looks. */
   look: Choice[];
+}
+
+const said = (about: Partial<About>): About => ({
+  title: "",
+  written: false,
+  rename: null,
+  note: "",
+  acts: [],
+  folder: null,
+  versions: null,
+  look: [],
+  ...about,
+});
+
+const handOver = (phone: Phone, which: Which): Act[] => [
+  { id: "share", label: "Share", run: () => void phone.share(which) },
+  { id: "copy", label: "Copy", run: () => void phone.copyText(which) },
+];
+
+const deletes = (run: () => Promise<void>): Act => ({
+  id: "delete",
+  label: "Delete",
+  apart: true,
+  run: () => void run(),
+});
+
+const keptIn = (phone: Phone, which: Which, name: string | null): About["folder"] => ({
+  name,
+  all: folders(contentsOf(phone)),
+  file: (folder) => void phone.file(folder, which),
+});
+
+/** One of the writer's own texts, in the contents. */
+function aboutOwn(phone: Phone, id: string, title: string): About {
+  const which = { kind: "own", id } as const;
+  const folder = phone.texts.find((text) => text.id === id)?.folder ?? null;
+  return said({
+    title,
+    written: true,
+    acts: [...handOver(phone, which), deletes(() => phone.remove(which))],
+    folder: keptIn(phone, which, folder),
+  });
+}
+
+/** A folder that the stick has too is what it is there. */
+function aboutFolder(phone: Phone, name: string): About {
+  const printed = receivedRows(phone).some(
+    ({ folder }) => folder && shelfOf(folder) === shelfOf(name),
+  );
+  if (printed)
+    return said({
+      title: name,
+      note: "This folder is on the stick too, so it can't be changed here.",
+    });
+  return said({
+    title: name,
+    rename: (to) => void phone.renameFolder(name, to),
+    acts: [deletes(() => phone.deleteFolder(name))],
+  });
 }
 
 function pageActs(phone: Phone, page: Page): Act[] {
   const { open } = phone;
   const acts: Act[] = [];
   const written = page.text() !== "";
-  if (written)
-    acts.push(
-      { id: "share", label: "Share", run: () => void phone.share() },
-      { id: "copy", label: "Copy", run: () => void phone.copyText() },
-    );
+  if (written && open) acts.push(...handOver(phone, open));
   if (open?.kind !== "own") return acts;
   for (const [step, label] of [
     ["undo", "Undo"],
     ["redo", "Redo"],
   ] as const)
     if (page.can(step)) acts.push({ id: step, label, stays: true, run: () => page.step(step) });
-  if (written || open.id !== null)
-    acts.push({ id: "remove", label: "Remove", apart: true, run: () => void phone.remove() });
+  if (written || open.id !== null) acts.push(deletes(() => phone.remove()));
   return acts;
 }
 
@@ -184,10 +262,12 @@ export function aboutText(
   settings: Settings,
   change: (patch: Partial<Settings>) => void,
 ): About {
-  return {
+  const { open } = phone;
+  return said({
     note: noteOf(phone),
     acts: pageActs(phone, page),
+    folder: open?.kind === "own" ? keptIn(phone, open, open.folder) : null,
     versions: versionsOf(phone),
     look: lookOf(settings, change),
-  };
+  });
 }

@@ -97,10 +97,12 @@ export const bridge = {
   openReceived: (digest: string) => invoke<OpenedReceived>("document_open", { id: digest }),
   receive: (text: string) => invoke<Frame>("receive_frame", { text }),
   latestRun: () => invoke<RunProgress | null>("run_latest"),
-  own: () => invoke<{ texts: OwnText[]; removed: RemovedText[] }>("writing_list"),
+  /** `folders` are the names of the writer's own, also of those with nothing in them. */
+  own: () =>
+    invoke<{ texts: OwnText[]; removed: RemovedText[]; folders: string[] }>("writing_list"),
   openOwn: (id: string) => invoke<OpenedOwn>("writing_open", { id }),
   /** Without an ID it begins a text, in this folder. Resolves once the text is on the disk, and
-   * rejects with a `SaveError`, as do the next four. */
+   * rejects with a `SaveError`, as do the next eight. */
   save: (id: string | null, text: string, folder: string | null) =>
     invoke<{ id: string; title: string | null }>("writing_save", { id, text, folder }),
   /** Resolves with the folder's name as it's kept. */
@@ -111,6 +113,14 @@ export const bridge = {
     invoke<OpenedOwn>("writing_copy", { digest, name }),
   remove: (id: string) => invoke<null>("writing_remove", { id }),
   restore: (id: string, removedMs: number) => invoke<string>("writing_restore", { id, removedMs }),
+  /** Resolves with what the folder is called: one that's there already may have that name. `null` if
+   * there's nothing to see in it. */
+  addFolder: (name: string) => invoke<string | null>("folder_add", { name }),
+  /** Rejects with `exists` if another folder has that name. */
+  renameFolder: (name: string, to: string) => invoke<string>("folder_rename", { name, to }),
+  /** Its texts stay, in no folder, and are in it again once it's restored. */
+  deleteFolder: (name: string) => invoke<null>("folder_delete", { name }),
+  restoreFolder: (name: string) => invoke<null>("folder_restore", { name }),
   /** This and the next show the phone's own list of apps for a copy of the text (ADR-0028). Which
    * one is picked isn't known here. They reject with a `SaveError` if there's nothing to show. */
   shareOwn: (id: string) => invoke<null>("writing_share", { id }),

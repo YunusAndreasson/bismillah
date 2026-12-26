@@ -20,7 +20,8 @@ class HostPage extends Page {
   }
   /** One key at a time: WebKitWebDriver drops the second of two that are alike. */
   async type(text: string): Promise<void> {
-    for (const key of text) await this.browser.keys(key === "\n" ? Key.Enter : key);
+    const keys: Record<string, string> = { "\n": Key.Enter, "\b": Key.Backspace };
+    for (const key of text) await this.browser.keys(keys[key] ?? key);
   }
   async paste(): Promise<void> {
     await this.browser.keys([Key.Ctrl, "v"]);

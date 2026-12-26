@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bridge, OpenedOwn, Origin, Place, ReceivedText, Settings, Touch } from "./bridge.ts";
+import { ALL, folders, shelfOf, shelves } from "./contents.ts";
 import type { Page, Shown, Spot } from "./page.ts";
 import { CONFIRMED, OFFERED, Phone, SLOW } from "./phone.svelte.ts";
 import type { Frame, RunProgress } from "./receiving.ts";
@@ -55,6 +56,9 @@ type Stored = { text: string; copy_of: Origin | null; folder: string | null; edi
 class FakeRust implements Bridge {
   texts = new Map<string, Stored>();
   gone = new Map<string, Stored>();
+  folders: string[] = [];
+  /** The texts that a deleted folder had. */
+  emptied = new Map<string, Stored[]>();
   prints: ReceivedText[] = [];
   bytes = new Map<string, string>();
   at: Place | null = null;
@@ -130,6 +134,7 @@ class FakeRust implements Bridge {
         folder,
       })),
       removed: [...this.gone].map(([id, { text }]) => ({ id, title: text, removed_ms: 1 })),
+      folders: [...new Set([...this.folders, ...rows.flatMap(([, { folder }]) => folder ?? [])])],
     };
   };
   #open(id: string): OpenedOwn {
@@ -178,6 +183,34 @@ class FakeRust implements Bridge {
     this.gone.delete(id);
     this.texts.set(id, stored);
     return id;
+  };
+  #in = (folder: string) =>
+    [...this.texts.values(), ...this.gone.values()].filter((stored) => stored.folder === folder);
+  addFolder = async (name: string) => {
+    await this.#do("addFolder", name);
+    if (!name.trim()) return null;
+    if (!this.folders.includes(name)) this.folders.push(name);
+    return name;
+  };
+  renameFolder = async (name: string, to: string) => {
+    await this.#do("renameFolder", `${name} ${to}`);
+    if (this.folders.includes(to)) throw { kind: "exists" } as unknown as Error;
+    this.folders = [...this.folders.filter((folder) => folder !== name), to];
+    for (const stored of this.#in(name)) stored.folder = to;
+    return to;
+  };
+  deleteFolder = async (name: string) => {
+    await this.#do("deleteFolder", name);
+    this.folders = this.folders.filter((folder) => folder !== name);
+    this.emptied.set(name, this.#in(name));
+    for (const stored of this.#in(name)) stored.folder = null;
+    return null;
+  };
+  restoreFolder = async (name: string) => {
+    await this.#do("restoreFolder", name);
+    this.folders.push(name);
+    for (const stored of this.emptied.get(name) ?? []) stored.folder = name;
+    return null;
   };
   shareOwn = async (id: string) => {
     await this.#do("shareOwn", this.#open(id).text);
@@ -659,6 +692,80 @@ describe("the contents", () => {
 });
 
 describe("folders", () => {
+  it("are there before a text is in them, and one with that name isn't made twice", async () => {
+    await phone.start();
+    await phone.addFolder("Letters");
+    expect(phone.folders).toEqual(["Letters"]);
+    expect(phone.shelf).toBe(shelfOf("Letters"));
+    phone.shelf = ALL.id;
+    await phone.addFolder("Letters");
+    expect(phone.folders).toEqual(["Letters"]);
+    expect(phone.shelf).toBe(shelfOf("Letters"));
+    rust.fail.addFolder = { kind: "disk_full" };
+    await phone.addFolder("Poems");
+    expect(said(phone)).toBe("The folder couldn't be made — the disk is full.");
+  });
+
+  it("take their texts and the page with them to another name, and stay in view", async () => {
+    rust.folders = ["Letters", "Poems"];
+    const id = rust.write("mine", { folder: "Letters" });
+    await phone.start();
+    phone.shelf = shelfOf("Letters");
+    await phone.renameFolder("Letters", "رسائل");
+    expect(phone.open).toMatchObject({ id, folder: "رسائل" });
+    expect(phone.texts).toMatchObject([{ folder: "رسائل" }]);
+    expect(phone.shelf).toBe(shelfOf("رسائل"));
+    await phone.renameFolder("رسائل", "Poems ");
+    expect(phone.open).toMatchObject({ folder: "Poems " });
+    phone.shelf = ALL.id;
+    await phone.renameFolder("Poems", "Poems ");
+    expect(said(phone)).toBe("There's already a folder called Poems");
+    expect(phone.shelf).toBe(ALL.id);
+  });
+
+  it("go without their texts, and come back with them", async () => {
+    rust.folders = ["Letters", "Drafts"];
+    rust.write("mine", { folder: "Letters" });
+    await phone.start();
+    phone.shelf = shelfOf("Letters");
+    await phone.deleteFolder("Letters");
+    expect(phone.folders).toEqual(["Drafts"]);
+    expect(phone.texts).toMatchObject([{ title: "mine", folder: null }]);
+    expect(phone.open).toMatchObject({ folder: null });
+    expect(said(phone)).toBe("Folder deleted. Its texts are in All.");
+    expect(phone.line.act?.label).toBe("Undo");
+    phone.line.act?.run();
+    await settle();
+    expect(phone.texts).toMatchObject([{ folder: "Letters" }]);
+    expect(phone.open).toMatchObject({ folder: "Letters" });
+    expect(phone.shelf).toBe(shelfOf("Letters"));
+    expect(said(phone)).toBe("");
+    await phone.deleteFolder("Drafts");
+    expect(said(phone)).toBe("Folder deleted");
+    rust.fail.deleteFolder = { kind: "read_only_volume" };
+    await phone.deleteFolder("Letters");
+    expect(said(phone)).toBe(
+      "The folder couldn't be deleted — the disk is read-only. It wasn't changed.",
+    );
+  });
+
+  it("take a text that isn't on the page, and show it there at once", async () => {
+    const other = rust.write("other");
+    rust.write("mine");
+    await phone.start();
+    const slow = rust.hold("file");
+    const filing = phone.file("Letters", { kind: "own", id: other });
+    expect(phone.texts.find(({ id }) => id === other)?.folder).toBe("Letters");
+    slow();
+    await filing;
+    expect(rust.texts.get(other)?.folder).toBe("Letters");
+    expect(phone.open).toMatchObject({ folder: null });
+    rust.fail.file = { kind: "disk_full" };
+    await phone.file(null, { kind: "own", id: other });
+    expect(phone.texts.find(({ id }) => id === other)?.folder).toBe("Letters");
+    expect(said(phone)).toContain("couldn't be moved");
+  });
+
   it("keep a new text where it was begun, from its first words on", async () => {
     await phone.start();
     await phone.begin("Letters");
@@ -733,7 +840,7 @@ describe("what the app says", () => {
   });
 });
 
-describe("copies, and removing", () => {
+describe("copies, and deleting", () => {
   it("edits a copy where the received text was open, and leaves that text alone", async () => {
     const digest = rust.print("a/نص.md", "the exact words");
     await phone.start();
@@ -772,7 +879,7 @@ describe("copies, and removing", () => {
     expect(page.how?.readOnly).toBe(true);
   });
 
-  it("removes a text with its last words, and puts it back", async () => {
+  it("deletes a text with its last words, and recovers it", async () => {
     const mine = rust.write("mine");
     await phone.start();
     page.type("mine, edited");
@@ -780,7 +887,7 @@ describe("copies, and removing", () => {
     expect(rust.gone.get(mine)?.text).toBe("mine, edited");
     expect(page.content).toBe("");
     expect(phone.browsing).toBe(true);
-    expect(phone.line).toMatchObject({ text: "Removed", act: { label: "Put back" } });
+    expect(phone.line).toMatchObject({ text: "Deleted", act: { label: "Recover" } });
     phone.line.act?.run();
     await settle();
     expect(phone.browsing).toBe(false);
@@ -788,14 +895,39 @@ describe("copies, and removing", () => {
     expect(phone.removed).toEqual([]);
   });
 
-  it("offers it back for a while, and after that among the removed", async () => {
+  it("deletes a text in the contents, and puts it back there", async () => {
+    const other = rust.write("other");
+    const mine = rust.write("mine");
+    await phone.start();
+    await phone.browse();
+    for (const [id, left] of [
+      [other, "mine"],
+      [mine, ""],
+    ] as const) {
+      const row = contentsOf(phone).own.find((row) => row.file === id);
+      await row?.remove?.();
+      expect(rust.gone.has(id)).toBe(true);
+      expect(phone.browsing).toBe(true);
+      // Only the page's own text takes the page with it.
+      expect(page.content).toBe(left);
+      expect(said(phone)).toBe("Deleted");
+      phone.line.act?.run();
+      await settle();
+      expect(phone.browsing).toBe(true);
+      expect(phone.texts.map((text) => text.id)).toContain(id);
+      expect(said(phone)).toBe("");
+      expect(page.content).toBe(left);
+    }
+  });
+
+  it("offers it back for a while, and after that among the deleted", async () => {
     rust.write("mine");
     await phone.start();
     await phone.remove();
     await vi.advanceTimersByTimeAsync(OFFERED);
     expect(said(phone)).toBe("");
     const [row] = contentsOf(phone).removed;
-    expect(row).toMatchObject({ label: "mine", verb: "Put back" });
+    expect(row).toMatchObject({ label: "mine", verb: "Recover" });
     row?.run();
     await settle();
     expect(page.content).toBe("mine");
@@ -811,7 +943,7 @@ describe("copies, and removing", () => {
     expect(phone.removed).toEqual([]);
   });
 
-  it("keeps a text that is written in while it's being removed", async () => {
+  it("keeps a text that is written in while it's being deleted", async () => {
     const mine = rust.write("mine");
     await phone.start();
     const removes = rust.hold("remove");
@@ -826,13 +958,13 @@ describe("copies, and removing", () => {
     expect(rust.texts.get(mine)?.text).toBe("mine, and more");
   });
 
-  it("says why a text couldn't be removed, and keeps it on the page", async () => {
+  it("says why a text couldn't be deleted, and keeps it on the page", async () => {
     rust.write("mine");
     await phone.start();
     rust.fail.remove = { kind: "read_only_volume" };
     await phone.remove();
     expect(said(phone)).toBe(
-      "This text couldn't be removed — the disk is read-only. It wasn't changed.",
+      "This text couldn't be deleted — the disk is read-only. It wasn't changed.",
     );
     expect(page.content).toBe("mine");
   });
@@ -864,6 +996,18 @@ describe("sharing", () => {
     await phone.start();
     await phone.share();
     expect(rust.shared()).toEqual([`shareReceived ${digest} Letters/a.md`]);
+  });
+
+  it("hands over a text that isn't on the page, whatever becomes of the page's own", async () => {
+    const other = rust.write("other");
+    const digest = rust.print("Letters/a.md", "exact");
+    rust.write("mine");
+    await phone.start();
+    page.type("mine, edited");
+    rust.fail.save = { kind: "disk_full" };
+    await phone.share({ kind: "own", id: other });
+    await phone.share({ kind: "received", name: "Letters/a.md", selection: false, digest });
+    expect(rust.shared()).toEqual(["shareOwn other", `shareReceived ${digest} Letters/a.md`]);
   });
 
   it("waits until the sheet is off the screen", async () => {
@@ -929,17 +1073,58 @@ describe("what the contents hold", () => {
 });
 
 describe("what can be done with a text", () => {
-  it("is what fits the one that's open, and removing last of all", async () => {
+  it("is what fits the one that's open, and deleting last of all", async () => {
     await phone.start();
     expect(acts()).toEqual([]);
     page.type("mine");
     await phone.keep();
-    expect(acts()).toEqual(["Share", "Copy", "Remove"]);
+    expect(acts()).toEqual(["Share", "Copy", "Delete"]);
     const digest = rust.print("a.md", "exact");
     rust.frames = [stored("a.md", "exact", digest)];
     await phone.receive("x");
     expect(acts()).toEqual(["Share", "Copy"]);
     expect(about().note).toBe("Exact, 5 bytes");
+  });
+
+  it("is the same in the contents, but for what only the page has", async () => {
+    rust.write("mine", { folder: "Letters" });
+    rust.print("Books/a.md", "exact");
+    rust.print("Books/a.md", "newer");
+    await phone.start();
+    page.can = () => true;
+    const [own, stick] = [contentsOf(phone).own[0]?.about, contentsOf(phone).stick[0]?.about];
+    const labels = (one: typeof own) => one?.().acts.map(({ label }) => label);
+    expect(own?.()).toMatchObject({ title: "mine", folder: { name: "Letters" }, look: [] });
+    expect(own?.().folder?.all).toEqual(["Books", "Letters"]);
+    expect(labels(own)).toEqual(["Share", "Copy", "Delete"]);
+    expect(stick?.()).toMatchObject({ title: "a", folder: null, versions: null });
+    expect(labels(stick)).toEqual(["Share", "Copy"]);
+    stick?.().acts[0]?.run();
+    await settle();
+    // The latest, as a tap opens.
+    expect(rust.shared()).toEqual([
+      `shareReceived ${phone.received[0]?.versions[0]?.digest} Books/a.md`,
+    ]);
+    // Moving it there is seen there.
+    own?.().folder?.file(null);
+    expect(own?.().folder?.name).toBeNull();
+    // One that's deleted can only be recovered.
+    await phone.remove();
+    expect(contentsOf(phone).removed[0]?.about).toBeUndefined();
+  });
+
+  it("changes a folder, but not one that the stick has too", async () => {
+    rust.folders = ["Books", "Letters"];
+    rust.print("books/a.md", "exact");
+    await phone.start();
+    expect(folders(contentsOf(phone))).toEqual(["Books", "Letters"]);
+    const [, books, letters] = shelves(contentsOf(phone)).map(({ about }) => about?.());
+    expect(books).toMatchObject({ title: "Books", rename: null, acts: [] });
+    expect(books?.note).toContain("on the stick too");
+    expect(letters?.acts.map(({ label }) => label)).toEqual(["Delete"]);
+    letters?.rename?.("Poems");
+    await settle();
+    expect(phone.folders).toContain("Poems");
   });
 
   it("offers a step back or forward only where there is one", async () => {

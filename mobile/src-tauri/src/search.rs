@@ -206,7 +206,7 @@ struct Word<'a> {
     compared: String,
 }
 
-fn folded(text: &str) -> String {
+pub fn folded(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut add = |c: char| {
         if !c.is_whitespace() {

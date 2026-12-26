@@ -7,6 +7,8 @@ export interface Pull {
   towards: 1 | -1;
   /** Whether a finger that comes down here may be about to pull. */
   from?: (touch: Touch) => boolean;
+  /** How far it's pulled already as that finger comes down, and then it can be put back too. */
+  at?: () => number;
   /** How far before letting go does it, in CSS pixels. */
   far: () => number;
   /** Follows the finger, and with `null` it has been let go. */
@@ -27,12 +29,14 @@ export function pull(target: HTMLElement, how: Pull): () => void {
   const passive = how.along === "x";
   /** Where the finger came down, for as long as it may be pulling. */
   let from: Touch | null = null;
+  let already = 0;
   let pulled = 0;
   let loose = false;
 
   const start = ({ touches }: TouchEvent): void => {
     const [touch] = touches;
     from = touch && touches.length === 1 && (how.from?.(touch) ?? true) ? touch : null;
+    already = (from && how.at?.()) ?? 0;
   };
   const follow = (gone: number): void => {
     pulled = Math.max(1, gone);
@@ -54,20 +58,21 @@ export function pull(target: HTMLElement, how: Pull): () => void {
       if (Math.max(Math.abs(gone), Math.abs(across)) < SURE) return;
       // The other way it scrolls already, once it can't be stopped. Sideways nothing scrolls, and
       // Chrome says so of every move that nobody will stop.
-      if (gone < Math.abs(across) || (!passive && !event.cancelable)) {
+      const set = already > 0 ? Math.abs(gone) : gone;
+      if (set < Math.abs(across) || (!passive && !event.cancelable)) {
         from = null;
         return;
       }
     }
     // Nothing under the finger scrolls as well.
     if (!passive) event.preventDefault();
-    follow(gone);
+    follow(already + gone);
   };
   const end = (event: TouchEvent): void => {
     const letGo = event.type === "touchend";
     // A busy phone tells of the last stretch only now.
     const [touch] = event.changedTouches;
-    if (letGo && from && touch && pulled > 0) follow(way(touch, from)[0]);
+    if (letGo && from && touch && pulled > 0) follow(already + way(touch, from)[0]);
     const done = letGo && loose;
     // It isn't a tap on what the finger was on.
     if (pulled > 0) event.preventDefault();

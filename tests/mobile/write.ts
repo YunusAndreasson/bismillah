@@ -185,6 +185,13 @@ await test("a tap below the text writes on at its end, with the pen down or up",
   expectText("She baked it. We ate it.");
 });
 
+await test("an address goes line under line, with a Backspace after the first Return", async (page) => {
+  await begin(page, "Come soon.\nLove,\n\bMum\n12 High Street\nLeeds\n\nBring bread.");
+  const text = "Come soon.\n\nLove,\nMum\n12 High Street\nLeeds\n\nBring bread.";
+  await expectShown(page, text);
+  expectText(text);
+});
+
 await test("the line over the page says which text it is, once its first line is gone", async (page) => {
   await begin(page, `# To my son\n${"She baked it.\n".repeat(30)}`);
   await page.rest();
@@ -244,17 +251,17 @@ await test("another app is given a shared text byte for byte, under its first li
   check((await page.status()) === "", await page.status());
 });
 
-await test("a removed text can be put back, at once and later, byte for byte", async (page) => {
+await test("a deleted text can be recovered, at once and later, byte for byte", async (page) => {
   await begin(page, TYPED);
   for (const back of [
-    () => page.answer("Put back"),
+    () => page.answer("Recover"),
     async () => {
-      await page.shelf("Removed");
-      await page.tapRow("Put back");
+      await page.shelf("Recently Deleted");
+      await page.tapRow("Recover");
     },
   ]) {
-    await page.act("Remove");
-    await page.waitForStatus("Removed");
+    await page.act("Delete");
+    await page.waitForStatus("Deleted");
     check(written().length === 0, written().join(" "));
     check((await page.shown()) === "", await page.shown());
     await page.expectBrowsing(true);
@@ -262,8 +269,126 @@ await test("a removed text can be put back, at once and later, byte for byte", a
     await page.expectBrowsing(false);
     await expectShown(page, TYPED);
     expectText(TYPED);
-    check((await page.own()).removed.length === 0, "it's still listed as removed");
+    check((await page.own()).removed.length === 0, "it's still listed as deleted");
   }
+});
+
+/** The names of the texts in the contents, without what else is said of them. */
+const listed = async (page: Page) =>
+  (await page.rows()).map((row) => row.replace(/ (\S+|\d+ \w+)$/u, "")).join();
+
+await test("a swipe shows Delete beside a text, and a longer one deletes it", async (page) => {
+  await begin(page, "Bread");
+  await begin(page, "Shopping");
+  await page.browse();
+  await page.swipeRow("Bread", 90);
+  check((await page.beside()).join() === "Delete", (await page.beside()).join());
+  // Until it's tapped nothing is deleted, and a tap anywhere else is only a way out.
+  await page.tapRow("Shopping");
+  await until(page.beside, (words) => words.length === 0);
+  check((await page.beside()).length === 0, "it's still in view");
+  await page.expectBrowsing(true);
+  check(written().length === 2, written().join(" "));
+
+  await page.swipeRow("Bread", 90);
+  await page.tapBeside();
+  await page.waitForStatus("Deleted");
+  check((await listed(page)) === "Shopping", await listed(page));
+  check(texts().join() === "Shopping", texts().join());
+  await page.answer("Recover");
+  await until(page.rows, (rows) => rows.length === 2);
+  check((await listed(page)) === "Shopping,Bread", await listed(page));
+
+  // The one on the page goes from there too.
+  await page.swipeRow("Shopping", 300);
+  await page.waitForStatus("Deleted");
+  check((await listed(page)) === "Bread", await listed(page));
+  check((await page.shown()) === "", await page.shown());
+  check(texts().join() === "Bread", texts().join());
+});
+
+await test("a text that's held can be shared, copied and filed from the contents", async (page) => {
+  await begin(page, "Dear Ibrāhīm");
+  await begin(page, "Bread");
+  await page.browse();
+  await page.hold("row", "Dear");
+  check((await page.acts()).join() === "Share,Copy,Delete", (await page.acts()).join());
+  await page.fileInNew("رسائل");
+  await page.act("Copy");
+  await page.waitForStatus("Copied");
+  await page.expectBrowsing(true);
+  check((await page.shelves()).join() === "All,رسائل", (await page.shelves()).join());
+  await page.hold("row", "Dear");
+  await page.act("Share");
+  const { name, bytes } = await device.shared();
+  check(name === "Dear Ibrāhīm.md", `it's called ${name}`);
+  check(String(bytes) === "Dear Ibrāhīm", String(bytes));
+  // The page has kept its own.
+  check((await page.shown()) === "Bread", await page.shown());
+  await page.write();
+  await page.paste();
+  await expectShown(page, "Dear Ibrāhīm");
+});
+
+await test("a folder is made, renamed and deleted in the contents, and its texts stay", async (page) => {
+  /** What the disk says, after the app has been ended. */
+  const folders = async () => {
+    page.close();
+    page = await device.open();
+    await page.browse();
+    const { texts } = await page.own();
+    const kept = texts.map(({ title, folder }) => `${title}: ${folder}`);
+    return [...(await page.shelves()), ...kept].join();
+  };
+  await begin(page, "Bread");
+  await page.browse();
+  await page.makeFolder("Letters");
+  await until(page.rows, (rows) => rows.length === 0);
+  check((await page.rows()).length === 0, "it doesn't show what's in the new folder");
+  let now = await folders();
+  check(now === "All,Letters,Bread: null", now);
+
+  await page.shelf("Letters");
+  await begin(page, "Dear Yusuf");
+  await page.browse();
+  await page.hold("folder", "Letters");
+  await page.rename("رسائل");
+  await until(page.shelves, (names) => names.includes("رسائل"));
+  now = await folders();
+  check(now === "All,رسائل,Dear Yusuf: رسائل,Bread: null", now);
+
+  const deleted = async () => {
+    await page.hold("folder", "رسائل");
+    await page.act("Delete");
+    await page.waitForStatus("Folder deleted");
+  };
+  await deleted();
+  await page.answer("Undo");
+  await until(page.shelves, (names) => names.length === 2);
+  now = await folders();
+  check(now === "All,رسائل,Dear Yusuf: رسائل,Bread: null", now);
+  await deleted();
+  now = await folders();
+  check(now === "Dear Yusuf: null,Bread: null", now);
+});
+
+await test("a search is still there on the way back from a text that it found", async (page) => {
+  await begin(page, "Dear Yusuf,\nthe oven is mended.");
+  await begin(page, "Bread");
+  await page.browse();
+  await page.search("oven");
+  await page.tapRow("Dear Yusuf");
+  await page.expectBrowsing(false);
+  await page.writeOn();
+  await page.type(" Come soon.");
+  await page.waitForSaved();
+  await page.browse();
+  const rows = await until(page.rows, (now) => now[0]?.includes("Come soon") === true);
+  check(rows.length === 1 && rows[0]?.includes("mended. Come soon.") === true, rows.join());
+  // Whoever begins a new text is done with it.
+  await page.write();
+  await page.browse();
+  check((await page.rows()).length === 2, (await page.rows()).join());
 });
 
 await test("words that can't be saved stay on the page, and it says so until they are", async (page) => {
@@ -317,9 +442,24 @@ await test("only the paragraph being written is lit, until the pen is down", asy
       .map((line) => line.textContent).filter(Boolean)`);
   await begin(page, "She baked it.\nAnd we ate");
   check((await dim()).join() === "She baked it.", (await dim()).join());
+  const whole = async () => {
+    const still = await until(dim, (lines) => lines.length === 0);
+    check(still.length === 0, still.join());
+  };
   await page.rest();
-  const still = await until(dim, (lines) => lines.length === 0);
-  check(still.length === 0, still.join());
+  await whole();
+  // And while it's being chosen, so that one sees what it does.
+  for (const [value, there] of [
+    ["Sentence", true],
+    ["Off", false],
+    ["Paragraph", true],
+  ] as const) {
+    await page.set("lit", value);
+    const now = await until(dim, (lines) => lines.length > 0 === there);
+    check(now.length > 0 === there, `${value}: ${now.join()}`);
+  }
+  await page.putAway();
+  await whole();
 });
 
 await test("the page and the caret keep their place while Arabic is typed", async (page) => {
@@ -420,6 +560,45 @@ if (resize) {
     await page.expectWriting(false);
   });
 
+  await test("a line that's tapped stays there as one writes in it, until the text needs the room", async (page) => {
+    await begin(page, Array.from({ length: 24 }, (_, i) => `Line ${i}.`).join("\n"));
+    const { width, height } = SCREEN;
+    const caret = () =>
+      page.evaluate<{ top: number; page: number }>(`(async () => {
+        for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+        const { top, height } = document.querySelector('.cm-scroller').getBoundingClientRect();
+        const caret = document.querySelector('.cm-cursor-primary').getBoundingClientRect();
+        return { top: caret.top - top, page: height };
+      })()`);
+    // The first line that's wholly in view, and the last.
+    for (const at of [0, -1]) {
+      await page.rest();
+      await resize(width, height - 336);
+      const seen = await page.evaluate<string[]>(`(() => {
+        const page = document.querySelector('.cm-scroller').getBoundingClientRect();
+        return [...document.querySelectorAll('.cm-line')].filter((l) => {
+          const { top, bottom } = l.getBoundingClientRect();
+          return l.textContent && top > page.top + 14 && bottom < page.bottom;
+        }).map((l) => l.textContent);
+      })()`);
+      const line = seen.at(at) ?? "";
+      await page.writeAt(line);
+      const before = await caret();
+      await page.type("So ");
+      const after = await caret();
+      check(
+        Math.abs(after.top - before.top) <= 1,
+        `${line} went from ${before.top} to ${after.top}`,
+      );
+      // New lines go down as far as typewriter scrolling lets them, or stay where this one was.
+      await page.type("on.\nAnd\non\nand\non\n");
+      const { top, page: tall } = await caret();
+      const usual = Math.max(0.42 * tall, before.top);
+      check(Math.abs(top - usual) <= 2, `from ${before.top} it's at ${top}, not ${usual}`);
+      await resize(width, height);
+    }
+  });
+
   await test("nothing is wider than the screen, on any phone and at any size", async (page) => {
     /** What can be dragged sideways, all the way down the page. */
     const sideways = () =>
@@ -444,6 +623,7 @@ if (resize) {
     await page.putAway();
     const specimen = readFileSync(new URL("../../docs/specimen.md", import.meta.url));
     await page.feed(print(specimen, 3, `${long}/specimen.md`, "whole"));
+    const stay = () => Promise.resolve();
     // The smallest and the largest that a phone's owner can choose, and two between.
     for (const size of [0.82, 1, 1.5, 2.6]) {
       await page.evaluate(`window.bismillahTest.size(${size})`);
@@ -454,7 +634,11 @@ if (resize) {
       }
       await resize(320, SCREEN.height);
       for (const [what, open, close] of [
-        ["the contents", () => page.browse(), () => page.openText("specimen")],
+        ["the contents", () => page.browse(), stay],
+        ["a text aside", () => page.swipeRow("A title", 90), () => page.tapRow("A title")],
+        ["a held text", () => page.hold("row", "A title"), () => page.putAway()],
+        ["a held folder", () => page.hold("folder", "Letters"), () => page.putAway()],
+        ["the contents again", stay, () => page.openText("specimen")],
         ["the sheet", () => page.more(), () => page.putAway()],
       ] as const) {
         await open();
@@ -540,7 +724,7 @@ if (swipe && back && clock && place) {
     check((await page.shown()) === "She baked it.", await page.shown());
   });
 
-  await test("a finger brings the contents in from the side, and puts them back", async (page) => {
+  await test("a finger brings the contents in from the side, and a text there gives way", async (page) => {
     await begin(page, `She baked it.\n${"And we ate it.\n".repeat(30)}`);
     await page.rest();
     const { width } = await page.evaluate<{ width: number }>("({ width: innerWidth })");
@@ -549,11 +733,16 @@ if (swipe && back && clock && place) {
     await page.expectBrowsing(false);
     await swipe(page, { x: 2, y: 300 }, { x: width - 40, y: 320 });
     await page.expectBrowsing(true);
-    // Not far enough.
-    await swipe(page, { x: width - 60, y: 300 }, { x: width - 120, y: 310 });
+    const { y } = await page.evaluate<Point>(`(() => {
+      const { x, y, height } = document.querySelector('.contents .row').getBoundingClientRect();
+      return { x, y: y + height / 2 };
+    })()`);
+    await swipe(page, { x: width - 60, y }, { x: width - 160, y: y + 5 });
+    check((await page.beside()).join() === "Delete", (await page.beside()).join());
     await page.expectBrowsing(true);
-    await swipe(page, { x: width - 60, y: 300 }, { x: 40, y: 310 });
-    await page.expectBrowsing(false);
+    await swipe(page, { x: width - 120, y }, { x: 20, y: y + 5 });
+    await page.waitForStatus("Deleted");
+    check(written().length === 0, written().join(" "));
   });
 
   await test("the phone's clock goes while one writes, and no line moves for it", async (page) => {

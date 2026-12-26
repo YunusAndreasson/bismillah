@@ -190,6 +190,31 @@ describe("a page that's pulled aside", () => {
     expect(away).not.toHaveBeenCalled();
   });
 
+  it("goes on from where it is, and back from there too", () => {
+    stop();
+    let at = 40;
+    stop = pull(target, {
+      along: "x",
+      towards: 1,
+      at: () => at,
+      far: () => 100,
+      to: (by) => pulled.push(by),
+      loose,
+      done: away,
+    });
+    finger("touchstart", [200, 200]);
+    finger("touchmove", [220, 200]);
+    finger("touchmove", [150, 200]);
+    up();
+    expect(pulled).toEqual([60, 1, 1, null]);
+    // From its own place a finger that goes the other way isn't after it.
+    at = 0;
+    finger("touchstart", [200, 200]);
+    finger("touchmove", [150, 200]);
+    up();
+    expect(pulled).toHaveLength(4);
+  });
+
   it("isn't pulled by two fingers", () => {
     const touches = [
       { clientX: 10, clientY: 200 },

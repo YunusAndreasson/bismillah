@@ -109,12 +109,15 @@ export class DevTools extends Page {
 
   /** As Gboard does on this page: each letter and each mark goes in by itself. */
   async type(text: string): Promise<void> {
-    const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+    const press = async (key: string, code: number, text = ""): Promise<void> => {
+      const it = { key, code: key, windowsVirtualKeyCode: code };
+      await this.#ask("Input.dispatchKeyEvent", { type: "keyDown", ...(text && { text }), ...it });
+      await this.#ask("Input.dispatchKeyEvent", { type: "keyUp", ...it });
+    };
     for (const letter of text) {
-      if (letter === "\n") {
-        await this.#ask("Input.dispatchKeyEvent", { type: "keyDown", text: "\r", ...enter });
-        await this.#ask("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
-      } else await this.#ask("Input.insertText", { text: letter });
+      if (letter === "\n") await press("Enter", 13, "\r");
+      else if (letter === "\b") await press("Backspace", 8);
+      else await this.#ask("Input.insertText", { text: letter });
       await wait(STROKE);
     }
   }

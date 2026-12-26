@@ -1,3 +1,4 @@
+mod folders;
 mod key;
 mod phone;
 mod place;
@@ -379,6 +380,30 @@ async fn writing_file(
     with_writing(app, move |writing, _| writing.file(&id, folder.as_deref())).await
 }
 
+/// A folder that nothing is in yet. Answers with what it's called, or with none if nothing in the
+/// name can be seen.
+#[tauri::command]
+async fn folder_add(app: AppHandle, name: String) -> Result<Option<String>, SaveError> {
+    with_writing(app, move |writing, _| writing.add_folder(&name)).await
+}
+
+/// Answers with what it's called now.
+#[tauri::command]
+async fn folder_rename(app: AppHandle, name: String, to: String) -> Result<String, SaveError> {
+    with_writing(app, move |writing, _| writing.rename_folder(&name, &to)).await
+}
+
+/// Its texts stay, in no folder.
+#[tauri::command]
+async fn folder_delete(app: AppHandle, name: String) -> Result<(), SaveError> {
+    with_writing(app, move |writing, _| writing.delete_folder(&name)).await
+}
+
+#[tauri::command]
+async fn folder_restore(app: AppHandle, name: String) -> Result<(), SaveError> {
+    with_writing(app, move |writing, _| writing.restore_folder(&name)).await
+}
+
 /// A received text as one of the writer's own. `name` is only what the copy is said to be
 /// of: the text is found by its digest.
 #[tauri::command]
@@ -477,6 +502,10 @@ pub fn run() {
             writing_share,
             writing_remove,
             writing_restore,
+            folder_add,
+            folder_rename,
+            folder_delete,
+            folder_restore,
             place_get,
             place_set,
             settings_get,

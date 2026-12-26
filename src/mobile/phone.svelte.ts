@@ -11,7 +11,7 @@ import type {
   ReceivedText,
   RemovedText,
 } from "./bridge.ts";
-import { called } from "./contents.ts";
+import { ALL, called, shelfOf } from "./contents.ts";
 import type { Page, Spot } from "./page.ts";
 import {
   alreadyShowing,
@@ -85,7 +85,12 @@ export class Own {
 /** What's on the page. */
 export type Open = Own | ({ readonly kind: "received" } & Reading);
 
-const ownId = (open: Open | null) => (open?.kind === "own" ? open.id : null);
+/** A text that something is done with: the one on the page, or another in the contents. */
+export type Which =
+  | Pick<Own, "kind" | "id">
+  | ({ readonly kind: "received" } & Pick<Reading, "name" | "selection" | "digest">);
+
+const ownId = (which: Which | null) => (which?.kind === "own" ? which.id : null);
 
 /** Does each thing when the one before it is done. Rust answers calls side by side, and of two
  * the first can be the last to end. */
@@ -115,6 +120,8 @@ export class Phone {
   /** The writer's own texts, last edited first. */
   texts = $state.raw<OwnText[]>([]);
   removed = $state.raw<RemovedText[]>([]);
+  /** The names of the writer's folders. */
+  folders = $state.raw<string[]>([]);
   received = $state.raw<ReceivedText[]>([]);
   /** How the last library print stands. It outlives a restart. */
   run = $state.raw<RunProgress | null>(null);
@@ -123,6 +130,8 @@ export class Phone {
   writing = $state(false);
   /** Every text is in view, and the page lies under them. */
   browsing = $state(false);
+  /** What they're narrowed to, by its ID (contents.ts). */
+  shelf = $state(ALL.id);
   #message = $state.raw<Line>(SILENCE);
   #fades: ReturnType<typeof setTimeout> | undefined;
 
@@ -231,10 +240,11 @@ export class Phone {
   async refreshOwn(): Promise<void> {
     const mine = ++this.#ownListing;
     try {
-      const { texts, removed } = await this.#io.own();
+      const { texts, removed, folders } = await this.#io.own();
       if (mine !== this.#ownListing) return;
       this.texts = texts;
       this.removed = removed;
+      this.folders = folders;
     } catch {
       if (mine === this.#ownListing) this.#unlisted();
     }
@@ -444,78 +454,94 @@ export class Phone {
     if (opened) await this.refreshOwn();
   }
 
-  /** Keeps the text on the page in this folder, or in none. */
-  async file(folder: string | null): Promise<void> {
-    const open = this.open;
-    if (open?.kind !== "own") return;
-    open.folder = folder;
+  /** The page's own text, if it's the one that's meant. Then not all of it may be on the disk yet,
+   * and what's done with it is done to the page as well. */
+  #onPage(which: Which | null): Own | null {
+    const { open } = this;
+    if (open?.kind !== "own" || which?.kind !== "own") return null;
+    return which === open || (which.id !== null && which.id === open.id) ? open : null;
+  }
+
+  /** Keeps a text in this folder, or in none. */
+  async file(folder: string | null, which: Which | null = this.open): Promise<void> {
+    if (which?.kind !== "own") return;
+    const open = this.#onPage(which);
+    // What was tapped is chosen at once, however long the disk takes.
+    if (open) open.folder = folder;
+    this.texts = this.texts.map((text) => (text.id === which.id ? { ...text, folder } : text));
     await this.#filing(async () => {
-      if (open.id === null && open.session.dirty) await open.session.flush();
-      const { id } = open;
+      if (open?.id === null && open.session.dirty) await open.session.flush();
+      const id = open?.id ?? which.id;
       // One that has yet to be saved begins in it, and one that was put elsewhere since is next.
-      if (id === null || open.folder !== folder) return;
+      if (id === null || (open && open.folder !== folder)) return;
       try {
         const kept = await this.#io.file(id, folder);
-        if (open.folder === folder) open.folder = kept;
+        if (open?.folder === folder) open.folder = kept;
         await this.refreshOwn();
       } catch (error) {
         await this.refreshOwn();
-        if (open.folder !== folder) return;
-        open.folder = this.texts.find((text) => text.id === id)?.folder ?? null;
+        if (open && open.folder !== folder) return;
+        if (open) open.folder = this.texts.find((text) => text.id === id)?.folder ?? null;
         this.say(`This text couldn't be moved — ${why(error)}. It wasn't changed.`, "error");
       }
     });
   }
 
-  /** Takes the text on the page away, which can be undone at once, and for 30 days after. */
-  async remove(): Promise<void> {
-    const open = this.open;
-    if (open?.kind !== "own" || !(await this.#settled(++this.#turning)) || open.id === null) return;
-    const { id, empty } = open;
+  /** Deletes a text, which can be undone at once, and for 30 days after. From the page that leads to
+   * the contents, and back again. */
+  async remove(which: Which | null = this.open): Promise<void> {
+    const open = this.#onPage(which);
+    const { browsing } = this;
+    if (open && !(await this.#settled(++this.#turning))) return;
+    const id = open?.id ?? ownId(which);
+    if (id === null) return;
     try {
       await this.#io.remove(id);
     } catch (error) {
-      this.say(`This text couldn't be removed — ${why(error)}. It wasn't changed.`, "error");
+      this.say(`This text couldn't be deleted — ${why(error)}. It wasn't changed.`, "error");
       return;
     }
     // Written in meanwhile, it stays on the page, and its next save puts it back.
-    const gone = this.open === open && this.saved;
-    if (gone) {
+    const gone = !open || (this.open === open && this.saved);
+    if (gone && open) {
       this.#show(this.#blank());
       this.browsing = true;
     }
     await this.refreshOwn();
+    // One without a word in it isn't kept.
     const removed = this.removed.find((text) => text.id === id);
-    if (gone && removed && !empty)
+    if (gone && removed && !open?.empty)
       this.#tell({
-        ...words("Removed"),
-        act: { label: "Put back", run: () => void this.putBack(removed) },
+        ...words("Deleted"),
+        act: { label: "Recover", run: () => void this.recover(removed, !browsing) },
       });
   }
 
-  async putBack({ id, removed_ms }: RemovedText): Promise<void> {
+  /** Puts a deleted text back, and opens it unless it was deleted in the contents. */
+  async recover({ id, removed_ms }: RemovedText, opens = true): Promise<void> {
     let back: string;
     try {
       back = await this.#io.restore(id, removed_ms);
     } catch (error) {
-      this.say(`This text couldn't be put back — ${why(error)}.`, "error");
+      this.say(`This text couldn't be recovered — ${why(error)}.`, "error");
       return;
     }
-    await this.openOwn(back);
+    if (opens) await this.openOwn(back);
+    else this.hush();
     await this.refreshOwn();
   }
 
-  /** Shows the phone's own list of apps for the text on the page (ADR-0028), with every word on
-   * it. Nothing is said of what comes of that, because only the app that's picked knows. */
-  async share(): Promise<void> {
-    const open = this.open;
-    if (!(await this.#settled(this.#turning))) return;
+  /** Shows the phone's own list of apps for a text (ADR-0028), with every word that's in it. Nothing
+   * is said of what comes of that, because only the app that's picked knows. */
+  async share(which: Which | null = this.open): Promise<void> {
+    if (this.#onPage(which) && !(await this.#settled(this.#turning))) return;
     // Android stops drawing the page once its list is over it, and the sheet would stay behind that.
     await this.#page.drawn();
     try {
-      if (open?.kind === "own" && open.id !== null) await this.#io.shareOwn(open.id);
-      else if (open?.kind === "received")
-        await this.#io.shareReceived(open.digest, open.name ?? called(null), open.selection);
+      const id = ownId(which);
+      if (id !== null) await this.#io.shareOwn(id);
+      else if (which?.kind === "received")
+        await this.#io.shareReceived(which.digest, which.name ?? called(null), which.selection);
       // An earlier try that failed isn't true any more.
       if (this.#message.tone === "error") this.hush();
     } catch (error) {
@@ -523,13 +549,92 @@ export class Phone {
     }
   }
 
-  async copyText(): Promise<void> {
+  async copyText(which: Which | null = this.open): Promise<void> {
+    if (which === null) return;
+    const { clipboard } = navigator;
     try {
-      await navigator.clipboard.writeText(this.#page.text());
+      if (which === this.open || this.#onPage(which)) await clipboard.writeText(this.#page.text());
+      // A phone lets an app copy only within the tap that asks for it, so the words follow.
+      else await clipboard.write([new ClipboardItem({ "text/plain": this.#read(which) })]);
       this.say("Copied");
     } catch {
       this.say("The text couldn't be copied. Nothing has been changed.", "error");
     }
+  }
+
+  async #read(which: Which): Promise<Blob> {
+    const { text } =
+      which.kind === "own"
+        ? await this.#io.openOwn(which.id ?? "")
+        : await this.#io.openReceived(which.digest);
+    return new Blob([text], { type: "text/plain" });
+  }
+
+  // -------------------------------------------------------------------------------------
+  // Folders.
+
+  /** Makes a folder and goes there, or to the one that has this name already. */
+  async addFolder(name: string): Promise<void> {
+    try {
+      const made = await this.#io.addFolder(name);
+      if (made === null) return;
+      await this.refreshOwn();
+      this.shelf = shelfOf(made);
+    } catch (error) {
+      this.say(`The folder couldn't be made — ${why(error)}.`, "error");
+    }
+  }
+
+  async renameFolder(name: string, to: string): Promise<void> {
+    try {
+      const named = await this.#io.renameFolder(name, to);
+      await this.refreshOwn();
+      this.#refiled(name, named);
+      // It stays in view under its new name.
+      if (this.shelf === shelfOf(name)) this.shelf = shelfOf(named);
+    } catch (error) {
+      if (isError<SaveError>(error) && error.kind === "exists")
+        this.#tell({ ...words("There's already a folder called ", "error"), name: to.trim() });
+      else this.say(`The folder couldn't be renamed — ${why(error)}. It wasn't changed.`, "error");
+    }
+  }
+
+  /** Deletes a folder and never a text: whatever was in it is in none. */
+  async deleteFolder(name: string): Promise<void> {
+    const { shelf } = this;
+    const held = this.texts.some((text) => text.folder === name);
+    try {
+      await this.#io.deleteFolder(name);
+    } catch (error) {
+      this.say(`The folder couldn't be deleted — ${why(error)}. It wasn't changed.`, "error");
+      return;
+    }
+    await this.refreshOwn();
+    const undo = this.#refiled(name, null);
+    const back = async (): Promise<void> => {
+      try {
+        await this.#io.restoreFolder(name);
+      } catch (error) {
+        this.say(`The folder couldn't be put back — ${why(error)}.`, "error");
+        return;
+      }
+      this.hush();
+      await this.refreshOwn();
+      undo();
+      this.shelf = shelf;
+    };
+    this.#tell({
+      ...words(held ? "Folder deleted. Its texts are in All." : "Folder deleted"),
+      act: { label: "Undo", run: () => void back() },
+    });
+  }
+
+  /** The text on the page is in another folder too now, if it was in this one. */
+  #refiled(from: string, to: string | null): () => void {
+    const { open } = this;
+    if (open?.kind !== "own" || open.folder !== from) return () => undefined;
+    open.folder = to;
+    return () => void (open.folder = from);
   }
 
   // -------------------------------------------------------------------------------------

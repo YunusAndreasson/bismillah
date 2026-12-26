@@ -1,17 +1,17 @@
 //! The writer's own texts (ADR-0027), as plain Markdown files. `writing/<id>.md` holds a
 //! text, and `writing/<id>.json` its note, if there's anything to say of it: which received
-//! text it's a copy of, and the folder it's kept in (ADR-0030).
+//! text it's a copy of, and the folder it's kept in (`folders.rs`).
 //! `removed/<id>.<when>.md` is a text the writer removed, kept a month to be put back.
 //!
 //! An ID is the moment its text was begun, in hex. A title is only ever read from a text and
-//! shown, and a folder is a name in a note, so nothing the writer types becomes a path here,
+//! shown, and a folder is a word in a note, so nothing the writer types becomes a path here,
 //! and every one is built from hex.
 //! Only the copy that another app is given has a title for its name (`share.rs`).
 //! The contract is the desktop's (ARCHITECTURE.md §5): the exact words, in the same kind of
 //! bytes as before, through a write that leaves the old text or the new one and never half.
 //! Only this app can reach its folder, so there are no outside changes to look for.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{self, Read as _};
 use std::path::{Path, PathBuf};
@@ -22,6 +22,7 @@ use icu_properties::CodePointMapData;
 use icu_properties::props::{GeneralCategory, GeneralCategoryGroup};
 use serde::{Deserialize, Serialize};
 
+use crate::folders::Folders;
 use crate::settings::lenient;
 use crate::store;
 
@@ -45,6 +46,7 @@ pub struct Origin {
 struct Note {
     #[serde(flatten)]
     copy_of: Option<Origin>,
+    /// The key of its folder.
     #[serde(
         default,
         deserialize_with = "lenient",
@@ -60,6 +62,7 @@ pub struct Text {
     pub title: Option<String>,
     pub edited_ms: Option<u64>,
     pub copy_of: Option<Origin>,
+    /// The name of its folder, if it's in one.
     pub folder: Option<String>,
 }
 
@@ -76,6 +79,8 @@ pub struct Listing {
     pub texts: Vec<Text>,
     /// Last removed first.
     pub removed: Vec<Removed>,
+    /// The names of all folders, in no order.
+    pub folders: Vec<String>,
 }
 
 /// A text as it's about to be written in.
@@ -112,6 +117,7 @@ impl Kind {
 }
 
 pub struct Writing {
+    root: PathBuf,
     texts: PathBuf,
     removed: PathBuf,
     /// How each text was when it was begun or last opened, as on the desktop. Its file can't
@@ -122,6 +128,7 @@ pub struct Writing {
 impl Writing {
     pub fn new(root: &Path) -> Self {
         Self {
+            root: root.to_owned(),
             texts: root.join("writing"),
             removed: root.join("removed"),
             kinds: HashMap::new(),
@@ -146,12 +153,12 @@ impl Writing {
         folder: Option<&str>,
         now_ms: u64,
     ) -> Result<String, SaveError> {
-        let note = Note {
-            copy_of: None,
-            folder: folder.and_then(folder_name),
-        };
         let id = self
-            .begin(text.as_bytes(), &note, now_ms)
+            .key_of(folder.and_then(folder_name))
+            .and_then(|folder| {
+                let copy_of = None;
+                self.begin(text.as_bytes(), &Note { copy_of, folder }, now_ms)
+            })
             .map_err(|e| SaveError::from_io(&e))?;
         self.kinds.insert(id.clone(), Kind::OURS);
         Ok(id)
@@ -169,11 +176,11 @@ impl Writing {
         if !decode(bytes).utf8 {
             return Err(SaveError::NotUtf8);
         }
-        let note = Note {
-            folder: origin.name.as_deref().and_then(top_folder),
-            copy_of: Some(origin.clone()),
-        };
-        self.begin(bytes, &note, now_ms)
+        self.key_of(origin.name.as_deref().and_then(top_folder))
+            .and_then(|folder| {
+                let copy_of = Some(origin.clone());
+                self.begin(bytes, &Note { copy_of, folder }, now_ms)
+            })
             .map_err(|e| SaveError::from_io(&e))
     }
 
@@ -210,18 +217,89 @@ impl Writing {
     }
 
     /// Keeps a text in this folder, or in none, and says which it is by now. That isn't an
-    /// edit, so the text's own file isn't touched. A folder is there while a text is in it.
+    /// edit, so the text's own file isn't touched.
     pub fn file(&self, id: &str, folder: Option<&str>) -> Result<Option<String>, SaveError> {
         fs::metadata(self.text(id)?).map_err(|e| missing(&e))?;
         // A note that can't be read just now may hold an origin, so it isn't written over.
         let mut note = store::read_json::<Note>(&self.note(id))
             .map_err(|e| SaveError::from_io(&e))?
             .unwrap_or_default();
+        let named = folder.map(folder_name);
         // A name with nothing to see in it changes nothing, and doesn't take the text out.
-        note.folder = folder.and_then(|name| folder_name(name).or(note.folder));
-        self.write_note(id, &note)
-            .map_err(|e| SaveError::from_io(&e))?;
-        Ok(note.folder)
+        if named != Some(None) {
+            note.folder = self
+                .key_of(named.flatten())
+                .map_err(|e| SaveError::from_io(&e))?;
+            self.write_note(id, &note)
+                .map_err(|e| SaveError::from_io(&e))?;
+        }
+        Ok(self.name_of(note.folder))
+    }
+
+    /// The key of the folder with this name, which is there from now on.
+    fn key_of(&self, name: Option<String>) -> io::Result<Option<String>> {
+        name.map(|name| self.with_folders(|folders| Ok(folders.key(&name))))
+            .transpose()
+    }
+
+    /// What the folder with this key goes by.
+    fn name_of(&self, key: Option<String>) -> Option<String> {
+        let key = key?;
+        match Folders::load(&self.root) {
+            Ok(folders) => folders.name(&key),
+            Err(_) => Some(key),
+        }
+    }
+
+    /// Changes the folders, and writes them if they aren't as they were.
+    fn with_folders<T>(&self, change: impl FnOnce(&mut Folders) -> io::Result<T>) -> io::Result<T> {
+        let before = Folders::load(&self.root)?;
+        let mut folders = before.clone();
+        let done = change(&mut folders)?;
+        if folders != before {
+            folders.save(&self.root)?;
+        }
+        Ok(done)
+    }
+
+    /// Makes a folder that nothing is in yet, and says what it's called. If there's one of that
+    /// name it's that one, and a name with nothing to see in it makes none.
+    pub fn add_folder(&self, name: &str) -> Result<Option<String>, SaveError> {
+        self.key_of(folder_name(name))
+            .map(|key| self.name_of(key))
+            .map_err(|e| SaveError::from_io(&e))
+    }
+
+    /// Calls a folder something else, and says what. No text is touched by that.
+    pub fn rename_folder(&self, from: &str, to: &str) -> Result<String, SaveError> {
+        let Some(to) = folder_name(to) else {
+            return Ok(from.to_owned());
+        };
+        self.with_folders(|folders| {
+            let renamed = folders.rename(from, &to);
+            renamed
+                .then_some(to)
+                .ok_or_else(|| io::ErrorKind::AlreadyExists.into())
+        })
+        .map_err(|e| SaveError::from_io(&e))
+    }
+
+    /// Takes a folder away and never a text: whatever was in it is in none.
+    pub fn delete_folder(&self, name: &str) -> Result<(), SaveError> {
+        self.with_folders(|folders| {
+            folders.delete(name);
+            Ok(())
+        })
+        .map_err(|e| SaveError::from_io(&e))
+    }
+
+    /// Takes that back, with the texts that were in it.
+    pub fn restore_folder(&self, name: &str) -> Result<(), SaveError> {
+        self.with_folders(|folders| {
+            folders.restore(name);
+            Ok(())
+        })
+        .map_err(|e| SaveError::from_io(&e))
     }
 
     /// The first ID from `from_ms` on that has neither a text nor a note.
@@ -251,7 +329,7 @@ impl Writing {
             title: title(&beginning(&bytes)),
             text: decoded.text,
             copy_of,
-            folder,
+            folder: self.name_of(folder),
         })
     }
 
@@ -339,6 +417,9 @@ impl Writing {
     /// a text removed more than a month ago. The caller keeps other writers out.
     pub fn list(&self, now_ms: u64) -> io::Result<Listing> {
         store::sweep(&self.texts);
+        let known = Folders::load(&self.root);
+        let mut folders = known.as_ref().cloned().unwrap_or_default();
+        let mut noted = HashSet::new();
         let mut listing = Listing::default();
         for (name, file) in files(&self.texts)? {
             let Some(id) = name.strip_suffix(".md").filter(|id| is_stamp(id)) else {
@@ -350,7 +431,12 @@ impl Writing {
                 title: head(&file.path()).as_deref().and_then(title),
                 edited_ms: edited_ms(&file),
                 copy_of,
-                folder,
+                folder: folder.and_then(|key| {
+                    folders.adopt(&key);
+                    let name = folders.name(&key);
+                    noted.insert(key);
+                    name
+                }),
             });
         }
         for (name, file) in files(&self.removed)? {
@@ -365,11 +451,18 @@ impl Writing {
                 }
                 continue;
             }
+            noted.extend(self.about(id).folder);
             listing.removed.push(Removed {
                 id: id.to_owned(),
                 title: head(&file.path()).as_deref().and_then(title),
                 removed_ms,
             });
+        }
+        folders.forget(|key| noted.contains(key));
+        listing.folders = folders.names();
+        // If this fails it's done the next time, and the names are the same until then.
+        if known.is_ok_and(|known| known != folders) {
+            let _ = folders.save(&self.root);
         }
         listing
             .texts
@@ -906,6 +999,142 @@ mod tests {
         assert_eq!(entries(&writing.texts), [format!("{id}.md")]);
         assert_eq!(writing.file("0000000000ff", None), Err(SaveError::Removed));
         assert_eq!(writing.file("../key", None), Err(SaveError::Outside));
+    }
+
+    #[test]
+    fn a_folder_is_there_before_and_after_its_texts() {
+        let (root, mut writing) = scratch("folder-empty");
+        let folders = |writing: &Writing| writing.list(NOW).unwrap().folders;
+        assert_eq!(
+            writing.add_folder(" Letters \n home ").unwrap().as_deref(),
+            Some("Letters home")
+        );
+        assert_eq!(
+            writing.add_folder("letters home").unwrap().as_deref(),
+            Some("Letters home")
+        );
+        assert_eq!(writing.add_folder(" / ").unwrap(), None);
+        assert_eq!(folders(&writing), ["Letters home"]);
+        let id = writing.create("words", Some("Letters home"), NOW).unwrap();
+        writing.remove(&id, NOW).unwrap();
+        assert_eq!(folders(&Writing::new(&root)), ["Letters home"]);
+
+        // The app before this one wrote only notes, and its folders stay too, once they're listed.
+        let id = writing.create("words", None, NOW + 1).unwrap();
+        fs::write(writing.note(&id), br#"{"folder":"Poems"}"#).unwrap();
+        assert_eq!(folders(&writing), ["Letters home", "Poems"]);
+        writing.file(&id, None).unwrap();
+        assert_eq!(folders(&writing), ["Letters home", "Poems"]);
+        // But not one that had already gone with its last text.
+        let id = writing.create("words", None, NOW + 2).unwrap();
+        fs::write(writing.note(&id), br#"{"folder":"Gone"}"#).unwrap();
+        writing.remove(&id, NOW + 2).unwrap();
+        assert_eq!(folders(&writing), ["Letters home", "Poems"]);
+    }
+
+    #[test]
+    fn a_renamed_folder_has_all_its_texts_and_the_removed_ones_when_they_come_back() {
+        let (_, mut writing) = scratch("folder-renamed");
+        let ids = [NOW, NOW + 1].map(|now| writing.create("words", Some("Letters"), now).unwrap());
+        let other = writing.create("words", Some("Poems"), NOW + 2).unwrap();
+        writing.remove(&ids[1], NOW).unwrap();
+        let before = on_disk(&writing, &ids[0]);
+        assert_eq!(
+            writing.rename_folder("Letters", " Letters home").as_deref(),
+            Ok("Letters home")
+        );
+        writing.restore(&ids[1], NOW).unwrap();
+        for id in &ids {
+            assert_eq!(
+                writing.open(id).unwrap().folder.as_deref(),
+                Some("Letters home")
+            );
+        }
+        assert_eq!(
+            writing.open(&other).unwrap().folder.as_deref(),
+            Some("Poems")
+        );
+        assert_eq!(on_disk(&writing, &ids[0]), before);
+        assert_eq!(
+            writing.list(NOW).unwrap().folders,
+            ["Letters home", "Poems"]
+        );
+
+        // Another folder's name isn't free, and one that can't be seen is no name.
+        assert_eq!(
+            writing.rename_folder("Poems", "letters HOME"),
+            Err(SaveError::Exists)
+        );
+        assert_eq!(
+            writing.rename_folder("Poems", " \n").as_deref(),
+            Ok("Poems")
+        );
+        // A new one with the old name begins empty.
+        writing.add_folder("Letters").unwrap();
+        assert_eq!(
+            writing.file(&other, Some("Letters")).unwrap().as_deref(),
+            Some("Letters")
+        );
+        let of = |folder: &str| {
+            let texts = writing.list(NOW).unwrap().texts;
+            texts
+                .iter()
+                .filter(|text| text.folder.as_deref() == Some(folder))
+                .count()
+        };
+        assert_eq!((of("Letters"), of("Letters home"), of("Poems")), (1, 2, 0));
+    }
+
+    #[test]
+    fn a_deleted_folder_never_takes_a_text_with_it_and_can_come_back() {
+        let (_, mut writing) = scratch("folder-deleted");
+        let id = writing.create("words", Some("Letters"), NOW).unwrap();
+        writing.delete_folder("Letters").unwrap();
+        let listing = writing.list(NOW).unwrap();
+        assert_eq!(listing.folders, [] as [&str; 0]);
+        assert_eq!(listing.texts[0].folder, None);
+        assert_eq!(writing.open(&id).unwrap().folder, None);
+        assert_eq!(on_disk(&writing, &id), b"words");
+
+        writing.restore_folder("Letters").unwrap();
+        assert_eq!(
+            writing.list(NOW).unwrap().texts[0].folder.as_deref(),
+            Some("Letters")
+        );
+        // Also one that was empty, and was forgotten with the next look at the list.
+        writing.add_folder("Drafts").unwrap();
+        writing.delete_folder("Drafts").unwrap();
+        writing.list(NOW).unwrap();
+        writing.restore_folder("Drafts").unwrap();
+        assert_eq!(writing.list(NOW).unwrap().folders, ["Letters", "Drafts"]);
+    }
+
+    /// One write decides, so it's either done for every text or for none.
+    #[test]
+    fn a_folder_that_cannot_be_changed_says_why_and_stays_as_it_was() {
+        let (root, mut writing) = scratch("folder-refused");
+        let id = writing.create("words", Some("Letters"), NOW).unwrap();
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o555)).unwrap();
+        let refused = Err(SaveError::PermissionDenied);
+        assert_eq!(
+            writing.rename_folder("Letters", "Poems"),
+            refused.clone().map(|()| String::new())
+        );
+        assert_eq!(writing.delete_folder("Letters"), refused);
+        assert_eq!(
+            writing.add_folder("Drafts"),
+            Err(SaveError::PermissionDenied)
+        );
+        assert_eq!(
+            writing.file(&id, Some("Drafts")),
+            Err(SaveError::PermissionDenied)
+        );
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(writing.list(NOW).unwrap().folders, ["Letters"]);
+        assert_eq!(
+            writing.open(&id).unwrap().folder.as_deref(),
+            Some("Letters")
+        );
     }
 
     #[test]
