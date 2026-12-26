@@ -1,6 +1,6 @@
 # 0004 — Spelling and grammar engines
 
-- **Status:** Accepted
+- **Status:** Accepted; since [0032](0032-apples-writing-tools.md) (2026-12-26) Apple's own Writing Tools stay on an iPhone
 - **Date:** 2026-10-18
 - **Amended:** 2026-10-18 (interview). Arabic runs containing Qur'anic annotation characters are skipped automatically.
 - **Amended:** 2026-10-18 (Phase 0). `spellbook` chosen; Qur'anic trigger includes alef wasla; Harper adjustments; AI policy clarified by the author.

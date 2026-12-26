@@ -300,6 +300,7 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 - The clock goes when the keyboard comes and is back with *Done*, and no line of the page moves for it.
 - Arabic with its marks isn't cut off in the search field and in a new folder's name, which are set in the phone's own font.
 - The page, the contents and the sheet grow with the size of type in the iPhone's settings, while the app is open too.
+- *Writing Tools* put their text over the chosen one whole, with its paragraphs, and *Undo* in the sheet brings the old one back with every mark.
 - *Share* brings up the iPhone's own list, and Mail, Messages and Files get the whole text under its first line. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
 - VoiceOver and TalkBack read the page, the line over it, the contents and the sheet. On the emulator the names and roles that TalkBack goes by are right.
 
@@ -353,7 +354,7 @@ AGENTS.md's rule that mobile tooling doesn't apply still holds for the desktop a
 The app makes fewer promises than the stick, and it says which:
 
 - **It can promise:** no network code in the app, no accounts, no telemetry, received text stored as untouched bytes, no false *Exact*, and the writer's own words on the disk as they were typed.
-- **It can't promise:** what the phone's keyboard sees, what another app does with a text that was shared with it, what the OS does outside the app, or that a text written on the phone outlives the phone.
+- **It can't promise:** what the phone's keyboard sees, what another app does with a text that was shared with it, what Apple does with one that's given to its *Writing Tools* ([ADR-0032](../docs/decisions/0032-apples-writing-tools.md)), what the OS does outside the app, or that a text written on the phone outlives the phone.
 - **Android can prove offline** through the missing permission. iOS has no such switch, so there it rests on the app having no network code.
 
 ## Open decisions
@@ -364,7 +365,6 @@ The app makes fewer promises than the stick, and it says which:
 | Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
 | Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
 | Zuhd mode from the start, larger Arabic, and the keyboard's corrections, as ADR-0031 has them | As built | M5's acceptance |
-| Whether Apple's Writing Tools are kept out of the app. On an iPhone that has them they stand in the menu over chosen text, and rewrite it if they're asked to. ADR-0004 allows nothing that writes for the writer, while the menu is the phone's own. An app can turn them off for its page ([Apple's session](https://developer.apple.com/videos/play/wwdc2024/10168/)), before the page is made, which is Tauri's to do | Left as the phone has them. The suggestion is to turn them off | Before anybody but the author writes in it |
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |

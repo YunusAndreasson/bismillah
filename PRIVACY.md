@@ -18,12 +18,14 @@
 
 There is no phone app to download yet. The one being built keeps what you write in its own folder on the phone, which other apps can't read, and has no networking code. On Android it doesn't ask for the permission to use the internet, so the system refuses it any, and its texts are left out of the phone's backup, so they are nowhere else unless you share them. *Share* gives the app you pick a copy of that one text, and nothing else of yours. What that app does with it is up to whoever made it. The copy is deleted the next time you use the app, once a day has passed. The keyboard belongs to your phone and not to the app: what it corrects, suggests, learns or sends is up to whoever made it.
 
+Apple's *Writing Tools* belong to the phone too. An iPhone that has them shows them in the menu over text you've chosen, and they proofread, rewrite or summarise it if you ask them to. iOS then reads the text around your choice as well, sometimes the whole page. Apple says that it [may send such a request to its own servers](https://www.apple.com/legal/privacy/data/en/intelligence-engine/) and that nothing is kept there.
+
 ## What the app never does
 
 - No accounts, sign-in or sync.
 - No telemetry, analytics, usage statistics or crash reports.
 - No ads.
-- No generative AI: nothing writes, rewrites or summarises your text. The grammar checker includes a small model that runs on your device like the rest of the checker; it only suggests, and you accept each change.
+- No generative AI: nothing in it writes, rewrites or summarises your text. The grammar checker includes a small model that runs on your device like the rest of the checker; it only suggests, and you accept each change.
 - No update checks, remote fonts or remote images. Images in your documents load only if they are files inside your library.
 
 ## Precise claims

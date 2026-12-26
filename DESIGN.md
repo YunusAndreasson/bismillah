@@ -616,7 +616,7 @@ The phone app (ADR-0022, ADR-0027, ADR-0030, ADR-0031) is the same writing page 
 - **An empty page** has the pen lying where the first word will go, drawn as the caret is, and says nothing.
 - **While Android starts the app,** the screen is the page's own colour with the icon's drop of ink on it. Then the page is there, with no other colour in between.
 - **A tap** puts the caret where the finger is, and that block shows its Markdown. Below the text it goes to the end, where one writes on. In a received text, which can't be written in, a tap changes nothing.
-- **Choosing text** is the phone's own: a long press, its handles and its menu. The page stays as it's drawn meanwhile, with its Markdown out of sight. A drawn table has no words to choose, so there a long press is a tap.
+- **Choosing text** is the phone's own: a long press, its handles and its menu, with Apple's *Writing Tools* in it on an iPhone that has them (ADR-0032). The page stays as it's drawn meanwhile, with its Markdown out of sight. A drawn table has no words to choose, so there a long press is a tap.
 - **Sharing** (ADR-0028) brings up the phone's own list of apps, which the writer knows, and draws nothing of its own. What's handed over is a file that goes by the text's first line. Afterwards the app says nothing, because only the other one knows what came of it. It speaks up only when there was nothing to hand over, and says why.
 - **The page changes in one step,** once the words on it are saved. If they can't be, it stays.
 - **Android's way back** goes one step at a time: out of a search, a sheet or the keyboard, then from the page to the contents. From there it leaves the app, as anywhere else.

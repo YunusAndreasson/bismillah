@@ -12,7 +12,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0001](0001-stack.md) | Tauri 2 + Svelte 5 + CodeMirror 6 + Bits UI | Accepted |
 | [0002](0002-visible-markup-editing.md) | iA-style visible-markup editing with a separate preview | Superseded by 0012 |
 | [0003](0003-offline-boundary.md) | Offline boundary and privacy claims | Accepted; links superseded by 0015 |
-| [0004](0004-spelling-and-grammar.md) | Spelling and grammar engines | Accepted |
+| [0004](0004-spelling-and-grammar.md) | Spelling and grammar engines | Accepted; Apple's tools on an iPhone excepted by 0032 |
 | [0005](0005-extensibility.md) | Declarative themes first; executable plugins deferred | Accepted |
 | [0006](0006-file-safety.md) | File-safety contract (amanah) | Accepted |
 | [0007](0007-typography-foundation.md) | Initial font set and writing profiles | Accepted |
@@ -40,6 +40,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0029](0029-the-phones-menu.md) | The phone's menu | Superseded by 0030 |
 | [0030](0030-a-page-and-its-contents.md) | A page and its contents, on the phone | Proposed |
 | [0031](0031-from-the-first-word.md) | The phone's page from the first word | Proposed |
+| [0032](0032-apples-writing-tools.md) | Apple's Writing Tools stay on the iPhone | Accepted |
 
 ## Template
 
