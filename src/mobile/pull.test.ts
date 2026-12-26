@@ -20,16 +20,29 @@ afterEach(() => {
   stop();
 });
 
+/** Where the finger is, or was when it let go. */
+let last: [x: number, y: number] = [0, 0];
+
 /** What a finger does at this place, that came down on the list or on something beside it. */
 function finger(type: string, at?: [x: number, y: number], cancelable = true, on = list): Event {
-  const touches = at ? [{ clientX: at[0], clientY: at[1], target: on }] : [];
-  const event = Object.assign(new Event(type, { bubbles: true, cancelable }), { touches });
+  last = at ?? last;
+  const changedTouches = [{ clientX: last[0], clientY: last[1], target: on }];
+  const touches = at ? changedTouches : [];
+  const event = Object.assign(new Event(type, { bubbles: true, cancelable }), {
+    touches,
+    changedTouches,
+  });
   list.dispatchEvent(event);
   return event;
 }
 const down = (y: number) => finger("touchstart", [50, y]);
 const to = (y: number, cancelable = true) => finger("touchmove", [50, y], cancelable);
 const up = () => finger("touchend");
+/** On a busy phone, which hadn't said yet that the finger had come this far. */
+const upAt = (y: number) => {
+  last = [50, y];
+  up();
+};
 
 describe("a sheet that's pulled", () => {
   beforeEach(() => {
@@ -43,6 +56,22 @@ describe("a sheet that's pulled", () => {
     to(100 + FAR + 1);
     expect(away).not.toHaveBeenCalled();
     expect(up().defaultPrevented).toBe(true);
+    expect(away).toHaveBeenCalledOnce();
+    expect(target.style.transform).toBe("");
+  });
+
+  it("goes by where the finger lets go, on a busy phone too", () => {
+    down(100);
+    to(110);
+    upAt(300);
+    expect(away).toHaveBeenCalledOnce();
+    expect(loose).toHaveBeenCalledOnce();
+    down(100);
+    to(300);
+    upAt(110);
+    // It was a tap, or not clear yet what the finger wanted.
+    down(100);
+    upAt(300);
     expect(away).toHaveBeenCalledOnce();
     expect(target.style.transform).toBe("");
   });

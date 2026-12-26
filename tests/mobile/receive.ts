@@ -32,8 +32,9 @@ function shuffled<T>(items: T[]): T[] {
 await test("short vocalised Arabic, as a selection with an Arabic name", async (page) => {
   const result = await page.feed(print(VOCALISED, 1, "نص.md", "selection"));
   check(result.state === "stored" && result.name === "نص.md", JSON.stringify(result));
-  expectStored(VOCALISED, []);
+  // Said for four seconds, which a busy computer can take to read a file from the emulator.
   await page.waitForStatus("Exact, ");
+  expectStored(VOCALISED, []);
   check((await page.name()) === "نص", await page.name());
   await page.browse();
   const [row] = await page.rows();

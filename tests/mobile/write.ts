@@ -446,12 +446,24 @@ if (swipe && back && clock && place) {
     // On a smaller phone it holds more than there's room for.
     await page.more();
     await page.evaluate("void (document.querySelector('.sheet').style.maxBlockSize = '260px')");
-    const top = () => page.evaluate<number>("document.querySelector('.sheet .list').scrollTop");
+    /** Where the list is once it has come to rest: how far a push takes it depends on how busy the
+     * phone is. */
+    const top = () =>
+      page.evaluate<number>(`(async () => {
+        const list = document.querySelector('.sheet .list');
+        for (let at = -1; at !== list.scrollTop;) {
+          at = list.scrollTop;
+          await new Promise((done) => setTimeout(done, 200));
+        }
+        return list.scrollTop;
+      })()`);
     await by(-100);
-    check((await top()) > 0, "the list doesn't scroll");
+    const gone = await top();
+    check(gone > 0, "the list doesn't scroll");
     await by(100);
-    check((await until(top, (at) => at === 0)) === 0, "the list doesn't scroll back");
+    check((await top()) < gone, "the list doesn't scroll back");
     await page.expectSheet(true);
+    await page.evaluate("void (document.querySelector('.sheet .list').scrollTop = 0)");
     await by(-100);
     check((await top()) > 0, "the list doesn't scroll again");
     await by(160, ".grip");

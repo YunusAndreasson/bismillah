@@ -146,7 +146,7 @@ export abstract class Page {
 
   /** Until there are words on the page, and all of them are on the disk. */
   async waitForSaved(): Promise<void> {
-    const kept = async () => (await this.saved()) && (await this.shown()) !== "";
+    const kept = async () => (await this.shown()) !== "" && (await this.saved());
     if (!(await until(kept, Boolean)))
       throw new Error(`it was never saved: ${await this.status()}`);
   }

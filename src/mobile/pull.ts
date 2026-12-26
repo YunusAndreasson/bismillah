@@ -34,15 +34,24 @@ export function pull(target: HTMLElement, how: Pull): () => void {
     const [touch] = touches;
     from = touch && touches.length === 1 && (how.from?.(touch) ?? true) ? touch : null;
   };
+  const follow = (gone: number): void => {
+    pulled = Math.max(1, gone);
+    how.to(pulled);
+    const enough = pulled > how.far();
+    if (enough && !loose) how.loose();
+    loose = enough;
+  };
+  /** How far it is from where the finger came down: on its way, and across that. */
+  const way = (to: Touch, { clientX, clientY }: Touch): [gone: number, across: number] => {
+    const [x, y] = [to.clientX - clientX, to.clientY - clientY];
+    return how.along === "x" ? [x * how.towards, y] : [y * how.towards, x];
+  };
   const move = (event: TouchEvent): void => {
     const [touch] = event.touches;
     if (!from || !touch) return;
-    const x = touch.clientX - from.clientX;
-    const y = touch.clientY - from.clientY;
-    const [on, across] = how.along === "x" ? [x, y] : [y, x];
-    const gone = on * how.towards;
+    const [gone, across] = way(touch, from);
     if (pulled === 0) {
-      if (Math.max(Math.abs(x), Math.abs(y)) < SURE) return;
+      if (Math.max(Math.abs(gone), Math.abs(across)) < SURE) return;
       // The other way it scrolls already, once it can't be stopped. Sideways nothing scrolls, and
       // Chrome says so of every move that nobody will stop.
       if (gone < Math.abs(across) || (!passive && !event.cancelable)) {
@@ -52,14 +61,14 @@ export function pull(target: HTMLElement, how: Pull): () => void {
     }
     // Nothing under the finger scrolls as well.
     if (!passive) event.preventDefault();
-    pulled = Math.max(1, gone);
-    how.to(pulled);
-    const enough = pulled > how.far();
-    if (enough && !loose) how.loose();
-    loose = enough;
+    follow(gone);
   };
-  const end = (event: Event): void => {
-    const done = loose && event.type === "touchend";
+  const end = (event: TouchEvent): void => {
+    const letGo = event.type === "touchend";
+    // A busy phone tells of the last stretch only now.
+    const [touch] = event.changedTouches;
+    if (letGo && from && touch && pulled > 0) follow(way(touch, from)[0]);
+    const done = letGo && loose;
     // It isn't a tap on what the finger was on.
     if (pulled > 0) event.preventDefault();
     if (pulled > 0) how.to(null);
