@@ -171,8 +171,12 @@ describe("library", () => {
     await press("ArrowDown");
     await selectedIs("file:Essays/2026/Letter to Ḥasan.md");
     await press("Enter");
-    await until(async () => (await docText()).startsWith("# Letter to Ḥasan"), "never opened");
-    expect((await library()).active).toBe("Essays/2026/Letter to Ḥasan.md");
+    // Its words don't tell: the last test left the same letter on the page, from its own folder.
+    await until(
+      async () => (await library()).active === "Essays/2026/Letter to Ḥasan.md",
+      "never opened",
+    );
+    expect(await docText()).toMatch(/^# Letter to Ḥasan/);
     expect(await browser.getTitle()).toBe("Letter to Ḥasan.md — emotional");
     expect(
       await browser.execute(() => document.activeElement?.classList.contains("cm-content")),

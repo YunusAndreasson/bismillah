@@ -43,7 +43,10 @@ export async function startDriver(
   if (!process.env.BISMILLAH_TEST || process.env.WAYLAND_DISPLAY) {
     throw new Error("Run this through scripts/headless.sh (pnpm test:e2e / pnpm app:shot).");
   }
-  const nativePort = await freePort();
+  // Nothing listens on `port` yet, so the same one may be offered again. The driver would then pass
+  // every request on to itself, for ever.
+  let nativePort = await freePort();
+  while (nativePort === port) nativePort = await freePort();
   const child = spawn(
     tauriDriverPath(),
     [
