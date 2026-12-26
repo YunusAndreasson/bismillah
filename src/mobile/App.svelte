@@ -1,6 +1,12 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { loadFonts, setHighContrast, setProfile, setTheme } from "../core/appearance.ts";
+  import {
+    loadFonts,
+    loadOtherFonts,
+    setHighContrast,
+    setProfile,
+    setTheme,
+  } from "../core/appearance.ts";
   import { onBack } from "./back.ts";
   import { bridge, type PairingKey, type Settings } from "./bridge.ts";
   import Contents from "./Contents.svelte";
@@ -160,6 +166,9 @@
       // The page is measured in its fonts, so they come before it.
       await apply(settings);
       await phone.start();
+      // The first word in italics or of the Qur'an would wait for its font and then move the line.
+      await loadOtherFonts();
+      page.remeasure();
     })();
 
     followContrast();

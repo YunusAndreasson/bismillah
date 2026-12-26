@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { on } from "svelte/events";
+  import { arabicRuns } from "../editor/scriptRuns.ts";
   import Wordmark from "../ui/Wordmark.svelte";
   import { onBack } from "./back.ts";
   import type { Found } from "./bridge.ts";
@@ -41,8 +42,19 @@
     self = $bindable(),
   }: Props = $props();
 
-  /** A name that begins in Arabic is set in the page's Arabic, spaces and all. */
-  const ARABIC = /^\P{L}*\p{Script=Arabic}/u;
+  /** A name in parts, because Arabic has a font and a size of its own, as on the page. */
+  function scripts(name: string): { words: string; lang?: "ar" }[] {
+    const parts: { words: string; lang?: "ar" }[] = [];
+    let at = 0;
+    for (const { from, to } of arabicRuns(name)) {
+      if (from > at) parts.push({ words: name.slice(at, from) });
+      parts.push({ words: name.slice(from, to), lang: "ar" });
+      at = to;
+    }
+    if (at < name.length) parts.push({ words: name.slice(at) });
+    return parts;
+  }
+
   const NOTHING = "Nothing found";
 
   let query = $state("");
@@ -142,9 +154,10 @@
           onclick={() => choose(row)}
         >
           <span class="text">
-            <span class="title"
-              ><bdi class={{ arabic: ARABIC.test(row.label) }}>{row.label}</bdi></span
-            >
+            <span class="title" dir="auto">
+              {#each scripts(row.label) as { words, lang }, at (at)}<span {lang}>{words}</span
+                >{/each}
+            </span>
             {#if row.under}<bdi class="under">{row.under}</bdi>{/if}
           </span>
           {#if row.verb}<span class="ink">{row.verb}</span>{/if}

@@ -310,6 +310,33 @@ await test("undo and redo work from the sheet, and what they leave is saved", as
   await page.putAway();
 });
 
+await test("the page and the caret keep their place while Arabic is typed", async (page) => {
+  /** Where the caret stands on the screen, how tall it is, and how far down the page has gone. */
+  const place = () =>
+    page.evaluate<[top: number, height: number, gone: number]>(`(async () => {
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      const { top, height } = document.querySelector('.cm-cursor-primary').getBoundingClientRect();
+      return [top, height, document.querySelector('.cm-scroller').scrollTop];
+    })()`);
+  await begin(page, Array.from({ length: 14 }, (_, i) => `Line ${i}`).join("\n"));
+  check((await place())[2] > 0, "the page isn't long enough");
+  for (const paragraph of ["الصبر ضِيَاءٌ من", "She said ضِيَاءٌ too"]) {
+    const [first = "", ...letters] = paragraph;
+    await page.type(`\n${first}`);
+    const before = await place();
+    for (const letter of letters) {
+      await page.type(letter);
+      const now = await place();
+      const moved = now.map((at, i) => Math.abs(at - (before[i] ?? 0)));
+      check(
+        // A first vowel makes room for itself among Latin letters.
+        moved.every((by, i) => by <= (i === 2 ? 2 : 1)),
+        `with ${letter} of ${paragraph} it went from ${before.join(", ")} to ${now.join(", ")}`,
+      );
+    }
+  }
+});
+
 await test("a print that arrives while writing waits for the words to be saved", async (page) => {
   const frames = print(VOCALISED, 1, "نص.md", "whole");
   await page.write();
@@ -543,27 +570,32 @@ if (menu) {
 // Last, because they leave the emulator with the suite's keyboard until the end.
 const keyboard = device.keyboard?.bind(device);
 if (keyboard) {
+  /** What a keyboard hands over is on a busy phone's page a moment later. */
+  const expectWritten = async (page: Page, text: string): Promise<void> => {
+    await expectShown(page, text);
+    await page.waitForSaved();
+    expectText(text);
+  };
+
   await test("words that a keyboard holds open are on the disk as they were typed", async (page) => {
     const keys = await keyboard();
     await page.write();
     await keys.words(TYPED);
-    await page.waitForSaved();
-    expectText(TYPED);
-    check((await page.shown()) === TYPED, await page.shown());
+    await expectWritten(page, TYPED);
   });
 
   await test("a keyboard still knows its place after a dash", async (page) => {
     const keys = await keyboard();
     await page.write();
     await keys.letters("so -- sure---and");
-    await page.waitForSaved();
-    expectText("so – sure—and");
+    await expectWritten(page, "so – sure—and");
   });
 
   await test("no key is lost when a busy phone hands over many at once", async (page) => {
     const keys = await keyboard();
     await page.write();
     await keys.atOnce("كَتَبَ\nthree\n- four\nfive");
+    await until(page.shown, (text) => text.endsWith("five"));
     await page.waitForSaved();
     if (await page.evaluate<boolean>("!!document.querySelector('.cm-content').editContext")) {
       expectText("كَتَبَ\n\nthree\n\n- four\n- five");

@@ -19,6 +19,7 @@ const LETTER = [
   "I don’t know how to say this, so I’ll say it badly.",
   "You said eight. At nine I rang Yusuf’s mother, and then I rang her again.",
   "فِي أَمَانِ ٱللَّهِ",
+  "You were eight when you said الصَّبْرُ مِفْتَاحُ الْفَرَجِ to me, as if you’d made it up.",
   ...Array.from({ length: 12 }, () => "And then I made you something to eat."),
 ].join("\n\n");
 const DAY = 86_400;

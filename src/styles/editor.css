@@ -6,6 +6,8 @@
 .cm-editor {
   --doc-px: calc(var(--doc-size) * var(--doc-scale));
   --L: calc(var(--doc-px) * var(--doc-line));
+  /* A blank line between two paragraphs. */
+  --gap: var(--L);
   font-family: var(--doc-font), var(--doc-font-arabic), var(--doc-font-quran);
   font-size: var(--doc-px);
   font-kerning: normal;
@@ -536,19 +538,19 @@
 /* Text right against a heading, with no blank line between (markdownStyling.ts): the
    line of space the blank line would give, so headings look the same either way. */
 .cm-editor .cm-content > .cm-line.cm-h-joined-above {
-  padding-block-start: var(--L);
+  padding-block-start: var(--gap);
 }
 .cm-editor .cm-content > .cm-line.cm-h1.cm-h-joined-above {
-  padding-block-start: calc(2 * var(--L));
+  padding-block-start: calc(var(--L) + var(--gap));
 }
 .cm-editor .cm-content > .cm-line.cm-h2.cm-h-joined-above {
-  padding-block-start: calc(1.5 * var(--L));
+  padding-block-start: calc(0.5 * var(--L) + var(--gap));
 }
 .cm-editor .cm-content > .cm-line.cm-h3.cm-h-joined-above {
-  padding-block-start: calc(1.25 * var(--L));
+  padding-block-start: calc(0.25 * var(--L) + var(--gap));
 }
 .cm-editor .cm-content > .cm-line.cm-h-joined-below {
-  padding-block-end: var(--L);
+  padding-block-end: var(--gap);
 }
 
 /* Arabic runs (scriptRuns.ts). Never letter-spaced (DESIGN.md §8.6). */

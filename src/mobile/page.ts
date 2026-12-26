@@ -5,7 +5,9 @@ import { flushSync } from "svelte";
 import { setResting } from "../editor/rest.ts";
 import { createEditor, type Editor, type EditorConfig } from "../editor/setup.ts";
 import { remeasure } from "../editor/typography.ts";
+import { evenCaret } from "./caret.ts";
 import { found, setFound } from "./found.ts";
+import { gaps } from "./gaps.ts";
 import { phoneKeys } from "./keys.ts";
 import { phoneTouch } from "./touch.ts";
 
@@ -151,6 +153,7 @@ export class WritingPage implements Page {
         if (update.focusChanged) this.#on.writing(update.view.hasFocus);
       }),
       phoneKeys,
+      evenCaret,
       caretAboveKeyboard,
       beginning((on) => this.#on.under(on)),
     ];
@@ -172,7 +175,7 @@ export class WritingPage implements Page {
         grammar: false,
         formatBar: false,
       },
-      extensions: [phoneTouch, found(), readOnly ? alwaysAtRest : this.#writing()],
+      extensions: [phoneTouch, gaps, found(), readOnly ? alwaysAtRest : this.#writing()],
       onChange: () => this.#on.edited(),
     });
     this.#editor = editor;
