@@ -26,7 +26,7 @@ These five rules protect the people who write in bismillah. Each one is a promis
 
 1. **Keep the app fully offline.** We promise that nothing leaves the writer's machine (ADR-0003). Solve problems with local code and bundled assets; network crates and plugins are banned in `deny.toml` and blocked by a project hook.
 2. **Keep document contents out of logs.** Logs may be shared in bug reports. Log only error kinds and, at debug level, paths.
-3. **Save exactly what the writer typed.** Writers quote scripture and vocalised Arabic, where one mark changes meaning. Open, paste and save without normalising Unicode, diacritics, punctuation or frontmatter. Spell-lookup normalisation works on a temporary copy with an offset map (ARCHITECTURE.md §7.3). The typing aids (smart punctuation, transliteration mode) are the only transformations: they act at the caret on just-typed characters, and an immediate Backspace undoes them (DESIGN.md §11.3).
+3. **Save exactly what the writer typed.** Writers quote scripture and vocalised Arabic, where one mark changes meaning. Open, paste and save without normalising Unicode, diacritics, punctuation or frontmatter. Spell-lookup normalisation works on a temporary copy with an offset map (ARCHITECTURE.md §7.3). The typing aids (smart punctuation, transliteration mode) are the only transformations: they act at the caret on just-typed characters, and an immediate Backspace undoes them (DESIGN.md §11.3). On a phone its own keyboard may correct a word as it's typed, but never one with a vowel mark of Arabic or a letter of transliteration in it (ADR-0031).
 4. **Report save state honestly.** Show "Saved" only after the durable write in ARCHITECTURE.md §5 completes, and keep failures visible until resolved, because a writer who trusts a false "Saved" can lose work.
 5. **Validate every path in Rust** against the library root, including `..` and symlinks (ARCHITECTURE.md §6). The frontend asks; Rust decides. This keeps a bug in the UI from touching files the writer never chose.
 
@@ -188,8 +188,8 @@ cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
 The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
 checker batch progress, viewport underlines, Linux caret repainting and memory.
 Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
-The current gate covers 761 frontend and 264 Rust tests, 35 end-to-end suites
-and 25 visual checks. The phone app adds 77 Rust tests and 47 in its debug app.
+The current gate covers 797 frontend and 264 Rust tests, 35 end-to-end suites
+and 25 visual checks. The phone app adds 77 Rust tests and 50 in its debug app.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).

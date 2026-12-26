@@ -12,6 +12,8 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 **The screens are new** ([ADR-0030](../docs/decisions/0030-a-page-and-its-contents.md), 2026-12-26). With the menu of that night's build, 1.0.0 (1.0.0.2), on their iPhone the author asked for less around the page, for a way to keep many texts in order, and for haptics. The page has two signs over it now and nothing at its foot. The texts are on a page of their own to the left, in folders, Search finds them by the words in them as well, and what can be done with one is in a sheet. Nothing says *Saved*, the Basmallah is off until it's turned on, and the phone's clock goes while one writes. It waits for the author's look, and isn't in a build for the iPhone yet.
 
+**What somebody new notices first** came the same day ([ADR-0031](../docs/decisions/0031-from-the-first-word.md), chosen by the author). Zuhd mode is on, Arabic is as large as the Latin letters beside it, and the caret and the page stand still while either is typed. The phone's keyboard corrects words, but none with a vowel mark or a letter of transliteration in it, and those letters can stand in a row over it. Two paragraphs are closer together. All of it was typed on Google's keyboard in the emulator. What the iPhone's does with a vocalised word is for the iPhone to show, and none of it is in a build for it yet either.
+
 **The phone isn't a backup of the stick yet.** Everything for that is there but the camera (M2): the stick prints its whole library, and the app stores it byte for byte in the stick's own folders. Until then the iPhone's build has no way to get a text from the stick, so it doesn't offer to pair with one either. Nothing goes from the phone to the stick but by retyping (ADR-0022), and another way would be a new decision.
 
 Next, in this order:
@@ -265,7 +267,7 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 **Found while building it:**
 - **The first tap put the caret at the start of the text.** CodeMirror leaves a finger's tap to the browser and reads the caret a moment later. In between, live preview showed the tapped block's Markdown, and drawing it put the old caret back. `touch.ts` now reads the tap as the finger lifts.
 - **Search moved every row by 84 px** shortly after it opened, when the newest text arrived in its list. It's now brought up to date before it opens, which takes about a tenth of a second.
-- **An apostrophe within a word stays straight,** because many of Android's keyboards hold a word open until it's whole (Google's doesn't on this page), and changing text under one that does loses what's typed next. Quotes and dashes around words are converted as on the desktop.
+- **An apostrophe within a word stays straight,** because many of Android's keyboards hold a word open until it's whole (Google's doesn't on this page), and changing text under one that does loses what's typed next. Quotes and dashes around words are converted as on the desktop. A word that comes whole, as a corrected one does, has had the curly one since ADR-0031.
 - **Backspace took a letter with all its marks** where a keyboard sends it as a key, in WebViews from 126 on. Chrome deletes by whole letters there. `keys.ts` hands the key to the editor's own Backspace, so the last mark goes first, as on the desktop.
 
 **Found on Android's emulator (2026-12-25), and mended:**
@@ -281,10 +283,13 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 
 **A known limit:** when Android starts the app afresh over the one that's running, Tauri ends the whole process, and the app usually has to be opened again. Android 17 did so once, after a new build was installed while the app was in front. Asked to do so on Android 15 right after a word was typed, it had every word on the disk in all eight tries, four of them on a busy phone.
 
-**How old a WebView the app should accept is open,** and the suggestion is 126. Its styles need 111. Below 126 CodeMirror reads the keyboard in another way, so asking for 126 leaves one way to keep right. Phones have newer ones, because the WebView is updated like an app, but the project's emulator has 124 on Android 15. There an Enter that a busy phone hands over together with letters is a line break and not a new paragraph. Nor does it show what phones do: most of the list above came from a second one, with Android 17 and WebView 149 (*Open decisions*).
+**How old a WebView the app should accept is open,** and the suggestion is 126. Its styles need 111. Below 126 CodeMirror reads the keyboard in another way, so asking for 126 leaves one way to keep right. Phones have newer ones, because the WebView is updated like an app, but the project's emulator has 124 on Android 15. There an Enter that a busy phone hands over together with letters, or that corrects the word before it, is a line break and not a new paragraph. Nor does it show what phones do: most of the list above came from a second one, with Android 17 and WebView 149 (*Open decisions*).
 
 **What only a real phone can prove.** Go through it on the iPhone, and again on an Android phone:
 - Arabic with its marks, typed on the phone's own keyboard, gives the expected bytes. So does a word that was corrected, taken from the suggestions, or written by sliding over the keys.
+- The keyboard corrects *teh* and leaves *الصَّبْرُ* and *Ṭabarī* as they were typed, at a space, at a full stop and at Enter. No grey words run ahead of the caret.
+- The letters of transliteration stand right over the keyboard, a tap on one leaves it up, and the next letter goes on after it.
+- The caret is as tall after a word of Arabic as before it, and the page doesn't stir while either script is typed.
 - One Backspace takes the last mark of a letter, and the next one the letter. On the emulator it does.
 - The caret is where the finger was. iOS likes to put it at the edge of a word.
 - The line being written stays above the keyboard, also when the phone is turned.
@@ -358,7 +363,8 @@ The app makes fewer promises than the stick, and it says which:
 | Whether the phone's own backup takes the writer's texts. It's off on Android, while iOS takes them unless the app says otherwise. A text can be shared since ADR-0028, one at a time | Left out, so what was never shared is lost with the phone | Before anybody but the author writes in it |
 | Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
 | Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
-| Whether the phone's keyboard corrects words by itself. It's off, as on the desktop, because a corrected word isn't the one that was typed, and nothing here can show what the iPhone's keyboard does to vocalised Arabic | Off | M5's acceptance |
+| Zuhd mode from the start, larger Arabic, and the keyboard's corrections, as ADR-0031 has them | As built | M5's acceptance |
+| Whether Apple's Writing Tools are kept out of the app. On an iPhone that has them they stand in the menu over chosen text, and rewrite it if they're asked to. ADR-0004 allows nothing that writes for the writer, while the menu is the phone's own. An app can turn them off for its page ([Apple's session](https://developer.apple.com/videos/play/wwdc2024/10168/)), before the page is made, which is Tauri's to do | Left as the phone has them. The suggestion is to turn them off | Before anybody but the author writes in it |
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |

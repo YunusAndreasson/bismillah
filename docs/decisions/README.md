@@ -18,7 +18,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0007](0007-typography-foundation.md) | Initial font set and writing profiles | Accepted |
 | [0008](0008-basmallah-opening.md) | Basmallah as a presentation element | Accepted; off by default on the phone since 0030 |
 | [0009](0009-desktop-only.md) | Desktop only | Accepted; mobile sentence superseded by 0022 |
-| [0010](0010-typing-aids.md) | Typing aids: smart punctuation and transliteration mode | Accepted |
+| [0010](0010-typing-aids.md) | Typing aids: smart punctuation and transliteration mode | Accepted; on the phone 0031 |
 | [0011](0011-arabic-mark-rendering.md) | Arabic mark rendering in WebKitGTK | Accepted |
 | [0012](0012-live-preview.md) | Live preview: Markdown shows in the caret's paragraph | Accepted; Copy as rich text superseded by 0015 |
 | [0013](0013-appliance-os.md) | Appliance OS: bismillah on a bootable stick | Accepted |
@@ -39,6 +39,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0028](0028-sharing-from-the-phone.md) | A text can be shared from the phone | Accepted |
 | [0029](0029-the-phones-menu.md) | The phone's menu | Superseded by 0030 |
 | [0030](0030-a-page-and-its-contents.md) | A page and its contents, on the phone | Proposed |
+| [0031](0031-from-the-first-word.md) | The phone's page from the first word | Proposed |
 
 ## Template
 

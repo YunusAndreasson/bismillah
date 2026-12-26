@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. The author asked for it on 2026-12-26, left the choices to us, and reviews it on their iPhone.
 - **Date:** 2026-12-26
-- **Supersedes** [0029](0029-the-phones-menu.md). **Changes** the screens of [0027](0027-writing-on-the-phone.md), whose rules for texts and saving stay, and for the phone alone the default of [0008](0008-basmallah-opening.md). The desktop and the stick stay as they are.
+- **Supersedes** [0029](0029-the-phones-menu.md). **Changes** the screens of [0027](0027-writing-on-the-phone.md), whose rules for texts and saving stay, and for the phone alone the default of [0008](0008-basmallah-opening.md). The desktop and the stick stay as they are. **Changed by** [0031](0031-from-the-first-word.md): Zuhd mode is on until it's turned off, and the sheet has *Transliteration mode* as well.
 
 ## Context
 

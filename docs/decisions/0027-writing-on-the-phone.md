@@ -18,7 +18,7 @@ Such a text differs from a received one in what a loss costs. The stick holds th
 - **Nobody names a file on a phone.** A text goes by its first line. On the disk it's a Markdown file under an ID that Rust makes, so nothing the writer types becomes a path.
 - **A removed text can be put back for 30 days,** from Search. The days go by the phone's clock, like those of the desktop's recovery copies, so a clock set a month ahead ends them early.
 - **The reader's quiet line stays,** with one button more at its end: *New*, which reads *Done* while the keyboard is up. The keyboard comes only to a page or a field that was tapped.
-- **Left out for now:** spelling and grammar, the formatting bar, transliteration, and finding words within a text. (Since [0030](0030-a-page-and-its-contents.md) Search finds the words in every text and opens it there.)
+- **Left out for now:** spelling and grammar, the formatting bar, transliteration, and finding words within a text. (Since [0030](0030-a-page-and-its-contents.md) Search finds the words in every text and opens it there, and since [0031](0031-from-the-first-word.md) the letters of transliteration can stand over the keyboard.)
 - **How a text leaves the phone** was left to the author here, and is [0028](0028-sharing-from-the-phone.md) since 2026-12-25: its writer shares it.
 
 ## Consequences

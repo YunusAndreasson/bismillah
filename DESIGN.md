@@ -210,7 +210,7 @@ Measured in the real webview in Phase 0 (docs/spikes/font-profiles.md) and recor
   - `Mod-=`/`Mod--`/`Mod-0` change the writing size in small steps, and the choice persists.
   - Application zoom stays available for enlarging the interface too.
 - **Line height** can be adjusted in Settings (with Reset), including generous values for accessibility and vocalised Arabic.
-- **Mixed-script paragraphs:** one column width and a line height that fits both families. Ordinary Amiri runs use 1.15× in Duo/custom and 1.10× in Serif to balance their apparent size with Latin; Qur’anic runs retain their larger 1.20× / 1.15× sizes and mark clearance.
+- **Mixed-script paragraphs:** one column width and a line height that fits both families. Ordinary Amiri runs use 1.15× in Duo/custom and 1.10× in Serif to balance their apparent size with Latin; Qur’anic runs retain their larger 1.20× / 1.15× sizes and mark clearance. On a phone Arabic is larger, and its rows are as high from the first letter on (§20).
   - The document never resizes or reflows as the caret moves between languages.
   - Direction, language and typography profile are three separate decisions. A few Arabic words in an English paragraph do not switch the paragraph's profile.
 - It must be possible to reach lines of ≤ 80 characters and to enlarge text substantially (WCAG 1.4.8, AAA guidance).
@@ -378,7 +378,7 @@ Zuhd mode is the name of the focus feature. It reflects the product's commitment
 | Granularity setting | Focus on: Sentence / Paragraph (default: **Paragraph**, which suits long-form revision) |
 | About note | Zuhd (زهد) inspires a quieter space for writing. |
 
-- Command ID `editor.toggleFocus`, setting key `focus_mode`, shortcut `Mod-D`.
+- Command ID `editor.toggleFocus`, setting key `focus_mode`, shortcut `Mod-D`. Off until it's turned on, and on a phone the other way round (§20).
 - Palette search aliases: focus, distraction-free, sentence, paragraph, zuhd, زهد.
 - Inactive text uses `text-secondary` by default, never an opacity hack. Stronger dimming is a user choice with an easy reset: Settings › Writing › **Other text**: *Quiet* (`text-secondary`, the default) or *Faint* (`text-secondary` 45% of the way to the page, a measurable colour of about 2.3:1 in light and 3:1 in dark, below the text floor by the writer's choice; the hint says *Faint is harder to read*).
 - Zuhd mode does not silently turn on typewriter scrolling or fullscreen; each is controlled separately.
@@ -443,6 +443,8 @@ Dashes convert only after a non-space, non-dash character on the same line and n
 - IJMES writes th, kh, dh, sh and gh as two letters, so they need no sequences.
 
 The table was chosen on 1.8M words of English and Islamic-studies prose (docs/spikes/transliteration.md).
+
+A phone keeps these signs on other pages of its keyboard, so there the letters themselves stand over it (§20).
 
 ## 12. Chrome, status and motion
 
@@ -587,25 +589,30 @@ On the stick the app is the whole screen (os/PLAN.md). The same principles hold;
 
 ## 20. On a phone
 
-The phone app (ADR-0022, ADR-0027, ADR-0030) is the same writing page on a small screen. The principles hold, and these are the differences.
+The phone app (ADR-0022, ADR-0027, ADR-0030, ADR-0031) is the same writing page on a small screen. The principles hold, and these are the differences.
 
 - **The page** has a plain margin of 20px, because the desktop's gutter would take a quarter of the screen. A list or quote mark indents its own line. A heading's marks are in sight only while its line is written on, and hang in the margin as far as it goes. A text begins right under the line over it, unless its writer has turned the Basmallah on (§11.2): on a phone it's off.
+  - **Two paragraphs** are 0.6 of a line apart, and not a whole one as on the desktop. The space around a heading that runs right up to its text follows (§8.4). A blank line that's written on, and one after another, is a whole line.
+  - **Arabic is as large as the Latin letters beside it:** 1.25 times the size of type in Duo and 1.17 in Serif, and Qur'anic runs 1.3 and 1.22. Every row of a paragraph that reads from the right is 1.7 times that size, and of a heading 1.6, whether there are marks in it or not. Among Latin letters a row grows by a pixel for a word with marks, and by more for a Qur'anic one.
+  - **The caret** is as tall as the letters of its line, after a word of Arabic too. It and the page keep their place while one types, whatever the script.
+  - **Zuhd mode is on** and lights the paragraph (§11.1), until its writer turns it off. A text of one paragraph looks the same with it.
 - **The line over the page** is 44px on the page's own paper, and what scrolls under it fades within 14px. `‹` stands at the left in `text-secondary`, and the three drops of the app's name at the right in `accent`. A received text has the word *Edit* beside them. There is nothing at the foot, and nothing anywhere says that a text is saved.
   - **The text's name** stands beside `‹` in 14px `text-secondary` once its first line has gone under the edge, and leads back as `‹` does. Before that the first line itself says which text it is. A print goes by its file's name without `.md`, so its name is always there, and an earlier version has the time it came beside it.
   - **While somebody writes** only *Done* is left, where the drops were, and the phone's own clock and signs go. The page keeps their room, so no line moves.
 - **The contents** lie to the left of the page. They come with `‹`, with a finger from the left edge or with Android's way back, slide in within 240ms and go back the same way.
   - **At the top** is the app's name, 30px, and under it a row with *All*, the folders by name, and *Removed* if there's something to put back. The row runs on sideways, and isn't there before there's a folder.
-  - **A text is one row,** at least 48px high: its name in the writer's own font, at 0.85 of the page's size and on two lines at most, and its date in 14px `text-secondary`. Arabic names are set in the page's Arabic. A drop of ink in the margin marks the one that's open. What the stick printed follows under *From the stick*, with the folders within its folder in quiet ink.
+  - **A text is one row,** at least 48px high: its name in the writer's own font, at 0.85 of the page's size and on two lines at most, and its date in 14px `text-secondary`. Arabic in a name is set as on the page, and a name on two rows begins on the side it reads from. A drop of ink in the margin marks the one that's open. What the stick printed follows under *From the stick*, with the folders within its folder in quiet ink.
   - **At the foot,** under the thumb, are the search field and the pen that begins a text, in the folder that's in view. What's found begins at the top, in sections whose order never changes: first what goes by those words, then what has them in it, with the line they're in under its name. A tap opens it with those words in the middle of the page, on the ground of a match (`surface-match`), which goes with the first tap there. Whoever begins to scroll is done typing, so the keyboard goes.
 - **The sheet** behind the drops is one level, and the page stays in sight over it, neither dimmed nor moved. It takes no more than three quarters of the page. In a wide window it's 480px and stands at the right.
   - **What can be done with this text** is a line of words in `accent`: *Share*, *Copy*, then *Undo* and *Redo* when there's something to undo, which leave the sheet open and bring their change into sight. *Remove* is apart at the far end in `text-secondary`.
-  - **What belongs to it** follows: which text it's a copy of, or that it's exact; its folder, with *New* for another; and the versions of a print. Under a rule is what holds for every page: the font, Zuhd mode, typewriter scrolling and the Basmallah.
+  - **What belongs to it** follows: which text it's a copy of, or that it's exact; its folder, with *New* for another; and the versions of a print. Under a rule is what holds for every page: the font, Zuhd mode, typewriter scrolling, transliteration mode and the Basmallah.
   - **A row has all its values,** at the right of its name, or under it where there's no room. The chosen one is in `text-primary` with a 2px `accent` line under it, at the same weight, so choosing moves nothing.
   - **It closes** with a tap on the page or its bar, with Android's way back, or pulled down.
 - **What the app has to say** stands in a small slip over the foot of the page, 14px, only while it's said. What confirms goes after four seconds, or eight if it can be undone there (*Removed*, *Put back*). What failed stays until it's seen, and words that can't be saved stay on the page with *Try again* until they are.
 - **What the phone decides is left to it.** Light and dark, high contrast and the size of type follow the phone. A page grows up to 2.6 times, and what stands around it up to 1.5, so that the page keeps its room.
 - **A finger feels four things:** another value is chosen, what it holds goes away once it lets go, a print has arrived, a save has failed.
-- **The keyboard** comes only to a page or a field that was tapped, and never covers the line being written. Putting it away puts the pen down (§11): a second later the caret goes, and the page reads as a whole. The second is for a writer who only switches to another keyboard, and there are three after another app. The pen stays with text that's chosen, because its writer may only want to see more of the page. The keyboard's own shortcuts work as in any other app: a capital at the start of a sentence, and a full stop for two spaces.
+- **The keyboard** comes only to a page or a field that was tapped, and never covers the line being written. Putting it away puts the pen down (§11): a second later the caret goes, and the page reads as a whole. The second is for a writer who only switches to another keyboard, and there are three after another app. The pen stays with text that's chosen, because its writer may only want to see more of the page. The keyboard helps as in any other app: with a capital at the start of a sentence, a full stop for two spaces, and its corrections. A word that has a vowel mark of Arabic or a letter of transliteration in it isn't corrected. A corrected word gets the curly apostrophe that typing gives (§11.3).
+- **The letters of transliteration** (`ʿ ʾ ā ī ū ḥ ṣ ḍ ṭ ẓ`) stand in one row over the keyboard while somebody writes, if *Transliteration mode* is on. It's off until then. They're 19px in the writer's own font and `text-secondary`, ʿ and ʾ larger, in a row of 44px without a ground or a line. They come softly once the keyboard is there. One that's tapped right after its plain letter takes that one's place, and its case: H and then ḥ is Ḥ.
 - **An empty page** has the pen lying where the first word will go, drawn as the caret is, and says nothing.
 - **While Android starts the app,** the screen is the page's own colour with the icon's drop of ink on it. Then the page is there, with no other colour in between.
 - **A tap** puts the caret where the finger is, and that block shows its Markdown. Below the text it goes to the end, where one writes on. In a received text, which can't be written in, a tap changes nothing.

@@ -16,7 +16,7 @@
 
 ## On a phone
 
-There is no phone app to download yet. The one being built keeps what you write in its own folder on the phone, which other apps can't read, and has no networking code. On Android it doesn't ask for the permission to use the internet, so the system refuses it any, and its texts are left out of the phone's backup, so they are nowhere else unless you share them. *Share* gives the app you pick a copy of that one text, and nothing else of yours. What that app does with it is up to whoever made it. The copy is deleted the next time you use the app, once a day has passed. The keyboard belongs to your phone and not to the app: what it suggests, learns or sends is up to whoever made it.
+There is no phone app to download yet. The one being built keeps what you write in its own folder on the phone, which other apps can't read, and has no networking code. On Android it doesn't ask for the permission to use the internet, so the system refuses it any, and its texts are left out of the phone's backup, so they are nowhere else unless you share them. *Share* gives the app you pick a copy of that one text, and nothing else of yours. What that app does with it is up to whoever made it. The copy is deleted the next time you use the app, once a day has passed. The keyboard belongs to your phone and not to the app: what it corrects, suggests, learns or sends is up to whoever made it.
 
 ## What the app never does
 
