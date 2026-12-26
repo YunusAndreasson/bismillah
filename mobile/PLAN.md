@@ -10,7 +10,7 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 **A text can be shared** with any app on the phone that takes files ([ADR-0028](../docs/decisions/0028-sharing-from-the-phone.md), the author's decision of 2026-12-25). It works on Android's emulator. The iPhone's half is written, and only its types are checked.
 
-**The menu is new** ([ADR-0029](../docs/decisions/0029-the-phones-menu.md), 2026-12-26). After the first look on their iPhone the author asked for a better one than *Search* was. It's called *Menu*, opens small over the foot of the page, and has the rare things one level down. It waits for the author's look at it on the iPhone, with the next build.
+**The menu is new** ([ADR-0029](../docs/decisions/0029-the-phones-menu.md), 2026-12-26). After the first look on their iPhone the author asked for a better one than *Search* was. It's called *Menu*, opens small over the foot of the page, and has the rare things one level down. It's in the build of that night, 1.0.0 (1.0.0.2), and waits for the author's look at it on the iPhone.
 
 Next, in this order:
 
@@ -304,7 +304,7 @@ Every Tauri iOS command needs macOS, and Apple's licence keeps its tools on its 
 5. **The build** (`pnpm mobile:testflight`, `.github/workflows/mobile.yml`), started by hand. It runs in a private copy of this repository, `YunusAndreasson/bismillah-build`, so that a build doesn't have to publish anything (the author's yes, 2026-12-25). GitHub's free plan has about 190 minutes a month on a Mac for private repositories, and a build takes about four. One job builds the app unsigned and checks it for network code. A second signs it and sends it to Apple. Only that one has the key, which can change everything in the author's Apple account, and none of the app's dependencies run there.
    - *Mended first:* the project's build script named a file that isn't there. Apple refuses icons with an alpha channel, and an app that doesn't say why it reads the size and time of its files (`PrivacyInfo.xcprivacy`). The least iOS was 15.0, while the page's styles need 16.2 (`color-mix`).
    - *Xcode 26 and not 27.* An app that's built with the iOS 27 SDK doesn't start without Apple's scenes ([TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle)). tao uses them only if `Info.plist` has `UIApplicationSceneManifest`, and Tauri's project doesn't. So that comes before a build on the author's Mac, which has Xcode 27, and before April 2027, when Apple stops taking builds from Xcode 26.
-   - *Apple asks about encryption* after a build, because the app opens sealed prints itself (ADR-0023), and no tester gets it before that's answered. The answer is the author's. On 2026-12-25 it was *Standard encryption algorithms instead of, or in addition to, using or accessing the encryption within Apple's operating system*.
+   - *Apple asks about encryption* after every build, because the app opens sealed prints itself (ADR-0023), and no tester gets it before that's answered. The answer is the author's. On 2026-12-25 it was *Standard encryption algorithms instead of, or in addition to, using or accessing the encryption within Apple's operating system*, and *No* for France, where Apple wants a French declaration for such an app first.
 6. **The specimen,** compared with the desktop's and the Android emulator's screenshots, using photos or screenshots from the iPhone.
 
 **Accepted when:**
