@@ -205,6 +205,7 @@
         type="search"
         enterkeyhint="search"
         autocapitalize="off"
+        autocorrect="off"
         dir="auto"
         placeholder="Search"
         aria-label="Search the texts"

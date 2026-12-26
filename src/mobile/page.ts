@@ -146,8 +146,10 @@ export class WritingPage implements Page {
   /** What only a text that's being written needs. */
   #writing(): Extension {
     return [
-      // The keyboard's own shift key, as in any other app. Nothing typed is changed by it.
-      EditorView.contentAttributes.of({ autocapitalize: "sentences" }),
+      // The keyboard helps as it does in any other app. What it may not touch is in
+      // corrections.ts. The underlines and quotes that iOS would add stay off with `spellcheck`
+      // (setup.ts).
+      EditorView.contentAttributes.of({ autocapitalize: "sentences", autocorrect: "on" }),
       // With the keyboard gone there is no caret to look for, so the page reads as a whole.
       EditorView.focusChangeEffect.of((_, focusing) => (focusing ? null : setResting.of(true))),
       EditorView.updateListener.of((update) => {

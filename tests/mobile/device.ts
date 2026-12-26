@@ -87,6 +87,8 @@ export interface Keyboard {
   words(text: string): Promise<void>;
   /** Leaves this word open. */
   opens(word: string): Promise<void>;
+  /** Puts another word there once this one is whole, and a space after it. */
+  corrects(word: string, instead: string): Promise<void>;
   /** Puts in letter by letter, and makes sure that the keyboard still knows where the caret is. */
   letters(text: string): Promise<void>;
   /** Hands over every key at once, as a phone does that was busy meanwhile. */

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { paragraphs } from "../editor/paragraphs.ts";
 import { markdownDialect } from "../editor/dialect.ts";
 import { typingAids } from "../editor/typingAids.ts";
-import { fullStop, phoneKeys } from "./keys.ts";
+import { phoneKeys } from "./keys.ts";
 
 /** What a keyboard does to the page: it puts letters in where the caret is. */
 interface Keyboard {
@@ -173,32 +173,5 @@ describe("hyphens on a phone", () => {
     key("Backspace");
     await frame();
     expect(view.state.doc.toString()).toBe("so -");
-  });
-});
-
-/** A change that CodeMirror read from the page, with the caret where it was before it. */
-function typed(doc: string, at: number, text: string, caret = doc.length): string {
-  view = new EditorView({
-    state: EditorState.create({ doc, selection: { anchor: caret }, extensions: [fullStop] }),
-  });
-  const whole = view.state.update(view.state.replaceSelection(text));
-  const answered = view.state
-    .facet(EditorView.inputHandler)
-    .some((handler) => handler(view, at, at, text, () => whole));
-  if (!answered) view.dispatch(whole);
-  const { doc: now, selection } = view.state;
-  return `${now.sliceString(0, selection.main.head)}|${now.sliceString(selection.main.head)}`;
-}
-
-describe("Two spaces on a phone's keyboard", () => {
-  it("are the full stop that it made of them", () => {
-    expect(typed("I am sure ", 9, " ")).toBe("I am sure. |");
-    expect(typed("هذا كتابي ", 9, " ")).toBe("هذا كتابي. |");
-  });
-
-  it("change nothing else that's typed", () => {
-    expect(typed("sure", 4, " ")).toBe("sure |");
-    expect(typed("sure ", 5, " ")).toBe("sure  |");
-    expect(typed("sure ", 5, "a")).toBe("sure a|");
   });
 });

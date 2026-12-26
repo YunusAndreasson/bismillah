@@ -120,6 +120,7 @@
                   type="text"
                   enterkeyhint="done"
                   autocapitalize="sentences"
+                  autocorrect="off"
                   autocomplete="off"
                   maxlength="80"
                   dir="auto"

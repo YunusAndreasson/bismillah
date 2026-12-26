@@ -90,6 +90,13 @@ export class TestKeyboard implements Keyboard {
     }
   }
 
+  async corrects(word: string, instead: string): Promise<void> {
+    await this.opens(word);
+    await this.#do("commit", instead);
+    await this.#do("commit", " ");
+    await wait(STROKE);
+  }
+
   async letters(text: string): Promise<void> {
     await this.#ready();
     for (const letter of text) {

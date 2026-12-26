@@ -626,6 +626,22 @@ if (keyboard) {
     await expectWritten(page, TYPED);
   });
 
+  await test("a keyboard corrects a word, unless its writer put marks in it", async (page) => {
+    const keys = await keyboard();
+    await page.write();
+    for (const [word, instead] of [
+      ["teh", "the"],
+      ["الصَّبْرُ", "الصبر"],
+      ["Ṭabarī", "Tabari"],
+      ["dont", "don't"],
+    ] as const) {
+      await keys.corrects(word, instead);
+      // Others hear from the page what became of their word before they go on. This one doesn't.
+      await until(page.shown, (text) => text.endsWith(" "));
+    }
+    await expectWritten(page, "the الصَّبْرُ Ṭabarī don’t ");
+  });
+
   await test("a letter of the row goes into a word that a keyboard holds open", async (page) => {
     const keys = await keyboard();
     await begin(page, "al-");

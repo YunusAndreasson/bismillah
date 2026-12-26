@@ -2,6 +2,7 @@ import { isolateHistory } from "@codemirror/commands";
 import type { Extension, Transaction } from "@codemirror/state";
 import { EditorView, runScopeHandlers, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { convert, planConversion, type Conversion } from "../editor/typingAids.ts";
+import { corrections } from "./corrections.ts";
 
 /**
  * CodeMirror holds Enter and Backspace back for a frame on Android, because keyboards there used
@@ -23,23 +24,6 @@ const keysAtOnce = ViewPlugin.define((view) => {
   // CodeMirror listens on the same element, and what captures comes first.
   page.addEventListener("keydown", keydown, true);
   return { destroy: () => page.removeEventListener("keydown", keydown, true) };
-});
-
-/**
- * A phone's keyboard makes a full stop of two spaces, in this app as in any other. CodeMirror
- * takes it for a mistake and puts a space there instead, before the one that was just typed,
- * which is a place where nobody can type one.
- */
-export const fullStop = EditorView.inputHandler.of((view, from, to, text) => {
-  const { empty, head } = view.state.selection.main;
-  if (text !== " " || !empty || from !== to || from !== head - 1) return false;
-  if (view.state.sliceDoc(from, head) !== " ") return false;
-  view.dispatch({
-    changes: { from, insert: "." },
-    selection: { anchor: head + 1 },
-    userEvent: "input.type",
-  });
-  return true;
 });
 
 /** Hyphens that are on the page and will be a dash after the next frame. */
@@ -125,4 +109,4 @@ export const dashInTwoSteps = ViewPlugin.fromClass(
 );
 
 /** What the keyboards of phones need of the editor. */
-export const phoneKeys: Extension = [keysAtOnce, fullStop, dashInTwoSteps];
+export const phoneKeys: Extension = [keysAtOnce, corrections, dashInTwoSteps];
