@@ -22,13 +22,17 @@ pub fn draw(frame: &Frame, scale: u32, quiet: u32) -> (Vec<u8>, usize) {
     (image, side)
 }
 
-/// Finds and reads the one QR code in a greyscale image.
+/// Finds and reads the one QR code in a greyscale image. A sealed text is as good as random, and
+/// in one picture of many thousands its modules look like the corner of a second code. That one
+/// can't be read.
 pub fn read_code(image: Vec<u8>, side: usize) -> String {
     let mut prepared =
         rqrr::PreparedImage::prepare_from_greyscale(side, side, |x, y| image[y * side + x]);
     let grids = prepared.detect_grids();
-    assert_eq!(grids.len(), 1);
-    grids[0].decode().unwrap().1
+    let mut read = grids.iter().filter_map(|grid| grid.decode().ok());
+    let (_, text) = read.next().unwrap();
+    assert!(read.next().is_none());
+    text
 }
 
 /// A file in tests/fixtures/print/, one `key: value` a line, then the parts.
