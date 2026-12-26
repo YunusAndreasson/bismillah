@@ -15,7 +15,7 @@ Writes:
   and the source of the PNG and ICO sizes.
 - src-tauri/icons/macos.svg: the same on Apple's icon grid (an 824 px tile with a 100 px
   margin in 1024), so it sits with the other icons in the Dock and Finder.
-- src/ui/wordmark.ts: the wordmark for the app (src/ui/Wordmark.svelte).
+- src/ui/wordmark.ts: the wordmark for the app (src/ui/Wordmark.svelte), and its drops alone.
 - web/src/ink.ts: the same for the site, and one drop alone, its full stop.
 - web/public/favicon.svg: the icon, for the site.
 - mobile/src-tauri/gen/android/app/src/main/res/drawable/ic_launcher_foreground.xml: the drop
@@ -196,6 +196,23 @@ def wordmark() -> str:
     )
 
 
+def row() -> str:
+    """The wordmark's three drops side by side, for the phone."""
+    foot = max(size for _, size in DROPS)
+    drops: list[str] = []
+    right = 0
+    for seed, size in DROPS:
+        drops.append(path(drop(seed, 0.04), 18, right + size / 2, foot / 2, size / 2, 1))
+        right += size + 2 * CLEAR
+    return (
+        "\n/** The same three side by side: on the phone, what can be done with a text. */\n"
+        "export const DROPS = {\n"
+        f'  viewBox: "0 0 {right - 2 * CLEAR} {foot}",\n'
+        f'  d: "{"".join(drops)}",\n'
+        "} as const;\n"
+    )
+
+
 def full_stop() -> str:
     """One drop alone, for the site."""
     return (
@@ -212,7 +229,7 @@ def main() -> None:
     (ICONS / "macos.svg").write_text(tile(824, 185.4), encoding="utf-8")
     (ANDROID / "drawable/ic_launcher_foreground.xml").write_text(layer(), encoding="utf-8")
     word = wordmark()
-    (ROOT / "src/ui/wordmark.ts").write_text(word, encoding="utf-8")
+    (ROOT / "src/ui/wordmark.ts").write_text(word + row(), encoding="utf-8")
     (ROOT / "web/src/ink.ts").write_text(word + full_stop(), encoding="utf-8")
 
 
