@@ -1,11 +1,13 @@
 import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
 import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
-import { EditorView, ViewPlugin } from "@codemirror/view";
+import { BlockType, EditorView, ViewPlugin } from "@codemirror/view";
 import { flushSync } from "svelte";
+import { gapCloses } from "../editor/paragraphs.ts";
 import { setResting } from "../editor/rest.ts";
 import { createEditor, type Editor, type EditorConfig } from "../editor/setup.ts";
 import { remeasure } from "../editor/typography.ts";
-import { evenCaret } from "./caret.ts";
+import { focusedRange, setExample } from "../editor/zuhd.ts";
+import { caretAboveKeyboard, evenCaret } from "./caret.ts";
 import { found, setFound } from "./found.ts";
 import { gaps } from "./gaps.ts";
 import { phoneKeys } from "./keys.ts";
@@ -62,35 +64,6 @@ const alwaysAtRest = EditorState.transactionExtender.of((tr) =>
   tr.selection ? { effects: setResting.of(true) } : null,
 );
 
-/** The keyboard covers half of the page, and often the line that was tapped to bring it up. */
-const caretAboveKeyboard = ViewPlugin.fromClass(
-  class {
-    private height: number;
-    private readonly resize: ResizeObserver;
-
-    constructor(view: EditorView) {
-      this.height = view.scrollDOM.clientHeight;
-      this.resize = new ResizeObserver(() => {
-        const height = view.scrollDOM.clientHeight;
-        const shorter = height < this.height;
-        this.height = height;
-        if (!shorter || !view.hasFocus) return;
-        view.dispatch({
-          effects: EditorView.scrollIntoView(view.state.selection.main, {
-            y: "nearest",
-            yMargin: view.defaultLineHeight,
-          }),
-        });
-      });
-      this.resize.observe(view.scrollDOM);
-    }
-
-    destroy(): void {
-      this.resize.disconnect();
-    }
-  },
-);
-
 const WORDS = /[\p{L}\p{N}]/u;
 
 /** Where the first line with words in it begins, which is what a text goes by (writing.rs). */
@@ -131,6 +104,25 @@ const beginning = (under: (on: boolean) => void): Extension =>
     };
   });
 
+/** A place in a text that's in view over `foot`: where the pen last was, or else in the middle. */
+function placeInView(view: EditorView, foot: number): number | null {
+  const { state, scrollDOM } = view;
+  const { left, top, width } = scrollDOM.getBoundingClientRect();
+  const { head } = state.selection.main;
+  const pen = view.coordsAtPos(head);
+  if (pen && pen.top >= top && pen.bottom <= foot && focusedRange(state, "paragraph", head))
+    return head;
+  const middle = (top + foot) / 2;
+  for (let away = 0; away < middle - top; away += view.defaultLineHeight / 2)
+    for (const y of [middle - away, middle + away]) {
+      const at = view.posAtCoords({ x: left + width / 2, y }, false);
+      // A drawn table is lit or dimmed as a whole.
+      const drawn = view.lineBlockAt(at).type === BlockType.WidgetRange;
+      if (!drawn && focusedRange(state, "paragraph", at)) return at;
+    }
+  return null;
+}
+
 /** The editor on a phone: a finger, and a keyboard that comes and goes. */
 export class WritingPage implements Page {
   #parent: () => HTMLElement | undefined;
@@ -156,8 +148,9 @@ export class WritingPage implements Page {
         if (update.focusChanged) this.#on.writing(update.view.hasFocus);
       }),
       phoneKeys,
+      gapCloses.of(true),
       evenCaret,
-      caretAboveKeyboard,
+      caretAboveKeyboard(() => this.#config.typewriter ?? false),
       beginning((on) => this.#on.under(on)),
     ];
   }
@@ -198,6 +191,13 @@ export class WritingPage implements Page {
     if (!this.#editor) return;
     const readOnly = this.#editor.view.state.readOnly;
     this.#editor.configure({ ...config, typewriter: config.typewriter && !readOnly });
+  }
+
+  /** Shows on the page what Zuhd mode does, while it's chosen in the sheet that covers the page from
+   * `foot` on. Without one that's over. */
+  showZuhd(foot: number | null): void {
+    const view = this.#editor?.view;
+    view?.dispatch({ effects: setExample.of(foot === null ? null : placeInView(view, foot)) });
   }
 
   text(): string {

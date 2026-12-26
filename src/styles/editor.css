@@ -438,8 +438,8 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
-.cm-editor.cm-zuhd .cm-table,
-.cm-editor.cm-zuhd .cm-table * {
+.cm-editor.cm-zuhd-part .cm-table,
+.cm-editor.cm-zuhd-part .cm-table * {
   color: var(--text-secondary);
 }
 

@@ -1,6 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import {
   Annotation,
+  Facet,
   Prec,
   StateField,
   type EditorState,
@@ -19,6 +20,16 @@ import { EditorView, keymap } from "@codemirror/view";
  */
 
 const BLOCKS = /^(?:Paragraph|ATXHeading[1-6])$/;
+
+/**
+ * For a keyboard that can't say Shift-Enter, as a phone's (ADR-0033): Backspace straight after a
+ * break closes only its gap, and the caret stays on the new line. In a paragraph that has lines,
+ * Enter then adds another, as in an address or a verse, and on an empty line it begins the next
+ * paragraph.
+ */
+export const gapCloses = Facet.define<boolean, boolean>({
+  combine: (values) => values.includes(true),
+});
 
 /** The break just inserted: where it starts and how long it is. */
 interface Break {
@@ -58,6 +69,8 @@ export function paragraphBreak(state: EditorState): TransactionSpec | null {
   ).resolveInner(from, -1);
   while (node && !BLOCKS.test(node.name)) node = node.parent;
   if (node?.parent?.name !== "Document") return null;
+  if (state.facet(gapCloses) && node.name === "Paragraph")
+    if (node.from < line.from || node.to > line.to) return null;
   // At the end of a line whose paragraph runs on below, that rest becomes a paragraph
   // of its own: a blank line goes after the caret too.
   const runsOn =
@@ -73,8 +86,10 @@ export function paragraphBreak(state: EditorState): TransactionSpec | null {
   };
 }
 
-/** Backspace straight after a paragraph break: the break goes, the caret returns. */
+/** Backspace straight after a paragraph break: the break goes, the caret returns. Null where it
+ * keeps its usual meaning. */
 export function undoBreak(state: EditorState): TransactionSpec | null {
+  if (state.facet(gapCloses)) return null;
   const last = state.field(lastBreak, false);
   const { main } = state.selection;
   if (!last || state.selection.ranges.length !== 1 || !main.empty || main.head !== last.caret)

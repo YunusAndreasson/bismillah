@@ -2,9 +2,9 @@ import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import { markdownDialect } from "./dialect.ts";
-import { stillWhileChoosing } from "./rest.ts";
+import { rest, setResting, stillWhileChoosing } from "./rest.ts";
 import { stateOf } from "./testing.ts";
-import { focusedRange, focusGranularity, zuhd, type FocusGranularity } from "./zuhd.ts";
+import { focusedRange, focusGranularity, setExample, zuhd, type FocusGranularity } from "./zuhd.ts";
 
 /** The focused text with the caret at the `|` in `doc`. */
 function focused(doc: string, granularity: FocusGranularity): string | null {
@@ -80,5 +80,40 @@ describe("Zuhd mode while text is chosen", () => {
 
   it("changes nothing on a phone, which would drop the selection's handles", () => {
     expect(dimmed(true)).toEqual(["Second one."]);
+  });
+});
+
+describe("Zuhd mode with the pen down", () => {
+  function page() {
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: "First one.\n\nSecond one.\n\nThird one.",
+        extensions: [markdownDialect(), focusGranularity.of("paragraph"), zuhd(), rest()],
+      }),
+    });
+    view.dispatch({ effects: setResting.of(true) });
+    const dim = () => [...view.dom.querySelectorAll(".cm-zuhd-dim")].map((el) => el.textContent);
+    /** What a drawn table goes by. */
+    const part = () => view.dom.classList.contains("cm-zuhd-part");
+    return { view, dim, part };
+  }
+
+  it("dims nothing", () => {
+    const { view, dim, part } = page();
+    expect([dim(), part()]).toEqual([[], false]);
+    view.dispatch({ effects: setResting.of(false) });
+    expect([dim(), part()]).toEqual([["Second one.", "Third one."], true]);
+    view.destroy();
+  });
+
+  it("shows on a part of the page what it does, until that's over", () => {
+    const { view, dim, part } = page();
+    view.dispatch({ effects: setExample.of(14) });
+    expect([dim(), part()]).toEqual([["First one.", "Third one."], true]);
+    // The pen stays where it was.
+    expect(view.state.selection.main.head).toBe(0);
+    view.dispatch({ effects: setExample.of(null) });
+    expect([dim(), part()]).toEqual([[], false]);
+    view.destroy();
   });
 });

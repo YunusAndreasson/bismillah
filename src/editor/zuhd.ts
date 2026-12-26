@@ -1,5 +1,12 @@
 import { syntaxTree } from "@codemirror/language";
-import { Facet, RangeSetBuilder, type EditorState, type Extension } from "@codemirror/state";
+import {
+  Facet,
+  RangeSetBuilder,
+  StateEffect,
+  StateField,
+  type EditorState,
+  type Extension,
+} from "@codemirror/state";
 import {
   Decoration,
   EditorView,
@@ -67,8 +74,11 @@ const sentences = new Intl.Segmenter(undefined, { granularity: "sentence" });
  * The range Zuhd mode keeps in full colour: the block around the caret, or the sentence
  * within it. Trailing spaces belong to no sentence. Null when the caret is on a blank line.
  */
-export function focusedRange(state: EditorState, granularity: FocusGranularity): Range | null {
-  const head = state.selection.main.head;
+export function focusedRange(
+  state: EditorState,
+  granularity: FocusGranularity,
+  head = state.selection.main.head,
+): Range | null {
   const block = blockAt(state, head);
   if (!block || granularity === "paragraph") return block;
   const text = state.sliceDoc(block.from, block.to);
@@ -83,11 +93,30 @@ export function focusedRange(state: EditorState, granularity: FocusGranularity):
   return last;
 }
 
+/**
+ * Lights the part at this place although the pen is down, for as long as somebody chooses between
+ * the ways the mode can work: a phone's writer does that with the page in sight (ADR-0033).
+ */
+export const setExample = StateEffect.define<number | null>();
+
+const exampleField = StateField.define<number | null>({
+  create: () => null,
+  update(at, tr) {
+    for (const effect of tr.effects) if (effect.is(setExample)) return effect.value;
+    return at === null ? null : tr.changes.mapPos(at);
+  },
+});
+
+const example = (state: EditorState): number | null => state.field(exampleField, false) ?? null;
+
 /** With the pen down (rest.ts) no part is lit, so none is dimmed either. */
 const WHOLE: Range = { from: 0, to: Infinity };
 
+const isWhole = (state: EditorState): boolean => isResting(state) && example(state) === null;
+
 function litIn(state: EditorState): Range | null {
-  return isResting(state) ? WHOLE : focusedRange(state, state.facet(focusGranularity));
+  if (isWhole(state)) return WHOLE;
+  return focusedRange(state, state.facet(focusGranularity), example(state) ?? undefined);
 }
 
 function dimmed(view: EditorView, lit: Range | null): DecorationSet {
@@ -113,13 +142,15 @@ const plugin = ViewPlugin.fromClass(
       this.decorations = dimmed(view, this.lit);
     }
     update(update: ViewUpdate) {
+      const shown = example(update.state) !== example(update.startState);
       const moved =
+        shown ||
         update.docChanged ||
         update.selectionSet ||
         restChanged(update.startState, update.state) ||
         syntaxTree(update.state) !== syntaxTree(update.startState) ||
         update.state.facet(focusGranularity) !== update.startState.facet(focusGranularity);
-      const still = heldStill(update.state) && !update.docChanged;
+      const still = heldStill(update.state) && !update.docChanged && !shown;
       if (moved && !still) this.lit = litIn(update.state);
       else if (!update.viewportChanged) return;
       this.decorations = dimmed(update.view, this.lit);
@@ -129,5 +160,13 @@ const plugin = ViewPlugin.fromClass(
 );
 
 export function zuhd(): Extension {
-  return [plugin, EditorView.editorAttributes.of({ class: "cm-zuhd" })];
+  return [
+    exampleField,
+    plugin,
+    EditorView.editorAttributes.of({ class: "cm-zuhd" }),
+    // A drawn table has no words of the text in it to dim (editor.css).
+    EditorView.editorAttributes.of(({ state }) =>
+      isWhole(state) ? null : { class: "cm-zuhd-part" },
+    ),
+  ];
 }
