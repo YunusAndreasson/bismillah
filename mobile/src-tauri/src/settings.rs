@@ -40,14 +40,15 @@ pub enum Opening {
     Basmallah,
 }
 
-/// What stays lit around the caret while the rest of the page dims.
+/// What stays lit around the caret while the rest of the page dims (Zuhd mode), or the whole page.
+/// It was the whole page by itself before, and every file said so under another name, `zuhd`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Zuhd {
+pub enum Lit {
     #[default]
-    Off,
     Paragraph,
     Sentence,
+    Page,
 }
 
 /// A value this version doesn't know becomes the default, leaving the other fields alone.
@@ -66,7 +67,7 @@ pub struct Settings {
     #[serde(deserialize_with = "lenient")]
     pub profile: Profile,
     #[serde(deserialize_with = "lenient")]
-    pub zuhd: Zuhd,
+    pub lit: Lit,
     #[serde(deserialize_with = "lenient")]
     pub typewriter: Switch,
     #[serde(deserialize_with = "lenient")]
@@ -105,7 +106,7 @@ mod tests {
         assert_eq!(load(&dir), Settings::default());
         let chosen = Settings {
             profile: Profile::PlexArabic,
-            zuhd: Zuhd::Sentence,
+            lit: Lit::Sentence,
             typewriter: Switch::Off,
             opening: Opening::Basmallah,
         };
@@ -120,26 +121,27 @@ mod tests {
         assert_eq!(load(&dir), Settings::default());
         fs::write(
             dir.join("settings.json"),
-            br#"{"profile":"helvetica","zuhd":"sentence","opening":"basmallah","typewriter":false,"later":1}"#,
+            br#"{"profile":"helvetica","lit":"page","opening":"basmallah","typewriter":false,"later":1}"#,
         )
         .unwrap();
         let settings = load(&dir);
         assert_eq!(settings.profile, Profile::Duo);
-        assert_eq!(settings.zuhd, Zuhd::Sentence);
+        assert_eq!(settings.lit, Lit::Page);
         assert_eq!(settings.opening, Opening::Basmallah);
         assert_eq!(settings.typewriter, Switch::On);
     }
 
     #[test]
-    fn a_file_from_before_the_basmallah_was_a_choice_does_not_choose_it() {
+    fn a_file_from_before_does_not_choose_what_nobody_chose() {
         let dir = scratch("before");
         fs::write(
             dir.join("settings.json"),
-            br#"{"theme":"dark","profile":"serif","size":"large","basmallah":"on"}"#,
+            br#"{"theme":"dark","profile":"serif","size":"large","zuhd":"off","basmallah":"on"}"#,
         )
         .unwrap();
         let settings = load(&dir);
         assert_eq!(settings.opening, Opening::Plain);
+        assert_eq!(settings.lit, Lit::Paragraph);
         assert_eq!(settings.profile, Profile::Serif);
     }
 }

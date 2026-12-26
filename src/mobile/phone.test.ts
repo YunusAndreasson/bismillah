@@ -239,7 +239,7 @@ const ownId = () => (phone.open?.kind === "own" ? phone.open.id : undefined);
 
 const SETTINGS: Settings = {
   profile: "duo",
-  zuhd: "off",
+  lit: "paragraph",
   typewriter: "on",
   opening: "plain",
 };
@@ -1000,8 +1000,8 @@ describe("what can be done with a text", () => {
       { label: "On", on: false },
     ]);
     look[3]?.values[1]?.choose();
-    look[1]?.values[1]?.choose();
-    expect(changed).toEqual([{ opening: "basmallah" }, { zuhd: "paragraph" }]);
+    look[1]?.values[0]?.choose();
+    expect(changed).toEqual([{ opening: "basmallah" }, { lit: "page" }]);
     for (const { values } of look) expect(values.filter((value) => value.on)).toHaveLength(1);
   });
 });

@@ -164,7 +164,7 @@ function lookOf(settings: Settings, change: (patch: Partial<Settings>) => void):
       "plex-arabic": "Plex Arabic",
       amiri: "Amiri",
     }),
-    row("zuhd", "Zuhd mode", { off: "Off", paragraph: "Paragraph", sentence: "Sentence" }),
+    row("lit", "Zuhd mode", { page: "Off", paragraph: "Paragraph", sentence: "Sentence" }),
     row("typewriter", "Typewriter scrolling", { off: "Off", on: "On" }),
     row("opening", "Basmallah", { plain: "Off", basmallah: "On" }),
   ];

@@ -76,7 +76,8 @@ export interface Place {
 /** What a phone's writer can change (mobile/src-tauri/src/settings.rs). */
 export interface Settings {
   profile: Exclude<Profile, "custom">;
-  zuhd: "off" | FocusGranularity;
+  /** What stays lit where one writes, in Zuhd mode, or the whole page. */
+  lit: FocusGranularity | "page";
   typewriter: "on" | "off";
   opening: "plain" | "basmallah";
 }

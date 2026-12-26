@@ -224,10 +224,10 @@ await test("a kill during receiving loses nothing that was reported stored", asy
 });
 
 await test("settings persist, and a bad setting file costs nothing", async (page) => {
-  type Settings = { profile: string; zuhd: string };
+  type Settings = { profile: string; lit: string };
   const settings = (on: Page) => on.evaluate<Settings>("window.bismillahTest.settings()");
   await page.set("profile", "Serif");
-  await page.set("zuhd", "Sentence");
+  await page.set("lit", "Sentence");
   // Closed before the write, the app would lose the tap.
   await until(
     () => device.shell("cat $(find . -name settings.json) /dev/null").toString(),
@@ -237,9 +237,9 @@ await test("settings persist, and a bad setting file costs nothing", async (page
   const again = await device.open();
   const kept = await until(
     () => settings(again),
-    ({ zuhd }) => zuhd === "sentence",
+    ({ lit }) => lit === "sentence",
   );
-  check(kept.profile === "serif" && kept.zuhd === "sentence", JSON.stringify(kept));
+  check(kept.profile === "serif" && kept.lit === "sentence", JSON.stringify(kept));
   await again.more();
   const { all, chosen } = await again.values("profile");
   check(all.length === 4 && chosen === "Serif", `${all.join()}: ${chosen}`);
@@ -247,7 +247,7 @@ await test("settings persist, and a bad setting file costs nothing", async (page
   device.shell("find . -name settings.json -exec sh -c 'echo { > \"$1\"' _ {} \\;");
   const third = await device.open();
   const reset = await settings(third);
-  check(reset.profile === "duo" && reset.zuhd === "off", JSON.stringify(reset));
+  check(reset.profile === "duo" && reset.lit === "paragraph", JSON.stringify(reset));
   third.close();
 });
 

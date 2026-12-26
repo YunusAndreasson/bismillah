@@ -310,6 +310,18 @@ await test("undo and redo work from the sheet, and what they leave is saved", as
   await page.putAway();
 });
 
+await test("only the paragraph being written is lit, until the pen is down", async (page) => {
+  /** What is set back on the page. */
+  const dim = () =>
+    page.evaluate<string[]>(`[...document.querySelectorAll('.cm-line:has(.cm-zuhd-dim)')]
+      .map((line) => line.textContent).filter(Boolean)`);
+  await begin(page, "She baked it.\nAnd we ate");
+  check((await dim()).join() === "She baked it.", (await dim()).join());
+  await page.rest();
+  const still = await until(dim, (lines) => lines.length === 0);
+  check(still.length === 0, still.join());
+});
+
 await test("the page and the caret keep their place while Arabic is typed", async (page) => {
   /** Where the caret stands on the screen, how tall it is, and how far down the page has gone. */
   const place = () =>

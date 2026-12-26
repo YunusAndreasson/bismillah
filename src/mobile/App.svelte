@@ -48,7 +48,7 @@
   let pairing = $state.raw<PairingKey | null>(null);
   let settings = $state.raw<Settings>({
     profile: "duo",
-    zuhd: "off",
+    lit: "paragraph",
     typewriter: "on",
     opening: "plain",
   });
@@ -58,8 +58,8 @@
     page.configure({
       basmallah: chosen.opening === "basmallah",
       typewriter: chosen.typewriter === "on",
-      zuhd: chosen.zuhd !== "off",
-      focusGranularity: chosen.zuhd === "sentence" ? "sentence" : "paragraph",
+      zuhd: chosen.lit !== "page",
+      focusGranularity: chosen.lit === "sentence" ? "sentence" : "paragraph",
     });
     await loadFonts(chosen.profile);
     page.remeasure();
