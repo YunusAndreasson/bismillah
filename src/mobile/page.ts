@@ -12,6 +12,7 @@ import { found, setFound } from "./found.ts";
 import { gaps } from "./gaps.ts";
 import { phoneKeys } from "./keys.ts";
 import { put } from "./letters.ts";
+import { finish, formatsAt, marks, press, type Format, type Formats } from "./marks.ts";
 import { phoneTouch } from "./touch.ts";
 
 /** A place on the page, in UTF-16 code units: the character to have in the first row, or words
@@ -51,6 +52,8 @@ export interface PageEvents {
   writing(on: boolean): void;
   /** The line that the text goes by has left the page at the top, or is back on it. */
   under(on: boolean): void;
+  /** The next letter may be in another format than the last one. */
+  moved(): void;
 }
 
 /** What the phone's settings change on the page. */
@@ -146,8 +149,10 @@ export class WritingPage implements Page {
       EditorView.focusChangeEffect.of((_, focusing) => (focusing ? null : setResting.of(true))),
       EditorView.updateListener.of((update) => {
         if (update.focusChanged) this.#on.writing(update.view.hasFocus);
+        this.#on.moved();
       }),
       phoneKeys,
+      marks,
       gapCloses.of(true),
       evenCaret,
       caretAboveKeyboard(() => this.#config.typewriter ?? false),
@@ -240,6 +245,24 @@ export class WritingPage implements Page {
   put(letter: string): void {
     const view = this.#editor?.view;
     if (view) put(view, letter);
+  }
+
+  /** One of the formats over the keyboard. */
+  format(format: Format): void {
+    const view = this.#editor?.view;
+    if (view) press(view, format);
+  }
+
+  /** Which of them there are where the pen is. */
+  formats(): Formats | null {
+    const view = this.#editor?.view;
+    return view ? formatsAt(view.state) : null;
+  }
+
+  /** Writes what's only drawn so far (marks.ts). */
+  finish(): void {
+    const view = this.#editor?.view;
+    if (view) finish(view);
   }
 
   /** The next frame is drawn with what changed, and is on the screen by the third. */

@@ -27,6 +27,11 @@ interface Span {
   to: number;
 }
 
+interface Insertion {
+  from: number;
+  insert: string;
+}
+
 const NODE: Record<Mark, string> = {
   bold: "StrongEmphasis",
   italic: "Emphasis",
@@ -102,10 +107,9 @@ function whole(state: EditorState, start: Span, block: SyntaxNode): Span {
   return span;
 }
 
-/** The selection's part of each text block, without the spaces around it and without
- * block marks: a span can't cross a blank line, and `** word **` isn't emphasis. */
-function spans(state: EditorState): Span[] {
-  const { from, to } = state.selection.main;
+/** The part of each text block that's in `from` to `to`, without the spaces around it and
+ * without block marks: a span can't cross a blank line, and `** word **` isn't emphasis. */
+function spans(state: EditorState, { from, to }: Span = state.selection.main): Span[] {
   const found: Span[] = [];
   syntaxTree(state).iterate({
     from,
@@ -135,9 +139,9 @@ function spans(state: EditorState): Span[] {
   return found;
 }
 
-function blockIsFixed(state: EditorState, pos: number): boolean {
+function blockIsFixed(state: EditorState, pos: number, side: -1 | 1 = 1): boolean {
   for (
-    let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, 1);
+    let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, side);
     node;
     node = node.parent
   ) {
@@ -225,7 +229,8 @@ function keepSelection(state: EditorState, spec: TransactionSpec): TransactionSp
   };
 }
 
-function removeMarks(node: SyntaxNode, mark: Mark): { from: number; to: number }[] {
+/** What takes the mark off its words. */
+export function removeMarks(node: SyntaxNode, mark: Mark): Span[] {
   const marks = node.getChildren(MARK_NODE[mark]);
   const first = marks[0];
   const last = marks.at(-1);
@@ -235,6 +240,41 @@ function removeMarks(node: SyntaxNode, mark: Mark): { from: number; to: number }
     { from: last.from, to: last.to },
   ];
 }
+
+const wrapped = (state: EditorState, { from, to }: Span, mark: Mark): Insertion[] => {
+  const insert = markFor(state, { from, to }, mark);
+  return [
+    { from, insert },
+    { from: to, insert },
+  ];
+};
+
+/** What gives these words the mark, wherever it can go and they don't have it. */
+export function addMarks(state: EditorState, range: Span, mark: Mark): Insertion[] {
+  return spans(state, range)
+    .filter((span) => !isActive(state, span, mark) && canWrap(state, span, mark))
+    .flatMap((span) => wrapped(state, span, mark));
+}
+
+/** The words with this mark that a caret is among, or right after them and their mark. */
+export function markedAt(
+  state: EditorState,
+  pos: number,
+  mark: Mark,
+  where: "among" | "after",
+): SyntaxNode | null {
+  let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, -1);
+  for (; node; node = node.parent)
+    if (node.name === NODE[mark] && (where === "after" ? node.to === pos : node.to > pos))
+      return node.from < pos ? node : null;
+  return null;
+}
+
+/** Whether what's typed here is prose, which a mark can go in. */
+export const takesMarks = (state: EditorState, pos: number): boolean =>
+  !blockIsFixed(state, pos, -1) &&
+  !blockIsFixed(state, pos) &&
+  !enclosing(state, { from: pos, to: pos }, LITERAL);
 
 /** Adds the mark to the selection, or takes it off if all of the selection has it. */
 export function toggleMark(state: EditorState, mark: Mark): TransactionSpec | null {
@@ -254,14 +294,7 @@ export function toggleMark(state: EditorState, mark: Mark): TransactionSpec | nu
   }
   const wrap = found.filter((span) => !isActive(state, span, mark));
   if (!wrap.every((span) => canWrap(state, span, mark))) return null;
-  const changes = wrap.flatMap((span) => {
-    const text = markFor(state, span, mark);
-    return [
-      { from: span.from, insert: text },
-      { from: span.to, insert: text },
-    ];
-  });
-  return keepSelection(state, { changes });
+  return keepSelection(state, { changes: wrap.flatMap((span) => wrapped(state, span, mark)) });
 }
 
 /** A caret takes the mark on the word it's in. An empty pair isn't Markdown (`****` is a
@@ -286,11 +319,7 @@ function toggleAtCaret(state: EditorState, mark: Mark): TransactionSpec | null {
     to: onCluster(state, word.to, true),
   };
   if (!canWrap(state, span, mark)) return null;
-  const text = markFor(state, span, mark);
-  const set = state.changes([
-    { from: span.from, insert: text },
-    { from: span.to, insert: text },
-  ]);
+  const set = state.changes(wrapped(state, span, mark));
   return {
     changes: set,
     selection: EditorSelection.cursor(set.mapPos(pos, pos === span.to ? -1 : 1)),

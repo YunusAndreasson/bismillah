@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import {
     loadFonts,
     loadOtherFonts,
@@ -12,9 +12,11 @@
   import Contents from "./Contents.svelte";
   import { called } from "./contents.ts";
   import { arrivedAt } from "./dates.ts";
+  import Formats from "./Formats.svelte";
   import Icon from "./Icon.svelte";
   import { followKeyboard } from "./keyboard.ts";
   import Letters from "./Letters.svelte";
+  import type { Format } from "./marks.ts";
   import Notice from "./Notice.svelte";
   import { WritingPage } from "./page.ts";
   import Pairing from "./Pairing.svelte";
@@ -31,8 +33,12 @@
   let over = $state<HTMLElement | null>(null);
   /** Counts what changes on the page, because Svelte can't watch what can be undone there. */
   let edits = $state(0);
+  /** Counts what the pen does there, and an effect that moves it doesn't follow this. */
+  let moves = $state(0);
   /** The line that the text goes by is out of view. */
   let under = $state(false);
+  /** The formats lie over the keyboard. */
+  let formatting = $state(false);
   const page = new WritingPage(() => paper, {
     edited: () => {
       edits++;
@@ -40,9 +46,11 @@
     },
     writing: (on) => {
       if (on) holdTop();
+      else formatting = false;
       phone.wrote(on);
     },
     under: (on) => (under = on),
+    moved: () => untrack(() => moves++),
   });
   const phone = new Phone(bridge, page);
 
@@ -114,6 +122,11 @@
     };
   });
 
+  const formats = $derived.by(() => {
+    void moves;
+    return formatting ? page.formats() : null;
+  });
+
   /** *Done* and the drops share a place, so a second tap in a hurry still means *Done*. */
   let doneAt = -Infinity;
   function done(): void {
@@ -183,7 +196,10 @@
     contrast.addEventListener("change", followContrast);
     // Out of sight, the app can be ended without a word. Back in sight, there may be room on
     // the disk for what couldn't be saved.
-    const seen = () => void phone.keep();
+    const seen = () => {
+      if (document.hidden) page.finish();
+      void phone.keep();
+    };
     document.addEventListener("visibilitychange", seen);
     const upright = window.matchMedia("(orientation: portrait)");
     const turned = () => document.documentElement.style.removeProperty("--held-top");
@@ -240,6 +256,15 @@
       <!-- A press would take the keyboard from the page before it's a tap. -->
       <button
         type="button"
+        class={["format", { ink: formatting }]}
+        aria-label="Format"
+        aria-expanded={formatting}
+        aria-controls={formatting ? "formats" : undefined}
+        onmousedown={(event) => event.preventDefault()}
+        onclick={() => (formatting = !formatting)}>Aa</button
+      >
+      <button
+        type="button"
         class="ink done"
         onmousedown={(event) => event.preventDefault()}
         onclick={done}>Done</button
@@ -260,7 +285,9 @@
     {/if}
   </header>
   <div id="page" bind:this={paper}></div>
-  {#if phone.writing && settings.transliteration === "on"}
+  {#if phone.writing && formats}
+    <Formats {formats} put={(format: Format) => page.format(format)} />
+  {:else if phone.writing && settings.transliteration === "on"}
     <Letters put={(letter: string) => page.put(letter)} />
   {/if}
 </main>

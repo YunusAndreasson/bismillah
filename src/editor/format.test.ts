@@ -3,7 +3,18 @@ import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { markdownDialect } from "./dialect.ts";
-import { canFormat, formatState, setBlock, toggleMark, type Block, type Mark } from "./format.ts";
+import {
+  addMarks,
+  canFormat,
+  formatState,
+  markedAt,
+  removeMarks,
+  setBlock,
+  takesMarks,
+  toggleMark,
+  type Block,
+  type Mark,
+} from "./format.ts";
 
 /** A parsed state with the selection between two `|`, or the caret at one. */
 function at(marked: string, readOnly = false): EditorState {
@@ -223,6 +234,62 @@ describe("marks", () => {
       },
     });
     expect((undone as EditorState | null)?.doc.toString()).toBe("A word here");
+  });
+});
+
+describe("marks for words that nobody selected", () => {
+  /** What's between two `|` with the mark, whatever is chosen. */
+  const added = (marked: string, kind: Mark): string => {
+    const state = at(marked);
+    const { from, to } = state.selection.main;
+    const { state: idle } = state.update({ selection: { anchor: 0 } });
+    return idle.update({ changes: addMarks(idle, { from, to }, kind) }).state.doc.toString();
+  };
+
+  it.each<[Mark, string, string]>([
+    ["bold", "A | word| here", "A  **word** here"],
+    ["italic", "A |word |here", "A _word_ here"],
+    ["bold", "|One\n\nTwo|", "**One**\n\n**Two**"],
+    ["bold", "- |Flour|", "- **Flour**"],
+    ["bold", "A **|word|** here", "A **word** here"],
+    ["bold", "`|code|`", "`code`"],
+    ["bold", "A |  | here", "A    here"],
+  ])("%s goes around the words alone in %j", (kind, before, after) => {
+    expect(added(before, kind)).toBe(after);
+  });
+
+  it("knows the marked words that a caret is among, or right after", () => {
+    const find = (marked: string, where: "among" | "after") => {
+      const state = at(marked);
+      const node = markedAt(state, state.selection.main.head, "bold", where);
+      return node && state.sliceDoc(node.from, node.to);
+    };
+    expect(find("A **wo|rd** here", "among")).toBe("**word**");
+    expect(find("A **word|** here", "among")).toBe("**word**");
+    expect(find("A **word**| here", "among")).toBeNull();
+    expect(find("A **word**| here", "after")).toBe("**word**");
+    expect(find("A |**word** here", "among")).toBeNull();
+    expect(find("A _wo|rd_ here", "among")).toBeNull();
+  });
+
+  it("takes them off again", () => {
+    const state = at("A **wo|rd** here");
+    const node = markedAt(state, state.selection.main.head, "bold", "among");
+    if (!node) throw new Error("it isn't bold");
+    const { state: plain } = state.update({ changes: removeMarks(node, "bold") });
+    expect(plain.doc.toString()).toBe("A word here");
+  });
+
+  it.each<[string, boolean]>([
+    ["|", true],
+    ["Word|", true],
+    ["- |", true],
+    ["```\ncode|\n```", false],
+    ["Some `co|de`", false],
+    ["---\ntitle|\n---\n", false],
+  ])("only prose can take them: %j", (marked, takes) => {
+    const state = at(marked);
+    expect(takesMarks(state, state.selection.main.head)).toBe(takes);
   });
 });
 

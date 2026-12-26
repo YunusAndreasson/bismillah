@@ -519,6 +519,67 @@ await test("the letters of transliteration lie over the keyboard, if one asks fo
   check(fits, "they're wider than the screen");
 });
 
+await test("a title, bold words and a list need no Markdown from their writer", async (page) => {
+  const lit = async (...formats: string[]) => {
+    const now = await page.formats();
+    check(now.join() === formats.join(), `lit is ${now.join(", ") || "nothing"}`);
+  };
+  await page.write();
+  await page.format("Title");
+  await page.type("Bread");
+  await lit("Title");
+  await page.type("\nShe made ");
+  await lit();
+  await page.format("Bold");
+  await page.type("two loaves ");
+  await page.format("Italic");
+  await page.type("of rye");
+  await lit("Bold", "Italic");
+  // It's only on the page so far, and an app that's killed now would lose no word.
+  await expectShown(page, "# Bread\n\nShe made two loaves of rye");
+  await page.format("Italic");
+  await page.format("Bold");
+  await lit();
+  await page.type(" in the morning.\n");
+  await page.format("List");
+  await page.type("Flour\nSalt");
+  await lit("List");
+  await page.waitForSaved();
+  const text = "# Bread\n\nShe made **two loaves _of rye_** in the morning.\n\n- Flour\n- Salt";
+  expectText(text);
+  await page.format("List");
+  await page.format("Heading");
+  await page.waitForSaved();
+  await expectShown(page, text.replace("- Salt", "## Salt"));
+  await page.rest();
+  check((await page.formats()).length === 0, "the formats are there with the pen down");
+});
+
+await test("bold words are bold in the file, whatever ends them", async (page) => {
+  await begin(page, "One.\nTwo ");
+  await page.format("Bold");
+  await page.type("more");
+  await page.writeAt("One.");
+  await expectShown(page, "One.\n\nTwo **more**");
+  await page.writeOn();
+  await page.type(" and ");
+  await page.format("Italic");
+  await page.type("أَمَانَةٌ");
+  await page.rest();
+  await expectShown(page, "One.\n\nTwo **more** and _أَمَانَةٌ_");
+  await page.writeOn();
+  await page.type("\n");
+  await page.format("Bold");
+  await page.type("Three");
+  // The app goes out of sight, and may be killed there.
+  await page.evaluate(`(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await page.waitForSaved();
+  expectText("One.\n\nTwo **more** and _أَمَانَةٌ_\n\n**Three**");
+});
+
 await test("a print that arrives while writing waits for the words to be saved", async (page) => {
   const frames = print(VOCALISED, 1, "نص.md", "whole");
   await page.write();
@@ -597,6 +658,34 @@ if (resize) {
       check(Math.abs(top - usual) <= 2, `from ${before.top} it's at ${top}, not ${usual}`);
       await resize(width, height);
     }
+  });
+
+  await test("the formats fit over the keyboard, and the line being written stays", async (page) => {
+    const { width, height } = SCREEN;
+    await begin(page, Array.from({ length: 24 }, (_, i) => `Line ${i}.`).join("\n"));
+    await resize(width, height - 336);
+    const line = () =>
+      page.evaluate<number>(`(async () => {
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        return document.querySelector('.cm-cursor-primary').getBoundingClientRect().top;
+      })()`);
+    await page.type(" More");
+    const before = await line();
+    await page.format("Bold");
+    const after = await line();
+    check(Math.abs(after - before) <= 1, `the line went from ${before} to ${after}`);
+    // The smallest phone, and the largest type.
+    await page.evaluate("window.bismillahTest.size(2.6)");
+    await resize(320, height - 336);
+    const over = await page.evaluate<string[]>(`(() => {
+      const row = [...document.querySelectorAll('.formats button')];
+      const places = row.map((button) => button.firstElementChild.getBoundingClientRect());
+      return row
+        .filter((_, at) => places[at].right + 8 > (places[at + 1]?.left ?? innerWidth - 8))
+        .map((button) => button.getAttribute('aria-label'));
+    })()`);
+    check(over.length === 0, `these are too wide: ${over.join(", ")}`);
+    await resize(width, height);
   });
 
   await test("nothing is wider than the screen, on any phone and at any size", async (page) => {

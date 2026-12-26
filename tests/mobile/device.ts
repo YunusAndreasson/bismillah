@@ -268,7 +268,7 @@ export abstract class Page {
   /** A finger on the first of these that says this, as the page hears of one. It comes down near the
    * right edge, rests for so long, goes so far to the left, and lifts. */
   async #finger(on: string, label: string, { rest = 0, left = 0 }): Promise<void> {
-    const there = await this.evaluate<boolean>(`(async () => {
+    const touch = `(async () => {
       const on = [...document.querySelectorAll(${JSON.stringify(on)})]
         .find((e) => e.textContent.includes(${JSON.stringify(label)}));
       if (!on) return false;
@@ -286,8 +286,9 @@ export abstract class Page {
       for (let gone = 10; gone <= ${left}; gone += 10) fire('touchmove', gone);
       fire('touchend', ${left});
       return true;
-    })()`);
-    if (!there) throw new Error(`nothing to touch says "${label}"`);
+    })()`;
+    if (!(await until(() => this.evaluate<boolean>(touch), Boolean)))
+      throw new Error(`nothing to touch says "${label}"`);
     // What gives way takes a moment, and so does what comes.
     await wait(400);
   }
@@ -490,6 +491,20 @@ export abstract class Page {
       () => `there's no ${letter} over the keyboard`,
     );
   }
+
+  /** One of the formats over the keyboard, which *Aa* brings. */
+  async format(name: string): Promise<void> {
+    if (!(await this.#has(".formats"))) {
+      await this.#tapButton(".top .format", "Aa", () => "the pen isn't up");
+      await this.#expect(".formats", true, "the formats don't come");
+    }
+    await this.#tapButton(`.formats [aria-label="${name}"]`, "", () => `there's no ${name}`);
+  }
+
+  /** The ones that are lit. */
+  formats = () =>
+    this.evaluate<string[]>(`[...document.querySelectorAll('.formats [aria-pressed="true"]')]
+      .map((button) => button.getAttribute('aria-label'))`);
 
   /** What stands beside the words of the app's own line. */
   answer = (label: string) =>

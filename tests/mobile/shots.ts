@@ -66,6 +66,9 @@ for (const theme of ["light", "dark"] as const) {
     await page.write();
     await page.type("## Bread");
     await shot("writing");
+    await page.format("Bold");
+    await page.type(" and salt");
+    await shot("formats");
     await page.set("transliteration", "On");
     await page.putAway();
     await page.writeOn();

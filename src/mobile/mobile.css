@@ -81,6 +81,7 @@
 .cm-content [contenteditable="false"] *,
 .top,
 .letters,
+.formats,
 .contents,
 .notice {
   -webkit-user-select: none;
@@ -241,6 +242,13 @@
   margin-inline-start: auto;
   font-weight: 600;
 }
+/* Where the way back is while nobody writes, from the edge of the text. */
+.top .format {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  padding-inline: var(--phone-margin) 12px;
+}
 
 .top h1 {
   flex: 1;
@@ -315,7 +323,8 @@
     opacity: 0;
   }
 }
-.letters button {
+.letters button,
+.formats button {
   flex: 1;
   min-inline-size: 0;
   block-size: 44px;
@@ -333,6 +342,63 @@
 }
 .letters button:active {
   color: var(--accent);
+}
+
+/* ---- What a line is, and how its words look (Formats.svelte) ------------------------------ */
+
+.formats {
+  flex: none;
+  display: flex;
+  padding: 0 calc(var(--phone-margin) - var(--space-2)) var(--foot);
+  color: var(--text-secondary);
+  /* All of it fits on a small phone with large type. */
+  font: min(var(--ui-text), 5.4vw) / 1 var(--ui-font);
+  animation: arrive var(--motion-slow);
+}
+/* They share a phone's width, and on anything wider begin where the text does. */
+.formats button {
+  flex: 1 1 auto;
+  max-inline-size: 96px;
+  padding: 0 var(--space-2);
+}
+.formats button:first-child {
+  text-align: start;
+}
+.formats button:last-child {
+  text-align: end;
+}
+/* Words and signs are as high as each other, so that the lines under them are too. */
+.formats span {
+  display: inline-block;
+  padding-block: 5px;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.formats .bold {
+  font-weight: 700;
+}
+.formats .italic {
+  font-style: italic;
+}
+.formats .icon {
+  display: block;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  margin-block: -0.15em;
+}
+/* What's chosen is said as anywhere in the app: by a line, and by the darker letter. */
+.formats [aria-pressed="true"] {
+  color: var(--text-primary);
+}
+.formats [aria-pressed="true"] span {
+  padding-block-end: 3px;
+  border-block-end: 2px solid var(--accent);
+}
+.formats button:active {
+  color: var(--accent);
+}
+.formats :disabled {
+  color: var(--text-faint);
 }
 
 /* ---- The contents ----------------------------------------------------------------------- */
@@ -867,6 +933,7 @@
 }
 
 .top :focus-visible,
+.formats :focus-visible,
 .notice :focus-visible,
 .contents :is(button, label):is(:focus-visible, :has(:focus-visible)),
 .sheet :is(button, label):is(:focus-visible, :has(:focus-visible)) {
