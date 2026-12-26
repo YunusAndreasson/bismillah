@@ -11,6 +11,7 @@ import type {
   ReceivedText,
   RemovedText,
 } from "./bridge.ts";
+import { dated } from "./menu.ts";
 import type { Page } from "./page.ts";
 import {
   alreadyShowing,
@@ -24,7 +25,6 @@ import {
   type Reading,
   type RunProgress,
 } from "./receiving.ts";
-import { dated } from "./sheet.ts";
 
 export const UNNAMED = "Unnamed text";
 const TAP = "Tap the page to write.";
@@ -398,7 +398,7 @@ export class Phone {
     // Written in meanwhile, it stays on the page, and its next save puts it back.
     if (this.open === open && !open.session.dirty) {
       this.#show(this.#blank());
-      this.say(open.empty ? "Removed." : "Removed. Search can put it back for 30 days.");
+      this.say(open.empty ? "Removed." : "Removed. It's under Your texts for 30 days.");
     }
     await this.refreshOwn();
   }
@@ -420,7 +420,7 @@ export class Phone {
   async share(): Promise<void> {
     const open = this.open;
     if (!(await this.#settled(this.#turning))) return;
-    // Android stops drawing the page once its list is over it, and Search would stay behind that.
+    // Android stops drawing the page once its list is over it, and the menu would stay behind that.
     await this.#page.drawn();
     try {
       if (open?.kind === "own" && open.id !== null) await this.#io.shareOwn(open.id);

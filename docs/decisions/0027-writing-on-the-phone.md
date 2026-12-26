@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. The author asked for emotional on phones on 2026-12-24, and reviews this once a build runs on one.
 - **Date:** 2026-12-24
-- **Builds on** [0022](0022-phone-app.md), which made the phone app a reader of the stick's prints
+- **Builds on** [0022](0022-phone-app.md), which made the phone app a reader of the stick's prints. What it calls Search is *Menu* since [0029](0029-the-phones-menu.md)
 
 ## Context
 

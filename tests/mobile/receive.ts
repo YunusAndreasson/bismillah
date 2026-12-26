@@ -165,8 +165,7 @@ await test("a name holding a path stays a name", async (page) => {
 await test("another app is given every byte of a print, under its own name", async (page) => {
   await page.feed(print(AWKWARD, 2, "Letters/نص.md", "selection"));
   const said = await page.status();
-  await page.openSheet();
-  await page.tapRow("Share this text");
+  await page.choose("Share");
   const { name, bytes } = await device.shared();
   check(name === "Part of نص.md", `it's called ${name}`);
   check(bytes.equals(AWKWARD), `it was given ${JSON.stringify(String(bytes))}`);
@@ -219,10 +218,9 @@ await test("a kill during receiving loses nothing that was reported stored", asy
 });
 
 await test("settings persist, and a bad setting file costs nothing", async (page) => {
-  await page.openSheet();
-  await page.tapRow("Theme: System");
-  await page.tapRow("Theme: Light");
-  await page.tapRow("Text size: Medium");
+  await page.choose("Settings");
+  await page.set("theme", "Dark");
+  await page.set("size", "Large");
   // Closed before the write, the app would lose the tap.
   await until(
     () => device.shell("cat $(find . -name settings.json) /dev/null").toString(),
@@ -243,10 +241,10 @@ await test("settings persist, and a bad setting file costs nothing", async (page
   third.close();
 });
 
-await test("the sheet lists texts and finds them, and opening one closes it", async (page) => {
+await test("the menu lists texts and finds them, and opening one closes it", async (page) => {
   await page.feed(print(VOCALISED, 1, "سَلَام.md", "whole"));
   await page.feed(print(BOM_CRLF, 0, "al-Ṭabarī.md", "whole"));
-  await page.openSheet();
+  await page.openMenu();
   const focus = await page.evaluate<string>("document.activeElement?.tagName ?? ''");
   check(focus !== "INPUT", "the keyboard came up by itself");
   await page.search("سلام");
@@ -255,7 +253,7 @@ await test("the sheet lists texts and finds them, and opening one closes it", as
   await page.tapRow("سَلَام");
   await page.waitForStatus("Exact, ");
   const open = await page.evaluate<boolean>("!!document.querySelector('.sheet')");
-  check(!open, "the sheet stayed open");
+  check(!open, "the menu stayed open");
   const shown = await page.shown();
   check(shown === VOCALISED.toString(), shown);
 });
@@ -306,19 +304,15 @@ await test("a run killed part-way picks up, and asks for what it lacks", async (
   await device.kill();
   first.close();
 
-  // After the restart it still knows, and the sheet says so.
+  // After the restart it still knows, and the menu says so.
   const page = await device.open();
-  await page.openSheet();
-  // The list loads just after the page does, so the row can take a moment to appear.
-  const rows = await until(page.rows.bind(page), (all) =>
-    all.some((row) => row.startsWith("Library print: ")),
+  await page.choose("From the stick");
+  const standing = await page.evaluate<string>(
+    "document.querySelector('.sheet .quietly')?.textContent ?? ''",
   );
-  check(
-    rows.some((row) => row.startsWith("Library print: ") && row.endsWith("of 6 texts")),
-    JSON.stringify(rows),
-  );
-  await page.tapRow("Library print: ");
-  await page.waitForStatus("Still lacks");
+  check(/^\d of 6 texts are here\. Still lacks \d/.test(standing), standing);
+  await page.leave("Back");
+  await page.leave("Close");
 
   // The stick goes straight to each text the phone names, by its number.
   let run: RunProgress | null = null;
@@ -342,10 +336,10 @@ await test("a changed text is a new version, and the old one stays readable", as
   check(list.length === 1 && list[0]?.versions.length === 2, JSON.stringify(list));
   check(list[0]?.versions[0]?.digest === sha256(second), JSON.stringify(list));
 
-  await page.openSheet();
+  await page.choose("2 versions");
+  // They arrived in the same minute, so only their order tells them apart.
   const earlier = await page.evaluate<boolean>(`(() => {
-    const rows = [...document.querySelectorAll('.sheet li button')]
-      .filter((b) => /\\d{4},? \\d{2}:\\d{2}/.test(b.textContent));
+    const rows = [...document.querySelectorAll('.sheet li button')];
     rows.at(-1)?.click();
     return rows.length === 2;
   })()`);
@@ -358,12 +352,11 @@ await test("a changed text is a new version, and the old one stays readable", as
   expectStored(second, stored());
 
   // Its row says how many there are, once it's not what the page shows.
-  await page.openSheet();
-  await page.tapRow("Show the sample");
-  await page.openSheet();
+  await page.choose("Settings", "Show the sample");
+  await page.openMenu();
   const rows = await page.rows();
   check(
-    rows.some((row) => row.includes("ch.md") && row.includes("2 versions")),
+    rows.some((row) => row.startsWith("ch") && row.includes("2 versions")),
     JSON.stringify(rows),
   );
 });
@@ -392,14 +385,14 @@ if (device.emulator) {
       return /AppearanceRegion\{[^}]*LIGHT_STATUS_BARS/.test(window);
     };
     adb("shell", "cmd", "uimode", "night", "no");
-    await page.openSheet();
-    await page.tapRow("Theme: System");
+    await page.choose("Settings");
+    await page.set("theme", "Light");
     await wait(500);
     check(await lightBars(), "light theme, but the bars aren't");
-    await page.tapRow("Theme: Light");
+    await page.set("theme", "Dark");
     await wait(500);
     check(!(await lightBars()), "dark theme, but the bars are light");
-    await page.tapRow("Theme: Dark");
+    await page.set("theme", "System");
     await wait(500);
     check(await lightBars(), "back to the system's light, but the bars aren't");
     adb("shell", "cmd", "uimode", "night", "yes");
@@ -452,12 +445,11 @@ await test("a whole library arrives sealed, byte for byte", async (page) => {
   expectLibrary(texts, await page.documents());
 });
 
-await test("the phone's key stays through a restart, and the sheet shows it to type", async (page) => {
+await test("the phone's key stays through a restart, and is there to be typed", async (page) => {
   const before = await phoneKey(page);
   check(/^bk1[a-z0-9 ]+$/.test(before.key), before.key);
   check(before.words.split(" ").length === 4, before.words);
-  await page.openSheet();
-  await page.tapRow("Pair with a stick");
+  await page.choose("Pair with a stick");
   const shown = await until(
     () => page.evaluate<string>("document.querySelector('.pairing')?.textContent ?? ''"),
     (text) => text.includes(before.key),

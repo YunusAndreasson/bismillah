@@ -304,7 +304,7 @@ async fn with_writing<T: Send + 'static>(
     .map_err(|_| SaveError::Unavailable)?
 }
 
-/// The page asks at every start and whenever Search opens, so what has had its time goes here.
+/// The page asks at every start and whenever the menu opens, so what has had its time goes here.
 #[tauri::command]
 async fn writing_list(app: AppHandle) -> Result<Listing, SaveError> {
     let cache = app.path().app_cache_dir();

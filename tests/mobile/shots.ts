@@ -26,10 +26,11 @@ const LETTER =
 
 for (const theme of ["light", "dark"] as const) {
   await test(theme, async (page) => {
-    await page.openSheet();
-    await page.tapRow("Theme: System");
-    if (theme === "dark") await page.tapRow("Theme: Light");
-    await page.closeSheet();
+    await page.choose("Settings");
+    await page.set("theme", theme === "dark" ? "Dark" : "Light");
+    await page.leave("Back");
+    await shot(`menu-first-${theme}`);
+    await page.leave("Close");
     await shot(`empty-${theme}`);
 
     await page.write();
@@ -52,25 +53,32 @@ for (const theme of ["light", "dark"] as const) {
     await page.feed(print(BOM_CRLF, 0, long, "whole"));
     await page.feed(print(Buffer.from(TEXT), 1, "نص.md", "selection"));
     await shot(`received-${theme}`);
-    await page.openSheet();
-    await shot(`sheet-${theme}`);
+    await page.openMenu();
+    await shot(`menu-${theme}`);
+    await page.tapRow("From the stick");
+    await shot(`stick-${theme}`);
+    await page.leave("Back");
+    await page.search("s");
+    await shot(`found-${theme}`);
+    await page.leave("Back");
     await page.tapRow("Edit a copy");
     await shot(`copy-${theme}`);
-    await page.openSheet();
-    await page.tapRow("Remove this text");
-    await page.openSheet();
+    await page.choose("Remove");
+    await page.choose("Your texts");
+    await shot(`texts-${theme}`);
+    await page.leave("Back");
+    await page.tapRow("From the stick");
     await page.tapRow("مسودة");
-    await page.openSheet();
-    await page.evaluate("document.querySelector('.sheet .list').scrollTo(0, 260)");
+    await page.choose("3 versions");
     await shot(`versions-${theme}`);
-    await page.evaluate("document.querySelector('.sheet .list').scrollTo(0, 9999)");
-    await shot(`sheet-end-${theme}`);
+    await page.leave("Back");
+    await page.tapRow("Settings");
+    await shot(`settings-${theme}`);
     await page.tapRow("Pair with a stick");
     await shot(`pairing-${theme}`);
-    await page.closeSheet();
+    await page.leave("Close");
 
-    await page.openSheet();
-    await page.tapRow("Show the sample");
+    await page.choose("Settings", "Show the sample");
     for (let at = 0; at < Number(pages); at++) {
       await page.evaluate(`(() => {
         const box = document.querySelector('.cm-scroller');

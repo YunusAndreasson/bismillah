@@ -1,18 +1,20 @@
 <script lang="ts">
-  import { onBackButtonPress } from "@tauri-apps/api/app";
   import { onMount } from "svelte";
   import { loadFonts, setProfile, setTheme } from "../core/appearance.ts";
   import { bridge, type PairingKey, type Settings } from "./bridge.ts";
   import { followKeyboard } from "./keyboard.ts";
+  import Menu from "./Menu.svelte";
   import { WritingPage } from "./page.ts";
   import Pairing from "./Pairing.svelte";
   import { Phone } from "./phone.svelte.ts";
-  import { sheetRows } from "./rows.ts";
-  import Sheet from "./Sheet.svelte";
+  import { menuOf } from "./rows.ts";
 
   let paper = $state<HTMLElement>();
+  /** Counts what changes on the page, because Svelte can't watch what can be undone there. */
+  let edits = $state(0);
   const page = new WritingPage(() => paper, {
     edited: () => {
+      edits++;
       phone.edited();
     },
     writing: (on) => {
@@ -21,7 +23,7 @@
   });
   const phone = new Phone(bridge, page);
 
-  let sheetOpen = $state(false);
+  let menuOpen = $state(false);
   let pairing = $state.raw<PairingKey | null>(null);
   let settings = $state.raw<Settings>({
     theme: "system",
@@ -70,23 +72,22 @@
     }
   }
 
-  // Read when the sheet opens: what can be undone isn't something Svelte can watch.
-  const rows = $derived(
-    sheetOpen
-      ? sheetRows(phone, page, settings, {
-          change: (patch) => void change(patch),
-          pair: () => void pair(),
-        })
-      : [],
-  );
+  const menu = $derived.by(() => {
+    if (!menuOpen) return null;
+    void edits;
+    return menuOf(phone, page, settings, {
+      change: (patch) => void change(patch),
+      pair: () => void pair(),
+    });
+  });
 
   /** The pen goes down at once, which answers the tap. The list is up to date before it shows, or
-   * its rows would move under the finger, but a disk that hangs doesn't keep the sheet shut. */
-  async function search(): Promise<void> {
+   * its rows would move under the finger, but a disk that hangs doesn't keep the menu shut. */
+  async function openMenu(): Promise<void> {
     page.rest();
     const current = phone.keep().then(() => phone.refreshOwn());
     await Promise.race([current, new Promise((done) => setTimeout(done, 1000))]);
-    sheetOpen = true;
+    menuOpen = true;
   }
 
   /** Done and New share a place, so a second tap in a hurry still means Done. */
@@ -107,20 +108,6 @@
       (settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     (window as { bismillahBars?: { set(dark: boolean): void } }).bismillahBars?.set(dark);
   }
-
-  // While a sheet is open, the back gesture closes it. Otherwise it leaves the app, as
-  // anywhere else on the phone.
-  $effect(() => {
-    if (!sheetOpen && pairing === null) return;
-    // Only Android has one, and anywhere else this is refused.
-    const back = onBackButtonPress(() => {
-      sheetOpen = false;
-      pairing = null;
-    }).catch(() => null);
-    return () => {
-      void back.then((listener) => listener?.unregister());
-    };
-  });
 
   onMount(() => {
     void (async () => {
@@ -168,7 +155,7 @@
 <div id="page" bind:this={paper}></div>
 
 <footer class="quiet">
-  <button type="button" onclick={() => void search()}>Search</button>
+  <button type="button" aria-haspopup="dialog" onclick={() => void openMenu()}>Menu</button>
   <div>
     <p id="status" role="status" data-tone={phone.line.tone}>
       {phone.line.before}{#if phone.line.stem}<bdi>{phone.line.stem}</bdi>{/if}{phone.line.after}
@@ -183,4 +170,4 @@
 </footer>
 
 <Pairing bind:shown={pairing} />
-<Sheet bind:open={sheetOpen} {rows} writing={() => phone.writing} />
+<Menu bind:open={menuOpen} {menu} writing={() => phone.writing} />

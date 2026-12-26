@@ -37,6 +37,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0026](0026-emotional.md) | The name emotional, and blue ink | Accepted |
 | [0027](0027-writing-on-the-phone.md) | Writing on the phone | Proposed |
 | [0028](0028-sharing-from-the-phone.md) | A text can be shared from the phone | Accepted |
+| [0029](0029-the-phones-menu.md) | The phone's menu | Proposed |
 
 ## Template
 

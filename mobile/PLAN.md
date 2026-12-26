@@ -10,13 +10,15 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 **A text can be shared** with any app on the phone that takes files ([ADR-0028](../docs/decisions/0028-sharing-from-the-phone.md), the author's decision of 2026-12-25). It works on Android's emulator. The iPhone's half is written, and only its types are checked.
 
+**The menu is new** ([ADR-0029](../docs/decisions/0029-the-phones-menu.md), 2026-12-26). After the first look on their iPhone the author asked for a better one than *Search* was. It's called *Menu*, opens small over the foot of the page, and has the rare things one level down. It waits for the author's look at it on the iPhone, with the next build.
+
 Next, in this order:
 
 1. **M6,** the build on the author's iPhone. They asked for it from the Linux machine alone (2026-12-25), so one of GitHub's Macs builds it and TestFlight puts it on the phone: `pnpm mobile:testflight`. The first build, 1.0.0 (1.0.0.1), was on their iPhone the same evening (iOS 27.2.1). What's left is the specimen, looked at there.
 2. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
 3. **Whether the phone's own backup takes the writer's texts,** which is the author's decision (*Open decisions*). Sharing takes one text at a time, so whoever loses the phone loses the rest. Nobody else should write in the app before it's made.
 
-M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the sheet, which has changed since: it now lists the writer's own texts first. A VM run can now do M4's early-boot check.
+M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the menu, which has changed since. A VM run can now do M4's early-boot check.
 
 The order was M1, M3, M4, and then M6, M2, M5, M7, because the iPhone build is the only route to a real phone and the author let it wait (2026-10-31). M5's code came first after all, when the author asked for it, and M6 is still next. The numbers stay as they were, because other documents cite them.
 
@@ -173,7 +175,7 @@ Add the receiving side to `bismillah-print`: fountain decoder, envelope, SHA-256
 
 A list of received documents and a reading view with the same typography, marked *Exact, N bytes*. A text's path in the library links versions of it (see the result below). New versions never replace old ones. Storage goes through Rust, with cloud backup turned off.
 
-**Menus and settings: the Search palette, as a sheet.** The quiet line at the bottom opens one list of documents, commands and settings, as Search does on the desktop, with the keyboard only when the field is tapped. There is no tab bar, hamburger menu or floating button. Settings hold what applies on a phone: theme, font, text size and margins. The author hasn't reviewed this yet, so show it early. If the line proves awkward on a real phone, near Android's home gesture, the fallback is a swipe up from it or a small button.
+**Menus and settings: the Search palette, as a sheet** (until ADR-0029 gave the phone a menu of its own)**.** The quiet line at the bottom opens one list of documents, commands and settings, as Search does on the desktop, with the keyboard only when the field is tapped. There is no tab bar, hamburger menu or floating button. Settings hold what applies on a phone: theme, font, text size and margins. The author hasn't reviewed this yet, so show it early. If the line proves awkward on a real phone, near Android's home gesture, the fallback is a swipe up from it or a small button.
 
 **Print whole library.** A stick command prints every file in one QR run, and the phone stores them with their folders. This is the stick's only protection against loss, because QR is its only way out. It needs a resumable run, so a long scan can stop and pick up where it left off. The stick must say how long a real library takes before the run starts. Until M2 has measured a real phone, that estimate stays provisional.
 
@@ -204,7 +206,7 @@ A list of received documents and a reading view with the same typography, marked
 - The stick's numbers are typed by hand, because nothing comes back.
 - On this emulator, under load on software rendering, System UI sometimes shows "isn't responding". It isn't the app, and the suite dismisses it.
 
-**For the author to look at:** the sheet (`pnpm mobile:show`, then Search), including the fallback question above, which only a real phone can settle.
+**For the author to look at:** the menu, including the fallback question above, which only a real phone can settle.
 
 ### M4 — Sealing and pairing
 
@@ -284,9 +286,10 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 - The caret is where the finger was. iOS likes to put it at the edge of a word.
 - The line being written stays above the keyboard, also when the phone is turned.
 - Words are on the disk after the app was left for another one and then ended.
-- Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy the whole text* into another app.
-- *Share this text* brings up the iPhone's own list, and Mail, Messages and Files get the whole text under its first line. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
-- VoiceOver and TalkBack read the page, the quiet line and Search. On the emulator the names and roles that TalkBack goes by are right.
+- Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy* in the menu into another app.
+- The menu opens under the thumb, follows a finger that pulls it down and lets its lists scroll, and *Close* is where *Menu* was.
+- *Share* brings up the iPhone's own list, and Mail, Messages and Files get the whole text under its first line. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
+- VoiceOver and TalkBack read the page, the quiet line and the menu. On the emulator the names and roles that TalkBack goes by are right.
 
 ### M6 — The iPhone
 

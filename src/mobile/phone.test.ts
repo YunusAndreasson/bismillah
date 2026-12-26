@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Bridge, OpenedOwn, Origin, Place, ReceivedText } from "./bridge.ts";
+import type { Bridge, OpenedOwn, Origin, Place, ReceivedText, Settings } from "./bridge.ts";
 import type { Page, Shown } from "./page.ts";
 import { Phone } from "./phone.svelte.ts";
 import type { Frame, RunProgress } from "./receiving.ts";
-import { sheetRows } from "./rows.ts";
-import type { Section } from "./sheet.ts";
+import { menuOf } from "./rows.ts";
 
 /** Lets everything that isn't waiting for a timer or a gate finish. */
 const settle = () => vi.advanceTimersByTimeAsync(0);
@@ -36,7 +35,7 @@ class FakePage implements Page {
     this.phone?.wrote(false);
   }
   drawn = () => Promise.resolve();
-  can = () => false;
+  can: Page["can"] = () => false;
   step = () => undefined;
 
   type(text: string): void {
@@ -213,11 +212,9 @@ const SETTINGS = {
   smart_punctuation: "on",
 } as const;
 
-const listed = (section: Section) =>
-  sheetRows(phone, page, SETTINGS, { change: () => undefined, pair: () => undefined }).filter(
-    (row) => row.section === section,
-  );
-const labels = (section: Section) => listed(section).map((row) => row.label);
+const menu = (change: (patch: Partial<Settings>) => void = () => undefined) =>
+  menuOf(phone, page, SETTINGS, { change, pair: () => undefined });
+const actions = () => menu().page.map((act) => act.label);
 
 describe("opening the app", () => {
   it("begins on an empty page that asks to be tapped, and keeps nothing until it's written on", async () => {
@@ -506,12 +503,12 @@ describe("copies, and removing", () => {
   it("offers the copy that is there rather than another", async () => {
     rust.print("a.md", "exact");
     await phone.start();
-    expect(labels("Commands")).toContain("Edit a copy");
+    expect(actions()).toContain("Edit a copy");
     await phone.editCopy();
     await phone.refreshOwn();
     await phone.openReceived(phone.received[0] as ReceivedText);
-    expect(labels("Commands")).toContain("Open your copy");
-    expect(labels("Commands")).not.toContain("Edit a copy");
+    expect(actions()).toContain("Open your copy");
+    expect(actions()).not.toContain("Edit a copy");
   });
 
   it("says why a copy couldn't be made", async () => {
@@ -532,7 +529,7 @@ describe("copies, and removing", () => {
     await phone.remove();
     expect(rust.gone.get(mine)?.text).toBe("mine, edited");
     expect(page.content).toBe("");
-    expect(said(phone)).toContain("Search can put it back");
+    expect(said(phone)).toBe("Removed. It's under Your texts for 30 days.");
     const removed = phone.removed[0];
     if (!removed) throw new Error("it isn't listed as removed");
     await phone.putBack(removed);
@@ -604,7 +601,7 @@ describe("sharing", () => {
     expect(said(phone)).toContain("Letters/a.md. Exact, 5 bytes");
   });
 
-  it("waits until Search is off the screen", async () => {
+  it("waits until the menu is off the screen", async () => {
     rust.write("mine");
     await phone.start();
     let drawn = (): void => undefined;
@@ -639,51 +636,55 @@ describe("sharing", () => {
   });
 });
 
-describe("what Search lists", () => {
+describe("what the menu holds", () => {
   it("offers what fits the page that's open, and removing last of all", async () => {
-    const always = ["New text", "Pair with a stick", "Show the sample"];
     await phone.start();
-    expect(labels("Commands")).toEqual(always);
+    expect(actions()).toEqual([]);
     page.type("mine");
     await phone.keep();
-    expect(labels("Commands")).toEqual([
-      "Share this text",
-      "Copy the whole text",
-      ...always,
-      "Remove this text",
-    ]);
+    expect(actions()).toEqual(["Share this text", "Copy the whole text", "Remove this text"]);
     const digest = rust.print("a.md", "exact");
     rust.frames = [stored("a.md", "exact", digest)];
     await phone.receive("x");
-    expect(labels("Commands")).toEqual([
-      "Edit a copy",
-      "Share this text",
-      "Copy the whole text",
-      ...always,
-    ]);
+    expect(actions()).toEqual(["Edit a copy", "Share this text", "Copy the whole text"]);
     await phone.showSample();
-    expect(labels("Commands")).toEqual(["Copy the whole text", ...always]);
+    expect(actions()).toEqual(["Copy the whole text"]);
+  });
+
+  it("keeps Undo and Redo together, so that neither takes the other's place", async () => {
+    rust.write("mine");
+    await phone.start();
+    const steps = () =>
+      menu()
+        .page.filter((act) => act.stays)
+        .map(({ label, off }) => `${label}${off ? ", not now" : ""}`);
+    expect(steps()).toEqual([]);
+    page.can = (step) => step === "redo";
+    expect(steps()).toEqual(["Undo, not now", "Redo"]);
+    page.can = () => true;
+    expect(steps()).toEqual(["Undo", "Redo"]);
   });
 
   it("says which text is on the page, and what a copy is a copy of", async () => {
     rust.write("mine");
     rust.write("the exact words, edited", { digest: "digest", name: "Letters/نص.md" });
     await phone.start();
-    expect(listed("Texts")).toMatchObject([
-      { label: "the exact words, edited", above: "Copy of نص.md", here: true },
+    const { texts } = menu();
+    expect(texts).toMatchObject([
+      { label: "the exact words, edited", under: "Copy of نص.md", here: true },
       { label: "mine", here: false },
     ]);
     // It's found by the name of the text it was made from too.
-    expect(listed("Texts")[0]?.aliases).toEqual(["Letters/نص.md"]);
+    expect(texts[0]?.aliases).toEqual(["Letters/نص.md"]);
   });
 
   it("lists the versions of the print on the page, once there are two", async () => {
     rust.print("a.md", "first");
     await phone.start();
-    expect(listed("Versions")).toEqual([]);
+    expect(menu().versions).toEqual([]);
     rust.print("a.md", "second");
     await phone.refreshReceived();
-    const [latest, first] = listed("Versions");
+    const [latest, first] = menu().versions;
     expect(latest?.label).toMatch(/, latest$/);
     expect(first).toMatchObject({ here: true });
     await latest?.run();
@@ -691,15 +692,32 @@ describe("what Search lists", () => {
     expect(page.content).toBe("second");
   });
 
-  it("changes a setting to its next value with one tap", () => {
+  it("says how a library print stands until it has all arrived", async () => {
+    await phone.start();
+    expect(menu().standing).toBe("");
+    phone.run = { have: 1, count: 2, lacks: [2], lacks_more: 0 };
+    expect(menu().standing).toBe("1 of 2 texts are here. Still lacks 2.");
+    phone.run = { have: 2, count: 2, lacks: [], lacks_more: 0 };
+    expect(menu().standing).toBe("");
+  });
+
+  it("shows every value of a setting, and takes the one that's tapped", () => {
     const changed: unknown[] = [];
-    const rows = sheetRows(phone, page, SETTINGS, {
-      change: (patch) => changed.push(patch),
-      pair: () => undefined,
-    });
-    for (const label of ["Theme: System", "Zuhd mode: Off", "Basmallah: On"])
-      void rows.find((row) => row.label === label)?.run();
-    expect(changed).toEqual([{ theme: "light" }, { zuhd: "paragraph" }, { basmallah: "off" }]);
+    const settings = menu((patch) => changed.push(patch)).settings.flat();
+    const theme = settings.find((setting) => setting.id === "theme");
+    expect(theme?.values).toMatchObject([
+      { label: "System", on: true },
+      { label: "Light", on: false },
+      { label: "Dark", on: false },
+    ]);
+    theme?.values[2]?.choose();
+    settings.find((setting) => setting.id === "zuhd")?.values[1]?.choose();
+    expect(changed).toEqual([{ theme: "dark" }, { zuhd: "paragraph" }]);
+    // Each has one value that's chosen, and all of them are found by their values.
+    for (const { values, aliases } of settings) {
+      expect(values.filter((value) => value.on)).toHaveLength(1);
+      expect(aliases).toEqual(expect.arrayContaining(values.map((value) => value.label)));
+    }
   });
 });
 

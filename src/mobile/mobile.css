@@ -73,8 +73,8 @@
 }
 
 /*
- * The quiet line: Search at the start, as on the desktop's status line, and what's known
- * about the text after it, clear of Android's home gesture.
+ * The quiet line: the menu at the start, and what's known about the text after it, clear of
+ * Android's home gesture.
  */
 .quiet {
   display: flex;
@@ -102,12 +102,6 @@
   margin-inline: auto calc(-1 * var(--space-3));
 }
 
-/* A tap is answered by what it does, and in the sheet by the row's own ground. */
-.quiet button,
-.sheet button {
-  -webkit-tap-highlight-color: transparent;
-}
-
 #status {
   margin: 0;
   overflow-wrap: anywhere;
@@ -121,76 +115,150 @@
   color: var(--status-error);
 }
 
-/* Search, as a sheet from the bottom, with no motion of its own (ADR-0018). */
+/*
+ * The menu, and the key for a stick: a sheet at the foot of the page (ADR-0029). The page stays as
+ * it is, undimmed, and nothing moves. The scrim only takes the tap that closes the sheet.
+ */
 .sheet-scrim {
   position: fixed;
   inset: 0;
-  background: var(--scrim);
 }
 
 .sheet {
   position: fixed;
-  inset-inline: 0;
+  inset-inline-start: 0;
   inset-block-end: calc(100% - var(--page-start, 0px) - var(--page-size, 100%));
   display: flex;
   flex-direction: column;
-  max-block-size: calc(0.8 * var(--page-size, 100%));
-  padding-block-end: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  /* A tablet's whole width would part each text from its date. */
+  inline-size: min(100%, 480px);
+  max-block-size: calc(3 / 4 * var(--page-size, 100%));
+  border-block-start: 1px solid var(--border-control);
+  border-start-start-radius: 12px;
+  border-start-end-radius: 12px;
   background: var(--surface-editor);
   box-shadow: var(--shadow-overlay);
   color: var(--text-primary);
+  font: 16px / var(--ui-line) var(--ui-font);
+  outline: none;
 }
 
-/* Above the keyboard there's room for a few rows only, so it takes all of it. */
-.sheet:has(input:focus) {
+/* What's found begins at the top, however little it is, so that nothing moves as one types. */
+.sheet.searching {
+  block-size: calc(3 / 4 * var(--page-size, 100%));
+}
+/* Over the keyboard there's room for a few rows only, so it may take all of it. */
+.sheet:has([type="search"]:focus) {
   max-block-size: var(--page-size, 100%);
 }
-:root[data-keyboard] .sheet {
-  padding-block-end: 0;
-}
-
-.sheet .field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--phone-margin) var(--space-2);
-}
-
-.sheet input {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 16px / var(--ui-line) var(--ui-font);
-}
-
-.sheet input::placeholder {
-  color: var(--text-secondary);
-}
-
-.sheet .close {
-  flex: none;
-  min-block-size: 48px;
-  padding-inline: var(--space-3);
-  border: 0;
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
+.sheet.searching:has([type="search"]:focus) {
+  block-size: var(--page-size, 100%);
+  padding-block-start: env(safe-area-inset-top);
 }
 
 .sheet .list {
+  flex: 1;
+  min-block-size: 0;
+  padding-block: var(--space-1) var(--space-2);
   overflow-y: auto;
-  padding-block-end: var(--space-2);
+  overscroll-behavior: contain;
 }
 
-.sheet h2 {
-  margin: var(--space-3) 0 var(--space-1);
-  padding-inline: var(--phone-margin);
+/* The quiet line's place and height, so that one spot opens the menu and closes it. */
+.sheet .bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: calc(var(--phone-margin) - var(--space-3)) var(--phone-margin);
+  padding-block-end: env(safe-area-inset-bottom);
+}
+:root[data-keyboard] .sheet .bar {
+  padding-block-end: 0;
+}
+
+.sheet button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.sheet .bar button {
+  /* Both of its words fit, so the field stays where it is when they change. */
+  min-inline-size: 4.5em;
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  text-align: start;
   color: var(--text-secondary);
   font: var(--ui-size) / var(--ui-line) var(--ui-font);
+}
+
+.sheet [type="search"] {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  margin-block: 6px;
+  padding: 0 var(--space-3);
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-panel);
+  color: inherit;
+  font: inherit;
+}
+/* Its caret and the keyboard say that it has the focus. */
+.sheet [type="search"]:focus-visible {
+  outline: none;
+}
+.sheet [type="search"]::placeholder {
+  color: var(--text-secondary);
+}
+
+.sheet .title,
+.sheet h3,
+.sheet p {
+  margin: var(--space-3) var(--phone-margin) var(--space-1);
+}
+.sheet .title {
+  font-size: 20px;
+  font-weight: 600;
+}
+.sheet h3 {
+  color: var(--text-secondary);
+  font: 600 var(--ui-size) / var(--ui-line) var(--ui-font);
+}
+.sheet .quietly {
+  color: var(--text-secondary);
+}
+/* A section begins further from the one before it than from its own rows. */
+.sheet ul ~ h3 {
+  margin-block-start: var(--space-6);
+}
+
+/* What can be done with the page, in ink, and the ways further in. Each is a word on one line. */
+.sheet .words {
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: calc(var(--phone-margin) - 10px);
+  color: var(--accent);
+}
+.sheet .words button {
+  min-block-size: 48px;
+  padding-inline: 10px;
+}
+.sheet .words :disabled {
+  color: var(--text-faint);
+}
+.sheet .words .apart,
+.sheet .doors button:last-child {
+  margin-inline-start: auto;
+}
+.sheet .doors,
+.sheet .words .apart {
+  color: var(--text-secondary);
+}
+.sheet .act {
+  color: var(--accent);
 }
 
 .sheet ul {
@@ -198,81 +266,119 @@
   padding: 0;
   list-style: none;
 }
-
 .sheet li button {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--space-3);
   inline-size: 100%;
   min-block-size: 48px;
   padding: var(--space-3) var(--phone-margin);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 16px / var(--ui-line) var(--ui-font);
   text-align: start;
 }
 
-.sheet li button:active {
-  background: var(--surface-selected);
-}
-
-.sheet .label {
+.sheet .text {
+  flex: 1;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-
-.sheet .above {
+.sheet .name {
+  font-weight: 500;
+}
+.sheet .ending {
+  font-weight: 400;
+}
+.sheet .under {
   display: block;
+}
+.sheet .under,
+.sheet .ending,
+.sheet .detail {
   color: var(--text-secondary);
+}
+.sheet .under,
+.sheet .detail {
   font-size: var(--ui-size);
 }
-
 .sheet .detail {
   flex: none;
-  color: var(--text-secondary);
-  font-size: var(--ui-size);
 }
 
-.sheet li .more {
-  color: var(--text-secondary);
+/* By itself the menu shows only a few texts, each on one line. */
+.sheet .recent .name {
+  display: flex;
+}
+.sheet .recent :is(.name bdi, .under) {
+  /* Room for the marks over and under a line of Arabic, which would be cut off. */
+  margin-block: calc(-1 * var(--space-2));
+  padding-block: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sheet .nothing {
-  margin: var(--space-4) var(--phone-margin);
+/* What belongs to the page ends here, and what follows is elsewhere. */
+.sheet hr {
+  margin: var(--space-1) var(--phone-margin);
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+/* Where a value has no room beside its name, they all go under it, from the same edge. */
+.sheet .setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  min-block-size: 48px;
+  padding-inline: var(--phone-margin);
+}
+.sheet .values {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(-1 * var(--space-2));
   color: var(--text-secondary);
+}
+.sheet .values label {
+  position: relative;
+  padding: var(--space-3) var(--space-2);
+}
+/* Said by a line as well as in ink, and without a heavier letter, which would move the others. */
+.sheet .values :has(:checked) {
+  color: var(--text-primary);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 6px;
+}
+.sheet ul + ul,
+.sheet ul + .words {
+  margin-block-start: var(--space-4);
+}
+.sheet .recent + .words {
+  margin-block-start: var(--space-1);
 }
 
 /* The key is copied by hand, so it's large, fixed-width and in groups that line up. */
-.sheet.pairing {
-  padding-block-end: calc(env(safe-area-inset-bottom) + var(--space-4));
-}
-
-.sheet.pairing p {
-  margin: var(--space-2) var(--phone-margin);
-  font: 16px / var(--ui-line) var(--ui-font);
-}
-
-.pairing-title {
-  flex: 1;
-  margin: 0;
-  font: 600 16px / var(--ui-line) var(--ui-font);
-}
-
-.sheet.pairing .key {
+.pairing .key {
   font:
     22px / 1.6 "Bismillah Mono",
     monospace;
   word-spacing: 0.2em;
   user-select: all;
 }
-
-.sheet.pairing .words {
+.pairing .words-to-match {
   font-weight: 600;
 }
 
-.sheet :focus-visible,
+/* A tap is answered by what it does, and in a sheet by its own ground. */
+.quiet button,
+.sheet :is(button, label) {
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet .list :is(button, label):active {
+  background: var(--surface-selected);
+}
+
+.sheet :is(button, label):is(:focus-visible, :has(:focus-visible)),
 .quiet :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;

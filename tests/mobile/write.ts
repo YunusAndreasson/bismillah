@@ -5,7 +5,7 @@
  *   pnpm mobile:host    on this computer, without Android's tools
  *   pnpm mobile:test    on the emulator
  */
-import { type Page, SCREEN, until, wait } from "./device.ts";
+import { type Page, type Point, SCREEN, until, wait } from "./device.ts";
 import { BOM_CRLF, print, VOCALISED } from "./frames.ts";
 import { check, device, expectStored, files, finish, sha256, stored, test } from "./suite.ts";
 
@@ -97,8 +97,7 @@ await test("a copy keeps the BOM and CRLF, and the received text stays exact", a
     "document.querySelector('.cm-content').isContentEditable",
   );
   check(!editable, "a received text can be written in");
-  await page.openSheet();
-  await page.tapRow("Edit a copy");
+  await page.choose("Edit a copy");
   await page.waitForStatus("Your copy of Letters/a.md.");
   await page.writeAt("line one");
   await page.type("Mine: ");
@@ -128,8 +127,7 @@ await test("a tap puts the caret where the finger is, on a page just opened too"
     "| Monday | two |",
   ];
   await page.feed(print(Buffer.from(lines.join("\n")), 1, "bread.md", "whole"));
-  await page.openSheet();
-  await page.tapRow("Edit a copy");
+  await page.choose("Edit a copy");
   await page.waitForStatus("Your copy of bread.md.");
   for (const [words, more] of [
     ["every", "nearly "],
@@ -166,8 +164,7 @@ await test("a tap below the text writes on at its end, with the pen down or up",
 
 await test("the whole text can be copied, and pasted again byte for byte", async (page) => {
   await begin(page, TYPED);
-  await page.openSheet();
-  await page.tapRow("Copy the whole text");
+  await page.choose("Copy");
   await page.waitForStatus("The whole text is copied.");
   await page.write();
   await page.paste();
@@ -182,8 +179,7 @@ await test("another app is given a shared text byte for byte, under its first li
   await begin(page, "Dear Ibrāhīm: أَمَانَةٌ?\nبِسْمِ ٱللَّهِ, e\u0301 beside \u00e9.");
   // Words that are on their way to the disk go with it.
   await page.type(" The last ones.");
-  await page.openSheet();
-  await page.tapRow("Share this text");
+  await page.choose("Share");
   const { name, bytes } = await device.shared();
   check(name === "Dear Ibrāhīm أَمَانَةٌ.md", `it's called ${name}`);
   check(String(bytes).endsWith("The last ones."), `it was given ${String(bytes)}`);
@@ -194,13 +190,11 @@ await test("another app is given a shared text byte for byte, under its first li
 
 await test("a removed text can be put back, byte for byte", async (page) => {
   await begin(page, TYPED);
-  await page.openSheet();
-  await page.tapRow("Remove this text");
+  await page.choose("Remove");
   await page.waitForStatus("Removed.");
   check(written().length === 0, written().join(" "));
   check((await page.shown()) === "", await page.shown());
-  await page.openSheet();
-  await page.tapRow("Put back");
+  await page.choose("Your texts", "Put back");
   await until(page.shown, (text) => text === TYPED);
   expectText(TYPED);
   check((await page.own()).removed.length === 0, "it's still listed as removed");
@@ -218,26 +212,24 @@ await test("words that can't be saved stay on the page, and it says so until the
     await page.rest();
     await wait(700);
     await page.tapEnd("New");
-    await page.openSheet();
-    await page.tapRow("Show the sample");
+    await page.choose("Settings", "Show the sample");
     check((await page.shown()) === "First. Second.", await page.shown());
     check((await page.status()).startsWith("Not saved"), await page.status());
   } finally {
     device.shell(`chmod 700 '${folder}'`);
   }
-  // Opening Search tries again, and so does the next letter.
-  await page.openSheet();
+  // Opening the menu tries again, and so does the next letter.
+  await page.openMenu();
   await page.waitForSaving("Saved");
   expectText("First. Second.");
 });
 
-await test("undo and redo work from the sheet, and what they leave is saved", async (page) => {
+await test("undo and redo work from the menu, and what they leave is saved", async (page) => {
   await begin(page, "one");
   await wait(600);
   await page.type(" two");
   await page.waitForSaving("Saved");
-  await page.openSheet();
-  await page.tapRow("Undo");
+  await page.choose("Undo");
   await until(page.shown, (text) => text === "one");
   await page.waitForSaving("Saved");
   await until(
@@ -245,13 +237,14 @@ await test("undo and redo work from the sheet, and what they leave is saved", as
     (text) => text === "one",
   );
   expectText("one");
-  await page.openSheet();
+  // It stays open for these two, so one sees what they do, and does it again.
   await page.tapRow("Redo");
   await until(
     () => String(onlyText()),
     (text) => text === "one two",
   );
   expectText("one two");
+  await page.leave("Close");
 });
 
 await test("a print that arrives while writing waits for the words to be saved", async (page) => {
@@ -318,20 +311,86 @@ if (resize) {
         }
         return [...new Set(found)];
       })()`);
-    await page.openSheet();
-    await page.tapRow("Show the sample");
-    for (const size of ["Medium", "Large", "Small"]) {
+    // Its own row of words is the longest one, while there's something to undo.
+    await begin(page, "A title with noplaceinitwhereitcouldbebrokenintolines, and no end");
+    await page.choose("Settings", "Show the sample");
+    for (const size of ["Small", "Medium", "Large"]) {
+      await page.choose("Settings");
+      await page.set("size", size);
       for (const width of [320, 390, 430]) {
         await resize(width, SCREEN.height);
         const found = await sideways();
         check(found.length === 0, `${size} text, ${width} wide: ${found.join(", ")}`);
       }
-      await page.openSheet();
-      await page.tapRow(`Text size: ${size}`);
+      await page.leave("Back");
+      await resize(320, SCREEN.height);
       const found = await sideways();
-      check(found.length === 0, `the sheet: ${found.join(", ")}`);
-      await page.closeSheet();
+      check(found.length === 0, `the menu, with ${size} text: ${found.join(", ")}`);
+      await page.leave("Close");
     }
+  });
+}
+
+const [swipe, back] = [device.swipe?.bind(device), device.back?.bind(device)];
+if (swipe && back) {
+  /** Whether that sheet is open, once it had the time. */
+  const expectSheet = async (page: Page, title: string) => {
+    const is = await until(page.sheet, (now) => now === title);
+    check(is === title, `the sheet is “${is}” and not “${title}”`);
+  };
+
+  await test("the way back goes through the menu one step at a time", async (page) => {
+    await begin(page, "She baked it.");
+    await page.rest();
+    await page.choose("Settings");
+    await expectSheet(page, "Settings");
+    await back();
+    await expectSheet(page, "Menu");
+    await back();
+    await expectSheet(page, "none");
+    await page.choose("Settings", "Pair with a stick");
+    await expectSheet(page, "Pair with a stick");
+    await back();
+    await expectSheet(page, "none");
+    // With nothing open it's Android's again, and leaves the app.
+    const hidden = () => page.evaluate<boolean>("document.hidden");
+    check(!(await hidden()), "it left the app too early");
+    await back();
+    check(await until(hidden, Boolean), "it can't leave the app");
+  });
+
+  await test("a finger pulls the menu down, and still scrolls what's in it", async (page) => {
+    await begin(page, "She baked it.");
+    await page.rest();
+    /** From the middle of the sheet, or from near its top on the way down. */
+    const by = async (down: number) => {
+      const from = await page.evaluate<Point>(`(() => {
+        const { x, y, width, height } = document.querySelector('.sheet').getBoundingClientRect();
+        return { x: x + width / 2, y: y + ${down > 0 ? "24" : "height / 2"} };
+      })()`);
+      await swipe(page, from, { x: from.x, y: from.y + down });
+    };
+    await page.openMenu();
+    // Not far enough, and it isn't a tap either.
+    await by(40);
+    await expectSheet(page, "Menu");
+    await by(160);
+    await expectSheet(page, "none");
+
+    // More than there's room for.
+    await page.openMenu();
+    await page.search("e");
+    const top = () => page.evaluate<number>("document.querySelector('.sheet .list').scrollTop");
+    await by(-160);
+    const scrolled = await top();
+    check(scrolled > 0, "the list doesn't scroll");
+    await by(300);
+    check((await top()) < scrolled, "the list doesn't scroll back");
+    await expectSheet(page, "Menu");
+    await page.evaluate("document.querySelector('.sheet .list').scrollTo(0, 0)");
+    await by(160);
+    await expectSheet(page, "none");
+    check((await page.shown()) === "She baked it.", await page.shown());
   });
 }
 
@@ -361,8 +420,8 @@ if (menu) {
       [["Copy"], "baked"],
       [["Select all", "Copy"], text],
     ] as const) {
-      await page.openSheet();
-      await page.tapRow("bread.md");
+      // It's on the page to begin with, and then one of the others.
+      if ((await page.shown()) !== text) await page.choose("bread.md");
       await menu(page, "baked", ...picks);
       await page.write();
       await page.paste();

@@ -189,7 +189,12 @@ export class WritingPage implements Page {
   }
 
   step(step: "undo" | "redo"): void {
-    if (this.#editor) (step === "undo" ? undo : redo)(this.#editor.view);
+    const view = this.#editor?.view;
+    if (!view) return;
+    (step === "undo" ? undo : redo)(view);
+    // The menu it's chosen from stays open, over the lower half of the page.
+    const { head } = view.state.selection.main;
+    view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
   }
 
   destroy(): void {

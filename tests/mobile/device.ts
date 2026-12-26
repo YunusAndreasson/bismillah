@@ -54,6 +54,10 @@ export interface Device {
   resize?(width: number, height: number): Promise<void>;
   /** Rests a finger on this word, and picks from the menu that Android shows over it. */
   menu?(page: Page, word: string, ...picks: MenuEntry[]): Promise<void>;
+  /** Draws a finger from one place on the page to another, where the page can be touched. */
+  swipe?(page: Page, from: Point, to: Point): Promise<void>;
+  /** The phone's own way back, where it has one. */
+  back?(): Promise<void>;
   /** What another app is given when a text is shared. On the emulator it's an app of the suite's
    * own, picked from Android's list. This computer has no such list, so here it's the copy that
    * would have been handed over. */
@@ -168,23 +172,38 @@ export abstract class Page {
     await this.#tapAt(at);
   }
 
-  /** Search opens once its list is up to date, which takes a slow disk a moment. */
-  async openSheet(): Promise<void> {
-    await this.#tapButton(".quiet button", "Search", () => "there's no Search");
-    const rows = await until(this.rows, (list) => list.length > 0);
-    if (rows.length === 0) throw new Error("Search didn't open");
+  /** The menu opens once its list is up to date, which takes a slow disk a moment. */
+  async openMenu(): Promise<void> {
+    await this.#tapButton(".quiet button", "Menu", () => "there's no Menu");
+    const open = () => this.evaluate<boolean>("!!document.querySelector('.sheet .list')");
+    if (!(await until(open, Boolean))) throw new Error("the menu didn't open");
   }
-  closeSheet = () => this.#tapButton(".sheet .close", "Close", () => "no sheet is open");
 
-  /** The sheet's rows, as they read. */
+  /** The title of the sheet that's open, whether it's in sight or only read aloud. */
+  sheet = () =>
+    this.evaluate<string>(
+      "document.querySelector('.sheet [role=heading]')?.textContent.trim() ?? 'none'",
+    );
+
+  /** The word at the foot of a sheet: *Back* inside the menu, and otherwise *Close*. */
+  leave = (says: "Back" | "Close") =>
+    this.#tapButton(".sheet .bar button", says, () => `it doesn't say ${says}`);
+
+  /** Opens the menu and taps these in turn. */
+  async choose(...labels: string[]): Promise<void> {
+    await this.openMenu();
+    for (const label of labels) await this.tapRow(label);
+  }
+
+  /** What can be tapped in the menu, as it reads, without the settings. */
   rows = () =>
     this.evaluate<string[]>(
-      "[...document.querySelectorAll('.sheet li button')].map((b) => b.textContent.trim())",
+      "[...document.querySelectorAll('.sheet .list button')].map((b) => b.innerText.replace(/\\s+/g, ' ').trim())",
     );
 
   async search(query: string): Promise<void> {
     await this.evaluate(`(() => {
-      const input = document.querySelector('.sheet input');
+      const input = document.querySelector('.sheet input[type=search]');
       input.value = ${JSON.stringify(query)};
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
@@ -193,9 +212,18 @@ export abstract class Page {
 
   tapRow(label: string): Promise<void> {
     return this.#tapButton(
-      ".sheet li button",
+      ".sheet .list button",
       label,
-      async () => `no row says "${label}": ${JSON.stringify(await this.rows())}`,
+      async () => `nothing says "${label}": ${JSON.stringify(await this.rows())}`,
+    );
+  }
+
+  /** Taps a setting's value, where the menu shows the settings. */
+  set(setting: string, value: string): Promise<void> {
+    return this.#tapButton(
+      `.sheet [aria-labelledby="setting-${setting}"] label`,
+      value,
+      () => `there's no ${value} for ${setting}`,
     );
   }
 

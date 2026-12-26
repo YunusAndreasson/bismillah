@@ -8,6 +8,7 @@ import {
   type Device,
   type Keyboard,
   type MenuEntry,
+  type Point,
   type Shared,
 } from "./device.ts";
 import { TestKeyboard } from "./keyboard.ts";
@@ -214,12 +215,28 @@ export class Emulator implements Device {
     return adb("exec-out", "screencap", "-p");
   }
 
-  /** Through Android itself, because the menu isn't the page's. */
-  async menu(page: Page, word: string, ...picks: MenuEntry[]): Promise<void> {
-    const { x, y } = await page.whereIs(word);
+  /** A place on the page, in the screen's own pixels. */
+  async #screen(page: Page, { x, y }: Point): Promise<[string, string]> {
     const scale = await page.evaluate<number>("devicePixelRatio");
     const [left = 0, top = 0] = (await onScreen('class="android.webkit.WebView"')) ?? [];
-    const at = [left + x * scale, top + y * scale].map((edge) => String(Math.round(edge)));
+    const pixels = (from: number, css: number) => String(Math.round(from + css * scale));
+    return [pixels(left, x), pixels(top, y)];
+  }
+
+  async swipe(page: Page, from: Point, to: Point): Promise<void> {
+    const places = [await this.#screen(page, from), await this.#screen(page, to)].flat();
+    adb("shell", "input", "swipe", ...places, "400");
+    await wait(500);
+  }
+
+  async back(): Promise<void> {
+    adb("shell", "input", "keyevent", "BACK");
+    await wait(300);
+  }
+
+  /** Through Android itself, because the menu isn't the page's. */
+  async menu(page: Page, word: string, ...picks: MenuEntry[]): Promise<void> {
+    const at = await this.#screen(page, await page.whereIs(word));
     // Android asks for half a second, and a busy emulator is late with the beginning.
     adb("shell", "input", "swipe", ...at, ...at, "1200");
     for (const pick of picks) {

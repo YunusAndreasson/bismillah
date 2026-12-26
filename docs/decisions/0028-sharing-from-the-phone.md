@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (the author's decision)
 - **Date:** 2026-12-25
-- **Changes** [0015](0015-nothing-handed-on.md) for the phone app only, and settles what [0027](0027-writing-on-the-phone.md) left open
+- **Changes** [0015](0015-nothing-handed-on.md) for the phone app only, and settles what [0027](0027-writing-on-the-phone.md) left open. The command is *Share* in the menu since [0029](0029-the-phones-menu.md)
 
 ## Context
 
