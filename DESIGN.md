@@ -389,7 +389,7 @@ Every document opens with a centred Basmallah, drawn as a quiet calligraphic wor
 
 > بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
 
-It is **on by default** and can be turned off in Settings › Appearance (*Show the Basmallah opening*, key `basmallah_opening`). The off switch exists out of respect for an open-source audience of any faith or none.
+It is **on by default** and can be turned off in Settings › Appearance (*Show the Basmallah opening*, key `basmallah_opening`). On a phone it's off by default (§20). The off switch exists out of respect for an open-source audience of any faith or none.
 
 - **A presentation element, never file content.**
   - It is not written to disk, not in CodeMirror's editable text, and not counted, spellchecked or grammar-checked. Opening a file never creates an edit.
@@ -587,20 +587,29 @@ On the stick the app is the whole screen (os/PLAN.md). The same principles hold;
 
 ## 20. On a phone
 
-The phone app (ADR-0022, ADR-0027, ADR-0029) is the same writing page on a small screen. The principles hold, and these are the differences.
+The phone app (ADR-0022, ADR-0027, ADR-0030) is the same writing page on a small screen. The principles hold, and these are the differences.
 
-- **The page** has a plain margin of 20px (12 or 32 by setting), because the desktop's gutter would take a quarter of the screen. A list or quote mark indents its own line. A heading's marks are in sight only while its line is written on, and hang in the margin as far as it goes.
-- **The quiet line** at the bottom is all the chrome there is: *Menu* at the start, then what's known about the text, and *New* at the end, which reads *Done* while the keyboard is up. The line stands on the keyboard. There is no tab bar, icon or floating button.
-- **The menu** (ADR-0029) is a small sheet at the foot of the page, which stays in sight behind it, neither dimmed nor moved. It takes no more than three quarters of the page, except while somebody types in its field over the keyboard.
-  - **It opens on three groups.** What can be done with this text is a line of words in `accent`, with *Remove* apart at the far end in `text-secondary`. Under a rule come the last three texts other than this one, 16px at weight 500 in `text-primary`, each on one line with its date in 14px `text-secondary`. A line of words in `text-secondary` leads to the rest: *Your texts* and *From the stick* with their counts, and *Settings* at the far end. In a new app the first line offers the sample and pairing instead.
-  - **Each of those opens in the menu's own place** under a title of 20px at weight 600. The spot at the foot where *Menu* stood closes the menu, or reads *Back* one level down. The phone's back gesture does the same, a tap on the page closes the menu, and so does pulling it down.
-  - **A setting has all its values on its row.** The chosen one is in `text-primary` with a 2px `accent` line under it, at the same weight, so choosing moves nothing. Undo and Redo keep the menu open and bring their change into sight.
-  - **The search field** beside *Close* finds texts, what can be done, settings and removed texts from every part of the menu. The keyboard comes only when it's tapped. What's found starts at the top under headings of 14px at weight 600, in an order that never changes.
-  - **Rows are at least 48px high,** and nothing in the menu moves by itself: it's up to date before it opens, and has no animation.
+- **The page** has a plain margin of 20px, because the desktop's gutter would take a quarter of the screen. A list or quote mark indents its own line. A heading's marks are in sight only while its line is written on, and hang in the margin as far as it goes. A text begins right under the line over it, unless its writer has turned the Basmallah on (§11.2): on a phone it's off.
+- **The line over the page** is 44px on the page's own paper, and what scrolls under it fades within 14px. `‹` stands at the left in `text-secondary`, and the three drops of the app's name at the right in `accent`. A received text has the word *Edit* beside them. There is nothing at the foot, and nothing anywhere says that a text is saved.
+  - **The text's name** stands beside `‹` in 14px `text-secondary` once its first line has gone under the edge, and leads back as `‹` does. Before that the first line itself says which text it is. A print goes by its file's name without `.md`, so its name is always there, and an earlier version has the time it came beside it.
+  - **While somebody writes** only *Done* is left, where the drops were, and the phone's own clock and signs go. The page keeps their room, so no line moves.
+- **The contents** lie to the left of the page. They come with `‹`, with a finger from the left edge or with Android's way back, slide in within 240ms and go back the same way.
+  - **At the top** is the app's name, 30px, and under it a row with *All*, the folders by name, and *Removed* if there's something to put back. The row runs on sideways, and isn't there before there's a folder.
+  - **A text is one row,** at least 48px high: its name in the writer's own font, at 0.85 of the page's size and on two lines at most, and its date in 14px `text-secondary`. Arabic names are set in the page's Arabic. A drop of ink in the margin marks the one that's open. What the stick printed follows under *From the stick*, with the folders within its folder in quiet ink.
+  - **At the foot,** under the thumb, are the search field and the pen that begins a text, in the folder that's in view. What's found begins at the top, in sections whose order never changes: first what goes by those words, then what has them in it, with the line they're in under its name. A tap opens it with those words in the middle of the page, on the ground of a match (`surface-match`), which goes with the first tap there. Whoever begins to scroll is done typing, so the keyboard goes.
+- **The sheet** behind the drops is one level, and the page stays in sight over it, neither dimmed nor moved. It takes no more than three quarters of the page. In a wide window it's 480px and stands at the right.
+  - **What can be done with this text** is a line of words in `accent`: *Share*, *Copy*, then *Undo* and *Redo* when there's something to undo, which leave the sheet open and bring their change into sight. *Remove* is apart at the far end in `text-secondary`.
+  - **What belongs to it** follows: which text it's a copy of, or that it's exact; its folder, with *New* for another; and the versions of a print. Under a rule is what holds for every page: the font, Zuhd mode, typewriter scrolling and the Basmallah.
+  - **A row has all its values,** at the right of its name, or under it where there's no room. The chosen one is in `text-primary` with a 2px `accent` line under it, at the same weight, so choosing moves nothing.
+  - **It closes** with a tap on the page or its bar, with Android's way back, or pulled down.
+- **What the app has to say** stands in a small slip over the foot of the page, 14px, only while it's said. What confirms goes after four seconds, or eight if it can be undone there (*Removed*, *Put back*). What failed stays until it's seen, and words that can't be saved stay on the page with *Try again* until they are.
+- **What the phone decides is left to it.** Light and dark, high contrast and the size of type follow the phone. A page grows up to 2.6 times, and what stands around it up to 1.5, so that the page keeps its room.
+- **A finger feels four things:** another value is chosen, what it holds goes away once it lets go, a print has arrived, a save has failed.
 - **The keyboard** comes only to a page or a field that was tapped, and never covers the line being written. Putting it away puts the pen down (§11): a second later the caret goes, and the page reads as a whole. The second is for a writer who only switches to another keyboard, and there are three after another app. The pen stays with text that's chosen, because its writer may only want to see more of the page. The keyboard's own shortcuts work as in any other app: a capital at the start of a sentence, and a full stop for two spaces.
+- **An empty page** has the pen lying where the first word will go, drawn as the caret is, and says nothing.
 - **While Android starts the app,** the screen is the page's own colour with the icon's drop of ink on it. Then the page is there, with no other colour in between.
 - **A tap** puts the caret where the finger is, and that block shows its Markdown. Below the text it goes to the end, where one writes on. In a received text, which can't be written in, a tap changes nothing.
 - **Choosing text** is the phone's own: a long press, its handles and its menu. The page stays as it's drawn meanwhile, with its Markdown out of sight. A drawn table has no words to choose, so there a long press is a tap.
-- **Sharing** (ADR-0028) is one word in the menu, *Share*, beside *Copy*. It brings up the phone's own list of apps, which the writer knows, and draws nothing of its own. What's handed over is a file that goes by the text's first line. Afterwards the quiet line says nothing, because only the other app knows what came of it. It speaks up only when there was nothing to hand over, and says why.
-- **The page changes in one step,** once the words on it are saved. If they can't be, it stays, and the quiet line says why until they are.
-- **Android's back gesture** goes one step back in the menu, closes a sheet or puts the keyboard away. Otherwise it leaves the app, as anywhere else.
+- **Sharing** (ADR-0028) brings up the phone's own list of apps, which the writer knows, and draws nothing of its own. What's handed over is a file that goes by the text's first line. Afterwards the app says nothing, because only the other one knows what came of it. It speaks up only when there was nothing to hand over, and says why.
+- **The page changes in one step,** once the words on it are saved. If they can't be, it stays.
+- **Android's way back** goes one step at a time: out of a search, a sheet or the keyboard, then from the page to the contents. From there it leaves the app, as anywhere else.

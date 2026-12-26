@@ -1,18 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  alreadyShowing,
-  arrivedAs,
-  exact,
-  nameParts,
-  receiving,
-  refused,
-  runStanding,
-} from "./receiving.ts";
+import { alreadyShowing, arrivedAs, exact, receiving, refused, runStanding } from "./receiving.ts";
 
 describe("the words for receiving", () => {
   it("reloads a repaired copy and updates the label for identical texts", () => {
     const frame = { name: "نص.md", digest: "id" };
-    const open = { ...frame, selection: false, exact: true };
+    const open = { ...frame, selection: false, bytes: 1, exact: true };
     expect(alreadyShowing(null, frame)).toBe(false);
     expect(alreadyShowing(open, frame)).toBe(true);
     expect(alreadyShowing({ ...open, exact: false }, frame)).toBe(false);
@@ -46,12 +38,6 @@ describe("the words for receiving", () => {
     );
     expect(runStanding(run(12, 12, []))).toBe("All 12 texts are here, each exact.");
     expect(runStanding(run(1, 1, []))).toBe("The 1 text is here, exact.");
-  });
-
-  it("keeps a name's ending out of its isolate", () => {
-    expect(nameParts("نص.md")).toEqual({ stem: "نص", ending: ".md" });
-    expect(nameParts("Chapter.MARKDOWN")).toEqual({ stem: "Chapter", ending: ".MARKDOWN" });
-    expect(nameParts("notes.txt")).toEqual({ stem: "notes.txt", ending: "" });
   });
 
   it("says nothing was stored for a rejected print", () => {

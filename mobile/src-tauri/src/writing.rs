@@ -1,9 +1,11 @@
 //! The writer's own texts (ADR-0027), as plain Markdown files. `writing/<id>.md` holds a
-//! text, and `writing/<id>.json` says which received text it's a copy of, if it is one.
+//! text, and `writing/<id>.json` its note, if there's anything to say of it: which received
+//! text it's a copy of, and the folder it's kept in (ADR-0030).
 //! `removed/<id>.<when>.md` is a text the writer removed, kept a month to be put back.
 //!
 //! An ID is the moment its text was begun, in hex. A title is only ever read from a text and
-//! shown, so nothing the writer types becomes a path here, and every one is built from hex.
+//! shown, and a folder is a name in a note, so nothing the writer types becomes a path here,
+//! and every one is built from hex.
 //! Only the copy that another app is given has a title for its name (`share.rs`).
 //! The contract is the desktop's (ARCHITECTURE.md §5): the exact words, in the same kind of
 //! bytes as before, through a write that leaves the old text or the new one and never half.
@@ -16,14 +18,17 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use bismillah_text::{Decoded, LineEnding, SaveError, decode, encode};
+use icu_properties::CodePointMapData;
+use icu_properties::props::{GeneralCategory, GeneralCategoryGroup};
 use serde::{Deserialize, Serialize};
 
+use crate::settings::lenient;
 use crate::store;
 
 /// How long a removed text can be put back, as on the desktop's recovery copies.
 const KEPT_MS: u64 = 30 * 24 * 60 * 60 * 1000;
 /// Enough of a text to find its first line in, past any frontmatter.
-const HEAD_BYTES: u64 = 4096;
+const HEAD_BYTES: usize = 4096;
 /// More than a phone's row can show.
 const TITLE_CHARS: usize = 80;
 
@@ -35,6 +40,19 @@ pub struct Origin {
     pub digest: String,
 }
 
+/// What a text's own file can't say of it. A lost or damaged note costs this, never the text.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct Note {
+    #[serde(flatten)]
+    copy_of: Option<Origin>,
+    #[serde(
+        default,
+        deserialize_with = "lenient",
+        skip_serializing_if = "Option::is_none"
+    )]
+    folder: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Text {
     pub id: String,
@@ -42,6 +60,7 @@ pub struct Text {
     pub title: Option<String>,
     pub edited_ms: Option<u64>,
     pub copy_of: Option<Origin>,
+    pub folder: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -63,11 +82,11 @@ pub struct Listing {
 #[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct Opened {
     pub id: String,
-    /// With `\n` line breaks.
+    /// With `\n` line breaks. Where they were of more than one kind, the next save makes them one.
     pub text: String,
-    /// Its line breaks are of more than one kind, and its next save makes them one.
-    pub mixed_line_endings: bool,
+    pub title: Option<String>,
     pub copy_of: Option<Origin>,
+    pub folder: Option<String>,
 }
 
 /// What a text's words don't say about its bytes. Only a copy of a received text can have
@@ -120,39 +139,89 @@ impl Writing {
         self.texts.join(format!("{id}.json"))
     }
 
-    /// Begins a text, under an ID that nothing here has had, whatever the clock says.
-    pub fn create(&mut self, text: &str, now_ms: u64) -> Result<String, SaveError> {
-        fs::create_dir_all(&self.texts).map_err(|e| SaveError::from_io(&e))?;
-        let id = self.fresh(now_ms).map_err(|e| SaveError::from_io(&e))?;
-        store::replace(&self.texts, &self.text(&id)?, text.as_bytes())
+    /// Begins a text, in this folder if one is named.
+    pub fn create(
+        &mut self,
+        text: &str,
+        folder: Option<&str>,
+        now_ms: u64,
+    ) -> Result<String, SaveError> {
+        let note = Note {
+            copy_of: None,
+            folder: folder.and_then(folder_name),
+        };
+        let id = self
+            .begin(text.as_bytes(), &note, now_ms)
             .map_err(|e| SaveError::from_io(&e))?;
         self.kinds.insert(id.clone(), Kind::OURS);
         Ok(id)
     }
 
-    /// Makes a received text's bytes into one of the writer's own, to be edited there. The
-    /// note goes first, because a copy that has lost its origin can't be told from a text
-    /// begun here, and a note without a text is nothing.
+    /// Makes a received text's bytes into one of the writer's own, to be edited there. It's
+    /// kept in the folder that the received one has on the stick. There's only ever the one copy,
+    /// so whoever comes back to edit finds what they wrote.
     pub fn copy(&self, bytes: &[u8], origin: &Origin, now_ms: u64) -> Result<String, SaveError> {
+        let texts = self.list(now_ms).map_err(|e| SaveError::from_io(&e))?.texts;
+        let of = |text: &Text| text.copy_of.as_ref().map(|of| &of.digest) == Some(&origin.digest);
+        if let Some(copy) = texts.into_iter().find(of) {
+            return Ok(copy.id);
+        }
         if !decode(bytes).utf8 {
             return Err(SaveError::NotUtf8);
         }
-        let write = || {
-            fs::create_dir_all(&self.texts)?;
-            let id = self.fresh(now_ms)?;
-            let (note, text) = (self.note(&id), self.texts.join(format!("{id}.md")));
-            let json = serde_json::to_vec(origin).map_err(io::Error::other)?;
-            store::replace(&self.texts, &note, &json)
-                .and_then(|()| store::replace(&self.texts, &text, bytes))
-                .inspect_err(|_| {
-                    // Either may have got its name before its folder failed.
-                    for half in [&text, &note] {
-                        let _ = fs::remove_file(half);
-                    }
-                })?;
-            Ok(id)
+        let note = Note {
+            folder: origin.name.as_deref().and_then(top_folder),
+            copy_of: Some(origin.clone()),
         };
-        write().map_err(|e| SaveError::from_io(&e))
+        self.begin(bytes, &note, now_ms)
+            .map_err(|e| SaveError::from_io(&e))
+    }
+
+    /// Puts a new text on the disk, under an ID that nothing here has had, whatever the clock
+    /// says. The note goes first, because a copy that has lost its origin can't be told from a
+    /// text begun here, and a note without a text is nothing.
+    fn begin(&self, bytes: &[u8], note: &Note, now_ms: u64) -> io::Result<String> {
+        fs::create_dir_all(&self.texts)?;
+        let id = self.fresh(now_ms)?;
+        let text = self.texts.join(format!("{id}.md"));
+        self.write_note(&id, note)
+            .and_then(|()| store::replace(&self.texts, &text, bytes))
+            .inspect_err(|_| {
+                // Either may have got its name before its folder failed.
+                for half in [&text, &self.note(&id)] {
+                    let _ = fs::remove_file(half);
+                }
+            })?;
+        Ok(id)
+    }
+
+    /// A text that there's nothing to say of has no note.
+    fn write_note(&self, id: &str, note: &Note) -> io::Result<()> {
+        let path = self.note(id);
+        if *note != Note::default() {
+            let json = serde_json::to_vec(note).map_err(io::Error::other)?;
+            return store::replace(&self.texts, &path, &json);
+        }
+        match fs::remove_file(&path) {
+            Ok(()) => sync(&self.texts),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Keeps a text in this folder, or in none, and says which it is by now. That isn't an
+    /// edit, so the text's own file isn't touched. A folder is there while a text is in it.
+    pub fn file(&self, id: &str, folder: Option<&str>) -> Result<Option<String>, SaveError> {
+        fs::metadata(self.text(id)?).map_err(|e| missing(&e))?;
+        // A note that can't be read just now may hold an origin, so it isn't written over.
+        let mut note = store::read_json::<Note>(&self.note(id))
+            .map_err(|e| SaveError::from_io(&e))?
+            .unwrap_or_default();
+        // A name with nothing to see in it changes nothing, and doesn't take the text out.
+        note.folder = folder.and_then(|name| folder_name(name).or(note.folder));
+        self.write_note(id, &note)
+            .map_err(|e| SaveError::from_io(&e))?;
+        Ok(note.folder)
     }
 
     /// The first ID from `from_ms` on that has neither a text nor a note.
@@ -176,19 +245,20 @@ impl Writing {
             return Err(SaveError::NotUtf8);
         }
         self.kinds.insert(id.to_owned(), Kind::of(&decoded));
+        let Note { copy_of, folder } = self.about(id);
         Ok(Opened {
             id: id.to_owned(),
+            title: title(&beginning(&bytes)),
             text: decoded.text,
-            mixed_line_endings: decoded.mixed_line_endings,
-            copy_of: self.origin(id),
+            copy_of,
+            folder,
         })
     }
 
     /// A text's title and its very bytes, for another app (ADR-0028).
     pub fn read(&self, id: &str) -> Result<(Option<String>, Vec<u8>), SaveError> {
-        let path = self.text(id)?;
-        let bytes = fs::read(&path).map_err(|e| missing(&e))?;
-        Ok((head(&path).as_deref().and_then(title), bytes))
+        let bytes = fs::read(self.text(id)?).map_err(|e| missing(&e))?;
+        Ok((title(&beginning(&bytes)), bytes))
     }
 
     /// Writes the words on the page, with the line endings and BOM the text was opened with.
@@ -274,11 +344,13 @@ impl Writing {
             let Some(id) = name.strip_suffix(".md").filter(|id| is_stamp(id)) else {
                 continue;
             };
+            let Note { copy_of, folder } = self.about(id);
             listing.texts.push(Text {
                 id: id.to_owned(),
                 title: head(&file.path()).as_deref().and_then(title),
                 edited_ms: edited_ms(&file),
-                copy_of: self.origin(id),
+                copy_of,
+                folder,
             });
         }
         for (name, file) in files(&self.removed)? {
@@ -310,10 +382,37 @@ impl Writing {
         Ok(listing)
     }
 
-    /// A lost or damaged note costs the origin, never the text.
-    fn origin(&self, id: &str) -> Option<Origin> {
-        store::read_json(&self.note(id)).ok().flatten()
+    fn about(&self, id: &str) -> Note {
+        store::read_json(&self.note(id))
+            .ok()
+            .flatten()
+            .unwrap_or_default()
     }
+}
+
+/// A folder's name as it's listed: a few words on one line. On the stick a "/" stands between a
+/// folder and one inside it, so there's none in a name. `None` if there's nothing left to see.
+fn folder_name(name: &str) -> Option<String> {
+    let words = name
+        .split(|c: char| c == '/' || c.is_control() || c.is_whitespace())
+        .filter(|word| !word.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let name = shortened(&words);
+    let seen = GeneralCategoryGroup::Letter
+        .union(GeneralCategoryGroup::Number)
+        .union(GeneralCategoryGroup::Punctuation)
+        .union(GeneralCategoryGroup::Symbol);
+    let category = CodePointMapData::<GeneralCategory>::new();
+    name.chars()
+        .any(|c| seen.contains(category.get(c)))
+        .then_some(name)
+}
+
+/// The outermost folder in the path that a print came with.
+fn top_folder(path: &str) -> Option<String> {
+    let (folder, file) = path.split_once('/')?;
+    folder_name(folder).filter(|_| !file.is_empty())
 }
 
 /// A moment as twelve hex digits, which sort as time does until the year 10889.
@@ -326,14 +425,14 @@ pub fn is_stamp(id: &str) -> bool {
     id.len() == 12 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-fn removed_name(name: &str) -> Option<(&str, u64)> {
+pub fn removed_name(name: &str) -> Option<(&str, u64)> {
     let (id, when) = name.strip_suffix(".md")?.split_once('.')?;
     (is_stamp(id) && is_stamp(when)).then_some(())?;
     Some((id, u64::from_str_radix(when, 16).ok()?))
 }
 
 /// The files in a folder whose names are text. A folder that isn't there yet holds none.
-fn files(folder: &Path) -> io::Result<Vec<(String, fs::DirEntry)>> {
+pub fn files(folder: &Path) -> io::Result<Vec<(String, fs::DirEntry)>> {
     let entries = match fs::read_dir(folder) {
         Ok(entries) => entries,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -374,13 +473,23 @@ fn head(path: &Path) -> Option<String> {
     let mut bytes = Vec::new();
     File::open(path)
         .ok()?
-        .take(HEAD_BYTES)
+        .take(HEAD_BYTES as u64)
         .read_to_end(&mut bytes)
         .ok()?;
-    let mut text = decode(&bytes).text;
+    Some(beginning(&bytes))
+}
+
+/// As much of a text as its title is looked for in, so that it's called the same everywhere.
+fn beginning(bytes: &[u8]) -> String {
+    let mut text = decode(&bytes[..bytes.len().min(HEAD_BYTES)]).text;
     // The cut can fall inside a letter.
     text.truncate(text.trim_end_matches('\u{fffd}').len());
-    Some(text)
+    text
+}
+
+/// What the words on a page are listed under once they're saved.
+pub fn title_of(text: &str) -> Option<String> {
+    title(&beginning(text.as_bytes()))
 }
 
 /// What the writer would call a text: its first line with words in it, without the Markdown
@@ -407,7 +516,8 @@ fn text_lines(text: &str) -> impl Iterator<Item = &str> {
     lines
 }
 
-fn without_marks(line: &str) -> String {
+/// A line as it reads, without its Markdown.
+pub fn without_marks(line: &str) -> String {
     let mut rest = line.trim();
     while let Some(after) = after_block_mark(rest) {
         rest = after.trim_start();
@@ -453,7 +563,7 @@ fn after_block_mark(line: &str) -> Option<&str> {
 }
 
 /// Cut between words where it can be, so that no letter loses its marks.
-fn shortened(line: &str) -> String {
+pub fn shortened(line: &str) -> String {
     let Some((end, _)) = line.char_indices().nth(TITLE_CHARS) else {
         return line.to_owned();
     };
@@ -502,7 +612,7 @@ mod tests {
     #[test]
     fn keeps_exactly_what_was_typed() {
         let (_, mut writing) = scratch("exact");
-        let id = writing.create("", NOW).unwrap();
+        let id = writing.create("", None, NOW).unwrap();
         writing.save(&id, VOCALISED).unwrap();
         assert_eq!(on_disk(&writing, &id), VOCALISED.as_bytes());
         let opened = writing.open(&id).unwrap();
@@ -553,13 +663,13 @@ mod tests {
     #[test]
     fn a_bom_or_line_break_that_was_typed_is_written_once() {
         let (_, mut writing) = scratch("typed");
-        let id = writing.create("\u{feff}one\r\ntwo", NOW).unwrap();
+        let id = writing.create("\u{feff}one\r\ntwo", None, NOW).unwrap();
         writing.save(&id, "\u{feff}one\r\ntwo\nthree").unwrap();
         assert_eq!(
             on_disk(&writing, &id),
             "\u{feff}one\r\ntwo\nthree".as_bytes()
         );
-        let id = writing.create("\u{feff}one", NOW).unwrap();
+        let id = writing.create("\u{feff}one", None, NOW).unwrap();
         assert_eq!(writing.open(&id).unwrap().text, "one");
         writing.save(&id, "one\ntwo").unwrap();
         assert_eq!(on_disk(&writing, &id), "\u{feff}one\ntwo".as_bytes());
@@ -574,7 +684,7 @@ mod tests {
         );
         assert_eq!(entries(&root), [] as [&str; 0]);
         // One of ours that was damaged on the disk isn't written over either.
-        let id = writing.create("words", NOW).unwrap();
+        let id = writing.create("words", None, NOW).unwrap();
         fs::write(writing.text(&id).unwrap(), b"w\xffrds").unwrap();
         assert_eq!(writing.open(&id).unwrap_err(), SaveError::NotUtf8);
         assert_eq!(writing.save(&id, "new"), Err(SaveError::NotUtf8));
@@ -584,13 +694,13 @@ mod tests {
     #[test]
     fn two_texts_begun_in_one_moment_are_two_texts() {
         let (_, mut writing) = scratch("moment");
-        let first = writing.create("first", NOW).unwrap();
-        let second = writing.create("second", NOW).unwrap();
+        let first = writing.create("first", None, NOW).unwrap();
+        let second = writing.create("second", None, NOW).unwrap();
         assert_ne!(first, second);
         assert_eq!(on_disk(&writing, &first), b"first");
         assert_eq!(on_disk(&writing, &second), b"second");
         // A clock gone back to an earlier text's moment must not touch that text.
-        let third = writing.create("third", NOW).unwrap();
+        let third = writing.create("third", None, NOW).unwrap();
         assert_eq!(on_disk(&writing, &first), b"first");
         assert_eq!(on_disk(&writing, &third), b"third");
     }
@@ -622,10 +732,10 @@ mod tests {
     #[test]
     fn a_failed_save_says_why_and_keeps_the_text_that_was_there() {
         let (_, mut writing) = scratch("read-only");
-        let id = writing.create("before", NOW).unwrap();
+        let id = writing.create("before", None, NOW).unwrap();
         fs::set_permissions(&writing.texts, fs::Permissions::from_mode(0o555)).unwrap();
         let saved = writing.save(&id, "after");
-        let begun = writing.create("new", NOW + 1);
+        let begun = writing.create("new", None, NOW + 1);
         let copied = writing.copy(b"copy", &origin("a.md"), NOW + 1);
         let removed = writing.remove(&id, NOW);
         fs::set_permissions(&writing.texts, fs::Permissions::from_mode(0o755)).unwrap();
@@ -644,7 +754,7 @@ mod tests {
     #[test]
     fn a_write_is_not_called_saved_until_its_folder_is_on_the_disk() {
         let (_, mut writing) = scratch("folder");
-        let id = writing.create("before", NOW).unwrap();
+        let id = writing.create("before", None, NOW).unwrap();
         fs::set_permissions(&writing.texts, fs::Permissions::from_mode(0o333)).unwrap();
         let saved = writing.save(&id, "after");
         let again = writing.save(&id, "after");
@@ -662,7 +772,7 @@ mod tests {
     #[test]
     fn a_text_whose_folder_failed_after_it_was_moved_is_moved() {
         let (_, mut writing) = scratch("moved");
-        let id = writing.create("words", NOW).unwrap();
+        let id = writing.create("words", None, NOW).unwrap();
         fs::set_permissions(&writing.texts, fs::Permissions::from_mode(0o333)).unwrap();
         let removed = writing.remove(&id, NOW);
         let back = writing.restore(&id, NOW);
@@ -685,7 +795,7 @@ mod tests {
     #[test]
     fn a_killed_save_leaves_the_old_text_and_is_cleared() {
         let (_, mut writing) = scratch("killed");
-        let id = writing.create("whole", NOW).unwrap();
+        let id = writing.create("whole", None, NOW).unwrap();
         let half = writing.texts.join(format!(".{id}.md.part"));
         fs::write(&half, b"hal").unwrap();
         let listing = writing.list(NOW).unwrap();
@@ -697,7 +807,7 @@ mod tests {
     #[test]
     fn a_text_gone_from_the_disk_is_written_again_from_the_page() {
         let (_, mut writing) = scratch("gone");
-        let id = writing.create("words", NOW).unwrap();
+        let id = writing.create("words", None, NOW).unwrap();
         fs::remove_file(writing.text(&id).unwrap()).unwrap();
         assert_eq!(writing.open(&id).unwrap_err(), SaveError::Removed);
         writing.save(&id, "words and more").unwrap();
@@ -707,7 +817,7 @@ mod tests {
     #[test]
     fn saving_the_same_words_is_not_an_edit() {
         let (_, mut writing) = scratch("same");
-        let id = writing.create("words", NOW).unwrap();
+        let id = writing.create("words", None, NOW).unwrap();
         let path = writing.text(&id).unwrap();
         let earlier = UNIX_EPOCH + std::time::Duration::from_secs(1_000);
         File::options()
@@ -760,26 +870,175 @@ mod tests {
     }
 
     #[test]
-    fn says_when_a_copy_mixes_line_endings_and_saves_it_with_one_kind() {
+    fn a_copy_that_mixes_line_endings_is_saved_with_one_kind() {
         let (_, mut writing) = scratch("mixed");
         let id = writing
             .copy(b"a\r\nb\nc\r\n", &origin("a.md"), NOW)
             .unwrap();
-        assert!(writing.open(&id).unwrap().mixed_line_endings);
+        assert_eq!(writing.open(&id).unwrap().text, "a\nb\nc\n");
         assert_eq!(on_disk(&writing, &id), b"a\r\nb\nc\r\n");
         writing.save(&id, "a\nb\nc\nd\n").unwrap();
         assert_eq!(on_disk(&writing, &id), b"a\r\nb\r\nc\r\nd\r\n");
-        assert!(!writing.open(&id).unwrap().mixed_line_endings);
+    }
+
+    #[test]
+    fn a_text_is_kept_in_a_folder_until_it_is_taken_out() {
+        let (_, mut writing) = scratch("folder-of");
+        let id = writing.create("words", Some("Letters"), NOW).unwrap();
+        let folder = |writing: &Writing| writing.list(NOW).unwrap().texts[0].folder.clone();
+        assert_eq!(
+            writing.open(&id).unwrap().folder.as_deref(),
+            Some("Letters")
+        );
+        assert_eq!(folder(&writing).as_deref(), Some("Letters"));
+
+        let moved = writing.file(&id, Some("رسائل")).unwrap();
+        assert_eq!(moved.as_deref(), Some("رسائل"));
+        assert_eq!(folder(&writing), moved);
+        // It keeps its folder while it's edited, and while it's removed.
+        writing.save(&id, "other words").unwrap();
+        writing.remove(&id, NOW).unwrap();
+        writing.restore(&id, NOW).unwrap();
+        assert_eq!(folder(&writing), moved);
+
+        assert_eq!(writing.file(&id, None), Ok(None));
+        assert_eq!(folder(&writing), None);
+        assert_eq!(entries(&writing.texts), [format!("{id}.md")]);
+        assert_eq!(writing.file("0000000000ff", None), Err(SaveError::Removed));
+        assert_eq!(writing.file("../key", None), Err(SaveError::Outside));
+    }
+
+    #[test]
+    fn a_copy_stays_in_the_folder_it_has_on_the_stick_and_keeps_its_origin_when_moved() {
+        let (_, mut writing) = scratch("folder-copy");
+        for (path, folder) in [
+            ("Letters/1902/one.md", Some("Letters")),
+            ("one.md", None),
+            ("/one.md", None),
+            ("odd/", None),
+        ] {
+            let id = writing.copy(b"words", &origin(path), NOW).unwrap();
+            assert_eq!(
+                writing.open(&id).unwrap().folder.as_deref(),
+                folder,
+                "{path}"
+            );
+            writing.remove(&id, NOW).unwrap();
+        }
+        let id = writing
+            .copy(b"words", &origin("Letters/one.md"), NOW)
+            .unwrap();
+        writing.file(&id, Some("Drafts")).unwrap();
+        let opened = writing.open(&id).unwrap();
+        assert_eq!(opened.folder.as_deref(), Some("Drafts"));
+        assert_eq!(opened.copy_of, Some(origin("Letters/one.md")));
+        // Out of every folder, it's still a copy.
+        writing.file(&id, None).unwrap();
+        assert_eq!(
+            writing.open(&id).unwrap().copy_of,
+            Some(origin("Letters/one.md"))
+        );
+    }
+
+    #[test]
+    fn a_received_text_has_one_copy_and_another_once_that_is_removed() {
+        let (_, writing) = scratch("one-copy");
+        let received = origin("a.md");
+        let id = writing.copy(b"words", &received, NOW).unwrap();
+        writing.save(&id, "my words").unwrap();
+        // Under another name it's the same text.
+        for name in ["a.md", "b.md"] {
+            assert_eq!(writing.copy(b"words", &origin(name), NOW + 1).unwrap(), id);
+        }
+        assert_eq!(on_disk(&writing, &id), b"my words");
+        let other = Origin {
+            digest: "ef".repeat(32),
+            ..received.clone()
+        };
+        assert_ne!(writing.copy(b"words", &other, NOW + 1).unwrap(), id);
+
+        writing.remove(&id, NOW).unwrap();
+        let anew = writing.copy(b"words", &received, NOW + 2).unwrap();
+        assert_ne!(anew, id);
+        assert_eq!(on_disk(&writing, &anew), b"words");
+    }
+
+    #[test]
+    fn moving_a_text_is_not_an_edit() {
+        let (_, mut writing) = scratch("folder-edited");
+        let id = writing.create("words", None, NOW).unwrap();
+        File::options()
+            .write(true)
+            .open(writing.text(&id).unwrap())
+            .unwrap()
+            .set_modified(UNIX_EPOCH + std::time::Duration::from_secs(1_000))
+            .unwrap();
+        writing.file(&id, Some("Letters")).unwrap();
+        assert_eq!(
+            writing.list(NOW).unwrap().texts[0].edited_ms,
+            Some(1_000_000)
+        );
+        assert_eq!(on_disk(&writing, &id), b"words");
+    }
+
+    #[test]
+    fn a_folders_name_is_a_few_words_on_one_line() {
+        for (typed, kept) in [
+            ("Letters", Some("Letters")),
+            ("  Letters \n home ", Some("Letters home")),
+            ("رَسَائِل", Some("رَسَائِل")),
+            ("a/b", Some("a b")),
+            ("📖", Some("📖")),
+            ("—", Some("—")),
+            ("", None),
+            (" \t", None),
+            ("//", None),
+            ("\u{200b}\u{200f}", None),
+        ] {
+            assert_eq!(folder_name(typed).as_deref(), kept, "{typed:?}");
+        }
+        assert!(folder_name(&"long ".repeat(100)).unwrap().len() <= TITLE_CHARS);
+    }
+
+    /// The app before folders wrote only an origin, and one from after it may write more.
+    #[test]
+    fn a_note_from_another_version_is_read_for_what_it_has() {
+        let (_, mut writing) = scratch("note-versions");
+        let id = writing.create("words", None, NOW).unwrap();
+        let digest = "ab".repeat(32);
+        for (json, copied, folder) in [
+            (
+                format!(r#"{{"name":"a.md","digest":"{digest}"}}"#),
+                true,
+                None,
+            ),
+            (
+                format!(r#"{{"name":null,"digest":"{digest}"}}"#),
+                true,
+                None,
+            ),
+            (
+                r#"{"folder":"Letters","later":1}"#.to_owned(),
+                false,
+                Some("Letters"),
+            ),
+            (format!(r#"{{"digest":"{digest}","folder":7}}"#), true, None),
+        ] {
+            fs::write(writing.note(&id), &json).unwrap();
+            let opened = writing.open(&id).unwrap();
+            assert_eq!(opened.copy_of.is_some(), copied, "{json}");
+            assert_eq!(opened.folder.as_deref(), folder, "{json}");
+        }
     }
 
     #[test]
     fn putting_a_text_back_never_replaces_another() {
         let (_, mut writing) = scratch("put-back");
-        let id = writing.create("first", NOW).unwrap();
+        let id = writing.create("first", None, NOW).unwrap();
         writing.remove(&id, NOW).unwrap();
-        assert_eq!(writing.create("second", NOW).unwrap(), id);
+        assert_eq!(writing.create("second", None, NOW).unwrap(), id);
         writing.remove(&id, NOW).unwrap();
-        assert_eq!(writing.create("third", NOW).unwrap(), id);
+        assert_eq!(writing.create("third", None, NOW).unwrap(), id);
         assert_eq!(writing.list(NOW).unwrap().removed.len(), 2);
         let back = writing.restore(&id, NOW).unwrap();
         assert_ne!(back, id);
@@ -807,14 +1066,18 @@ mod tests {
         fs::write(writing.note(&id), b"{").unwrap();
         assert_eq!(writing.open(&id).unwrap().text, "words");
         assert_eq!(writing.list(NOW).unwrap().texts[0].copy_of, None);
+        assert_eq!(
+            writing.file(&id, Some("Letters")).unwrap().as_deref(),
+            Some("Letters")
+        );
     }
 
     #[test]
     fn lists_the_last_edited_first_and_nothing_it_did_not_write() {
         let (_, mut writing) = scratch("list");
         assert_eq!(writing.list(NOW).unwrap(), Listing::default());
-        let first = writing.create("# First\n", NOW).unwrap();
-        let second = writing.create("Second", NOW + 1).unwrap();
+        let first = writing.create("# First\n", None, NOW).unwrap();
+        let second = writing.create("Second", None, NOW + 1).unwrap();
         for (id, seconds) in [(&first, 20), (&second, 10)] {
             File::options()
                 .write(true)
@@ -888,9 +1151,13 @@ mod tests {
         let (_, mut writing) = scratch("head");
         // Two bytes a letter, from an odd place, so that the cut falls inside one.
         let text = format!("x{}", "ص".repeat(5_000));
-        let id = writing.create(&text, NOW).unwrap();
-        let listed = writing.list(NOW).unwrap().texts[0].title.clone().unwrap();
-        assert!(!listed.contains('\u{fffd}'));
-        assert_eq!(writing.open(&id).unwrap().text, text);
+        let id = writing.create(&text, None, NOW).unwrap();
+        let listed = writing.list(NOW).unwrap().texts[0].title.clone();
+        assert!(!listed.as_deref().unwrap().contains('\u{fffd}'));
+        let opened = writing.open(&id).unwrap();
+        assert_eq!(opened.text, text);
+        // The page calls it the same as the list does, before a save and after.
+        assert_eq!(opened.title, listed);
+        assert_eq!(title_of(&text), listed);
     }
 }

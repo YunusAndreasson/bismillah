@@ -1,53 +1,101 @@
-/** How far a sheet is pulled down before letting go puts it away, in CSS pixels. */
-export const FAR = 72;
-
 /** Less than the phone takes to be sure that a finger scrolls. */
 const SURE = 4;
 
+export interface Pull {
+  /** The way in which it can be pulled, as a sign on that axis. */
+  along: "x" | "y";
+  towards: 1 | -1;
+  /** Whether a finger that comes down here may be about to pull. */
+  from?: (touch: Touch) => boolean;
+  /** How far before letting go does it, in CSS pixels. */
+  far: () => number;
+  /** Follows the finger, and with `null` it has been let go. */
+  to: (pulled: number | null) => void;
+  /** It's far enough now, so that the finger can be told. */
+  loose: () => void;
+  done: () => void;
+}
+
 /**
- * A sheet follows a finger that pulls it down, and is put away once it's far enough, as anywhere
- * else on the phone. A list in it is scrolled back to its top first.
+ * Something that follows a finger, and has moved for good once it's far enough, as anywhere else on
+ * the phone. Until the finger has clearly set off that way, it may still scroll or tap.
+ *
+ * What's pulled sideways needs `touch-action: pan-y` (mobile.css). The browser then leaves that way
+ * to us and never has to wait for us before it scrolls the other.
  */
-export function pullAway(sheet: HTMLElement, away: () => void): () => void {
+export function pull(target: HTMLElement, how: Pull): () => void {
+  const passive = how.along === "x";
   /** Where the finger came down, for as long as it may be pulling. */
-  let from: number | null = null;
+  let from: Touch | null = null;
   let pulled = 0;
+  let loose = false;
 
   const start = ({ touches }: TouchEvent): void => {
-    const top = sheet.querySelector(".list")?.scrollTop ?? 0;
-    from = touches.length === 1 && top <= 0 ? (touches[0]?.clientY ?? null) : null;
+    const [touch] = touches;
+    from = touch && touches.length === 1 && (how.from?.(touch) ?? true) ? touch : null;
   };
   const move = (event: TouchEvent): void => {
-    if (from === null) return;
-    const down = (event.touches[0]?.clientY ?? from) - from;
-    if (pulled === 0 && Math.abs(down) < SURE) return;
-    if (pulled === 0 && (down < 0 || !event.cancelable)) {
-      from = null;
-      return;
+    const [touch] = event.touches;
+    if (!from || !touch) return;
+    const x = touch.clientX - from.clientX;
+    const y = touch.clientY - from.clientY;
+    const [on, across] = how.along === "x" ? [x, y] : [y, x];
+    const gone = on * how.towards;
+    if (pulled === 0) {
+      if (Math.max(Math.abs(x), Math.abs(y)) < SURE) return;
+      // The other way it scrolls already, once it can't be stopped. Sideways nothing scrolls, and
+      // Chrome says so of every move that nobody will stop.
+      if (gone < Math.abs(across) || (!passive && !event.cancelable)) {
+        from = null;
+        return;
+      }
     }
-    // Neither the list nor the page under it moves as well.
-    event.preventDefault();
-    pulled = Math.max(1, down);
-    sheet.style.transform = `translateY(${pulled}px)`;
+    // Nothing under the finger scrolls as well.
+    if (!passive) event.preventDefault();
+    pulled = Math.max(1, gone);
+    how.to(pulled);
+    const enough = pulled > how.far();
+    if (enough && !loose) how.loose();
+    loose = enough;
   };
   const end = (event: Event): void => {
-    const far = pulled > FAR && event.type === "touchend";
+    const done = loose && event.type === "touchend";
     // It isn't a tap on what the finger was on.
     if (pulled > 0) event.preventDefault();
-    sheet.style.transform = "";
+    if (pulled > 0) how.to(null);
     from = null;
     pulled = 0;
-    if (far) away();
+    loose = false;
+    if (done) how.done();
   };
 
-  sheet.addEventListener("touchstart", start, { passive: true });
-  sheet.addEventListener("touchmove", move, { passive: false });
-  sheet.addEventListener("touchend", end);
-  sheet.addEventListener("touchcancel", end);
+  target.addEventListener("touchstart", start, { passive: true });
+  target.addEventListener("touchmove", move, { passive });
+  target.addEventListener("touchend", end);
+  target.addEventListener("touchcancel", end);
   return () => {
-    sheet.removeEventListener("touchstart", start);
-    sheet.removeEventListener("touchmove", move);
-    sheet.removeEventListener("touchend", end);
-    sheet.removeEventListener("touchcancel", end);
+    target.removeEventListener("touchstart", start);
+    target.removeEventListener("touchmove", move);
+    target.removeEventListener("touchend", end);
+    target.removeEventListener("touchcancel", end);
   };
+}
+
+/** How far a sheet is pulled down before letting go puts it away. */
+export const FAR = 72;
+
+/** Puts a sheet away, by its bar at any time. A finger on its list scrolls that back first. */
+export function pullAway(
+  sheet: HTMLElement,
+  { loose, away }: { loose: () => void; away: () => void },
+): () => void {
+  return pull(sheet, {
+    along: "y",
+    towards: 1,
+    from: ({ target }) => ((target as Element).closest(".list")?.scrollTop ?? 0) <= 0,
+    far: () => FAR,
+    to: (pulled) => void (sheet.style.transform = pulled === null ? "" : `translateY(${pulled}px)`),
+    loose,
+    done: away,
+  });
 }

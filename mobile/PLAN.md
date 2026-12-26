@@ -6,19 +6,22 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 ## Where we are
 
-**One can write on the phone now, as far as an emulator can show (M5, 2026-12-25).** The app opens on a page, keeps the writer's own texts beside the stick's prints, and saves as the desktop does ([ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), still *Proposed*). Both suites pass on Android 15. On Android 17 all but two tests do, which can't read the menu there, so that menu was gone through step by step (*Open decisions*). Vocalised Arabic typed by touch on Google's own keyboard is on the disk as it was typed. **It hasn't run on a real phone yet.** What was checked, and what Android showed that the Linux machine couldn't, is in M5's result.
+**One can write on the phone now, as far as an emulator can show (M5, 2026-12-25).** The app opens on a page, keeps the writer's own texts beside the stick's prints, and saves as the desktop does ([ADR-0027](../docs/decisions/0027-writing-on-the-phone.md), still *Proposed*). Both suites pass on Android 15. On Android 17 all but two tests do, which can't read the menu there, so that menu was gone through step by step (*Open decisions*). Vocalised Arabic typed by touch on Google's own keyboard is on the disk as it was typed. It's on the author's iPhone since the same day (M6), and what only that can prove is still to be gone through. What was checked, and what Android showed that the Linux machine couldn't, is in M5's result.
 
 **A text can be shared** with any app on the phone that takes files ([ADR-0028](../docs/decisions/0028-sharing-from-the-phone.md), the author's decision of 2026-12-25). It works on Android's emulator. The iPhone's half is written, and only its types are checked.
 
-**The menu is new** ([ADR-0029](../docs/decisions/0029-the-phones-menu.md), 2026-12-26). After the first look on their iPhone the author asked for a better one than *Search* was. It's called *Menu*, opens small over the foot of the page, and has the rare things one level down. It's in the build of that night, 1.0.0 (1.0.0.2), and waits for the author's look at it on the iPhone.
+**The screens are new** ([ADR-0030](../docs/decisions/0030-a-page-and-its-contents.md), 2026-12-26). With the menu of that night's build, 1.0.0 (1.0.0.2), on their iPhone the author asked for less around the page, for a way to keep many texts in order, and for haptics. The page has two signs over it now and nothing at its foot. The texts are on a page of their own to the left, in folders, Search finds them by the words in them as well, and what can be done with one is in a sheet. Nothing says *Saved*, the Basmallah is off until it's turned on, and the phone's clock goes while one writes. It waits for the author's look, and isn't in a build for the iPhone yet.
+
+**The phone isn't a backup of the stick yet.** Everything for that is there but the camera (M2): the stick prints its whole library, and the app stores it byte for byte in the stick's own folders. Until then the iPhone's build has no way to get a text from the stick, so it doesn't offer to pair with one either. Nothing goes from the phone to the stick but by retyping (ADR-0022), and another way would be a new decision.
 
 Next, in this order:
 
 1. **M6,** the build on the author's iPhone. They asked for it from the Linux machine alone (2026-12-25), so one of GitHub's Macs builds it and TestFlight puts it on the phone: `pnpm mobile:testflight`. The first build, 1.0.0 (1.0.0.1), was on their iPhone the same evening (iOS 27.2.1). What's left is the specimen, looked at there.
 2. **M5's acceptance** on that iPhone, with the list under *What only a real phone can prove*.
-3. **Whether the phone's own backup takes the writer's texts,** which is the author's decision (*Open decisions*). Sharing takes one text at a time, so whoever loses the phone loses the rest. Nobody else should write in the app before it's made.
+3. **M2, the camera,** which the author's wish of 2026-12-26 depends on: to have the phone as a backup of the typewriter, and to keep the two in step.
+4. **Whether the phone's own backup takes the writer's texts,** which is the author's decision (*Open decisions*). Sharing takes one text at a time, so whoever loses the phone loses the rest. Nobody else should write in the app before it's made.
 
-M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the menu, which has changed since. A VM run can now do M4's early-boot check.
+M4 (2026-11-01) still waits for the author's review of ADR-0023, and M3 for a look at the screens, which have changed since. A VM run can now do M4's early-boot check.
 
 The order was M1, M3, M4, and then M6, M2, M5, M7, because the iPhone build is the only route to a real phone and the author let it wait (2026-10-31). M5's code came first after all, when the author asked for it, and M6 is still next. The numbers stay as they were, because other documents cite them.
 
@@ -175,7 +178,7 @@ Add the receiving side to `bismillah-print`: fountain decoder, envelope, SHA-256
 
 A list of received documents and a reading view with the same typography, marked *Exact, N bytes*. A text's path in the library links versions of it (see the result below). New versions never replace old ones. Storage goes through Rust, with cloud backup turned off.
 
-**Menus and settings: the Search palette, as a sheet** (until ADR-0029 gave the phone a menu of its own)**.** The quiet line at the bottom opens one list of documents, commands and settings, as Search does on the desktop, with the keyboard only when the field is tapped. There is no tab bar, hamburger menu or floating button. Settings hold what applies on a phone: theme, font, text size and margins. The author hasn't reviewed this yet, so show it early. If the line proves awkward on a real phone, near Android's home gesture, the fallback is a swipe up from it or a small button.
+**Menus and settings: the Search palette, as a sheet** (until ADR-0029 gave the phone a menu of its own, and ADR-0030 other screens)**.** The quiet line at the bottom opens one list of documents, commands and settings, as Search does on the desktop, with the keyboard only when the field is tapped. There is no tab bar, hamburger menu or floating button. Settings hold what applies on a phone: theme, font, text size and margins. The author hasn't reviewed this yet, so show it early. If the line proves awkward on a real phone, near Android's home gesture, the fallback is a swipe up from it or a small button.
 
 **Print whole library.** A stick command prints every file in one QR run, and the phone stores them with their folders. This is the stick's only protection against loss, because QR is its only way out. It needs a resumable run, so a long scan can stop and pick up where it left off. The stick must say how long a real library takes before the run starts. Until M2 has measured a real phone, that estimate stays provisional.
 
@@ -247,8 +250,8 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 |---|---|
 | Vocalised Arabic, mixed lines and unnormalised letters are on the disk as they were typed | Yes, in both. On Android also from Google's own keyboard, touched key by key (the whole Basmallah with its marks, and Arabic within an English line), and from a keyboard of the suite's own that holds words open, corrects them, or hands over many keys at once (`tests/mobile/keyboard`) |
 | A copy keeps the BOM and CRLF, and the received text is still *Exact* | Yes |
-| Killed while writing | What was called *Saved* is there at the next start |
-| Words that can't be saved | They stay on the page, the quiet line says why, and nothing replaces them until they're saved. A read-only folder, a rename that can't happen and a killed write are unit tests in `writing.rs`, and a full disk is one in `store.rs`, which does the writing |
+| Killed while writing | What was saved is there at the next start |
+| Words that can't be saved | They stay on the page, the app says why, and nothing replaces them until they're saved. A read-only folder, a rename that can't happen and a killed write are unit tests in `writing.rs`, and a full disk is one in `store.rs`, which does the writing |
 | A print that arrives while somebody writes | Waits until their words are saved |
 | Removed and put back | Byte for byte |
 | Back in the app | The same text, at the same row |
@@ -286,10 +289,14 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 - The caret is where the finger was. iOS likes to put it at the edge of a word.
 - The line being written stays above the keyboard, also when the phone is turned.
 - Words are on the disk after the app was left for another one and then ended.
-- Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy* in the menu into another app.
-- The menu opens under the thumb, follows a finger that pulls it down and lets its lists scroll, and *Close* is where *Menu* was.
+- Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy* in the sheet into another app.
+- The contents follow a finger from the left edge and back, the sheet follows one down and lets its list scroll, and neither stutters.
+- What a finger feels: a tick for another value, a soft knock when what it holds will go, and the phone's own signs for a print that arrived and a save that failed.
+- The clock goes when the keyboard comes and is back with *Done*, and no line of the page moves for it.
+- Arabic with its marks isn't cut off in the search field and in a new folder's name, which are set in the phone's own font.
+- The page, the contents and the sheet grow with the size of type in the iPhone's settings, while the app is open too.
 - *Share* brings up the iPhone's own list, and Mail, Messages and Files get the whole text under its first line. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
-- VoiceOver and TalkBack read the page, the quiet line and the menu. On the emulator the names and roles that TalkBack goes by are right.
+- VoiceOver and TalkBack read the page, the line over it, the contents and the sheet. On the emulator the names and roles that TalkBack goes by are right.
 
 ### M6 — The iPhone
 
@@ -351,6 +358,7 @@ The app makes fewer promises than the stick, and it says which:
 | Whether the phone's own backup takes the writer's texts. It's off on Android, while iOS takes them unless the app says otherwise. A text can be shared since ADR-0028, one at a time | Left out, so what was never shared is lost with the phone | Before anybody but the author writes in it |
 | Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
 | Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
+| Whether the phone's keyboard corrects words by itself. It's off, as on the desktop, because a corrected word isn't the one that was typed, and nothing here can show what the iPhone's keyboard does to vocalised Arabic | Off | M5's acceptance |
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |

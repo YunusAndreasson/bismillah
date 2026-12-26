@@ -3,6 +3,6 @@
     <style name="Theme.bismillah_mobile" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Behind the system bars, and behind the icon while the app starts. Android takes it for
              the icon only as a reference. -->
-        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowBackground">@color/page</item>
     </style>
 </resources>

@@ -140,6 +140,11 @@ export class Host implements Device {
     return { name: basename(copy), bytes: readFileSync(copy) };
   }
 
+  /** There's no phone to follow here, so the page is told. */
+  async turn(page: Page, dark: boolean): Promise<void> {
+    await page.evaluate(`window.bismillahTest.theme("${dark ? "dark" : "light"}")`);
+  }
+
   async resize(width: number, height: number): Promise<void> {
     if (this.#page) await setViewport(this.#page.browser, width, height);
   }

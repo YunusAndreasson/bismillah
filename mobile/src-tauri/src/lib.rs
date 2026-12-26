@@ -1,16 +1,20 @@
 mod key;
+mod phone;
 mod place;
+mod search;
 mod settings;
 mod share;
 mod store;
 mod writing;
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bismillah_print::{Receiver, Refusal, Step, digest};
 use bismillah_text::SaveError;
+use phone::Touch;
 use place::Place;
 use serde::Serialize;
 use settings::Settings;
@@ -28,7 +32,7 @@ struct Receiving(Mutex<Receiver>);
 #[derive(Default)]
 struct Changing(Mutex<Option<Writing>>);
 
-/// What a frame did, for the quiet line. The text comes back only once it's stored.
+/// What a frame did, for the app to say. The text comes back only once it's stored.
 #[derive(Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 enum Frame {
@@ -188,17 +192,19 @@ async fn receive_frame(app: AppHandle, text: String) -> Result<Frame, ReceiveErr
     .map_err(|_| ReceiveError::NotStored)?
 }
 
+fn listed(app: &AppHandle) -> Result<Vec<Document>, LibraryError> {
+    let state: State<'_, Receiving> = app.state();
+    let _writers = state.0.lock().unwrap_or_else(PoisonError::into_inner);
+    Library::new(&root(app)?)
+        .list()
+        .map_err(|_| LibraryError::Unavailable)
+}
+
 #[tauri::command]
 async fn documents(app: AppHandle) -> Result<Vec<Document>, LibraryError> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let state: State<'_, Receiving> = app.state();
-        let _writers = state.0.lock().unwrap_or_else(PoisonError::into_inner);
-        Library::new(&root(&app)?)
-            .list()
-            .map_err(|_| LibraryError::Unavailable)
-    })
-    .await
-    .map_err(|_| LibraryError::Unavailable)?
+    tauri::async_runtime::spawn_blocking(move || listed(&app))
+        .await
+        .map_err(|_| LibraryError::Unavailable)?
 }
 
 #[tauri::command]
@@ -250,6 +256,20 @@ async fn document_share(
     })
     .await
     .map_err(|_| SaveError::Unavailable)?
+}
+
+/// The texts that have all of these words in them, by ID or digest, and where. The files are read
+/// without waiting for a writer, because each is always the old one or the new one, and whole.
+#[tauri::command]
+async fn search_texts(
+    app: AppHandle,
+    query: String,
+) -> Result<BTreeMap<String, search::Found>, LibraryError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        search::texts(&root(&app)?, &listed(&app)?, &query).map_err(|_| LibraryError::Unavailable)
+    })
+    .await
+    .map_err(|_| LibraryError::Unavailable)?
 }
 
 /// What the writer types into the stick, and the words both sides then show.
@@ -304,7 +324,7 @@ async fn with_writing<T: Send + 'static>(
     .map_err(|_| SaveError::Unavailable)?
 }
 
-/// The page asks at every start and whenever the menu opens, so what has had its time goes here.
+/// The page asks at every start and whenever the contents open, so what has had its time goes here.
 #[tauri::command]
 async fn writing_list(app: AppHandle) -> Result<Listing, SaveError> {
     let cache = app.path().app_cache_dir();
@@ -322,19 +342,41 @@ async fn writing_open(app: AppHandle, id: String) -> Result<writing::Opened, Sav
     with_writing(app, move |writing, _| writing.open(&id)).await
 }
 
-/// Answers with the text's ID, which the first save of a new text gives it. Until then a
-/// new text is only a page, so one that is never written in leaves nothing behind.
+/// What the page shows of a text that was just saved.
+#[derive(Serialize)]
+struct Saved {
+    id: String,
+    title: Option<String>,
+}
+
+/// The first save of a new text gives it its ID, and puts it in the folder it was begun in.
+/// Until then a new text is only a page, so one that is never written in leaves nothing behind.
 #[tauri::command]
 async fn writing_save(
     app: AppHandle,
     id: Option<String>,
     text: String,
-) -> Result<String, SaveError> {
-    with_writing(app, move |writing, now| match id {
-        Some(id) => writing.save(&id, &text).map(|()| id),
-        None => writing.create(&text, now),
+    folder: Option<String>,
+) -> Result<Saved, SaveError> {
+    with_writing(app, move |writing, now| {
+        let id = match id {
+            Some(id) => writing.save(&id, &text).map(|()| id),
+            None => writing.create(&text, folder.as_deref(), now),
+        }?;
+        let title = writing::title_of(&text);
+        Ok(Saved { id, title })
     })
     .await
+}
+
+/// Answers with the folder's name as it's kept, or with none if the text is in no folder now.
+#[tauri::command]
+async fn writing_file(
+    app: AppHandle,
+    id: String,
+    folder: Option<String>,
+) -> Result<Option<String>, SaveError> {
+    with_writing(app, move |writing, _| writing.file(&id, folder.as_deref())).await
 }
 
 /// A received text as one of the writer's own. `name` is only what the copy is said to be
@@ -399,11 +441,23 @@ fn settings_set(app: AppHandle, settings: Settings) -> Result<(), LibraryError> 
     settings::save(&root(&app)?, &settings).map_err(|_| LibraryError::Unavailable)
 }
 
+/// This and the next wait for the phone's main thread, so they keep off it.
+#[tauri::command]
+async fn phone_touch(app: AppHandle, touch: Touch) {
+    tauri::async_runtime::spawn_blocking(move || phone::touch(&app, touch));
+}
+
+/// Answers when it's done, because the page asks for one at a time.
+#[tauri::command]
+async fn phone_clock(app: AppHandle, shown: bool) {
+    let _ = tauri::async_runtime::spawn_blocking(move || phone::clock(&app, shown)).await;
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(share::android::plugin());
+    let builder = builder.plugin(phone::android::plugin());
     builder
         .manage(Receiving::default())
         .manage(Changing::default())
@@ -412,11 +466,13 @@ pub fn run() {
             documents,
             document_open,
             document_share,
+            search_texts,
             run_latest,
             phone_key,
             writing_list,
             writing_open,
             writing_save,
+            writing_file,
             writing_copy,
             writing_share,
             writing_remove,
@@ -424,7 +480,9 @@ pub fn run() {
             place_get,
             place_set,
             settings_get,
-            settings_set
+            settings_set,
+            phone_touch,
+            phone_clock
         ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|error| panic!("the app could not start: {error}"));

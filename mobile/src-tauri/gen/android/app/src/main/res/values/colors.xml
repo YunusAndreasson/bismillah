@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The page's surface-editor (src/styles/tokens.css), by day and by night. -->
+    <!-- The page's surface-editor by day (src/styles/tokens.css), which the icon always lies on.
+         Its night is in values-night. -->
     <color name="paper">#F7F6F2</color>
-    <color name="night">#12151C</color>
+    <color name="page">@color/paper</color>
 </resources>

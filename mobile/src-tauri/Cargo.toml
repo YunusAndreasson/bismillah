@@ -23,21 +23,30 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+# Words are compared without their marks and accents (search.rs). Both come with Tauri.
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
+icu_properties = { version = "2", default-features = false, features = ["compiled_data"] }
 # The writer's own texts keep the desktop's bytes and save errors (ADR-0027).
 bismillah-text = { version = "1", path = "../../crates/bismillah-text" }
 # The reading side of Print to Phone (ADR-0021).
 bismillah-print = { version = "1", path = "../../crates/bismillah-print" }
 
-# The iPhone's own list of apps for a text that's shared (ADR-0028). All three come with Tauri.
+# The iPhone's own list of apps for a text that's shared (ADR-0028), its haptics and its status
+# bar (ADR-0030). All four come with Tauri.
 [target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["NSArray", "NSURL"] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = [
     "UIActivity",
     "UIActivityViewController",
+    "UIFeedbackGenerator",
+    "UIImpactFeedbackGenerator",
+    "UINotificationFeedbackGenerator",
     "UIPopoverPresentationController",
     "UIPresentationController",
     "UIResponder",
+    "UISelectionFeedbackGenerator",
     "UIView",
     "UIViewController",
     "block2",

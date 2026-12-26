@@ -33,7 +33,11 @@ await test("short vocalised Arabic, as a selection with an Arabic name", async (
   const result = await page.feed(print(VOCALISED, 1, "نص.md", "selection"));
   check(result.state === "stored" && result.name === "نص.md", JSON.stringify(result));
   expectStored(VOCALISED, []);
-  check((await page.status()).startsWith("Part of نص.md. Exact,"), await page.status());
+  await page.waitForStatus("Exact, ");
+  check((await page.name()) === "نص", await page.name());
+  await page.browse();
+  const [row] = await page.rows();
+  check(row?.startsWith("نص Part") === true, String(row));
 });
 
 await test("a BOM and CRLF", async (page) => {
@@ -102,8 +106,6 @@ await test("a new print takes over, and the abandoned one leaves nothing", async
 });
 
 await test("other codes and garbage change nothing", async (page) => {
-  await page.waitForStatus("Tap the page to write.");
-  const before = await page.status();
   const result = await page.feed([
     "https://example.com",
     "UR:BYTES/1-2/LPADAOCSKBCYTKFHSAGHHDFD",
@@ -112,7 +114,7 @@ await test("other codes and garbage change nothing", async (page) => {
     "",
   ]);
   check(result.state === "ignored", JSON.stringify(result));
-  check((await page.status()) === before, await page.status());
+  check((await page.status()) === "", await page.status());
   check(stored().length === 0, "garbage stored something");
 });
 
@@ -146,10 +148,11 @@ await test("texts stay listed, newest first, after the app restarts", async (pag
   const list = await again.documents();
   check(list.map((doc) => doc.name).join() === "second.md,نص.md", JSON.stringify(list));
   check(list[1]?.selection === true, JSON.stringify(list));
-  // It opens on the newest, exact, without being told.
-  await again.waitForStatus("second.md. Exact, ");
-  const shown = await again.shown();
+  // It opens on the newest, without being told, and has nothing to say of it.
+  const shown = await until(again.shown, (text) => text.includes("line two"));
   check(shown.includes("line two"), shown);
+  check((await again.name()) === "second", await again.name());
+  check((await again.status()) === "", await again.status());
   again.close();
 });
 
@@ -164,13 +167,12 @@ await test("a name holding a path stays a name", async (page) => {
 
 await test("another app is given every byte of a print, under its own name", async (page) => {
   await page.feed(print(AWKWARD, 2, "Letters/نص.md", "selection"));
-  const said = await page.status();
-  await page.choose("Share");
+  await page.act("Share");
   const { name, bytes } = await device.shared();
   check(name === "Part of نص.md", `it's called ${name}`);
   check(bytes.equals(AWKWARD), `it was given ${JSON.stringify(String(bytes))}`);
   expectStored(AWKWARD, []);
-  check((await page.status()) === said, await page.status());
+  check(!(await page.status()).includes("couldn't"), await page.status());
 });
 
 await test("a copy altered on the disk is not called exact", async () => {
@@ -182,6 +184,9 @@ await test("a copy altered on the disk is not called exact", async () => {
   const page = await device.open();
   await page.waitForStatus("has changed");
   check(!(await page.status()).includes("Exact"), await page.status());
+  await page.more();
+  const said = await page.evaluate<string>("document.querySelector('.sheet .quietly').innerText");
+  check(said === "Changed since it arrived", said);
   page.close();
 });
 
@@ -218,44 +223,76 @@ await test("a kill during receiving loses nothing that was reported stored", asy
 });
 
 await test("settings persist, and a bad setting file costs nothing", async (page) => {
-  await page.choose("Settings");
-  await page.set("theme", "Dark");
-  await page.set("size", "Large");
+  type Settings = { profile: string; zuhd: string };
+  const settings = (on: Page) => on.evaluate<Settings>("window.bismillahTest.settings()");
+  await page.set("profile", "Serif");
+  await page.set("zuhd", "Sentence");
   // Closed before the write, the app would lose the tap.
   await until(
     () => device.shell("cat $(find . -name settings.json) /dev/null").toString(),
-    (json) => json.includes("large"),
+    (json) => json.includes("sentence"),
   );
   page.close();
   const again = await device.open();
-  const settings = await until(
-    () => again.evaluate<{ theme: string; size: string }>("window.bismillahTest.settings()"),
-    ({ size }) => size === "large",
+  const kept = await until(
+    () => settings(again),
+    ({ zuhd }) => zuhd === "sentence",
   );
-  check(settings.theme === "dark" && settings.size === "large", JSON.stringify(settings));
+  check(kept.profile === "serif" && kept.zuhd === "sentence", JSON.stringify(kept));
+  await again.more();
+  const { all, chosen } = await again.values("profile");
+  check(all.length === 4 && chosen === "Serif", `${all.join()}: ${chosen}`);
   again.close();
   device.shell("find . -name settings.json -exec sh -c 'echo { > \"$1\"' _ {} \\;");
   const third = await device.open();
-  const reset = await third.evaluate<{ theme: string }>("window.bismillahTest.settings()");
-  check(reset.theme === "system", JSON.stringify(reset));
+  const reset = await settings(third);
+  check(reset.profile === "duo" && reset.zuhd === "off", JSON.stringify(reset));
   third.close();
 });
 
-await test("the menu lists texts and finds them, and opening one closes it", async (page) => {
+await test("the contents list texts and find them, and opening one leads to it", async (page) => {
   await page.feed(print(VOCALISED, 1, "سَلَام.md", "whole"));
   await page.feed(print(BOM_CRLF, 0, "al-Ṭabarī.md", "whole"));
-  await page.openMenu();
+  await page.browse();
   const focus = await page.evaluate<string>("document.activeElement?.tagName ?? ''");
   check(focus !== "INPUT", "the keyboard came up by itself");
   await page.search("سلام");
   const rows = await page.rows();
   check(rows.length === 1 && rows[0]?.includes("سَلَام") === true, JSON.stringify(rows));
   await page.tapRow("سَلَام");
-  await page.waitForStatus("Exact, ");
-  const open = await page.evaluate<boolean>("!!document.querySelector('.sheet')");
-  check(!open, "the menu stayed open");
-  const shown = await page.shown();
+  await page.expectBrowsing(false);
+  const shown = await until(page.shown, (text) => text === VOCALISED.toString());
   check(shown === VOCALISED.toString(), shown);
+});
+
+await test("a text is found by the words in it, and opens where they are", async (page) => {
+  const before = "This paragraph is longer than the page. ".repeat(60);
+  const lines = Array.from({ length: 30 }, (_, i) => `Line ${i} of the chapter.`);
+  lines[20] = `${before}Here *Ṭabarī’s* أَمَانَةٌ stands, and more. ${before}`;
+  await page.feed(print(Buffer.from(lines.join("\r\n")), 0, "books/ch.md", "whole"));
+  await page.feed(print(VOCALISED, 1, "سَلَام.md", "whole"));
+  await page.browse();
+  await page.search("tabaris امانة");
+  const rows = await page.rows();
+  check(rows.length === 1, JSON.stringify(rows));
+  const line = "… the page. Here Ṭabarī’s أَمَانَةٌ stands, and more.";
+  check(rows[0]?.includes(line) === true, String(rows[0]));
+  await page.tapRow("ch");
+  await page.expectBrowsing(false);
+  // They're in the middle of the page, however far into their paragraph.
+  const place = () =>
+    page.evaluate<{ words: string; at: number }>(`(() => {
+      const marks = [...document.querySelectorAll('.cm-line .found')];
+      const page = document.querySelector('.cm-scroller').getBoundingClientRect();
+      const top = marks[0]?.getBoundingClientRect().top ?? 0;
+      const words = marks.map((mark) => mark.textContent).join('');
+      return { words, at: (top - page.top) / page.height };
+    })()`);
+  const { words, at } = await until(place, ({ at }) => at > 0.3 && at < 0.7);
+  check(at > 0.3 && at < 0.7 && words === "Ṭabarī’s أَمَانَةٌ", `${words} at ${at}`);
+  await page.browse();
+  await page.search("nothing like it");
+  check((await page.rows()).length === 0, JSON.stringify(await page.rows()));
 });
 
 /** A small library: folders, an Arabic path, two files with the same bytes, BOM and CRLF. */
@@ -304,15 +341,13 @@ await test("a run killed part-way picks up, and asks for what it lacks", async (
   await device.kill();
   first.close();
 
-  // After the restart it still knows, and the menu says so.
+  // After the restart it still knows, and the contents say so.
   const page = await device.open();
-  await page.choose("From the stick");
+  await page.browse();
   const standing = await page.evaluate<string>(
-    "document.querySelector('.sheet .quietly')?.textContent ?? ''",
+    "document.querySelector('.contents .quietly')?.textContent ?? ''",
   );
   check(/^\d of 6 texts are here\. Still lacks \d/.test(standing), standing);
-  await page.leave("Back");
-  await page.leave("Close");
 
   // The stick goes straight to each text the phone names, by its number.
   let run: RunProgress | null = null;
@@ -336,29 +371,19 @@ await test("a changed text is a new version, and the old one stays readable", as
   check(list.length === 1 && list[0]?.versions.length === 2, JSON.stringify(list));
   check(list[0]?.versions[0]?.digest === sha256(second), JSON.stringify(list));
 
-  await page.choose("2 versions");
+  await page.more();
+  const versions = await page.evaluate<number>(
+    `document.querySelectorAll('.sheet [name="version"]').length`,
+  );
+  check(versions === 2, `it has ${versions} versions`);
   // They arrived in the same minute, so only their order tells them apart.
-  const earlier = await page.evaluate<boolean>(`(() => {
-    const rows = [...document.querySelectorAll('.sheet li button')];
-    rows.at(-1)?.click();
-    return rows.length === 2;
-  })()`);
-  check(earlier, JSON.stringify(await page.rows()));
-  await page.waitForStatus("An earlier version");
-  check((await page.status()).includes("Exact, 16 bytes"), await page.status());
-  const shown = await page.shown();
+  await page.evaluate(`[...document.querySelectorAll('.sheet [name="version"]')].at(-1).click()`);
+  const shown = await until(page.shown, (text) => text === first.toString());
   check(shown === first.toString(), shown);
+  // An earlier one says by its date that it is one.
+  check(/^ch .*\d\d:\d\d$/.test(await page.name()), await page.name());
   expectStored(first, stored());
   expectStored(second, stored());
-
-  // Its row says how many there are, once it's not what the page shows.
-  await page.choose("Settings", "Show the sample");
-  await page.openMenu();
-  const rows = await page.rows();
-  check(
-    rows.some((row) => row.startsWith("ch") && row.includes("2 versions")),
-    JSON.stringify(rows),
-  );
 });
 
 await test("a still code left on the screen doesn't rebuild the page", async (page) => {
@@ -372,33 +397,27 @@ await test("a still code left on the screen doesn't rebuild the page", async (pa
   check(same, "the same text rebuilt the page");
 });
 
-// Only Android has bars that the page can reach.
+// Only Android has bars that aren't the page's own.
 if (device.emulator) {
   const { adb, clearSystemDialog } = await import("./emulator.ts");
-  await test("the bars follow the app's theme, not only the system's", async (page) => {
-    const bars = await page.evaluate<boolean>("typeof window.bismillahBars?.set === 'function'");
-    check(bars, "the page can't reach the bars");
+  await test("the page and the bars around it turn light and dark with the phone", async (page) => {
     // What the system was told, since the bars are outside anything the page can see.
     const lightBars = async () => {
       await clearSystemDialog();
       const window = adb("shell", "dumpsys", "window", "displays").toString();
       return /AppearanceRegion\{[^}]*LIGHT_STATUS_BARS/.test(window);
     };
-    adb("shell", "cmd", "uimode", "night", "no");
-    await page.choose("Settings");
-    await page.set("theme", "Light");
-    await wait(500);
-    check(await lightBars(), "light theme, but the bars aren't");
-    await page.set("theme", "Dark");
-    await wait(500);
-    check(!(await lightBars()), "dark theme, but the bars are light");
-    await page.set("theme", "System");
-    await wait(500);
-    check(await lightBars(), "back to the system's light, but the bars aren't");
-    adb("shell", "cmd", "uimode", "night", "yes");
-    await wait(1000);
-    check(!(await lightBars()), "the system went dark, but the bars didn't follow");
-    adb("shell", "cmd", "uimode", "night", "no");
+    const paper = () => page.evaluate<string>("getComputedStyle(document.body).backgroundColor");
+    for (const [dark, colour] of [
+      [false, "rgb(247, 246, 242)"],
+      [true, "rgb(18, 21, 28)"],
+      [false, "rgb(247, 246, 242)"],
+    ] as const) {
+      await device.turn(page, dark);
+      check((await until(paper, (is) => is === colour)) === colour, await paper());
+      const light = await until(lightBars, (is) => is === !dark);
+      check(light === !dark, `the phone is ${dark ? "dark" : "light"}, but the bars aren't`);
+    }
   });
 }
 
@@ -449,7 +468,7 @@ await test("the phone's key stays through a restart, and is there to be typed", 
   const before = await phoneKey(page);
   check(/^bk1[a-z0-9 ]+$/.test(before.key), before.key);
   check(before.words.split(" ").length === 4, before.words);
-  await page.choose("Pair with a stick");
+  await page.pair();
   const shown = await until(
     () => page.evaluate<string>("document.querySelector('.pairing')?.textContent ?? ''"),
     (text) => text.includes(before.key),

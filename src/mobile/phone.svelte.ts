@@ -1,9 +1,9 @@
-import specimen from "../../docs/specimen.md?raw";
 import { copy, saveReason } from "../core/copy.ts";
 import { isError, type SaveError } from "../core/ipc.ts";
 import { DocumentSession } from "../core/session.svelte.ts";
 import type {
   Bridge,
+  Found,
   OpenedOwn,
   Origin,
   OwnText,
@@ -11,13 +11,11 @@ import type {
   ReceivedText,
   RemovedText,
 } from "./bridge.ts";
-import { dated } from "./menu.ts";
-import type { Page } from "./page.ts";
+import { called } from "./contents.ts";
+import type { Page, Spot } from "./page.ts";
 import {
   alreadyShowing,
   arrivedAs,
-  exact,
-  nameParts,
   receiving,
   refused,
   runStanding,
@@ -26,52 +24,56 @@ import {
   type RunProgress,
 } from "./receiving.ts";
 
-export const UNNAMED = "Unnamed text";
-const TAP = "Tap the page to write.";
+/** Nothing is said of a save, because it's taken for granted. After this long it can't be. */
+export const SLOW = 3000;
+/** How long the line stays that only confirms something, and the one that can undo it. */
+export const CONFIRMED = 4000;
+export const OFFERED = 8000;
 
 export type Tone = "info" | "warning" | "error";
 
-/** The quiet line's words. A name in any script stands isolated between them. */
+/** What the app has to say, if anything. */
 export interface Line {
-  before: string;
-  stem: string;
-  after: string;
+  text: string;
+  /** A text's name that ends it, in any script. */
+  name?: string;
   tone: Tone;
+  /** What can be done about it at once. */
+  act?: { label: string; run: () => void };
 }
 
-const words = (text: string, tone: Tone = "info"): Line => ({
-  before: text,
-  stem: "",
-  after: "",
-  tone,
-});
-
-function named(before: string, name: string | null, after: string, tone: Tone = "info"): Line {
-  const { stem, ending } = nameParts(name ?? UNNAMED);
-  return { before, stem, after: `${ending}. ${after}`.trimEnd(), tone };
-}
+const words = (text: string, tone: Tone = "info"): Line => ({ text, tone });
+const SILENCE = words("");
 
 const why = (error: unknown) =>
   saveReason(isError<SaveError>(error) ? error : { kind: "other", detail: "" });
 
 const unreadable = () => "This text can't be read just now. Nothing has been changed.";
+const CHANGED = "This copy has changed since it arrived. Print it again for an exact one.";
 
 /** A text of the writer's own, while it's on the page. */
 export class Own {
   readonly kind = "own";
   /** None until its first words are saved. */
-  id = $state<string | null>(null);
+  id: string | null = $state(null);
+  /** What it goes by, as of its last save. */
+  title: string | null = $state(null);
+  folder: string | null = $state(null);
+  /** Its save has been under way for so long that the writer has to know. */
+  late = $state(false);
   /** What's on the disk under its ID has no words in it. */
   empty: boolean;
   readonly copyOf: Origin | null;
   readonly session: DocumentSession;
 
   constructor(
-    { id, text, copy_of }: Pick<OpenedOwn, "text" | "copy_of"> & { id: string | null },
+    { id, text, title, copy_of, folder }: Omit<OpenedOwn, "id"> & { id: string | null },
     now: () => string,
     save: (own: Own, text: string) => Promise<void>,
   ) {
     this.id = id;
+    this.title = title;
+    this.folder = folder;
     this.empty = text === "";
     this.copyOf = copy_of;
     this.session = new DocumentSession({ id: 0, name: "", sample: false, read_only: false }, now, {
@@ -81,21 +83,29 @@ export class Own {
 }
 
 /** What's on the page. */
-export type Open = Own | ({ readonly kind: "received" } & Reading) | { readonly kind: "sample" };
+export type Open = Own | ({ readonly kind: "received" } & Reading);
 
 const ownId = (open: Open | null) => (open?.kind === "own" ? open.id : null);
+
+/** Does each thing when the one before it is done. Rust answers calls side by side, and of two
+ * the first can be the last to end. */
+function inTurn(): (work: () => Promise<unknown>) => Promise<unknown> {
+  let before: Promise<unknown> = Promise.resolve();
+  return (work) => (before = before.then(work, work));
+}
 
 /** A page that's ready to be shown. */
 interface Next {
   open: Open;
   text: string;
-  top: number;
-  line: Line;
+  at: Spot;
+  line?: Line;
 }
 
 /**
- * The phone app's state (ADR-0027): what's on the page, what else can be opened, and what
- * the quiet line says. Rust and the editor stand behind `Bridge` and `Page`.
+ * The phone app's state (ADR-0027, ADR-0030): what's on the page, what else can be opened, and
+ * what the app has to say, which is mostly nothing. Rust and the editor stand behind `Bridge`
+ * and `Page`.
  *
  * Every change of page goes through one gate. The next text is at hand first, the words on
  * this page are on the disk, and then the page changes in one step, so there's no moment at
@@ -111,38 +121,48 @@ export class Phone {
   open = $state.raw<Open | null>(null);
   /** The page has the keyboard. */
   writing = $state(false);
-  #message = $state.raw<Line>(words(""));
+  /** Every text is in view, and the page lies under them. */
+  browsing = $state(false);
+  #message = $state.raw<Line>(SILENCE);
+  #fades: ReturnType<typeof setTimeout> | undefined;
 
-  /** The quiet line. A text that isn't saved comes before anything else, and stays. */
+  /** A text that isn't saved comes before anything else, and stays until it is. */
   readonly line = $derived.by<Line>(() => {
     const open = this.open;
-    if (open?.kind !== "own" || open.session.state.kind !== "failed") return this.#message;
-    return words(
-      `${copy.status.notSaved(open.session.state.error)}. Your words are only on this page, so it stays open.`,
-      "error",
-    );
+    if (open?.kind === "own" && open.session.state.kind === "failed")
+      return {
+        ...words(
+          `${copy.status.notSaved(open.session.state.error)}. Your words are only on this page, so it stays open.`,
+          "error",
+        ),
+        act: { label: "Try again", run: () => void this.keep() },
+      };
+    if (open?.kind === "own" && open.late) return words("Not saved yet.", "warning");
+    return this.#message;
   });
 
-  /** What's shown when the line has nothing to say, and never announced. */
-  readonly saving = $derived.by<string>(() => {
-    const open = this.open;
-    if (open?.kind !== "own" || this.line.before || this.line.stem) return "";
-    if (open.session.state.kind === "saving") return copy.status.saving;
-    return open.id === null ? "" : copy.status.saved;
-  });
+  /** Whether every word on the page is on the disk. */
+  get saved(): boolean {
+    return this.open?.kind !== "own" || !this.open.session.dirty;
+  }
 
   readonly #io: Bridge;
   readonly #page: Page;
   /** Which change of page is under way, so that a slower one can't undo a newer. */
   #turning = 0;
-  /** Counts what the line has said, so that a slow opening can't say its older words over
-   * something newer: a print's arrival above all. */
+  /** Counts what was said, so that a slow opening can't say its older words over something
+   * newer: a print's arrival above all. */
   #said = 0;
   #ownListing = 0;
   #receivedListing = 0;
   #receivedCurrent = false;
   /** The library print coming in right now. */
   #liveRun: RunProgress | null = null;
+  readonly #filing = inTurn();
+  readonly #clock = inTurn();
+  #begin: () => void = () => undefined;
+  /** The app has the page that it begins with. */
+  readonly #begun = new Promise<void>((done) => (this.#begin = done));
 
   constructor(io: Bridge, page: Page) {
     this.#io = io;
@@ -153,13 +173,31 @@ export class Phone {
     this.#tell(words(text, tone));
   }
 
+  /** Says it. What only confirms goes away by itself, and a failure when the writer has seen it. */
   #tell(line: Line): void {
     this.#said++;
+    clearTimeout(this.#fades);
+    if (line.tone !== "info") {
+      this.#message = { ...line, act: { label: "OK", run: () => this.hush() } };
+      return;
+    }
     this.#message = line;
+    if (line !== SILENCE)
+      this.#fades = setTimeout(() => this.hush(), line.act ? OFFERED : CONFIRMED);
+  }
+
+  /** There's nothing more to say. */
+  hush(): void {
+    clearTimeout(this.#fades);
+    this.#message = SILENCE;
   }
 
   /** Opens the app on the page it was left on, or on the newest text, or on an empty page. */
   async start(): Promise<void> {
+    await this.#first().finally(this.#begin);
+  }
+
+  async #first(): Promise<void> {
     const place = this.#io.place().catch(() => null);
     const run = this.#io.latestRun().catch(() => null);
     await Promise.all([this.refreshOwn(), this.refreshReceived()]);
@@ -178,7 +216,6 @@ export class Phone {
       if (this.#turning > turn + 1) return;
     }
     this.#show(this.#blank());
-    if (this.#said === 0) this.say(TAP);
   }
 
   async #comeBack({ page, top }: Place): Promise<boolean> {
@@ -243,24 +280,30 @@ export class Phone {
     // It's this very page, under the ID that its first save has given it since, and what was
     // loaded is older than what the writer sees.
     const id = ownId(next.open);
-    if (id !== null && id === ownId(this.open)) return true;
+    if (id !== null && id === ownId(this.open)) {
+      this.browsing = false;
+      return true;
+    }
     this.#show(next);
-    if (before === this.#said) this.#tell(next.line);
+    if (before === this.#said) this.#tell(next.line ?? SILENCE);
     return true;
   }
 
   /** Whether the page can be left: everything on it is on the disk, words typed while that
-   * was being done included. */
+   * was being done included. If they can't be saved, it's what the writer sees. */
   async #settled(turn: number): Promise<boolean> {
     for (;;) {
       if (turn !== this.#turning) return false;
       const open = this.open;
       if (open?.kind !== "own" || !open.session.dirty) return true;
-      if (!(await open.session.flush()) && open.session.state.kind === "failed") return false;
+      if (!(await open.session.flush()) && open.session.state.kind === "failed") {
+        if (turn === this.#turning) this.browsing = false;
+        return false;
+      }
     }
   }
 
-  #show({ open, text, top }: Next): void {
+  #show({ open, text, at }: Next): void {
     const left = this.open;
     if (left?.kind === "own") {
       left.session.dispose();
@@ -268,139 +311,186 @@ export class Phone {
       if (left.id !== null && left.empty) void this.#io.remove(left.id).catch(() => undefined);
     }
     this.open = open;
+    this.browsing = false;
     this.#page.show(text, {
-      label:
-        open.kind === "own"
-          ? "Your text"
-          : open.kind === "sample"
-            ? "A sample"
-            : (open.name ?? UNNAMED),
+      label: open.kind === "own" ? (open.title ?? "New text") : called(open.name),
       readOnly: open.kind !== "own",
-      top,
+      at,
     });
-    void this.#remember(top);
+    void this.#remember(typeof at === "number" ? at : at.from);
   }
 
   #own(opened: ConstructorParameters<typeof Own>[0]): Own {
     return new Own(
       opened,
       () => this.#page.text(),
-      async (own, text) => {
-        const begins = own.id === null;
-        // Begun, and emptied again before it was ever saved.
-        if (begins && text === "") return;
-        own.id = await this.#io.save(own.id, text);
-        own.empty = text === "";
-        if (begins) void this.#remember(0);
-      },
+      (own, text) => this.#save(own, text),
     );
   }
 
-  #blank(): Next {
-    const open = this.#own({ id: null, text: "", copy_of: null });
-    return { open, text: "", top: 0, line: words("") };
+  async #save(own: Own, text: string): Promise<void> {
+    const begins = own.id === null;
+    // Begun, and emptied again before it was ever saved.
+    if (begins && text === "") return;
+    const late = setTimeout(() => (own.late = true), SLOW);
+    try {
+      const { id, title } = await this.#io.save(own.id, text, own.folder);
+      own.id = id;
+      own.title = title;
+      own.empty = text === "";
+      if (begins) void this.#remember(0);
+    } catch (error) {
+      // Felt once, and not again at every word that can't be saved either.
+      if (own.session.state.kind !== "failed") this.#io.touch("failed");
+      throw error;
+    } finally {
+      clearTimeout(late);
+      own.late = false;
+    }
   }
 
-  #opened(opened: OpenedOwn, top: number): Next {
-    const { text, copy_of, mixed_line_endings } = opened;
-    const mixed = mixed_line_endings
-      ? "It mixes line endings, and your edits will be saved with one kind throughout."
-      : "";
-    const line = copy_of ? named("Your copy of ", copy_of.name, mixed) : words(mixed);
-    return { open: this.#own(opened), text, top, line };
+  #blank(folder: string | null = null): Next {
+    const open = this.#own({ id: null, text: "", title: null, copy_of: null, folder });
+    return { open, text: "", at: 0 };
   }
 
-  /** An empty page with the pen on it. Nothing is awaited unless words have yet to be saved,
-   * because iOS brings its keyboard up only within the tap that asked for it. */
-  async begin(): Promise<void> {
+  #opened(opened: OpenedOwn, at: Spot): Next {
+    return { open: this.#own(opened), text: opened.text, at };
+  }
+
+  /** Lists the texts again, with the one on the page as it is now. */
+  async list(): Promise<void> {
+    this.#page.rest();
+    await this.keep();
+    await this.refreshOwn();
+  }
+
+  /** All the texts, up to date before they show, or their rows would move under the finger. But
+   * a disk that hangs doesn't keep the writer from them. Somebody who asks while the app still
+   * starts gets them over its page. */
+  async browse(): Promise<void> {
+    await this.#begun;
+    const turn = this.#turning;
+    await Promise.race([this.list(), new Promise((done) => setTimeout(done, 1000))]);
+    if (turn === this.#turning) this.browsing = true;
+  }
+
+  /** Where the texts have these words, for a search that goes further than their names. A disk
+   * that can't be read, or hangs, leaves it at those. */
+  async find(words: string): Promise<Record<string, Found>> {
+    const nowhere: Record<string, Found> = {};
+    return Promise.race([
+      this.#io.search(words).catch(() => nowhere),
+      new Promise<typeof nowhere>((done) => setTimeout(() => done(nowhere), SLOW)),
+    ]);
+  }
+
+  /** An empty page with the pen on it, in the folder that's being looked at. Nothing is awaited
+   * unless words have yet to be saved, because iOS brings its keyboard up only within the tap
+   * that asked for it. */
+  async begin(folder: string | null = null): Promise<void> {
     const turn = ++this.#turning;
-    if (this.open?.kind === "own" && this.open.session.dirty && !(await this.#settled(turn)))
-      return;
-    this.#show(this.#blank());
-    this.#tell(words(""));
+    if (!this.saved && !(await this.#settled(turn))) return;
+    this.#show(this.#blank(folder));
+    this.#tell(SILENCE);
     this.#page.write();
   }
 
-  async openOwn(id: string, top = 0): Promise<boolean> {
+  async openOwn(id: string, at: Spot = 0): Promise<boolean> {
     // Its page holds more than its file does: what can be undone, and the place in it.
-    if (ownId(this.open) === id) {
-      this.#turning++;
-      return true;
-    }
-    return this.#turn(async () => this.#opened(await this.#io.openOwn(id), top));
+    if (ownId(this.open) === id) return this.#back(at);
+    return this.#turn(async () => this.#opened(await this.#io.openOwn(id), at));
   }
 
-  async openReceived(text: ReceivedText, version = text.versions[0], top = 0): Promise<boolean> {
+  async openReceived(
+    text: ReceivedText,
+    version = text.versions[0],
+    at: Spot = 0,
+  ): Promise<boolean> {
     if (!version) return false;
     const { name, selection } = text;
-    const part = selection ? "Part of " : "";
+    const { open } = this;
+    if (open?.kind === "received" && open.name === name && open.digest === version.digest)
+      return this.#back(at);
     return this.#turn(async () => {
-      const opened = await this.#io.openReceived(version.digest);
-      const open = {
-        kind: "received",
-        name,
-        selection,
-        digest: version.digest,
-        exact: opened.exact,
-      } as const;
-      if (!opened.exact) {
-        const changed = "This copy has changed since it arrived. Print it again for an exact one.";
-        return { open, text: opened.text, top, line: named(part, name, changed, "warning") };
-      }
-      const date = dated(version.received_ms);
-      const earlier =
-        version.digest === text.versions[0]?.digest
-          ? ""
-          : `An earlier version${date ? `, from ${date}` : ""}. `;
-      const line = named(part, name, `${earlier}${exact(opened.bytes)}`);
-      return { open, text: opened.text, top, line };
+      const { digest } = version;
+      const { text, bytes, exact } = await this.#io.openReceived(digest);
+      const open = { kind: "received", name, selection, digest, bytes, exact } as const;
+      return { open, text, at, ...(!exact && { line: words(CHANGED, "warning") }) };
     });
   }
 
-  async showSample(): Promise<void> {
-    await this.#turn(() =>
-      Promise.resolve({
-        open: { kind: "sample" } as const,
-        text: specimen,
-        top: 0,
-        line: words("A sample."),
-      }),
-    );
+  /** To the page as it was left, with its place in the text unless there's another to go to. */
+  #back(at: Spot = 0): true {
+    this.#turning++;
+    this.#page.go(at);
+    this.browsing = false;
+    return true;
   }
 
   /** The writer's own copy of the received text on the page, which stays as it came. */
-  async editCopy(): Promise<void> {
+  async edit(): Promise<void> {
     const open = this.open;
     if (open?.kind !== "received") return;
+    const { digest, name } = open;
     const top = this.#page.top();
-    await this.#turn(
-      async () => this.#opened(await this.#io.copy(open.digest, open.name), top),
+    const opened = await this.#turn(
+      async () => ({
+        ...this.#opened(await this.#io.copy(digest, name), top),
+        line: { ...words("Your copy of "), name: called(name) },
+      }),
       (error) => `The copy couldn't be made — ${why(error)}. Nothing has been changed.`,
     );
+    if (opened) await this.refreshOwn();
   }
 
-  /** The writer's copy of the received text on the page, if there is one. */
-  get copyOfOpen(): OwnText | undefined {
+  /** Keeps the text on the page in this folder, or in none. */
+  async file(folder: string | null): Promise<void> {
     const open = this.open;
-    if (open?.kind !== "received") return undefined;
-    return this.texts.find((text) => text.copy_of?.digest === open.digest);
+    if (open?.kind !== "own") return;
+    open.folder = folder;
+    await this.#filing(async () => {
+      if (open.id === null && open.session.dirty) await open.session.flush();
+      const { id } = open;
+      // One that has yet to be saved begins in it, and one that was put elsewhere since is next.
+      if (id === null || open.folder !== folder) return;
+      try {
+        const kept = await this.#io.file(id, folder);
+        if (open.folder === folder) open.folder = kept;
+        await this.refreshOwn();
+      } catch (error) {
+        await this.refreshOwn();
+        if (open.folder !== folder) return;
+        open.folder = this.texts.find((text) => text.id === id)?.folder ?? null;
+        this.say(`This text couldn't be moved — ${why(error)}. It wasn't changed.`, "error");
+      }
+    });
   }
 
+  /** Takes the text on the page away, which can be undone at once, and for 30 days after. */
   async remove(): Promise<void> {
     const open = this.open;
     if (open?.kind !== "own" || !(await this.#settled(++this.#turning)) || open.id === null) return;
+    const { id, empty } = open;
     try {
-      await this.#io.remove(open.id);
+      await this.#io.remove(id);
     } catch (error) {
       this.say(`This text couldn't be removed — ${why(error)}. It wasn't changed.`, "error");
       return;
     }
     // Written in meanwhile, it stays on the page, and its next save puts it back.
-    if (this.open === open && !open.session.dirty) {
+    const gone = this.open === open && this.saved;
+    if (gone) {
       this.#show(this.#blank());
-      this.say(open.empty ? "Removed." : "Removed. It's under Your texts for 30 days.");
+      this.browsing = true;
     }
     await this.refreshOwn();
+    const removed = this.removed.find((text) => text.id === id);
+    if (gone && removed && !empty)
+      this.#tell({
+        ...words("Removed"),
+        act: { label: "Put back", run: () => void this.putBack(removed) },
+      });
   }
 
   async putBack({ id, removed_ms }: RemovedText): Promise<void> {
@@ -420,14 +510,14 @@ export class Phone {
   async share(): Promise<void> {
     const open = this.open;
     if (!(await this.#settled(this.#turning))) return;
-    // Android stops drawing the page once its list is over it, and the menu would stay behind that.
+    // Android stops drawing the page once its list is over it, and the sheet would stay behind that.
     await this.#page.drawn();
     try {
       if (open?.kind === "own" && open.id !== null) await this.#io.shareOwn(open.id);
       else if (open?.kind === "received")
-        await this.#io.shareReceived(open.digest, open.name ?? UNNAMED, open.selection);
+        await this.#io.shareReceived(open.digest, open.name ?? called(null), open.selection);
       // An earlier try that failed isn't true any more.
-      if (this.#message.tone === "error") this.say("");
+      if (this.#message.tone === "error") this.hush();
     } catch (error) {
       this.say(`This text couldn't be shared — ${why(error)}. It wasn't changed.`, "error");
     }
@@ -436,7 +526,7 @@ export class Phone {
   async copyText(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.#page.text());
-      this.say("The whole text is copied.");
+      this.say("Copied");
     } catch {
       this.say("The text couldn't be copied. Nothing has been changed.", "error");
     }
@@ -448,14 +538,15 @@ export class Phone {
   /** The words on the page changed. */
   edited(): void {
     if (this.open?.kind !== "own") return;
-    this.#message = words("");
+    this.hush();
     this.open.session.edited();
   }
 
-  /** The keyboard came or went. */
+  /** The keyboard came or went, and the phone's clock with it. */
   wrote(on: boolean): void {
     this.writing = on;
-    if (on && this.#message.tone === "info") this.#message = words("");
+    void this.#clock(() => this.#io.clock(!on));
+    if (on && this.#message.tone === "info") this.hush();
     if (!on) void this.keep();
   }
 
@@ -482,7 +573,7 @@ export class Phone {
   // -------------------------------------------------------------------------------------
   // Receiving prints.
 
-  /** One QR code's text. What it did is on the quiet line, and a stray changes nothing. */
+  /** One QR code's text. The line says what it did, and a stray changes nothing. */
   async receive(text: string): Promise<Frame | { state: "refused" }> {
     let frame: Frame;
     try {
@@ -505,17 +596,18 @@ export class Phone {
 
   async #textArrived(frame: Extract<Frame, { state: "stored" }>): Promise<void> {
     this.#liveRun = null;
-    const { name, selection, digest } = frame;
-    const open = { kind: "received", name, selection, digest, exact: true } as const;
-    const line = named(selection ? "Part of " : "", name, arrivedAs(frame.bytes, frame.sealed));
+    const { name, selection, digest, bytes } = frame;
+    const open = { kind: "received", name, selection, digest, bytes, exact: true } as const;
+    const line = words(`${arrivedAs(bytes, frame.sealed)}.`);
     // A still code completes on every frame, and the page mustn't rebuild each time.
     const repeat = this.open?.kind === "received" && alreadyShowing(this.open, frame);
     if (repeat) {
-      this.#turning++;
+      this.#back();
       this.#tell(line);
     } else {
       const text = frame.text ?? "";
-      await this.#turn(() => Promise.resolve({ open, text, top: 0, line }));
+      if (await this.#turn(() => Promise.resolve({ open, text, at: 0, line })))
+        this.#io.touch("arrived");
     }
     if (!repeat || frame.library_changed || !this.#receivedCurrent) await this.refreshReceived();
   }
@@ -524,6 +616,7 @@ export class Phone {
    * writer, unless there's nothing on it. */
   async #runArrived(run: RunProgress): Promise<void> {
     this.#liveRun = run;
+    if (run.have >= run.count && this.run?.have !== run.have) this.#io.touch("arrived");
     this.run = run;
     const turn = this.#turning;
     const before = this.#said;
@@ -536,10 +629,10 @@ export class Phone {
     this.say(runStanding(run));
   }
 
-  /** Nothing of the writer's is on the page, and the pen isn't either. */
+  /** There's nothing on the page, no pen either, and nobody is looking for anything else. */
   get #bare(): boolean {
     const open = this.open;
-    if (open?.kind !== "own") return open?.kind !== "received";
-    return open.id === null && !this.writing && this.#page.text() === "";
+    if (this.browsing || open?.kind === "received") return false;
+    return !open || (open.id === null && !this.writing && this.#page.text() === "");
   }
 }

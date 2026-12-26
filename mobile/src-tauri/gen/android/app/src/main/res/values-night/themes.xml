@@ -1,8 +1,0 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.bismillah_mobile" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Behind the system bars, and behind the icon while the app starts. Android takes it for
-             the icon only as a reference. -->
-        <item name="android:windowBackground">@color/night</item>
-    </style>
-</resources>

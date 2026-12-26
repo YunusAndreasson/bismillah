@@ -1,18 +1,23 @@
 import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
 import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin } from "@codemirror/view";
+import { flushSync } from "svelte";
 import { setResting } from "../editor/rest.ts";
 import { createEditor, type Editor, type EditorConfig } from "../editor/setup.ts";
 import { remeasure } from "../editor/typography.ts";
+import { found, setFound } from "./found.ts";
 import { phoneKeys } from "./keys.ts";
 import { phoneTouch } from "./touch.ts";
+
+/** A place on the page, in UTF-16 code units: the character to have in the first row, or words
+ * that were searched for, to have in the middle and marked. */
+export type Spot = number | { readonly from: number; readonly to: number };
 
 export interface Shown {
   /** What a screen reader calls the page. */
   label: string;
   readOnly: boolean;
-  /** The character to have in the first row, in UTF-16 code units. */
-  top: number;
+  at: Spot;
 }
 
 /** The page as the phone's state needs it (phone.svelte.ts), so its tests need no editor. */
@@ -20,8 +25,10 @@ export interface Page {
   /** Puts a text on the page, with the pen down. */
   show(text: string, how: Shown): void;
   text(): string;
-  /** The first character of the first row in view. */
+  /** The first character of the first row in view, or of the next where only its foot is left. */
   top(): number;
+  /** Scrolls there, as `show` does. Zero leaves the page where it is. */
+  go(at: Spot): void;
   /** Takes up the pen. iOS brings its keyboard up only within the tap that asked for it. */
   write(): void;
   /** Puts the pen down, and the keyboard with it. */
@@ -37,12 +44,14 @@ export interface PageEvents {
   edited(): void;
   /** The page has the keyboard, or no longer has it. */
   writing(on: boolean): void;
+  /** The line that the text goes by has left the page at the top, or is back on it. */
+  under(on: boolean): void;
 }
 
 /** What the phone's settings change on the page. */
 export type PageConfig = Pick<
   EditorConfig,
-  "basmallah" | "typewriter" | "zuhd" | "focusGranularity" | "smartPunctuation"
+  "basmallah" | "typewriter" | "zuhd" | "focusGranularity"
 >;
 
 /** A text that can't be written in has no use for a caret, so a tap on it reveals no Markdown. */
@@ -79,6 +88,46 @@ const caretAboveKeyboard = ViewPlugin.fromClass(
   },
 );
 
+const WORDS = /[\p{L}\p{N}]/u;
+
+/** Where the first line with words in it begins, which is what a text goes by (writing.rs). */
+function firstWords({ doc }: EditorState): number | null {
+  let from = 0;
+  for (const line of doc.iterLines()) {
+    if (WORDS.test(line)) return from;
+    from += line.length + 1;
+  }
+  return null;
+}
+
+/** Says when that line has gone under the top edge, because then the page alone doesn't say any
+ * more which text it is. */
+const beginning = (under: (on: boolean) => void): Extension =>
+  ViewPlugin.define((view) => {
+    let is = false;
+    const look = (): void =>
+      view.requestMeasure({
+        key: beginning,
+        read: () => {
+          const at = firstWords(view.state);
+          if (at === null) return false;
+          const bottom = view.documentTop + view.lineBlockAt(at).bottom;
+          return bottom <= view.scrollDOM.getBoundingClientRect().top;
+        },
+        write: (now) => {
+          if (now !== is) under((is = now));
+        },
+      });
+    view.scrollDOM.addEventListener("scroll", look, { passive: true });
+    look();
+    return {
+      update: ({ docChanged, geometryChanged }) => {
+        if (docChanged || geometryChanged) look();
+      },
+      destroy: () => view.scrollDOM.removeEventListener("scroll", look),
+    };
+  });
+
 /** The editor on a phone: a finger, and a keyboard that comes and goes. */
 export class WritingPage implements Page {
   #parent: () => HTMLElement | undefined;
@@ -103,10 +152,11 @@ export class WritingPage implements Page {
       }),
       phoneKeys,
       caretAboveKeyboard,
+      beginning((on) => this.#on.under(on)),
     ];
   }
 
-  show(text: string, { label, readOnly, top }: Shown): void {
+  show(text: string, { label, readOnly, at }: Shown): void {
     const parent = this.#parent();
     if (!parent) return;
     this.destroy();
@@ -122,17 +172,12 @@ export class WritingPage implements Page {
         grammar: false,
         formatBar: false,
       },
-      extensions: [phoneTouch, readOnly ? alwaysAtRest : this.#writing()],
+      extensions: [phoneTouch, found(), readOnly ? alwaysAtRest : this.#writing()],
       onChange: () => this.#on.edited(),
     });
     this.#editor = editor;
-    editor.view.dispatch({
-      effects: [
-        setResting.of(true),
-        // At its very top the opening shows as well.
-        ...(top > 0 ? [EditorView.scrollIntoView(Math.min(top, text.length), { y: "start" })] : []),
-      ],
-    });
+    editor.view.dispatch({ effects: setResting.of(true) });
+    this.go(at);
     // Marks and headings are measured in the document's fonts, which can arrive after them.
     void document.fonts.ready.then(() => this.remeasure(editor));
   }
@@ -157,12 +202,31 @@ export class WritingPage implements Page {
     const view = this.#editor?.view;
     if (!view || view.scrollDOM.scrollTop <= 0) return 0;
     const { left, top } = view.scrollDOM.getBoundingClientRect();
-    const at = view.posAtCoords({ x: left + 1, y: top + 1 }, false);
+    // A row that has gone halfway under the edge isn't the one that's being read.
+    const y = top + view.defaultLineHeight / 2;
+    const at = view.posAtCoords({ x: left + 1, y }, false);
     // An Arabic row ends at the left, and where it ends the next one begins.
     return view.moveToLineBoundary(EditorSelection.cursor(at, -1), false).head;
   }
 
+  go(at: Spot): void {
+    const view = this.#editor?.view;
+    // A page that's new is at its very top, where the opening shows as well.
+    if (!view || at === 0) return;
+    const within = (place: number) => Math.min(place, view.state.doc.length);
+    if (typeof at === "number") {
+      view.dispatch({ effects: EditorView.scrollIntoView(within(at), { y: "start" }) });
+      return;
+    }
+    const [from, to] = [within(at.from), within(at.to)];
+    view.dispatch({
+      effects: [setFound.of({ from, to }), EditorView.scrollIntoView(from, { y: "center" })],
+    });
+  }
+
   write(): void {
+    // Nothing that is covered can have the keyboard, and what covered the page is gone by now.
+    flushSync();
     this.#editor?.view.focus();
   }
 
@@ -192,13 +256,14 @@ export class WritingPage implements Page {
     const view = this.#editor?.view;
     if (!view) return;
     (step === "undo" ? undo : redo)(view);
-    // The menu it's chosen from stays open, over the lower half of the page.
+    // The sheet it's chosen from stays open, over the lower half of the page.
     const { head } = view.state.selection.main;
     view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
   }
 
   destroy(): void {
     if (this.#editor?.view.hasFocus) this.#on.writing(false);
+    this.#on.under(false);
     this.#editor?.view.destroy();
     this.#editor = null;
   }

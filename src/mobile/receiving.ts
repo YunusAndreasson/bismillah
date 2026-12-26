@@ -20,6 +20,7 @@ export interface Reading {
   name: string | null;
   selection: boolean;
   digest: string;
+  bytes: number;
   exact: boolean;
 }
 
@@ -73,15 +74,6 @@ export function runStanding(run: RunProgress): string {
         ? `${named.slice(0, -1).join(", ")} and ${named.at(-1) ?? ""}`
         : (named[0] ?? "");
   return `${grouped.format(run.have)} of ${grouped.format(run.count)} texts are here. Still lacks ${list}.`;
-}
-
-/** As on the desktop's status line: the name is isolated without its ending, so an Arabic
- * name reads "سلام.md" in the interface's direction rather than "md.سلام". */
-export function nameParts(name: string): { stem: string; ending: string } {
-  const match = /\.(md|markdown)$/i.exec(name);
-  return match
-    ? { stem: name.slice(0, match.index), ending: match[0] }
-    : { stem: name, ending: "" };
 }
 
 const refusals: Record<ReceiveError, string> = {

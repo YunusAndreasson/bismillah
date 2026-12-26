@@ -1,52 +1,57 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { loadFonts, setProfile, setTheme } from "../core/appearance.ts";
+  import { loadFonts, setHighContrast, setProfile, setTheme } from "../core/appearance.ts";
+  import { onBack } from "./back.ts";
   import { bridge, type PairingKey, type Settings } from "./bridge.ts";
+  import Contents from "./Contents.svelte";
+  import { called, folders } from "./contents.ts";
+  import { arrivedAt } from "./dates.ts";
+  import Icon from "./Icon.svelte";
   import { followKeyboard } from "./keyboard.ts";
-  import Menu from "./Menu.svelte";
+  import Notice from "./Notice.svelte";
   import { WritingPage } from "./page.ts";
   import Pairing from "./Pairing.svelte";
   import { Phone } from "./phone.svelte.ts";
-  import { menuOf } from "./rows.ts";
+  import { pull } from "./pull.ts";
+  import { aboutText, contentsOf } from "./rows.ts";
+  import Sheet from "./Sheet.svelte";
+  import { followTextSize, setTextSize } from "./size.ts";
 
+  let desk = $state<HTMLElement>();
+  let top = $state<HTMLElement>();
   let paper = $state<HTMLElement>();
+  let contents = $state<HTMLElement>();
   /** Counts what changes on the page, because Svelte can't watch what can be undone there. */
   let edits = $state(0);
+  /** The line that the text goes by is out of view. */
+  let under = $state(false);
   const page = new WritingPage(() => paper, {
     edited: () => {
       edits++;
       phone.edited();
     },
     writing: (on) => {
+      if (on) holdTop();
       phone.wrote(on);
     },
+    under: (on) => (under = on),
   });
   const phone = new Phone(bridge, page);
 
-  let menuOpen = $state(false);
+  let sheet = $state(false);
   let pairing = $state.raw<PairingKey | null>(null);
   let settings = $state.raw<Settings>({
-    theme: "system",
     profile: "duo",
-    size: "medium",
-    margins: "medium",
     zuhd: "off",
-    basmallah: "on",
     typewriter: "on",
-    smart_punctuation: "on",
+    opening: "plain",
   });
 
   async function apply(chosen: Settings): Promise<void> {
-    setTheme(chosen.theme);
     setProfile(chosen.profile);
-    paintBars();
-    const root = document.documentElement;
-    root.dataset.phoneSize = chosen.size;
-    root.dataset.phoneMargins = chosen.margins;
     page.configure({
-      basmallah: chosen.basmallah === "on",
+      basmallah: chosen.opening === "basmallah",
       typewriter: chosen.typewriter === "on",
-      smartPunctuation: chosen.smart_punctuation === "on",
       zuhd: chosen.zuhd !== "off",
       focusGranularity: chosen.zuhd === "sentence" ? "sentence" : "paragraph",
     });
@@ -64,6 +69,10 @@
     }
   }
 
+  /** A phone that can't read a stick's codes yet has nothing to pair for. Until there's a camera only
+   * the tests bring prints (mobile/PLAN.md, M2). */
+  const reads = import.meta.env.TAURI_ENV_DEBUG === "true";
+
   async function pair(): Promise<void> {
     try {
       pairing = await bridge.phoneKey();
@@ -72,44 +81,80 @@
     }
   }
 
-  const menu = $derived.by(() => {
-    if (!menuOpen) return null;
+  const all = $derived(contentsOf(phone));
+  const about = $derived.by(() => {
+    if (!sheet) return null;
     void edits;
-    return menuOf(phone, page, settings, {
-      change: (patch) => void change(patch),
-      pair: () => void pair(),
+    return aboutText(phone, page, settings, (patch) => void change(patch));
+  });
+
+  /** What's open. The writer's own text goes by its first line, which says so itself while it's
+   * in view. A print goes by its file, and an earlier version by when it came as well. */
+  const name = $derived.by(() => {
+    const { open } = phone;
+    if (open?.kind === "own") return { text: open.title ?? "", when: "", shown: under };
+    if (!open) return { text: "", when: "", shown: false };
+    const versions = phone.received.find(
+      (text) => text.name === open.name && text.selection === open.selection,
+    )?.versions;
+    const at = versions?.findIndex((version) => version.digest === open.digest) ?? 0;
+    return {
+      text: called(open.name),
+      when: at > 0 ? arrivedAt(versions?.[at]?.received_ms ?? null) : "",
+      shown: true,
+    };
+  });
+
+  /** *Done* and the drops share a place, so a second tap in a hurry still means *Done*. */
+  let doneAt = -Infinity;
+  function done(): void {
+    doneAt = performance.now();
+    page.rest();
+  }
+  function more(): void {
+    if (performance.now() - doneAt > 600) sheet = true;
+  }
+
+  /** The phone's clock goes while somebody writes, and on some phones the room for it as well. The
+   * page keeps that room until the phone is turned, so that no line moves. */
+  function holdTop(): void {
+    if (!top) return;
+    document.documentElement.style.setProperty("--held-top", getComputedStyle(top).paddingTop);
+  }
+
+  /** Light and dark follow the phone by themselves (tokens.css). */
+  const contrast = window.matchMedia("(prefers-contrast: more)");
+  const followContrast = (): void => setHighContrast(contrast.matches);
+
+  // The contents are where the app begins, so from there Android's own way back leaves it.
+  $effect(() =>
+    phone.browsing || sheet || pairing ? undefined : onBack(() => void phone.browse()),
+  );
+
+  // They lie to the left of the page, and come with a finger from that edge as well.
+  $effect(() => {
+    if (!desk) return;
+    let held = false;
+    return pull(desk, {
+      along: "x",
+      towards: 1,
+      from: ({ clientX }) => clientX < 24 && !phone.browsing && phone.open !== null,
+      far: () => window.innerWidth / 3,
+      to: (pulled) => {
+        if (!contents) return;
+        if (pulled !== null && !held) void phone.list();
+        held = pulled !== null;
+        contents.toggleAttribute("data-held", held);
+        contents.style.translate =
+          pulled === null ? "" : `calc(-100% + ${String(Math.min(pulled, window.innerWidth))}px) 0`;
+      },
+      loose: () => bridge.touch("loose"),
+      done: () => (phone.browsing = true),
     });
   });
 
-  /** The pen goes down at once, which answers the tap. The list is up to date before it shows, or
-   * its rows would move under the finger, but a disk that hangs doesn't keep the menu shut. */
-  async function openMenu(): Promise<void> {
-    page.rest();
-    const current = phone.keep().then(() => phone.refreshOwn());
-    await Promise.race([current, new Promise((done) => setTimeout(done, 1000))]);
-    menuOpen = true;
-  }
-
-  /** Done and New share a place, so a second tap in a hurry still means Done. */
-  let doneAt = -Infinity;
-  function end(): void {
-    if (phone.writing) {
-      doneAt = performance.now();
-      page.rest();
-    } else if (performance.now() - doneAt > 600) {
-      void phone.begin();
-    }
-  }
-
-  /** The bars follow the page: Android knows only the system's theme by itself. */
-  function paintBars(): void {
-    const dark =
-      settings.theme === "dark" ||
-      (settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    (window as { bismillahBars?: { set(dark: boolean): void } }).bismillahBars?.set(dark);
-  }
-
   onMount(() => {
+    const unscale = followTextSize(() => page.remeasure());
     void (async () => {
       settings = await bridge.settings().catch(() => settings);
       // The page is measured in its fonts, so they come before it.
@@ -117,57 +162,105 @@
       await phone.start();
     })();
 
-    const system = window.matchMedia("(prefers-color-scheme: dark)");
-    system.addEventListener("change", paintBars);
+    followContrast();
+    contrast.addEventListener("change", followContrast);
     // Out of sight, the app can be ended without a word. Back in sight, there may be room on
     // the disk for what couldn't be saved.
     const seen = () => void phone.keep();
     document.addEventListener("visibilitychange", seen);
+    const upright = window.matchMedia("(orientation: portrait)");
+    const turned = () => document.documentElement.style.removeProperty("--held-top");
+    upright.addEventListener("change", turned);
     const unfollow =
       window.visualViewport &&
       followKeyboard(window.visualViewport, () => {
         if (phone.writing) page.rest();
       });
 
-    // The way in until the camera exists. Debug builds only: tests/mobile/.
-    if (import.meta.env.TAURI_ENV_DEBUG === "true") {
+    // The way in until the camera exists: tests/mobile/.
+    if (reads) {
       Object.assign(window, {
         bismillahTest: {
           receiveFrame: (text: string) => phone.receive(text),
           status: () => document.getElementById("status")?.textContent?.trim() ?? "",
+          saved: () => phone.saved,
           shown: () => page.text(),
           documents: () => bridge.received(),
           own: () => bridge.own(),
           settings: () => settings,
           phoneKey: () => bridge.phoneKey(),
+          // What the phone itself decides, where there's no phone.
+          theme: setTheme,
+          size: (scale: number) => {
+            setTextSize(scale);
+            page.remeasure();
+          },
         },
       });
     }
     return () => {
       page.destroy();
+      unscale();
       unfollow?.();
       document.removeEventListener("visibilitychange", seen);
-      system.removeEventListener("change", paintBars);
+      upright.removeEventListener("change", turned);
+      contrast.removeEventListener("change", followContrast);
     };
   });
 </script>
 
-<div id="page" bind:this={paper}></div>
+<!-- One text, and as little as possible beside it. -->
+<main class={["desk", { writing: phone.writing }]} inert={phone.browsing} bind:this={desk}>
+  <header class="top" bind:this={top}>
+    <button type="button" class="back" aria-label="All texts" onclick={() => void phone.browse()}>
+      <Icon name="back" />
+    </button>
+    <h1 class={{ shown: name.shown }}>
+      <bdi>{name.text}</bdi>
+      {#if name.when}<span class="when">{name.when}</span>{/if}
+    </h1>
+    {#if phone.writing}
+      <!-- A press would take the keyboard from the page before it's a tap. -->
+      <button
+        type="button"
+        class="ink done"
+        onmousedown={(event) => event.preventDefault()}
+        onclick={done}>Done</button
+      >
+    {:else}
+      {#if phone.open?.kind === "received"}
+        <button type="button" class="ink" onclick={() => void phone.edit()}>Edit</button>
+      {/if}
+      <button
+        type="button"
+        class="ink more"
+        aria-label="More"
+        aria-haspopup="dialog"
+        onclick={more}
+      >
+        <Icon name="more" />
+      </button>
+    {/if}
+  </header>
+  <div id="page" bind:this={paper}></div>
+</main>
 
-<footer class="quiet">
-  <button type="button" aria-haspopup="dialog" onclick={() => void openMenu()}>Menu</button>
-  <div>
-    <p id="status" role="status" data-tone={phone.line.tone}>
-      {phone.line.before}{#if phone.line.stem}<bdi>{phone.line.stem}</bdi>{/if}{phone.line.after}
-    </p>
-    <!-- Outside the status, because a routine save isn't announced (DESIGN.md §12). -->
-    <span class="saving">{phone.saving}</span>
-  </div>
-  <!-- A press would take the keyboard from the page, and Done would become New under it. -->
-  <button type="button" class="end" onmousedown={(event) => event.preventDefault()} onclick={end}>
-    {phone.writing ? "Done" : "New"}
-  </button>
-</footer>
-
-<Pairing bind:shown={pairing} />
-<Menu bind:open={menuOpen} {menu} writing={() => phone.writing} />
+<Contents
+  bind:open={phone.browsing}
+  bind:self={contents}
+  contents={all}
+  find={(words: string) => phone.find(words)}
+  begin={(folder: string | null) => void phone.begin(folder)}
+  pair={reads ? () => void pair() : null}
+  touch={bridge.touch}
+/>
+<Notice line={phone.line} lifted={phone.browsing} />
+<Sheet
+  bind:open={sheet}
+  {about}
+  folder={phone.open?.kind === "own" ? phone.open.folder : null}
+  folders={folders(all)}
+  file={phone.open?.kind === "own" ? (folder: string | null) => void phone.file(folder) : null}
+  touch={bridge.touch}
+/>
+<Pairing bind:shown={pairing} touch={bridge.touch} />

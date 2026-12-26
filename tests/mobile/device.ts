@@ -12,7 +12,12 @@ export type Doc = {
   versions: { digest: string; bytes: number }[];
 };
 export type Own = {
-  texts: { id: string; title: string | null; copy_of: { digest: string } | null }[];
+  texts: {
+    id: string;
+    title: string | null;
+    copy_of: { digest: string } | null;
+    folder: string | null;
+  }[];
   removed: { id: string; title: string | null }[];
 };
 
@@ -50,6 +55,8 @@ export interface Device {
   shell(command: string): Buffer;
   /** What's on the screen, as a PNG. */
   picture(): Promise<Buffer>;
+  /** Turns the phone light or dark, and the app with it. */
+  turn(page: Page, dark: boolean): Promise<void>;
   /** Gives the app a screen of this size, in CSS pixels, where that's ours to say. */
   resize?(width: number, height: number): Promise<void>;
   /** Rests a finger on this word, and picks from the menu that Android shows over it. */
@@ -58,6 +65,10 @@ export interface Device {
   swipe?(page: Page, from: Point, to: Point): Promise<void>;
   /** The phone's own way back, where it has one. */
   back?(): Promise<void>;
+  /** Whether the bar with the time and the network can be seen, where there is one. */
+  clock?(): boolean;
+  /** Where on the whole screen this word stands, in its own pixels. */
+  place?(page: Page, word: string): Promise<[x: string, y: string]>;
   /** What another app is given when a text is shared. On the emulator it's an app of the suite's
    * own, picked from Android's list. This computer has no such list, so here it's the copy that
    * would have been handed over. */
@@ -125,17 +136,19 @@ export abstract class Page {
   own = () => this.evaluate<Own>("window.bismillahTest.own()");
   shown = () => this.evaluate<string>("window.bismillahTest.shown()");
   status = () => this.evaluate<string>("window.bismillahTest.status()");
-  /** *Saving…* or *Saved*, which stand beside the status. */
-  saving = () => this.evaluate<string>("document.querySelector('.saving').textContent");
+  /** Whether every word on the page is on the disk. The app itself says so only if they aren't. */
+  saved = () => this.evaluate<boolean>("window.bismillahTest.saved()");
 
   async waitForStatus(part: string): Promise<void> {
     const said = await until(this.status, (status) => status.includes(part));
     if (!said.includes(part)) throw new Error(`the status never said "${part}": ${said}`);
   }
 
-  async waitForSaving(word: string): Promise<void> {
-    const said = await until(this.saving, (saving) => saving === word);
-    if (said !== word) throw new Error(`it never said "${word}": ${said}, ${await this.status()}`);
+  /** Until there are words on the page, and all of them are on the disk. */
+  async waitForSaved(): Promise<void> {
+    const kept = async () => (await this.saved()) && (await this.shown()) !== "";
+    if (!(await until(kept, Boolean)))
+      throw new Error(`it was never saved: ${await this.status()}`);
   }
 
   /** The point that `place` finds, once it finds one: an expression for a `Point`. */
@@ -172,99 +185,203 @@ export abstract class Page {
     await this.#tapAt(at);
   }
 
-  /** The menu opens once its list is up to date, which takes a slow disk a moment. */
-  async openMenu(): Promise<void> {
-    await this.#tapButton(".quiet button", "Menu", () => "there's no Menu");
-    const open = () => this.evaluate<boolean>("!!document.querySelector('.sheet .list')");
-    if (!(await until(open, Boolean))) throw new Error("the menu didn't open");
-  }
+  readonly #has = (selector: string) =>
+    this.evaluate<boolean>(`!!document.querySelector(${JSON.stringify(selector)})`);
 
-  /** The title of the sheet that's open, whether it's in sight or only read aloud. */
-  sheet = () =>
-    this.evaluate<string>(
-      "document.querySelector('.sheet [role=heading]')?.textContent.trim() ?? 'none'",
+  /** Waits until this is there, or isn't. */
+  async #expect(selector: string, there: boolean, what: string): Promise<void> {
+    const is = await until(
+      () => this.#has(selector),
+      (now) => now === there,
     );
-
-  /** The word at the foot of a sheet: *Back* inside the menu, and otherwise *Close*. */
-  leave = (says: "Back" | "Close") =>
-    this.#tapButton(".sheet .bar button", says, () => `it doesn't say ${says}`);
-
-  /** Opens the menu and taps these in turn. */
-  async choose(...labels: string[]): Promise<void> {
-    await this.openMenu();
-    for (const label of labels) await this.tapRow(label);
+    if (is !== there) throw new Error(what);
   }
 
-  /** What can be tapped in the menu, as it reads, without the settings. */
-  rows = () =>
+  /** Whether every text is in view, and whether a sheet is. */
+  browsing = () => this.#has(".contents.open");
+  sheet = () => this.#has(".sheet");
+
+  async expectBrowsing(on: boolean): Promise<void> {
+    await this.#expect(".contents.open", on, `the contents ${on ? "didn't open" : "are open"}`);
+    // They come in from the side, and a row is tapped where it ends up.
+    await wait(300);
+  }
+  expectSheet = (on: boolean) =>
+    this.#expect(".sheet", on, `the sheet ${on ? "didn't open" : "is still there"}`);
+
+  /** The contents open once their lists are up to date, which takes a slow disk a moment. */
+  async browse(): Promise<void> {
+    if (await this.browsing()) return;
+    await this.rest();
+    await this.#tapButton(".top .back", "", () => "there's no way to the contents");
+    await this.expectBrowsing(true);
+  }
+
+  /** The texts in view, each as it reads. */
+  rows = () => this.#read(".contents li button");
+  /** What the contents can be narrowed to. */
+  shelves = () => this.#read(".contents .values label");
+  readonly #read = (selector: string) =>
     this.evaluate<string[]>(
-      "[...document.querySelectorAll('.sheet .list button')].map((b) => b.innerText.replace(/\\s+/g, ' ').trim())",
+      `[...document.querySelectorAll(${JSON.stringify(selector)})].map((b) => b.innerText.replace(/\\s+/g, ' ').trim())`,
     );
 
-  async search(query: string): Promise<void> {
-    await this.evaluate(`(() => {
-      const input = document.querySelector('.sheet input[type=search]');
-      input.value = ${JSON.stringify(query)};
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    })()`);
-    await wait(100);
-  }
-
+  /** Taps a text in the contents. */
   tapRow(label: string): Promise<void> {
     return this.#tapButton(
-      ".sheet .list button",
+      ".contents.open li button",
       label,
       async () => `nothing says "${label}": ${JSON.stringify(await this.rows())}`,
     );
   }
 
-  /** Taps a setting's value, where the menu shows the settings. */
-  set(setting: string, value: string): Promise<void> {
+  shelf(label: string): Promise<void> {
     return this.#tapButton(
-      `.sheet [aria-labelledby="setting-${setting}"] label`,
-      value,
-      () => `there's no ${value} for ${setting}`,
+      ".contents .values label",
+      label,
+      async () => `there's no "${label}": ${JSON.stringify(await this.shelves())}`,
     );
   }
 
-  /** The button at the end of the quiet line: *New*, or *Done* while writing. */
-  tapEnd(says: "New" | "Done"): Promise<void> {
-    return this.#tapButton(".quiet .end", says, () => `the button doesn't say ${says}`);
+  /** Opens the contents and then the text that goes by this. */
+  async openText(label: string): Promise<void> {
+    await this.browse();
+    await this.tapRow(label);
+    await this.expectBrowsing(false);
   }
 
-  /** It says *Done* once the page has the keyboard. What's typed before that goes nowhere. */
-  async waitForEnd(says: "New" | "Done"): Promise<void> {
-    const label = () =>
-      this.evaluate<string>("document.querySelector('.quiet .end').textContent.trim()");
-    const said = await until(label, (text) => text === says);
-    if (said !== says) throw new Error(`the button never said ${says}: ${said}`);
+  /** Types this into a field of the app's own, whatever is in it. */
+  async #fill(field: string, text: string): Promise<void> {
+    await this.evaluate(`(() => {
+      const input = document.querySelector(${JSON.stringify(field)});
+      input.value = ${JSON.stringify(text)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await wait(100);
   }
 
-  /** Takes up the pen on a new page. */
+  /** The first line of the page that isn't more than halfway under its edge, without its marks. */
+  topRow = () =>
+    this.evaluate<string>(`(() => {
+      const edge = document.querySelector('.cm-scroller').getBoundingClientRect().top;
+      const middle = (l) => (({ top, bottom }) => (top + bottom) / 2)(l.getBoundingClientRect());
+      const lines = [...document.querySelectorAll('.cm-line')].filter((l) => l.textContent);
+      return lines.find((l) => middle(l) > edge)?.textContent ?? '';
+    })()`);
+
+  /** Looks for these words, in the texts as well, and waits for the answer. */
+  async search(query: string): Promise<void> {
+    await this.#fill(".contents [type=search]", query);
+    await this.#expect(".contents [aria-busy=true]", false, "it's still looking");
+  }
+
+  async pair(): Promise<void> {
+    await this.browse();
+    await this.#tapButton(".contents .pair", "Pair", () => "it can't be paired");
+    await this.#expect(".sheet .key", true, "there's no key");
+  }
+
+  /** Opens what can be done with the text. */
+  async more(): Promise<void> {
+    if (await this.sheet()) return;
+    await this.rest();
+    // A tap here right after *Done* still means that.
+    await wait(600);
+    await this.#tapButton(".top .more", "", () => "there's nothing more");
+    await this.expectSheet(true);
+  }
+
+  /** What it offers to do. */
+  acts = () => this.#read(".sheet .acts button");
+
+  /** Does one of those things. */
+  async act(label: string): Promise<void> {
+    await this.more();
+    await this.#tapButton(
+      ".sheet .acts button",
+      label,
+      async () => `it doesn't offer "${label}": ${JSON.stringify(await this.acts())}`,
+    );
+  }
+
+  /** Taps a value in the sheet. */
+  async set(choice: string, value: string): Promise<void> {
+    await this.more();
+    await this.#tapButton(
+      `.sheet [aria-labelledby="choice-${choice}"] label`,
+      value,
+      () => `there's no ${value} for ${choice}`,
+    );
+  }
+
+  /** The values it has there, and the one that's chosen. */
+  values = (choice: string) =>
+    this.evaluate<{ all: string[]; chosen: string | null }>(`(() => {
+      const labels = [...document.querySelectorAll('.sheet [aria-labelledby="choice-${choice}"] label')];
+      return {
+        all: labels.map((label) => label.innerText.trim()),
+        chosen: labels.find((label) => label.querySelector(':checked'))?.innerText.trim() ?? null,
+      };
+    })()`);
+
+  async nameFolder(): Promise<void> {
+    await this.more();
+    await this.#tapButton(".sheet .choice > button", "New", () => "there can't be a new folder");
+    await this.#expect(".sheet [type=text]", true, "it can't be named");
+  }
+
+  /** Keeps the text in a folder that isn't there yet. */
+  async fileInNew(folder: string): Promise<void> {
+    await this.nameFolder();
+    await this.#fill(".sheet [type=text]", folder);
+    await this.evaluate("document.querySelector('.sheet [type=text]').blur()");
+    // The first folder makes the sheet a line higher.
+    const { chosen } = await until(
+      () => this.values("folder"),
+      (folders) => folders.chosen === folder,
+    );
+    if (chosen !== folder) throw new Error(`it's in ${chosen}`);
+  }
+
+  /** Puts the sheet away. */
+  async putAway(): Promise<void> {
+    await this.#tapButton(".sheet .grip", "", () => "there's no sheet to put away");
+    await this.expectSheet(false);
+  }
+
+  /** What the line over the page calls the text, while it says so. */
+  name = () =>
+    this.evaluate<string>(
+      "document.querySelector('.top h1.shown')?.innerText.replace(/\\s+/g, ' ').trim() ?? ''",
+    );
+
+  /** *Done* stands there while the page has the keyboard. What's typed before that goes nowhere. */
+  expectWriting = (on: boolean) =>
+    this.#expect(
+      on ? ".top .done" : ".top .more",
+      true,
+      `the pen never went ${on ? "up" : "down"}`,
+    );
+
+  /** What stands beside the search, for a new text. */
+  takePen = () => this.#tapButton(".contents .bar button", "", () => "there's no pen");
+
+  /** Takes up the pen on a new page, in the folder that's in view. */
   async write(): Promise<void> {
-    await this.tapEnd("New");
-    await this.waitForEnd("Done");
+    await this.browse();
+    await this.takePen();
+    await this.expectWriting(true);
+    await wait(300);
   }
 
   /** Takes up the pen where these words begin. */
   async writeAt(words: string): Promise<void> {
     await this.tapWords(words);
-    await this.waitForEnd("Done");
+    await this.expectWriting(true);
   }
 
-  /** Puts the pen down. */
-  async rest(): Promise<void> {
-    await this.tapEnd("Done");
-    await this.waitForEnd("New");
-  }
-
-  /** Taps the page where these words begin. */
-  async tapWords(text: string): Promise<void> {
-    await this.#tapAt(await this.whereIs(text));
-  }
-
-  /** Taps the empty page below the text. */
-  async tapBelow(): Promise<void> {
+  /** Takes it up at the end, with a tap on the empty page below the text. */
+  async writeOn(): Promise<void> {
     const at = await this.#point(
       `(() => {
         const last = [...document.querySelectorAll('.cm-line')].at(-1)?.getBoundingClientRect();
@@ -273,6 +390,26 @@ export abstract class Page {
       () => "there's no text on the page",
     );
     await this.#tapAt(at);
+    await this.expectWriting(true);
+  }
+
+  /** The received text's own copy. */
+  edit = () => this.#tapButton(".top button", "Edit", () => "it can't be edited");
+
+  /** Puts the pen down, if it's up. */
+  async rest(): Promise<void> {
+    if (!(await this.#has(".top .done"))) return;
+    await this.#tapButton(".top .done", "Done", () => "the pen isn't up");
+    await this.expectWriting(false);
+  }
+
+  /** What stands beside the words of the app's own line. */
+  answer = (label: string) =>
+    this.#tapButton(".notice button", label, () => `it doesn't offer "${label}"`);
+
+  /** Taps the page where these words begin. */
+  async tapWords(text: string): Promise<void> {
+    await this.#tapAt(await this.whereIs(text));
   }
 
   /** Where these words begin on the page. */

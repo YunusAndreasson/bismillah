@@ -1,76 +1,174 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FAR, pullAway } from "./pull.ts";
+import { FAR, pull, pullAway } from "./pull.ts";
 
-let sheet: HTMLElement;
+let target: HTMLElement;
 let list: HTMLElement;
 let stop: () => void;
 const away = vi.fn();
+const loose = vi.fn();
 
 beforeEach(() => {
   away.mockClear();
-  sheet = document.createElement("div");
+  loose.mockClear();
+  target = document.createElement("div");
   list = document.createElement("div");
   list.className = "list";
-  sheet.append(list);
-  stop = pullAway(sheet, away);
+  target.append(list);
 });
 afterEach(() => {
   stop();
 });
 
-function finger(type: string, y?: number, cancelable = true): Event {
-  const touches = y === undefined ? [] : [{ clientY: y }];
+/** What a finger does at this place, that came down on the list or on something beside it. */
+function finger(type: string, at?: [x: number, y: number], cancelable = true, on = list): Event {
+  const touches = at ? [{ clientX: at[0], clientY: at[1], target: on }] : [];
   const event = Object.assign(new Event(type, { bubbles: true, cancelable }), { touches });
   list.dispatchEvent(event);
   return event;
 }
+const down = (y: number) => finger("touchstart", [50, y]);
+const to = (y: number, cancelable = true) => finger("touchmove", [50, y], cancelable);
+const up = () => finger("touchend");
 
 describe("a sheet that's pulled", () => {
+  beforeEach(() => {
+    stop = pullAway(target, { loose, away });
+  });
+
   it("follows the finger, and is put away once it's far enough", () => {
-    finger("touchstart", 100);
-    expect(finger("touchmove", 110).defaultPrevented).toBe(true);
-    expect(sheet.style.transform).toBe("translateY(10px)");
-    finger("touchmove", 100 + FAR + 1);
+    down(100);
+    expect(to(110).defaultPrevented).toBe(true);
+    expect(target.style.transform).toBe("translateY(10px)");
+    to(100 + FAR + 1);
     expect(away).not.toHaveBeenCalled();
-    expect(finger("touchend").defaultPrevented).toBe(true);
+    expect(up().defaultPrevented).toBe(true);
     expect(away).toHaveBeenCalledOnce();
-    expect(sheet.style.transform).toBe("");
+    expect(target.style.transform).toBe("");
   });
 
   it("goes back to its place if the finger thinks better of it", () => {
-    finger("touchstart", 100);
-    finger("touchmove", 100 + FAR + 1);
-    finger("touchmove", 130);
-    finger("touchend");
-    finger("touchstart", 100);
-    finger("touchmove", 300);
+    down(100);
+    to(100 + FAR + 1);
+    to(130);
+    up();
+    down(100);
+    to(300);
     finger("touchcancel");
     expect(away).not.toHaveBeenCalled();
-    expect(sheet.style.transform).toBe("");
+    expect(target.style.transform).toBe("");
+  });
+
+  it("tells the finger each time that letting go would do it", () => {
+    down(100);
+    to(100 + FAR);
+    expect(loose).not.toHaveBeenCalled();
+    to(100 + FAR + 1);
+    to(100 + FAR + 9);
+    expect(loose).toHaveBeenCalledOnce();
+    to(120);
+    to(200);
+    expect(loose).toHaveBeenCalledTimes(2);
+    up();
   });
 
   it("leaves a tap alone, however unsteady", () => {
-    finger("touchstart", 100);
-    expect(finger("touchmove", 103).defaultPrevented).toBe(false);
-    expect(finger("touchend").defaultPrevented).toBe(false);
-    expect(sheet.style.transform).toBe("");
+    down(100);
+    expect(to(103).defaultPrevented).toBe(false);
+    expect(up().defaultPrevented).toBe(false);
+    expect(target.style.transform).toBe("");
   });
 
   it("lets the list scroll, and scrolls it back to its top before it moves", () => {
-    finger("touchstart", 100);
-    expect(finger("touchmove", 80).defaultPrevented).toBe(false);
-    expect(finger("touchmove", 300).defaultPrevented).toBe(false);
-    finger("touchend");
+    down(100);
+    expect(to(80).defaultPrevented).toBe(false);
+    expect(to(300).defaultPrevented).toBe(false);
+    up();
     list.scrollTop = 40;
-    finger("touchstart", 100);
-    expect(finger("touchmove", 300).defaultPrevented).toBe(false);
-    finger("touchend");
+    down(100);
+    expect(to(300).defaultPrevented).toBe(false);
+    up();
+    expect(away).not.toHaveBeenCalled();
     // The phone has begun to scroll already, and can't be stopped.
     list.scrollTop = 0;
-    finger("touchstart", 100);
-    finger("touchmove", 300, false);
-    finger("touchend");
+    down(100);
+    to(300, false);
+    up();
     expect(away).not.toHaveBeenCalled();
+  });
+
+  it("is put away by its bar, however far the list has scrolled", () => {
+    list.scrollTop = 40;
+    finger("touchstart", [50, 100], true, target);
+    to(300);
+    up();
+    expect(away).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a page that's pulled aside", () => {
+  const pulled: (number | null)[] = [];
+
+  beforeEach(() => {
+    pulled.length = 0;
+    stop = pull(target, {
+      along: "x",
+      towards: 1,
+      from: ({ clientX }) => clientX < 24,
+      far: () => 100,
+      to: (by) => pulled.push(by),
+      loose,
+      done: away,
+    });
+  });
+
+  it("has moved for good once it's far enough", () => {
+    finger("touchstart", [10, 200]);
+    finger("touchmove", [60, 205]);
+    finger("touchmove", [120, 210]);
+    expect(pulled).toEqual([50, 110]);
+    up();
+    expect(pulled.at(-1)).toBeNull();
+    expect(away).toHaveBeenCalledOnce();
+  });
+
+  it("follows the finger where the browser won't wait for an answer", () => {
+    finger("touchstart", [10, 200]);
+    finger("touchmove", [60, 205], false);
+    expect(pulled).toEqual([50]);
+    up();
+  });
+
+  it("only comes from the edge", () => {
+    finger("touchstart", [24, 200]);
+    finger("touchmove", [224, 200]);
+    up();
+    expect(pulled).toEqual([]);
+    expect(away).not.toHaveBeenCalled();
+  });
+
+  it("stays where it is under a finger that goes down the page, or back", () => {
+    for (const at of [
+      [20, 260],
+      [2, 200],
+    ] as const) {
+      finger("touchstart", [10, 200]);
+      finger("touchmove", [...at]);
+      finger("touchmove", [220, 200]);
+      up();
+    }
+    expect(pulled).toEqual([]);
+    expect(away).not.toHaveBeenCalled();
+  });
+
+  it("isn't pulled by two fingers", () => {
+    const touches = [
+      { clientX: 10, clientY: 200 },
+      { clientX: 90, clientY: 200 },
+    ];
+    list.dispatchEvent(Object.assign(new Event("touchstart", { bubbles: true }), { touches }));
+    finger("touchmove", [220, 200]);
+    up();
+    expect(pulled).toEqual([]);
   });
 });

@@ -215,8 +215,30 @@ export class Emulator implements Device {
     return adb("exec-out", "screencap", "-p");
   }
 
+  async turn(page: Page, dark: boolean): Promise<void> {
+    adb("shell", "cmd", "uimode", "night", dark ? "yes" : "no");
+    const query = "matchMedia('(prefers-color-scheme: dark)').matches";
+    if (
+      (await until(
+        () => page.evaluate<boolean>(query),
+        (is) => is === dark,
+      )) !== dark
+    )
+      throw new Error(`the page never turned ${dark ? "dark" : "light"}`);
+  }
+
+  clock(): boolean {
+    const bar = /type=statusBars[^\n]*visible=(true|false)/.exec(
+      adb("shell", "dumpsys", "window", "displays").toString(),
+    );
+    if (!bar) throw new Error("Android doesn't say whether its bar can be seen");
+    return bar[1] === "true";
+  }
+
+  place = async (page: Page, word: string) => this.#screen(page, await page.whereIs(word));
+
   /** A place on the page, in the screen's own pixels. */
-  async #screen(page: Page, { x, y }: Point): Promise<[string, string]> {
+  async #screen(page: Page, { x, y }: Point): Promise<[x: string, y: string]> {
     const scale = await page.evaluate<number>("devicePixelRatio");
     const [left = 0, top = 0] = (await onScreen('class="android.webkit.WebView"')) ?? [];
     const pixels = (from: number, css: number) => String(Math.round(from + css * scale));

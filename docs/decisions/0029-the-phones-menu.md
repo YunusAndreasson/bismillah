@@ -1,6 +1,6 @@
 # 0029 — The phone's menu
 
-- **Status:** Proposed. The author asked for it on 2026-12-25, and reviews it on their iPhone.
+- **Status:** Superseded by [0030](0030-a-page-and-its-contents.md), once the author had it on their iPhone.
 - **Date:** 2026-12-26
 - **Changes** [0027](0027-writing-on-the-phone.md) and [0028](0028-sharing-from-the-phone.md), which put everything in *Search*. The desktop's Search stays as [0018](0018-one-palette.md), [0020](0020-search-refined.md) and [0025](0025-search-entry-points.md) have it.
 

@@ -1,42 +1,39 @@
 import type { Settings } from "./bridge.ts";
-import {
-  arrivedAt,
-  lately,
-  pathParts,
-  type Act,
-  type Menu,
-  type Setting,
-  type TextRow,
-} from "./menu.ts";
+import { called, pathParts, type Contents, type TextRow } from "./contents.ts";
+import { arrivedAt, lately } from "./dates.ts";
 import type { Page } from "./page.ts";
-import { UNNAMED, type Phone } from "./phone.svelte.ts";
-import { runStanding } from "./receiving.ts";
+import type { Phone } from "./phone.svelte.ts";
+import { exact, runStanding } from "./receiving.ts";
 
-/** Everything in the phone's menu (menu.ts), from what the app holds now. */
+/** What stands in the contents and in the sheet, from what the app holds now. */
 
 const UNTITLED = "Untitled";
 
+/** The stick can print a passage by itself, and then this isn't all of the text. */
+const part = (selection: boolean, ...said: string[]) =>
+  [selection ? "Part" : "", ...said].filter(Boolean).join(" · ");
+
 function ownRows(phone: Phone): TextRow[] {
   const { open } = phone;
-  return phone.texts.map(({ id, title, edited_ms, copy_of }) => {
-    const from = copy_of && (copy_of.name ?? UNNAMED);
-    return {
-      kind: "text",
-      id: `own:${id}`,
-      label: title ?? UNTITLED,
-      ...(from && { under: `Copy of ${pathParts(from).file}`, aliases: [from] }),
-      detail: lately(edited_ms),
-      here: open?.kind === "own" && open.id === id,
-      run: () => void phone.openOwn(id),
-    };
-  });
+  return phone.texts.map(({ id, title, edited_ms, copy_of, folder }) => ({
+    id: `own:${id}`,
+    file: id,
+    label: title ?? UNTITLED,
+    aliases: [folder ?? "", copy_of?.name ?? ""].filter(Boolean),
+    folder,
+    ...(copy_of && { under: `Copy of ${called(copy_of.name)}` }),
+    detail: lately(edited_ms),
+    here: open?.kind === "own" && open.id === id,
+    run: (found) => void phone.openOwn(id, found),
+  }));
 }
 
 function removedRows(phone: Phone): TextRow[] {
   return phone.removed.map((text) => ({
-    kind: "text",
     id: `removed:${text.id}:${text.removed_ms}`,
+    file: `${text.id}.${text.removed_ms.toString(16).padStart(12, "0")}`,
     label: text.title ?? UNTITLED,
+    folder: null,
     verb: "Put back",
     run: () => void phone.putBack(text),
   }));
@@ -46,152 +43,150 @@ function receivedRows(phone: Phone): TextRow[] {
   const { open } = phone;
   return phone.received.map((text) => {
     const { name, selection, versions } = text;
-    const { folder, file } = pathParts(name ?? UNNAMED);
+    const [folder = null, ...within] = pathParts(name ?? "").folders;
     const latest = versions[0];
     return {
-      kind: "text",
       id: `${selection ? "part" : "whole"}:${name ?? ""}:${latest?.digest ?? ""}`,
-      label: file,
-      ...(folder && { under: folder, aliases: [folder] }),
-      detail: [
-        selection ? "Part" : "",
-        versions.length > 1 ? `${versions.length} versions` : "",
-        lately(latest?.received_ms ?? null),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      here: open?.kind === "received" && open.name === name && open.digest === latest?.digest,
-      run: () => void phone.openReceived(text),
+      file: latest?.digest ?? "",
+      label: called(name),
+      aliases: name === null ? [] : [name],
+      folder,
+      ...(within.length > 0 && { under: within.join(" / ") }),
+      detail: part(selection, lately(latest?.received_ms ?? null)),
+      here:
+        open?.kind === "received" &&
+        open.name === name &&
+        versions.some((version) => version.digest === open.digest),
+      run: (found) => void phone.openReceived(text, latest, found),
     };
   });
 }
 
-function versionRows(phone: Phone): TextRow[] {
-  const { open } = phone;
-  if (open?.kind !== "received" || open.selection || open.name === null) return [];
-  const text = phone.received.find((t) => t.name === open.name && !t.selection);
-  if (!text || text.versions.length < 2) return [];
-  return text.versions.map((version, index) => ({
-    kind: "text",
-    id: `version:${version.digest}`,
-    label: `${arrivedAt(version.received_ms)}${index === 0 ? ", latest" : ""}`,
-    here: version.digest === open.digest,
-    run: () => void phone.openReceived(text, version),
-  }));
+export function contentsOf(phone: Phone): Contents {
+  const { run } = phone;
+  return {
+    own: ownRows(phone),
+    stick: receivedRows(phone),
+    standing: run && run.have < run.count ? runStanding(run) : "",
+    removed: removedRows(phone),
+  };
 }
 
-const act = (id: string, label: string, run: () => void, more: Partial<Act> = {}): Act => ({
-  kind: "act",
-  id,
-  label,
-  run,
-  ...more,
-});
+/** Something to do with the text on the page. */
+export interface Act {
+  id: string;
+  label: string;
+  /** It stands at the far end, away from what a hurried finger is after. */
+  apart?: boolean;
+  /** The sheet stays open, because one often does it several times over. */
+  stays?: boolean;
+  run(): void;
+}
+
+export interface Value {
+  label: string;
+  on: boolean;
+  choose: () => void;
+}
+
+/** Something that has one of a few values, all of them in sight (Values.svelte). */
+export interface Choice {
+  id: string;
+  label: string;
+  values: readonly Value[];
+}
+
+/** What the sheet over the page holds: this text, and then how a page looks. */
+export interface About {
+  /** What's known about the text, in as few words as it takes. */
+  note: string;
+  acts: Act[];
+  /** The printed versions of a received text, when there's more than the one. */
+  versions: Choice | null;
+  look: Choice[];
+}
 
 function pageActs(phone: Phone, page: Page): Act[] {
   const { open } = phone;
-  if (open === null) return [];
   const acts: Act[] = [];
   const written = page.text() !== "";
-  if (open.kind === "received") {
-    const copy = phone.copyOfOpen;
-    acts.push(
-      copy
-        ? act("edit", "Open your copy", () => void phone.openOwn(copy.id), { aliases: ["edit"] })
-        : act("edit", "Edit a copy", () => void phone.editCopy(), { aliases: ["write"] }),
-    );
-  }
-  // The sample is nobody's text, and it isn't on the disk.
-  if (written && open.kind !== "sample") {
-    const aliases = ["send", "export"];
-    acts.push(
-      act("share", "Share this text", () => void phone.share(), { word: "Share", aliases }),
-    );
-  }
   if (written)
-    acts.push(act("copy", "Copy the whole text", () => void phone.copyText(), { word: "Copy" }));
-  if (open.kind !== "own") return acts;
-  // The two come and go together, so neither is ever where the other was.
-  const steps = (["undo", "redo"] as const).map((step) =>
-    act(step, step === "undo" ? "Undo" : "Redo", () => page.step(step), {
-      off: !page.can(step),
-      stays: true,
-    }),
-  );
-  if (steps.some((step) => !step.off)) acts.push(...steps);
-  if (written || open.id !== null) {
-    const aliases = ["delete"];
-    const how = { word: "Remove", apart: true, aliases };
-    acts.push(act("remove", "Remove this text", () => void phone.remove(), how));
-  }
+    acts.push(
+      { id: "share", label: "Share", run: () => void phone.share() },
+      { id: "copy", label: "Copy", run: () => void phone.copyText() },
+    );
+  if (open?.kind !== "own") return acts;
+  for (const [step, label] of [
+    ["undo", "Undo"],
+    ["redo", "Redo"],
+  ] as const)
+    if (page.can(step)) acts.push({ id: step, label, stays: true, run: () => page.step(step) });
+  if (written || open.id !== null)
+    acts.push({ id: "remove", label: "Remove", apart: true, run: () => void phone.remove() });
   return acts;
 }
 
-function settingRows(settings: Settings, change: (patch: Partial<Settings>) => void): Setting[][] {
+function versionsOf(phone: Phone): Choice | null {
+  const { open } = phone;
+  if (open?.kind !== "received" || open.selection || open.name === null) return null;
+  const text = phone.received.find((t) => t.name === open.name && !t.selection);
+  if (!text || text.versions.length < 2) return null;
+  return {
+    id: "version",
+    label: "Version",
+    values: text.versions.map((version) => ({
+      label: arrivedAt(version.received_ms),
+      on: version.digest === open.digest,
+      choose: () => void phone.openReceived(text, version),
+    })),
+  };
+}
+
+function lookOf(settings: Settings, change: (patch: Partial<Settings>) => void): Choice[] {
   /** `values` in the order they stand in, each with what it's called. */
   const row = <K extends keyof Settings>(
     id: K,
     label: string,
     values: Record<Settings[K], string>,
-    aliases: string[] = [],
-  ): Setting => {
-    const named = Object.entries(values) as [Settings[K], string][];
-    return {
-      kind: "setting",
-      id,
-      label,
-      aliases: [...aliases, ...named.map(([, name]) => name)],
-      values: named.map(([value, name]) => ({
-        label: name,
-        on: settings[id] === value,
-        choose: () => change({ [id]: value }),
-      })),
-    };
-  };
-  const steps = { small: "Small", medium: "Medium", large: "Large" };
-  const onOff = { off: "Off", on: "On" };
+  ): Choice => ({
+    id,
+    label,
+    values: (Object.entries(values) as [Settings[K], string][]).map(([value, name]) => ({
+      label: name,
+      on: settings[id] === value,
+      choose: () => change({ [id]: value }),
+    })),
+  });
   return [
-    [
-      row("theme", "Theme", { system: "System", light: "Light", dark: "Dark" }, ["colours"]),
-      row("profile", "Font", {
-        duo: "Duo",
-        serif: "Serif",
-        "plex-arabic": "Plex Arabic",
-        amiri: "Amiri",
-      }),
-      row("size", "Text size", steps),
-      row("margins", "Margins", steps),
-    ],
-    [
-      row("zuhd", "Zuhd mode", { off: "Off", paragraph: "Paragraph", sentence: "Sentence" }, [
-        "focus",
-        "زهد",
-      ]),
-      row("typewriter", "Typewriter scrolling", onOff),
-      row("smart_punctuation", "Smart punctuation", onOff, ["quotes", "dashes"]),
-      row("basmallah", "Basmallah", onOff, ["opening", "بسملة"]),
-    ],
+    row("profile", "Font", {
+      duo: "Duo",
+      serif: "Serif",
+      "plex-arabic": "Plex Arabic",
+      amiri: "Amiri",
+    }),
+    row("zuhd", "Zuhd mode", { off: "Off", paragraph: "Paragraph", sentence: "Sentence" }),
+    row("typewriter", "Typewriter scrolling", { off: "Off", on: "On" }),
+    row("opening", "Basmallah", { plain: "Off", basmallah: "On" }),
   ];
 }
 
-export function menuOf(
+function noteOf({ open }: Phone): string {
+  if (open?.kind === "own") return open.copyOf ? `Copy of ${called(open.copyOf.name)}` : "";
+  if (!open) return "";
+  const { selection, bytes } = open;
+  return part(selection, open.exact ? exact(bytes) : "Changed since it arrived");
+}
+
+export function aboutText(
   phone: Phone,
   page: Page,
   settings: Settings,
-  does: { change: (patch: Partial<Settings>) => void; pair: () => void },
-): Menu {
-  const { run } = phone;
+  change: (patch: Partial<Settings>) => void,
+): About {
   return {
-    page: pageActs(phone, page),
-    texts: ownRows(phone),
-    removed: removedRows(phone),
-    stick: receivedRows(phone),
-    standing: run && run.have < run.count ? runStanding(run) : "",
-    versions: versionRows(phone),
-    settings: settingRows(settings, does.change),
-    app: [
-      act("sample", "Show the sample", () => void phone.showSample()),
-      act("pair", "Pair with a stick", does.pair),
-    ],
+    note: noteOf(phone),
+    acts: pageActs(phone, page),
+    versions: versionsOf(phone),
+    look: lookOf(settings, change),
   };
 }

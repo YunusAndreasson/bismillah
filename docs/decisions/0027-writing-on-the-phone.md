@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. The author asked for emotional on phones on 2026-12-24, and reviews this once a build runs on one.
 - **Date:** 2026-12-24
-- **Builds on** [0022](0022-phone-app.md), which made the phone app a reader of the stick's prints. What it calls Search is *Menu* since [0029](0029-the-phones-menu.md)
+- **Builds on** [0022](0022-phone-app.md), which made the phone app a reader of the stick's prints. Its screens are other ones since [0030](0030-a-page-and-its-contents.md): Search is the contents and a sheet over the page, and the quiet line with its *Saved* and *New* is gone
 
 ## Context
 
@@ -18,7 +18,7 @@ Such a text differs from a received one in what a loss costs. The stick holds th
 - **Nobody names a file on a phone.** A text goes by its first line. On the disk it's a Markdown file under an ID that Rust makes, so nothing the writer types becomes a path.
 - **A removed text can be put back for 30 days,** from Search. The days go by the phone's clock, like those of the desktop's recovery copies, so a clock set a month ahead ends them early.
 - **The reader's quiet line stays,** with one button more at its end: *New*, which reads *Done* while the keyboard is up. The keyboard comes only to a page or a field that was tapped.
-- **Left out for now:** spelling and grammar, the formatting bar, transliteration, and finding words within a text.
+- **Left out for now:** spelling and grammar, the formatting bar, transliteration, and finding words within a text. (Since [0030](0030-a-page-and-its-contents.md) Search finds the words in every text and opens it there.)
 - **How a text leaves the phone** was left to the author here, and is [0028](0028-sharing-from-the-phone.md) since 2026-12-25: its writer shares it.
 
 ## Consequences

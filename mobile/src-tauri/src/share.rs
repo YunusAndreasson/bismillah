@@ -110,37 +110,15 @@ fn within(words: &str, bytes: usize) -> &str {
 #[cfg(target_os = "android")]
 pub fn offer(app: &AppHandle, copy: &Path) -> Result<(), SaveError> {
     use tauri::Manager as _;
-    app.state::<android::List>()
+
+    #[derive(serde::Serialize)]
+    struct Copy<'a> {
+        path: &'a Path,
+    }
+    app.state::<crate::phone::android::Activity>()
         .0
-        .run_mobile_plugin("show", android::Copy { path: copy })
+        .run_mobile_plugin("share", Copy { path: copy })
         .map_err(|_| not_shown())
-}
-
-#[cfg(target_os = "android")]
-pub mod android {
-    use std::path::Path;
-
-    use serde::Serialize;
-    use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
-    use tauri::{Manager as _, Wry};
-
-    pub struct List(pub PluginHandle<Wry>);
-
-    #[derive(Serialize)]
-    pub struct Copy<'a> {
-        pub path: &'a Path,
-    }
-
-    /// The part in Kotlin (gen/android, `SharePlugin.kt`). The page has no permission to call it.
-    pub fn plugin() -> TauriPlugin<Wry> {
-        Builder::new("share")
-            .setup(|app, api| {
-                let list = api.register_android_plugin("org.bismillah.reader", "SharePlugin")?;
-                app.manage(List(list));
-                Ok(())
-            })
-            .build()
-    }
 }
 
 /// Shows the phone's own list of apps for this copy. Which one is picked, and what it does with

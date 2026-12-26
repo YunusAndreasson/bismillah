@@ -16,7 +16,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0005](0005-extensibility.md) | Declarative themes first; executable plugins deferred | Accepted |
 | [0006](0006-file-safety.md) | File-safety contract (amanah) | Accepted |
 | [0007](0007-typography-foundation.md) | Initial font set and writing profiles | Accepted |
-| [0008](0008-basmallah-opening.md) | Basmallah as a presentation element | Accepted |
+| [0008](0008-basmallah-opening.md) | Basmallah as a presentation element | Accepted; off by default on the phone since 0030 |
 | [0009](0009-desktop-only.md) | Desktop only | Accepted; mobile sentence superseded by 0022 |
 | [0010](0010-typing-aids.md) | Typing aids: smart punctuation and transliteration mode | Accepted |
 | [0011](0011-arabic-mark-rendering.md) | Arabic mark rendering in WebKitGTK | Accepted |
@@ -37,7 +37,8 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0026](0026-emotional.md) | The name emotional, and blue ink | Accepted |
 | [0027](0027-writing-on-the-phone.md) | Writing on the phone | Proposed |
 | [0028](0028-sharing-from-the-phone.md) | A text can be shared from the phone | Accepted |
-| [0029](0029-the-phones-menu.md) | The phone's menu | Proposed |
+| [0029](0029-the-phones-menu.md) | The phone's menu | Superseded by 0030 |
+| [0030](0030-a-page-and-its-contents.md) | A page and its contents, on the phone | Proposed |
 
 ## Template
 

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Profile, Theme } from "../core/appearance.ts";
+import type { Profile } from "../core/appearance.ts";
 import type { FocusGranularity } from "../editor/zuhd.ts";
 import type { Frame, RunProgress } from "./receiving.ts";
 
@@ -40,6 +40,8 @@ export interface OwnText {
   title: string | null;
   edited_ms: number | null;
   copy_of: Origin | null;
+  /** The name of the folder it's kept in, if it's in one. There are none inside another. */
+  folder: string | null;
 }
 
 export interface RemovedText {
@@ -51,8 +53,18 @@ export interface RemovedText {
 export interface OpenedOwn {
   id: string;
   text: string;
-  mixed_line_endings: boolean;
+  title: string | null;
   copy_of: Origin | null;
+  folder: string | null;
+}
+
+/** Where a text has the words that somebody searches for. */
+export interface Found {
+  /** The line they're in, from a little before them. */
+  line: string;
+  /** The words themselves, in UTF-16 code units. */
+  from: number;
+  to: number;
 }
 
 export interface Place {
@@ -63,15 +75,14 @@ export interface Place {
 
 /** What a phone's writer can change (mobile/src-tauri/src/settings.rs). */
 export interface Settings {
-  theme: Theme;
   profile: Exclude<Profile, "custom">;
-  size: "small" | "medium" | "large";
-  margins: "small" | "medium" | "large";
   zuhd: "off" | FocusGranularity;
-  basmallah: "on" | "off";
   typewriter: "on" | "off";
-  smart_punctuation: "on" | "off";
+  opening: "plain" | "basmallah";
 }
+
+/** What a finger is told, where the phone can say it (mobile/src-tauri/src/phone.rs). */
+export type Touch = "chosen" | "loose" | "arrived" | "failed";
 
 /** What the writer types into the stick, and the words both sides then show. */
 export interface PairingKey {
@@ -86,9 +97,14 @@ export const bridge = {
   latestRun: () => invoke<RunProgress | null>("run_latest"),
   own: () => invoke<{ texts: OwnText[]; removed: RemovedText[] }>("writing_list"),
   openOwn: (id: string) => invoke<OpenedOwn>("writing_open", { id }),
-  /** Without an ID it begins a text. Resolves with the text's ID once it's on the disk, and
-   * rejects with a `SaveError`, as do the next three. */
-  save: (id: string | null, text: string) => invoke<string>("writing_save", { id, text }),
+  /** Without an ID it begins a text, in this folder. Resolves once the text is on the disk, and
+   * rejects with a `SaveError`, as do the next four. */
+  save: (id: string | null, text: string, folder: string | null) =>
+    invoke<{ id: string; title: string | null }>("writing_save", { id, text, folder }),
+  /** Resolves with the folder's name as it's kept. */
+  file: (id: string, folder: string | null) =>
+    invoke<string | null>("writing_file", { id, folder }),
+  /** The one copy of a received text, which is made if there's none. */
   copy: (digest: string, name: string | null) =>
     invoke<OpenedOwn>("writing_copy", { digest, name }),
   remove: (id: string) => invoke<null>("writing_remove", { id }),
@@ -98,11 +114,17 @@ export const bridge = {
   shareOwn: (id: string) => invoke<null>("writing_share", { id }),
   shareReceived: (digest: string, name: string, selection: boolean) =>
     invoke<null>("document_share", { id: digest, name, selection }),
+  /** Where the texts have all of these words, by the name of their file without its ending. */
+  search: (query: string) => invoke<Record<string, Found>>("search_texts", { query }),
   place: () => invoke<Place | null>("place_get"),
   setPlace: (place: Place) => invoke<null>("place_set", { place }),
   phoneKey: () => invoke<PairingKey>("phone_key"),
   settings: () => invoke<Settings>("settings_get"),
   setSettings: (settings: Settings) => invoke<null>("settings_set", { settings }),
+  /** Neither of these is worth a word when it fails. */
+  touch: (touch: Touch): void => void invoke("phone_touch", { touch }).catch(() => undefined),
+  /** The phone's own bar with the time and the network. */
+  clock: (shown: boolean) => invoke<null>("phone_clock", { shown }).catch(() => null),
 };
 
 export type Bridge = typeof bridge;

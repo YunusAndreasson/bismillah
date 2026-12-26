@@ -1,14 +1,12 @@
 package org.bismillah.reader
 
+import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
-import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
@@ -24,29 +22,25 @@ class MainActivity : TauriActivity() {
           WindowInsetsCompat.Type.displayCutout() or
           WindowInsetsCompat.Type.ime()
       )
-      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      // The status bar goes away while one writes (PhonePlugin.kt), and nothing moves for that.
+      val top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+      view.setPadding(bars.left, maxOf(bars.top, top), bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
+  }
+
+  /**
+   * The page turns light and dark with the phone by itself. The app isn't started anew for that, so
+   * what's around the page is told here.
+   */
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    enableEdgeToEdge()
+    window.setBackgroundDrawableResource(R.color.page)
   }
 
   override fun onWebViewCreate(webView: WebView) {
     // Until the page is drawn, the window's colour shows, and not a white or black gap.
     webView.setBackgroundColor(Color.TRANSPARENT)
-    webView.addJavascriptInterface(Bars(), "bismillahBars")
-  }
-
-  /** The page says which theme it's in, since the app's setting can differ from the system's. */
-  private inner class Bars {
-    @JavascriptInterface
-    fun set(dark: Boolean) {
-      runOnUiThread {
-        val colour = getColor(if (dark) R.color.night else R.color.paper)
-        window.setBackgroundDrawable(ColorDrawable(colour))
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-          isAppearanceLightStatusBars = !dark
-          isAppearanceLightNavigationBars = !dark
-        }
-      }
-    }
   }
 }
