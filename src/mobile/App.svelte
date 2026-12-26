@@ -14,6 +14,7 @@
   import { arrivedAt } from "./dates.ts";
   import Icon from "./Icon.svelte";
   import { followKeyboard } from "./keyboard.ts";
+  import Letters from "./Letters.svelte";
   import Notice from "./Notice.svelte";
   import { WritingPage } from "./page.ts";
   import Pairing from "./Pairing.svelte";
@@ -50,6 +51,7 @@
     profile: "duo",
     lit: "paragraph",
     typewriter: "on",
+    transliteration: "off",
     opening: "plain",
   });
 
@@ -252,6 +254,9 @@
     {/if}
   </header>
   <div id="page" bind:this={paper}></div>
+  {#if phone.writing && settings.transliteration === "on"}
+    <Letters put={(letter: string) => page.put(letter)} />
+  {/if}
 </main>
 
 <Contents

@@ -349,6 +349,36 @@ await test("the page and the caret keep their place while Arabic is typed", asyn
   }
 });
 
+await test("the letters of transliteration lie over the keyboard, if one asks for them", async (page) => {
+  const row = () => page.evaluate<boolean>("!!document.querySelector('.letters')");
+  await begin(page, "al-");
+  check(!(await row()), "they're there unasked");
+  await page.set("transliteration", "On");
+  await page.putAway();
+  check(!(await row()), "they're there without the keyboard");
+  await page.writeOn();
+  await page.type("T");
+  await page.letter("ṭ");
+  await page.type("abari");
+  await page.letter("ī");
+  await page.type("’s ");
+  await page.letter("ʿ");
+  await page.type("ilm");
+  const text = "al-Ṭabarī’s ʿilm";
+  await expectShown(page, text);
+  await page.expectWriting(true);
+  await page.waitForSaved();
+  expectText(text);
+  // The smallest phone, and the largest type.
+  await page.evaluate("window.bismillahTest.size(2.6)");
+  await device.resize?.(320, SCREEN.height);
+  const fits = await page.evaluate<boolean>(
+    `[...document.querySelectorAll('.letters, .letters button')]
+      .every(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)`,
+  );
+  check(fits, "they're wider than the screen");
+});
+
 await test("a print that arrives while writing waits for the words to be saved", async (page) => {
   const frames = print(VOCALISED, 1, "نص.md", "whole");
   await page.write();
@@ -594,6 +624,18 @@ if (keyboard) {
     await page.write();
     await keys.words(TYPED);
     await expectWritten(page, TYPED);
+  });
+
+  await test("a letter of the row goes into a word that a keyboard holds open", async (page) => {
+    const keys = await keyboard();
+    await begin(page, "al-");
+    await page.set("transliteration", "On");
+    await page.putAway();
+    await page.writeOn();
+    await keys.opens("Ah");
+    await page.letter("ḥ");
+    await keys.words("mad.");
+    await expectWritten(page, "al-Aḥmad.");
   });
 
   await test("a keyboard still knows its place after a dash", async (page) => {

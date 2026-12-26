@@ -241,6 +241,7 @@ const SETTINGS: Settings = {
   profile: "duo",
   lit: "paragraph",
   typewriter: "on",
+  transliteration: "off",
   opening: "plain",
 };
 
@@ -993,13 +994,14 @@ describe("what can be done with a text", () => {
       "Font",
       "Zuhd mode",
       "Typewriter scrolling",
+      "Transliteration mode",
       "Basmallah",
     ]);
-    expect(look[3]?.values).toMatchObject([
+    expect(look[4]?.values).toMatchObject([
       { label: "Off", on: true },
       { label: "On", on: false },
     ]);
-    look[3]?.values[1]?.choose();
+    look[4]?.values[1]?.choose();
     look[1]?.values[0]?.choose();
     expect(changed).toEqual([{ opening: "basmallah" }, { lit: "page" }]);
     for (const { values } of look) expect(values.filter((value) => value.on)).toHaveLength(1);

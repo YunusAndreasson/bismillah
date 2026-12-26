@@ -80,6 +80,7 @@
 .cm-content [contenteditable="false"],
 .cm-content [contenteditable="false"] *,
 .top,
+.letters,
 .contents,
 .notice {
   -webkit-user-select: none;
@@ -284,6 +285,43 @@
   block-size: auto;
   fill: currentColor;
   stroke: none;
+}
+
+/* ---- The letters over the keyboard (Letters.svelte) ------------------------------------- */
+
+.letters {
+  flex: none;
+  display: flex;
+  padding: 0 8px var(--foot);
+  color: var(--text-secondary);
+  /* As they come out on the page. */
+  font: calc(19px * var(--chrome-scale)) / 1 var(--doc-font);
+  /* Once the keyboard is there, which takes a moment. */
+  animation: arrive var(--motion-slow) 400ms backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.letters button {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+/* ʿ and ʾ are too small to be told apart. */
+.letters button:nth-child(-n + 2) {
+  padding-block-start: 0.3em;
+  font-size: 1.6em;
+}
+.letters button:active {
+  color: var(--accent);
 }
 
 /* ---- The contents ----------------------------------------------------------------------- */

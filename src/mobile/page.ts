@@ -9,6 +9,7 @@ import { evenCaret } from "./caret.ts";
 import { found, setFound } from "./found.ts";
 import { gaps } from "./gaps.ts";
 import { phoneKeys } from "./keys.ts";
+import { put } from "./letters.ts";
 import { phoneTouch } from "./touch.ts";
 
 /** A place on the page, in UTF-16 code units: the character to have in the first row, or words
@@ -231,6 +232,12 @@ export class WritingPage implements Page {
     // Nothing that is covered can have the keyboard, and what covered the page is gone by now.
     flushSync();
     this.#editor?.view.focus();
+  }
+
+  /** One of the letters over the keyboard. */
+  put(letter: string): void {
+    const view = this.#editor?.view;
+    if (view) put(view, letter);
   }
 
   /** The next frame is drawn with what changed, and is on the screen by the third. */

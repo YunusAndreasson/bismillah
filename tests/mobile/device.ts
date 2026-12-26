@@ -85,6 +85,8 @@ export type Shared = { name: string; bytes: Buffer };
 export interface Keyboard {
   /** Holds each word open until it's whole, as many keyboards do. */
   words(text: string): Promise<void>;
+  /** Leaves this word open. */
+  opens(word: string): Promise<void>;
   /** Puts in letter by letter, and makes sure that the keyboard still knows where the caret is. */
   letters(text: string): Promise<void>;
   /** Hands over every key at once, as a phone does that was busy meanwhile. */
@@ -401,6 +403,24 @@ export abstract class Page {
     if (!(await this.#has(".top .done"))) return;
     await this.#tapButton(".top .done", "Done", () => "the pen isn't up");
     await this.expectWriting(false);
+  }
+
+  /** One of the letters over the keyboard, which lifts them when it comes. */
+  async letter(letter: string): Promise<void> {
+    await this.evaluate(`(async () => {
+      const top = () => document.querySelector('.letters')?.getBoundingClientRect().top;
+      for (let last = top(), still = 0; still < 5; still++) {
+        await new Promise((done) => setTimeout(done, 100));
+        const now = top();
+        if (now !== last) still = 0;
+        last = now;
+      }
+    })()`);
+    await this.#tapButton(
+      ".letters button",
+      letter,
+      () => `there's no ${letter} over the keyboard`,
+    );
   }
 
   /** What stands beside the words of the app's own line. */

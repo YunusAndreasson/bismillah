@@ -79,6 +79,7 @@ export interface Settings {
   /** What stays lit where one writes, in Zuhd mode, or the whole page. */
   lit: FocusGranularity | "page";
   typewriter: "on" | "off";
+  transliteration: "off" | "on";
   opening: "plain" | "basmallah";
 }
 

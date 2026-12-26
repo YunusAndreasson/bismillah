@@ -166,6 +166,7 @@ function lookOf(settings: Settings, change: (patch: Partial<Settings>) => void):
     }),
     row("lit", "Zuhd mode", { page: "Off", paragraph: "Paragraph", sentence: "Sentence" }),
     row("typewriter", "Typewriter scrolling", { off: "Off", on: "On" }),
+    row("transliteration", "Transliteration mode", { off: "Off", on: "On" }),
     row("opening", "Basmallah", { plain: "Off", basmallah: "On" }),
   ];
 }

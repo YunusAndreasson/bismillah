@@ -30,6 +30,15 @@ pub enum Switch {
     Off,
 }
 
+/// And this one is off until somebody asks for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Extra {
+    #[default]
+    Off,
+    On,
+}
+
 /// What a page begins with. On a phone the Basmallah (ADR-0008) is there for whoever asks for it.
 /// It was on by itself before, and every file said so under another name, `basmallah`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -70,6 +79,9 @@ pub struct Settings {
     pub lit: Lit,
     #[serde(deserialize_with = "lenient")]
     pub typewriter: Switch,
+    /// The letters of transliteration, over the keyboard.
+    #[serde(deserialize_with = "lenient")]
+    pub transliteration: Extra,
     #[serde(deserialize_with = "lenient")]
     pub opening: Opening,
 }
@@ -108,6 +120,7 @@ mod tests {
             profile: Profile::PlexArabic,
             lit: Lit::Sentence,
             typewriter: Switch::Off,
+            transliteration: Extra::On,
             opening: Opening::Basmallah,
         };
         save(&dir, &chosen).unwrap();

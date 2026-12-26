@@ -67,18 +67,23 @@ export class TestKeyboard implements Keyboard {
     if (answer !== "ok") throw new Error(`the keyboard has no page: ${answer}`);
   }
 
+  async opens(word: string): Promise<void> {
+    await this.#ready();
+    let open = "";
+    for (const letter of word) {
+      open += letter;
+      await this.#do("compose", open);
+      await wait(STROKE);
+    }
+  }
+
   async words(text: string): Promise<void> {
     await this.#ready();
     for (const [part] of text.matchAll(PARTS)) {
       if (part === "\n") {
         await this.#do("enter");
       } else {
-        let word = "";
-        for (const letter of /^[\p{L}\p{M}\p{N}]/u.test(part) ? part : "") {
-          word += letter;
-          await this.#do("compose", word);
-          await wait(STROKE);
-        }
+        if (/^[\p{L}\p{M}\p{N}]/u.test(part)) await this.opens(part);
         await this.#do("commit", part);
       }
       await wait(STROKE);
