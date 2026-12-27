@@ -190,7 +190,7 @@ export class Emulator implements Device {
     await this.kill();
     // A test may have made its folders read-only.
     this.shell(
-      "chmod -R u+w . 2>/dev/null; find . -type d \\( -name received -o -name about -o -name runs -o -name writing -o -name removed -o -name shared \\) -exec rm -rf {} +; rm -f $(find . -name settings.json -o -name place.json); true",
+      "chmod -R u+w . 2>/dev/null; find . -type d \\( -name received -o -name about -o -name runs -o -name writing -o -name removed -o -name shared \\) -exec rm -rf {} +; rm -f $(find . -name settings.json -o -name place.json -o -name folders.json); true",
     );
     this.#helper("rm -f files/*");
   }

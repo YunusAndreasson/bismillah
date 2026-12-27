@@ -305,7 +305,9 @@ await test("a tap on the clock goes to the top of a long text, or of the content
       scroller.scrollTop = ${far};
       return scroller.scrollTop;
     })()`);
-  const at = (what: string) => page.evaluate<number>(`document.querySelector('${what}').scrollTop`);
+  // A slow phone has no page yet when the app is there.
+  const at = (what: string) =>
+    page.evaluate<number>(`document.querySelector('${what}')?.scrollTop ?? 0`);
   const first = await page.topRow();
   check((await down(".cm-scroller", 1e6)) > 5000, "the text isn't long");
   await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");

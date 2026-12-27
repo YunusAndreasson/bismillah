@@ -147,10 +147,22 @@ export abstract class Page {
   /** Whether every word on the page is on the disk. The app itself says so only if they aren't. */
   saved = () => this.evaluate<boolean>("window.bismillahTest.saved()");
 
+  /** Until the app says this, or has said it since the last `act`. */
   async waitForStatus(part: string): Promise<void> {
-    const said = await until(this.status, (status) => status.includes(part));
-    if (!said.includes(part)) throw new Error(`the status never said "${part}": ${said}`);
+    const said = await until(
+      () => this.evaluate<string>("[...window.said ?? [], bismillahTest.status()].join('\\n')"),
+      (all) => all.includes(part),
+    );
+    if (!said.includes(part)) throw new Error(`the status never said "${part}": ${said.trim()}`);
   }
+
+  /** Has the page itself keep what's said from here on. Some of it is there for only four seconds,
+   * and Android can take longer than that to answer after a copy, while it shows its own sign. */
+  readonly #listen = () =>
+    this.evaluate(`(() => {
+      window.said = [];
+      window.listening ??= setInterval(() => window.said.push(bismillahTest.status()), 200);
+    })()`);
 
   /** Until there are words on the page, and all of them are on the disk. */
   async waitForSaved(): Promise<void> {
@@ -299,10 +311,11 @@ export abstract class Page {
   /** Swipes a text in the contents this far to the left. */
   swipeRow = (label: string, left: number) => this.#finger(".contents.open .row", label, { left });
 
-  /** The words that a swipe has brought into view beside a text. */
+  /** The words that a swipe has brought into view beside a text. A phone's width isn't a whole
+   * number of CSS pixels. */
   beside = () =>
     this.evaluate<string[]>(`[...document.querySelectorAll('.contents .behind span')]
-      .filter((e) => e.getBoundingClientRect().right <= innerWidth).map((e) => e.innerText)`);
+      .filter((e) => e.getBoundingClientRect().right < innerWidth + 1).map((e) => e.innerText)`);
 
   /** Taps them. */
   tapBeside = () =>
@@ -379,6 +392,7 @@ export abstract class Page {
   /** Does one of those things. */
   async act(label: string): Promise<void> {
     await this.more();
+    await this.#listen();
     await this.#tapButton(
       ".sheet .acts button",
       label,

@@ -495,8 +495,9 @@ await test("the page and the caret keep their place while Arabic is typed", asyn
       const now = await place();
       const moved = now.map((at, i) => Math.abs(at - (before[i] ?? 0)));
       check(
-        // A first vowel makes room for itself among Latin letters.
-        moved.every((by, i) => by <= (i === 2 ? 2 : 1)),
+        // It's held to within a pixel, so it can be one too high and then nearly one too low
+        // (caret.ts). A first vowel makes room for itself among Latin letters.
+        moved.every((by, i) => by <= (i === 1 ? 0 : 2)),
         `with ${letter} of ${paragraph} it went from ${before.join(", ")} to ${now.join(", ")}`,
       );
     }
