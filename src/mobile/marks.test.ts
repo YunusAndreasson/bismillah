@@ -264,6 +264,190 @@ describe("bold from the row over the keyboard", () => {
   });
 });
 
+describe("marks that are there already", () => {
+  it.each([
+    // The words go on, and Markdown reads them again with the next letter.
+    ["a space at their end", "a **two|** b", " ", "a **two |** b", "a **two**  b"],
+    ["the last of the words", "a **two |buns|** b", "⌫", "a **two |** b", "a **two**  b"],
+    ["all of the words", "a **|two|** b", "⌫", "a **|** b", "a  b"],
+    ["letter by letter", "a **of|** b", "⌫⌫", "a **|** b", "a  b"],
+    ["all of them and one more", "a **o|** b", "⌫⌫", "a | b", "a  b"],
+  ])("stay with them after %s", async (_, before, keys, after, over) => {
+    page(before);
+    await type(keys);
+    expect(shown()).toBe(after);
+    await choose(0);
+    expect(shown()).toBe(`|${over}`);
+  });
+
+  it("take in what's typed next, as before", async () => {
+    page("a **two |buns|** b");
+    await type("⌫");
+    expect([lit(), drawn("strong")]).toEqual([["bold"], "**two **"]);
+    await type("loaves");
+    expect(shown()).toBe("a **two loaves|** b");
+    await choose(0);
+    expect(text()).toBe("a **two loaves** b");
+  });
+
+  it("part with a new line, so that each has its own", async () => {
+    page("a **two| buns** b");
+    await type("⏎");
+    expect(shown()).toBe("a **two**\n\n| **buns** b");
+    page("- **two |buns**");
+    await type("⏎");
+    expect(shown()).toBe("- **two**\n- **|buns**");
+    page("a **two|**");
+    await type("⏎");
+    expect(shown()).toBe("a **two**\n\n|");
+    page("# **_two_ |buns**");
+    await type("⏎");
+    expect(shown()).toBe("# **_two_** \n\n**|buns**");
+  });
+
+  it("come together again with the lines", async () => {
+    page("**two|buns**");
+    await type("⏎");
+    expect(shown()).toBe("**two**\n\n**|buns**");
+    await type("⌫⌫");
+    expect(shown()).toBe("**two|buns**");
+    page("**two**| and |**buns**");
+    await type("⌫");
+    expect(shown()).toBe("**two|buns**");
+    page("**_two|buns_**");
+    await type("⏎");
+    expect(shown()).toBe("**_two_**\n\n**_|buns_**");
+    await type("⌫⌫");
+    expect(shown()).toBe("**_two|buns_**");
+  });
+
+  it("stay with the words of theirs that aren't deleted", async () => {
+    page("a **two |buns** of| b");
+    await type("⌫");
+    await choose(0);
+    expect(shown()).toBe("|a **two**  b");
+    page("a |b **two| buns** c");
+    await type("⌫");
+    await choose(0);
+    expect(shown()).toBe("|a  **buns** c");
+    page("a |b **two buns** c| d");
+    await type("⌫");
+    expect(shown()).toBe("a | d");
+  });
+
+  it("keep one within the other", async () => {
+    page("a **_two buns|_** b");
+    await type(" ");
+    await choose(0);
+    expect(text()).toBe("a **_two buns_**  b");
+    page("a _**two |buns|**_ b");
+    await type("⌫");
+    await choose(0);
+    expect(text()).toBe("a _**two**_  b");
+    page("a **_one_ |two|** b");
+    await type("⌫");
+    await choose(0);
+    expect(text()).toBe("a **_one_**  b");
+  });
+
+  it("are the writer's own to type and to delete", async () => {
+    page("a **two**| b");
+    await type("⌫");
+    await choose(0);
+    expect(text()).toBe("a **two* b");
+    page("a **|two** b");
+    await type("⌫");
+    await choose(0);
+    expect(text()).toBe("a *two** b");
+    page("a |**|two** b");
+    await type("⌫");
+    await choose(0);
+    expect(text()).toBe("a two** b");
+    page("a **two|** b");
+    await type("*");
+    await choose(0);
+    expect(text()).toBe("a **two*** b");
+    page("a **two*|* b");
+    await type("x");
+    await choose(0);
+    expect(text()).toBe("a **two*x* b");
+  });
+
+  it("go on as they were typed, wherever they can be read", async () => {
+    page("a *two |buns|* b");
+    await type("⌫");
+    await choose(0);
+    expect(text()).toBe("a *two*  b");
+    // Between letters only a star is read.
+    page("a _two_| b");
+    await type("s");
+    expect(shown()).toBe("a *two*s| b");
+    // And here no mark at all, until there's a space.
+    page("a **two!**| b");
+    await type("x");
+    expect(shown()).toBe("a **two!**x| b");
+  });
+
+  it("are back with one undo", async () => {
+    page("a **two |buns|** b");
+    await type("⌫");
+    undo(view);
+    await written();
+    expect(shown()).toBe("a **two |buns|** b");
+    await choose(0);
+    expect(text()).toBe("a **two buns** b");
+    page("a **two| buns** b");
+    await type("⏎");
+    undo(view);
+    await written();
+    expect(shown()).toBe("a **two| buns** b");
+  });
+
+  it("are for each line that becomes one of its own", async () => {
+    page("> **two⏎> bu|ns**".replace("⏎", "\n"));
+    press(view, "bullet");
+    await written();
+    expect(shown()).toBe("> **two**\n- **bu|ns**");
+    undo(view);
+    expect(shown()).toBe("> **two\n> bu|ns**");
+  });
+
+  it("don't stay behind alone", async () => {
+    page("a|b **!|c** d");
+    await type("⌫");
+    expect(shown()).toBe("a|**c** d");
+    page("a|b **!|c** d");
+    await type("xy");
+    expect(shown()).toBe("axy|**c** d");
+    page("a **tw|o** b|c");
+    await type("xy");
+    await choose(0);
+    expect(shown()).toBe("|a **twxy**c");
+  });
+});
+
+describe("Backspace behind marks", () => {
+  it("is for the letter before those that the row wrote", async () => {
+    page();
+    press(view, "bold");
+    await type("two bunz");
+    press(view, "bold");
+    await type(" x⌫⌫⌫");
+    expect(shown()).toBe("**two bun|**");
+    expect(lit()).toEqual(["bold"]);
+    await type("s");
+    press(view, "bold");
+    await type(" of");
+    expect(shown()).toBe("**two buns** of|");
+  });
+
+  it("is for the mark that somebody types", async () => {
+    page("a |");
+    await type("**two**⌫");
+    expect(shown()).toBe("a **two*|");
+  });
+});
+
 describe("the phone's own Bold and Italic", () => {
   const ask = (inputType: string): boolean => {
     const event = new InputEvent("beforeinput", { inputType, bubbles: true, cancelable: true });
@@ -295,6 +479,28 @@ describe("bold and italic together", () => {
     expect([drawn("strong"), drawn("em")]).toEqual(["both", "both"]);
     await type("⏎");
     expect(text().trim()).toMatch(/^(?:\*\*_both_\*\*|_\*\*both\*\*_)$/u);
+  });
+
+  it("is one with words that have it already", async () => {
+    page("a |**buns** b");
+    press(view, "bold");
+    await type("two-");
+    press(view, "bold");
+    expect(shown()).toBe("a **two-|buns** b");
+    page("a |**buns** b");
+    press(view, "bold");
+    await type("two ");
+    press(view, "bold");
+    expect(shown()).toBe("a **two** |**buns** b");
+  });
+
+  it("begins at the end of a word that has the other", async () => {
+    page("a _b|_ c");
+    press(view, "bold");
+    expect(shown()).toBe("a _b|_ c");
+    await type("d");
+    press(view, "bold");
+    expect(shown()).toBe("a _b**d**|_ c");
   });
 
   it("lets italic come and go within bold", async () => {

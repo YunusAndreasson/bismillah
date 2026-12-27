@@ -595,6 +595,28 @@ await test("bold words are bold in the file, whatever ends them", async (page) =
   expectText("One.\n\nTwo **more** and _أَمَانَةٌ_\n\n**Three**");
 });
 
+await test("bold words stay bold as they're changed, and leave none of their marks", async (page) => {
+  await begin(page, "I made ");
+  await page.format("Bold");
+  await page.type("two loavess");
+  await page.format("Bold");
+  // The marks are written by now, and Backspace is for the letter before them.
+  await page.type("\b");
+  await expectShown(page, "I made **two loaves**");
+  await page.type("\b\b\b\b\b\b");
+  await page.type("buns\nBread");
+  await expectShown(page, "I made **two buns**\n\nBread");
+  // Markdown can't read these with the space in them, so they're mended once the pen is down.
+  await page.format("Bold");
+  await page.type(" and tea");
+  await page.format("Bold");
+  await page.type("\b\b\b");
+  await expectShown(page, "I made **two buns**\n\nBread **and **");
+  await page.rest();
+  await page.waitForSaved();
+  expectText("I made **two buns**\n\nBread **and** ");
+});
+
 await test("a press that misses a button, or meets one that's off, leaves the keyboard", async (page) => {
   const text = "It says `amana` here.";
   await begin(page, text);
@@ -925,6 +947,10 @@ if (keyboard) {
     await page.waitForSaved();
     expectText(text);
   };
+  /** Whether the letters come through Chrome's EditContext, as in WebViews from 126 on. Below that
+   * an Enter that comes with letters is only a line break (ARCHITECTURE.md §12.5). */
+  const isNew = (page: Page) =>
+    page.evaluate<boolean>("!!document.querySelector('.cm-content').editContext");
 
   await test("words that a keyboard holds open are on the disk as they were typed", async (page) => {
     const keys = await keyboard();
@@ -947,6 +973,22 @@ if (keyboard) {
       await until(page.shown, (text) => text.endsWith(" "));
     }
     await expectWritten(page, "the الصَّبْرُ Ṭabarī don’t ");
+  });
+
+  await test("Return does what it always does when it corrects a word as well", async (page) => {
+    const keys = await keyboard();
+    await page.write();
+    await page.format("List");
+    await keys.corrects("salt", "Salt", "\n");
+    await until(page.shown, (text) => text.includes("Salt\n"));
+    await keys.words("Tea ");
+    await page.format("Bold");
+    await keys.corrects("teh", "the", "\n");
+    await until(page.shown, (text) => /the(?:\*\*)?\n/.test(text));
+    await keys.words("end");
+    await page.waitForSaved();
+    if (await isNew(page)) expectText("- Salt\n- Tea **the**\n- end");
+    else check(/Salt\n+(?:- )?Tea \*\*the/.test(String(onlyText())), String(onlyText()));
   });
 
   await test("a letter of the row goes into a word that a keyboard holds open", async (page) => {
@@ -974,12 +1016,11 @@ if (keyboard) {
     await keys.atOnce("كَتَبَ\nthree\n- four\nfive");
     await until(page.shown, (text) => text.endsWith("five"));
     await page.waitForSaved();
-    if (await page.evaluate<boolean>("!!document.querySelector('.cm-content').editContext")) {
+    if (await isNew(page)) {
       expectText("كَتَبَ\n\nthree\n\n- four\n- five");
       return;
     }
-    // Below WebView 126 an Enter that comes with letters is only a line break (ARCHITECTURE.md
-    // §12.5), so there it's the words that count.
+    // Otherwise it's the words that count.
     const words = String(onlyText()).split(/\n+(?:- )?/);
     check(words.join(" ") === "كَتَبَ three four five", words.join(" "));
   });
