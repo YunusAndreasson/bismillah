@@ -615,7 +615,7 @@ pub fn without_marks(line: &str) -> String {
     while let Some(after) = after_block_mark(rest) {
         rest = after.trim_start();
     }
-    let chars: Vec<char> = rest.chars().collect();
+    let chars: Vec<char> = without_addresses(rest).chars().collect();
     let beside = |at: usize, is: fn(char) -> bool| {
         let before = at.checked_sub(1).and_then(|at| chars.get(at));
         let after = chars.get(at + 1);
@@ -634,6 +634,55 @@ pub fn without_marks(line: &str) -> String {
         .collect::<String>()
         .trim()
         .to_owned()
+}
+
+/// A line in which a link or a picture is only its words, as it's drawn.
+fn without_addresses(line: &str) -> String {
+    let mut read = String::with_capacity(line.len());
+    // Where the brackets that aren't closed yet are in it.
+    let mut open = Vec::new();
+    let mut rest = line;
+    while let Some(c) = rest.chars().next() {
+        rest = &rest[c.len_utf8()..];
+        match (c, after_address(rest)) {
+            ('[', _) => open.push(read.len()),
+            (']', after) => {
+                if let (Some(words), Some(after)) = (open.pop(), after) {
+                    read.remove(words);
+                    if read[..words].ends_with('!') {
+                        read.remove(words - 1);
+                    }
+                    rest = after;
+                    continue;
+                }
+            }
+            _ => {}
+        }
+        read.push(c);
+    }
+    read
+}
+
+/// What comes after the address of a link, `(address "title")`, if that's what a line begins with.
+/// In `[sic](in the letter)` it isn't.
+fn after_address(line: &str) -> Option<&str> {
+    let mut depth = 0;
+    let end = line.char_indices().find_map(|(at, c)| {
+        match c {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            _ => {}
+        }
+        // As deep as anybody nests them, or a line of nothing else would take long to read.
+        (!(1..=32).contains(&depth)).then_some(at)
+    })?;
+    let inside = line.get(1..end)?.trim();
+    let title = match inside.split_once(char::is_whitespace) {
+        Some((address, title)) if !address.starts_with('<') => title.trim_start(),
+        _ => "",
+    };
+    let is_link = depth == 0 && (title.is_empty() || title.starts_with(['"', '\'', '(']));
+    is_link.then(|| &line[end + 1..])
 }
 
 /// What follows a heading, quote, list or task mark that opens the line.
@@ -1339,6 +1388,19 @@ mod tests {
             ("#tag and -5 degrees", Some("#tag and -5 degrees")),
             ("snake_case and 2 * 3", Some("snake_case and 2 * 3")),
             ("_Whispered_, then _loud_.", Some("Whispered, then loud.")),
+            (
+                "# A [letter](https://example.org/a_(b)) to **[her](b.md \"To her\")**",
+                Some("A letter to her"),
+            ),
+            (
+                "![A *lamp*](lamp.jpg) and [![it](a.png)](<b c.md>)",
+                Some("A lamp and it"),
+            ),
+            (
+                "He [sic](in 1820) wrote [so] (1) [a](",
+                Some("He [sic](in 1820) wrote [so] (1) [a]("),
+            ),
+            ("[](https://example.org)\nhere", Some("here")),
             ("---\ntitle: X\n---\n\n# Y\n", Some("Y")),
             ("---\ntitle: never closed\n", None),
             ("1984", Some("1984")),
