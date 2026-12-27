@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (the author's decision)
 - **Date:** 2026-12-25
-- **Changes** [0015](0015-nothing-handed-on.md) for the phone app only, and settles what [0027](0027-writing-on-the-phone.md) left open. The command is *Share* in the sheet over the page since [0030](0030-a-page-and-its-contents.md)
+- **Changes** [0015](0015-nothing-handed-on.md) for the phone app only, and settles what [0027](0027-writing-on-the-phone.md) left open. The command is *Share* in the sheet over the page since [0030](0030-a-page-and-its-contents.md). **Changed by** [0033](0033-what-people-know-from-notes.md): on an iPhone an app that sends messages gets the words and not the file
 
 ## Context
 

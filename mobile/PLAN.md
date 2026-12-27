@@ -14,6 +14,8 @@ emotional on a phone: the same writing page, for texts written there and for tho
 
 **What somebody new notices first** came the same day ([ADR-0031](../docs/decisions/0031-from-the-first-word.md), chosen by the author). Zuhd mode is on, Arabic is as large as the Latin letters beside it, and the caret and the page stand still while either is typed. The phone's keyboard corrects words, but none with a vowel mark or a letter of transliteration in it, and those letters can stand in a row over it. Two paragraphs are closer together. All of it was typed on Google's keyboard in the emulator. What the iPhone's does with a vocalised word is for the iPhone to show, with that same build.
 
+**It works as Apple's Notes does where people know a thing from there** ([ADR-0033](../docs/decisions/0033-what-people-know-from-notes.md), the author's yes of 2026-12-26). A tapped line stays under the finger. Lines can follow each other without a gap. `Aa` makes titles, bold words and lists. A swipe deletes, holding shows what else can be done, and folders are made and renamed in the contents. A message gets the words of a text, a tap opens a link, and the clock leads to the top. It's built and tried on the Linux machine, in WebKit, and waits for a build that the author asks for. The author wanted no emulator for it, so nothing of it has run on Android yet, and its suite there has new tests that haven't either.
+
 **The phone isn't a backup of the stick yet.** Everything for that is there but the camera (M2): the stick prints its whole library, and the app stores it byte for byte in the stick's own folders. Until then the iPhone's build has no way to get a text from the stick, so it doesn't offer to pair with one either. Nothing goes from the phone to the stick but by retyping (ADR-0022), and another way would be a new decision.
 
 Next, in this order:
@@ -84,7 +86,7 @@ crates/bismillah-text/         a text's bytes and the save errors, shared with t
 
 **Why a separate shell and not `#[cfg(mobile)]` inside `src-tauri`:** `src-tauri` carries the stick (`appliance.rs`), the native menu, the file watcher, the trash and GTK. Gating each of those is a risk to the code that protects the writer's files, and it would put phone code into the stick's build. A separate crate leaves the desktop app and the stick untouched. Code moves into a shared crate only when the phone needs it.
 
-**The seam in the editor:** `src/editor` imports `core/ipc.ts` for types only, and `core/copy.ts` pulls in no IPC, so the phone runs the desktop's editor. Reading needed no change in it. Writing needed four small ones: `createEditor` takes `extensions` from the app, `tablePosAt` is exported so that a tap on a drawn table finds its source, a quote's line says how wide its marks are (`--quote-hang`), and the rule under a table's header is placed from below. `DocumentSession` asks only for the fields it reads.
+**The seam in the editor:** `src/editor` imports `core/ipc.ts` for types only, and `core/copy.ts` pulls in no IPC, so the phone runs the desktop's editor. Reading needed no change in it. Writing needed four small ones: `createEditor` takes `extensions` from the app, `tablePosAt` is exported so that a tap on a drawn table finds its source, a quote's line says how wide its marks are (`--quote-hang`), and the rule under a table's header is placed from below. ADR-0033 added two switches that the desktop leaves off, `gapCloses` for Backspace and `setExample` for Zuhd mode while it's chosen, and `format.ts` lets the phone use its parts one by one. `DocumentSession` asks only for the fields it reads.
 
 **Its own Cargo workspace:** `mobile/src-tauri` keeps its own lockfile, so the phone's dependencies never enter the root `Cargo.lock`, which the stick's offline build vendors. Dependabot checks both workspaces. CI runs `cargo deny --locked --manifest-path mobile/src-tauri/Cargo.toml check` with the targets in the root `deny.toml`. Those are desktop targets. Tauri pulls in `reqwest` on mobile for its development proxy. Keep the release APK permission check in `mobile/run.sh`.
 
@@ -255,7 +257,7 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 | Killed while writing | What was saved is there at the next start |
 | Words that can't be saved | They stay on the page, the app says why, and nothing replaces them until they're saved. A read-only folder, a rename that can't happen and a killed write are unit tests in `writing.rs`, and a full disk is one in `store.rs`, which does the writing |
 | A print that arrives while somebody writes | Waits until their words are saved |
-| Removed and put back | Byte for byte |
+| Deleted and recovered | Byte for byte |
 | Back in the app | The same text, at the same row |
 | A tap puts the caret where the finger is | Yes, on the first tap and later ones: in text, headings, quotes and tables |
 | Nothing is wider than the screen | Yes, at 320, 390 and 430 px in every text size. The test fails without the rule that prevents it |
@@ -291,18 +293,22 @@ How each of them works now is in ARCHITECTURE.md §12.5.
 - The letters of transliteration stand right over the keyboard, a tap on one leaves it up, and the next letter goes on after it.
 - The caret is as tall after a word of Arabic as before it, and the page doesn't stir while either script is typed.
 - One Backspace takes the last mark of a letter, and the next one the letter. On the emulator it does.
-- The caret is where the finger was. iOS likes to put it at the edge of a word.
+- The caret is where the finger was. iOS likes to put it at the edge of a word. The line stays there with the first letter too.
+- `Aa` leaves the keyboard up, and so does a tap just beside it. Bold words are corrected while they're typed, their marks come when they end, and *Bold* in the menu over chosen words does the same as the *B*.
+- Shaking the phone, or three fingers to the left, undoes what was typed.
 - The line being written stays above the keyboard, also when the phone is turned.
 - Words are on the disk after the app was left for another one and then ended.
 - Selecting, copying and pasting with the iPhone's own handles, across Markdown that's out of sight, and *Copy* in the sheet into another app.
-- The contents follow a finger from the left edge and back, the sheet follows one down and lets its list scroll, and neither stutters.
-- What a finger feels: a tick for another value, a soft knock when what it holds will go, and the phone's own signs for a print that arrived and a save that failed.
-- The clock goes when the keyboard comes and is back with *Done*, and no line of the page moves for it.
+- The contents follow a finger from the left edge, the sheet follows one down and lets its list scroll, and neither stutters.
+- A text gives way to a swipe while the list stands still, and scrolling the list doesn't start one. Holding a text or a folder opens the sheet, and neither moving nor lifting that finger does anything more.
+- What a finger feels: a tick for another value, a soft knock when something held opens the sheet or will go, and the phone's own signs for a print that arrived and a save that failed.
+- The clock goes when the keyboard comes and is back with *Done*, and no line of the page moves for it. A tap on it brings the top of a long text and of the contents.
+- A tap on a link opens Safari or Mail, and the text is where it was when one comes back.
 - Arabic with its marks isn't cut off in the search field and in a new folder's name, which are set in the phone's own font.
 - The page, the contents and the sheet grow with the size of type in the iPhone's settings, while the app is open too.
 - *Writing Tools* put their text over the chosen one whole, with its paragraphs, and *Undo* in the sheet brings the old one back with every mark.
-- *Share* brings up the iPhone's own list, and Mail, Messages and Files get the whole text under its first line. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
-- VoiceOver and TalkBack read the page, the line over it, the contents and the sheet. On the emulator the names and roles that TalkBack goes by are right.
+- *Share* brings up the iPhone's own list, with the text's name over it. Messages, Mail and WhatsApp get the words, Mail with the name as its subject, and Files, AirDrop and Notes the file. On an iPad, which the app runs on as well, that list is a bubble and needs a place to point at, or the app ends.
+- VoiceOver and TalkBack read the page, the line over it, the contents and the sheet. On the emulator the names and roles that TalkBack goes by are right. Neither is told yet that a word is a link.
 
 ### M6 — The iPhone
 
@@ -342,7 +348,7 @@ A second way in, for books and paper only, marked *Read by camera, unverified*. 
 |---|---|---|
 | Every byte, kills and failing folders, through the real app and its files | The same on Android's own file system, with its build and permissions | The iPhone's keyboard, and those of other makers than Google |
 | Layout and typography in WebKit, the iPhone's engine, in a window of a phone's size | The WebView's typography, the system bars, touch, Android's menu, and words composed as Android's keyboards do | How the iPhone's own WebKit differs (M6) |
-| The copy that's made for another app | Android's list, and what the other app gets | The iPhone's list |
+| The copy that's made for another app, the words for a message, and the address of a link | Android's list, what the other app gets, and its browser | The iPhone's list and what each app takes from it, a link that opens, and a tap on the clock |
 | Decoding from injected frames | The same | Camera speed and hand-held scanning, performance and battery |
 
 `mobile:host` isn't part of `pnpm verify`. A change in `src/editor`, `src/mobile` or `mobile/` has to pass it too.
@@ -354,7 +360,7 @@ AGENTS.md's rule that mobile tooling doesn't apply still holds for the desktop a
 The app makes fewer promises than the stick, and it says which:
 
 - **It can promise:** no network code in the app, no accounts, no telemetry, received text stored as untouched bytes, no false *Exact*, and the writer's own words on the disk as they were typed.
-- **It can't promise:** what the phone's keyboard sees, what another app does with a text that was shared with it, what Apple does with one that's given to its *Writing Tools* ([ADR-0032](../docs/decisions/0032-apples-writing-tools.md)), what the OS does outside the app, or that a text written on the phone outlives the phone.
+- **It can't promise:** what the phone's keyboard sees, what another app does with a text that was shared with it, what a browser does with a link, what Apple does with one that's given to its *Writing Tools* ([ADR-0032](../docs/decisions/0032-apples-writing-tools.md)), what the OS does outside the app, or that a text written on the phone outlives the phone.
 - **Android can prove offline** through the missing permission. iOS has no such switch, so there it rests on the app having no network code.
 
 ## Open decisions
@@ -365,6 +371,8 @@ The app makes fewer promises than the stick, and it says which:
 | Writing on the phone, as ADR-0027 has it | As built | M5's acceptance |
 | Spelling and grammar on the phone | Left out. The checker is a crate of its own, so it can come later, and makes the app larger | After M5 |
 | Zuhd mode from the start, larger Arabic, and the keyboard's corrections, as ADR-0031 has them | As built | M5's acceptance |
+| What works as in Notes, as ADR-0033 has it | As built | M5's acceptance |
+| Whether a message gets the words on Android too. Its list hands every app the same, so all of them would get both, and an app that takes both shows the text twice | Every app gets the file | Before Android ships |
 | Whether Android's keyboard is asked not to learn from what's typed. There's a flag for it, and iOS has none | It isn't asked | Before release |
 | Whether the stick's frame rate changes | Wait for M2's bench results | M2 |
 | HPKE or age for sealing (ADR-0023) | HPKE, as built | Before any sealed print is relied on |

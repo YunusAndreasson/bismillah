@@ -23,7 +23,7 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0012](0012-live-preview.md) | Live preview: Markdown shows in the caret's paragraph | Accepted; Copy as rich text superseded by 0015 |
 | [0013](0013-appliance-os.md) | Appliance OS: bismillah on a bootable stick | Accepted |
 | [0014](0014-stick-stays-on-debian.md) | The stick stays on Debian | Accepted |
-| [0015](0015-nothing-handed-on.md) | Nothing is handed to other apps | Accepted; the phone app excepted by 0028 |
+| [0015](0015-nothing-handed-on.md) | Nothing is handed to other apps | Accepted; the phone app excepted by 0028 and 0033 |
 | [0016](0016-three-panels.md) | Files, Commands and Settings: three panels in place of the tree and the dialog | Superseded by 0018 |
 | [0017](0017-published-stick.md) | A published stick image, and one command that installs or updates a stick | Accepted; hosting pending |
 | [0018](0018-one-palette.md) | Search: one palette for files, commands and settings | Accepted, amended by 0020 |
@@ -36,11 +36,12 @@ Short records of decisions with lasting consequences. Each one says what was dec
 | [0025](0025-search-entry-points.md) | Direct access to Search and file creation | Accepted |
 | [0026](0026-emotional.md) | The name emotional, and blue ink | Accepted |
 | [0027](0027-writing-on-the-phone.md) | Writing on the phone | Proposed |
-| [0028](0028-sharing-from-the-phone.md) | A text can be shared from the phone | Accepted |
+| [0028](0028-sharing-from-the-phone.md) | A text can be shared from the phone | Accepted; what a message gets, 0033 |
 | [0029](0029-the-phones-menu.md) | The phone's menu | Superseded by 0030 |
-| [0030](0030-a-page-and-its-contents.md) | A page and its contents, on the phone | Proposed |
-| [0031](0031-from-the-first-word.md) | The phone's page from the first word | Proposed |
+| [0030](0030-a-page-and-its-contents.md) | A page and its contents, on the phone | Proposed; amended by 0033 |
+| [0031](0031-from-the-first-word.md) | The phone's page from the first word | Proposed; amended by 0033 |
 | [0032](0032-apples-writing-tools.md) | Apple's Writing Tools stay on the iPhone | Accepted |
+| [0033](0033-what-people-know-from-notes.md) | What people know from Notes, on the phone | Proposed |
 
 ## Template
 

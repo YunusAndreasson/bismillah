@@ -1,6 +1,6 @@
 # 0015 — Nothing is handed to other apps
 
-- **Status:** Accepted; since [0028](0028-sharing-from-the-phone.md) (2026-12-25) the phone app shares a text with an app its writer picks
+- **Status:** Accepted; since [0028](0028-sharing-from-the-phone.md) (2026-12-25) the phone app shares a text with an app its writer picks, and since [0033](0033-what-people-know-from-notes.md) it opens a link that's tapped
 - **Date:** 2026-10-23 (the author's decision)
 - **Supersedes:** the link bullets of [0003](0003-offline-boundary.md) and *Copy as rich text* in [0012](0012-live-preview.md)
 

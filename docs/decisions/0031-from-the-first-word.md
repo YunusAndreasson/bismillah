@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. The author chose these on 2026-12-26, among ideas for what somebody new should notice first, and reviews them on their iPhone.
 - **Date:** 2026-12-26
-- **Changes,** for the phone alone: whether Zuhd mode is on (DESIGN.md §11.1), how transliteration is typed ([0010](0010-typing-aids.md)), and that the keyboard corrects nothing. The sheet of [0030](0030-a-page-and-its-contents.md) has one row more. The desktop and the stick stay as they are.
+- **Changes,** for the phone alone: whether Zuhd mode is on (DESIGN.md §11.1), how transliteration is typed ([0010](0010-typing-aids.md)), and that the keyboard corrects nothing. The sheet of [0030](0030-a-page-and-its-contents.md) has one row more. The desktop and the stick stay as they are. **Changed by** [0033](0033-what-people-know-from-notes.md): the line that's tapped stays where it is when somebody writes there, and Backspace right after Return closes only the gap.
 
 ## Context
 
