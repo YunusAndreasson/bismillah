@@ -562,10 +562,14 @@ await test("a title, bold words and a list need no Markdown from their writer", 
   await page.waitForSaved();
   const text = "# Bread\n\nShe made **two loaves _of rye_** in the morning.\n\n- Flour\n- Salt";
   expectText(text);
+  // An empty item ends the list, and what comes after it is no part of the last one.
+  await page.type("\n\nTea");
+  await lit();
+  await expectShown(page, `${text}\n\nTea`);
   await page.format("List");
   await page.format("Heading");
   await page.waitForSaved();
-  await expectShown(page, text.replace("- Salt", "## Salt"));
+  await expectShown(page, `${text}\n\n## Tea`);
   await page.rest();
   check((await page.formats()).length === 0, "the formats are there with the pen down");
 });

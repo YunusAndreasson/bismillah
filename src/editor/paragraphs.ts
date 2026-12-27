@@ -1,3 +1,4 @@
+import { insertNewlineContinueMarkupCommand } from "@codemirror/lang-markdown";
 import { syntaxTree } from "@codemirror/language";
 import {
   Annotation,
@@ -25,7 +26,7 @@ const BLOCKS = /^(?:Paragraph|ATXHeading[1-6])$/;
  * For a keyboard that can't say Shift-Enter, as a phone's (ADR-0033): Backspace straight after a
  * break closes only its gap, and the caret stays on the new line. In a paragraph that has lines,
  * Enter then adds another, as in an address or a verse, and on an empty line it begins the next
- * paragraph.
+ * paragraph. On an empty item it ends the list, with a gap as well.
  */
 export const gapCloses = Facet.define<boolean, boolean>({
   combine: (values) => values.includes(true),
@@ -86,6 +87,31 @@ export function paragraphBreak(state: EditorState): TransactionSpec | null {
   };
 }
 
+const EMPTY_ITEM = /^(?:[-*+]|\d+[.)])\s*$/;
+
+/** Enter on an empty item: the list ends, and so does the item before, which Markdown would let go on
+ * in a line right below it. */
+export function listEnd(state: EditorState): TransactionSpec | null {
+  const { selection, doc } = state;
+  const { empty, head } = selection.main;
+  const line = doc.lineAt(head);
+  if (!state.facet(gapCloses) || !empty || head !== line.to || !EMPTY_ITEM.test(line.text))
+    return null;
+  const isBlank = (number: number): boolean =>
+    number < 1 || number > doc.lines || !doc.line(number).text.trim();
+  if (isBlank(line.number - 1)) return null;
+  if (syntaxTree(state).resolveInner(line.from, 1).name !== "ListMark") return null;
+  return {
+    changes: { ...line, insert: isBlank(line.number + 1) ? "\n" : "\n\n" },
+    selection: { anchor: line.from + 1 },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+}
+
+/** In a list within a list it ends that one first. The desktop's Enter moves a second item down. */
+const oneLevelUp = insertNewlineContinueMarkupCommand({ nonTightLists: false });
+
 /** Backspace straight after a paragraph break: the break goes, the caret returns. Null where it
  * keeps its usual meaning. */
 export function undoBreak(state: EditorState): TransactionSpec | null {
@@ -118,7 +144,8 @@ export function paragraphs(): Extension {
     // Ahead of lang-markdown's Enter (Prec.high), which declines nothing.
     Prec.highest(
       keymap.of([
-        { key: "Enter", run: run(paragraphBreak) },
+        { key: "Enter", run: run((state) => listEnd(state) ?? paragraphBreak(state)) },
+        { key: "Enter", run: (view) => view.state.facet(gapCloses) && oneLevelUp(view) },
         { key: "Backspace", run: run(undoBreak) },
       ]),
     ),

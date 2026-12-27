@@ -145,4 +145,25 @@ describe("without a Shift-Enter, on a phone (ADR-0033)", () => {
   it("leaves lists to themselves", () => {
     expect(typed("- one⏎two")).toBe("- one\n- two|");
   });
+
+  it.each([
+    ["with a gap", "- one⏎⏎Two", "|", "- one\n\nTwo|"],
+    ["that Backspace closes", "1. one⏎⏎⌫", "|", "1. one\n|"],
+    ["before what comes after it", "⏎Two", "- one\n- |\n\nThree", "- one\n\nTwo|\n\nThree"],
+    [
+      "and begins another for what's left",
+      "⏎Two",
+      "- one\n- |\n- three",
+      "- one\n\nTwo|\n\n- three",
+    ],
+    ["one level at a time", "⏎", "- one\n  - two\n  - |", "- one\n  - two\n- |"],
+    ["where there's a gap already", "⏎Two", "- one\n\n- |", "- one\n\nTwo|"],
+    ["where nothing was in it", "⏎", "One.\n\n- |", "One.\n\n|"],
+  ])("ends a list %s", (_name, keys, before, after) => {
+    expect(typed(keys, before)).toBe(after);
+  });
+
+  it("doesn't take a rule for a list", () => {
+    expect(typed("⏎", "Title\n-|")).toBe("Title\n-\n|");
+  });
 });
