@@ -14,7 +14,7 @@
   import { arrivedAt } from "./dates.ts";
   import Formats from "./Formats.svelte";
   import Icon from "./Icon.svelte";
-  import { followKeyboard } from "./keyboard.ts";
+  import { followKeyboard, leaveKeyboard } from "./keyboard.ts";
   import Letters from "./Letters.svelte";
   import type { Format } from "./marks.ts";
   import Notice from "./Notice.svelte";
@@ -165,6 +165,8 @@
     return pull(desk, {
       along: "x",
       towards: 1,
+      // Reading is mostly scrolling, which never waits for anything here.
+      still: false,
       from: ({ clientX }) => clientX < 24 && !phone.browsing && phone.open !== null,
       far: () => window.innerWidth / 3,
       to: (pulled) => {
@@ -244,7 +246,7 @@
 
 <!-- One text, and as little as possible beside it. -->
 <main class={["desk", { writing: phone.writing }]} inert={phone.browsing} bind:this={desk}>
-  <header class="top" bind:this={top}>
+  <header class="top" bind:this={top} {@attach leaveKeyboard}>
     <button type="button" class="back" aria-label="All texts" onclick={() => void phone.browse()}>
       <Icon name="back" />
     </button>
@@ -253,22 +255,15 @@
       {#if name.when}<span class="when">{name.when}</span>{/if}
     </h1>
     {#if phone.writing}
-      <!-- A press would take the keyboard from the page before it's a tap. -->
       <button
         type="button"
         class={["format", { ink: formatting }]}
         aria-label="Format"
         aria-expanded={formatting}
         aria-controls={formatting ? "formats" : undefined}
-        onmousedown={(event) => event.preventDefault()}
         onclick={() => (formatting = !formatting)}>Aa</button
       >
-      <button
-        type="button"
-        class="ink done"
-        onmousedown={(event) => event.preventDefault()}
-        onclick={done}>Done</button
-      >
+      <button type="button" class="ink done" onclick={done}>Done</button>
     {:else}
       {#if phone.open?.kind === "received"}
         <button type="button" class="ink" onclick={() => void phone.edit()}>Edit</button>

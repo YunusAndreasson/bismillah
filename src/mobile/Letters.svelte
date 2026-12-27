@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { leaveKeyboard } from "./keyboard.ts";
   import { LETTERS } from "./letters.ts";
 
   /** The letters of transliteration, over the phone's own keyboard (ADR-0031). */
@@ -8,13 +9,8 @@
   let { put }: Props = $props();
 </script>
 
-<!-- A press would take the keyboard from the page before it's a tap. -->
-<div class="letters" role="group" aria-label="Transliteration">
+<div class="letters" role="group" aria-label="Transliteration" {@attach leaveKeyboard}>
   {#each LETTERS as letter (letter)}
-    <button
-      type="button"
-      onmousedown={(event) => event.preventDefault()}
-      onclick={() => put(letter)}>{letter}</button
-    >
+    <button type="button" onclick={() => put(letter)}>{letter}</button>
   {/each}
 </div>

@@ -397,7 +397,7 @@
 .formats button:active {
   color: var(--accent);
 }
-.formats :disabled {
+.formats button[aria-disabled="true"] {
   color: var(--text-faint);
 }
 

@@ -48,6 +48,7 @@ export function swipe(list: HTMLElement, how: Swipe): Swiped {
   const stop = pull(list, {
     along: "x",
     towards: -1,
+    still: true,
     from: ({ target }) => (next = how.row(target as Element)) !== null,
     at: () => (next === row ? by : 0),
     far,

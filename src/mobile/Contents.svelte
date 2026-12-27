@@ -17,6 +17,7 @@
   } from "./contents.ts";
   import { hold } from "./hold.ts";
   import Icon from "./Icon.svelte";
+  import { leaveKeyboard } from "./keyboard.ts";
   import NameField from "./NameField.svelte";
   import type { About } from "./rows.ts";
   import { swipe, type Swiped } from "./swipe.ts";
@@ -356,13 +357,12 @@
           bind:value={query}
         />
         {#if query}
-          <!-- A press would take the keyboard from the field before it's a tap. -->
           <button
             type="button"
             class="clear"
             aria-label="Clear"
-            onmousedown={(event) => event.preventDefault()}
             onclick={() => (query = "")}
+            {@attach leaveKeyboard}
           >
             <Icon name="clear" />
           </button>

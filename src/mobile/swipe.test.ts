@@ -24,20 +24,22 @@ afterEach(() => {
 const at = (index: number) => list.children[index] as HTMLElement;
 const by = (index: number) => at(index).style.getPropertyValue("--by");
 
+/** What a finger does on a row at this place, and whether the browser may still act on it. */
+function finger(type: string, index: number, x: number, y = 0, cancelable = true): boolean {
+  const on = at(index);
+  const touch = { clientX: x, clientY: y, target: on };
+  const event = Object.assign(new Event(type, { bubbles: true, cancelable }), {
+    touches: type === "touchend" ? [] : [touch],
+    changedTouches: [touch],
+  });
+  return on.dispatchEvent(event);
+}
+
 /** Draws a finger over a row, from 300 pixels to each of these. */
 function draw(index: number, ...to: number[]): void {
-  const on = at(index);
-  const touch = (x: number) => ({ clientX: x, clientY: 0, target: on });
-  const fire = (type: string, x: number, lifted = false) =>
-    on.dispatchEvent(
-      Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
-        touches: lifted ? [] : [touch(x)],
-        changedTouches: [touch(x)],
-      }),
-    );
-  fire("touchstart", 300);
-  for (const x of to) fire("touchmove", x);
-  fire("touchend", to.at(-1) ?? 300, true);
+  finger("touchstart", index, 300);
+  for (const x of to) finger("touchmove", index, x);
+  finger("touchend", index, to.at(-1) ?? 300);
 }
 
 it("leaves in view what's behind a row after a short way, until it's closed", () => {
@@ -85,4 +87,23 @@ it("closes one row as the next gives way, and leaves alone what isn't a row", ()
   draw(0, 20);
   expect(rows.row).toBe(at(2));
   expect(away).not.toHaveBeenCalled();
+});
+
+it("keeps the list from scrolling with the finger, and only while a row gives way", () => {
+  finger("touchstart", 1, 300);
+  expect(finger("touchmove", 1, 260, 12)).toBe(false);
+  expect(finger("touchmove", 1, 250, 60)).toBe(false);
+  finger("touchend", 1, 250, 60);
+  finger("touchstart", 2, 300);
+  expect(finger("touchmove", 2, 296, 30)).toBe(true);
+  expect(finger("touchmove", 2, 100, 30)).toBe(true);
+  finger("touchend", 2, 100, 30);
+  expect(by(2)).toBe("");
+});
+
+it("follows a finger that came down while the list still scrolled", () => {
+  finger("touchstart", 1, 300, 0, false);
+  finger("touchmove", 1, 200, 5, false);
+  finger("touchend", 1, 200, 5);
+  expect(by(1)).toBe(`${WORD}px`);
 });

@@ -143,6 +143,7 @@ describe("a page that's pulled aside", () => {
     stop = pull(target, {
       along: "x",
       towards: 1,
+      still: false,
       from: ({ clientX }) => clientX < 24,
       far: () => 100,
       to: (by) => pulled.push(by),
@@ -165,6 +166,12 @@ describe("a page that's pulled aside", () => {
     finger("touchstart", [10, 200]);
     finger("touchmove", [60, 205], false);
     expect(pulled).toEqual([50]);
+    up();
+  });
+
+  it("never keeps the browser waiting", () => {
+    finger("touchstart", [10, 200]);
+    expect(finger("touchmove", [60, 205]).defaultPrevented).toBe(false);
     up();
   });
 
@@ -196,6 +203,7 @@ describe("a page that's pulled aside", () => {
     stop = pull(target, {
       along: "x",
       towards: 1,
+      still: false,
       at: () => at,
       far: () => 100,
       to: (by) => pulled.push(by),

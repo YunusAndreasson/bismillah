@@ -5,6 +5,9 @@ export interface Pull {
   /** The way in which it can be pulled, as a sign on that axis. */
   along: "x" | "y";
   towards: 1 | -1;
+  /** Nothing else moves under the finger meanwhile. The browser then waits for a word from us
+   * before it scrolls anything there. */
+  still: boolean;
   /** Whether a finger that comes down here may be about to pull. */
   from?: (touch: Touch) => boolean;
   /** How far it's pulled already as that finger comes down, and then it can be put back too. */
@@ -22,11 +25,10 @@ export interface Pull {
  * Something that follows a finger, and has moved for good once it's far enough, as anywhere else on
  * the phone. Until the finger has clearly set off that way, it may still scroll or tap.
  *
- * What's pulled sideways needs `touch-action: pan-y` (mobile.css). The browser then leaves that way
- * to us and never has to wait for us before it scrolls the other.
+ * What's pulled sideways needs `touch-action: pan-y` (mobile.css), which leaves that way to us. On an
+ * iPhone the same finger still scrolls up and down what it's on, unless that's kept `still`.
  */
 export function pull(target: HTMLElement, how: Pull): () => void {
-  const passive = how.along === "x";
   /** Where the finger came down, for as long as it may be pulling. */
   let from: Touch | null = null;
   let already = 0;
@@ -56,16 +58,15 @@ export function pull(target: HTMLElement, how: Pull): () => void {
     const [gone, across] = way(touch, from);
     if (pulled === 0) {
       if (Math.max(Math.abs(gone), Math.abs(across)) < SURE) return;
-      // The other way it scrolls already, once it can't be stopped. Sideways nothing scrolls, and
-      // Chrome says so of every move that nobody will stop.
+      // The other way it scrolls already, once it can't be stopped. Sideways nothing does, whether
+      // it can be or not.
       const set = already > 0 ? Math.abs(gone) : gone;
-      if (set < Math.abs(across) || (!passive && !event.cancelable)) {
+      if (set < Math.abs(across) || (how.along === "y" && !event.cancelable)) {
         from = null;
         return;
       }
     }
-    // Nothing under the finger scrolls as well.
-    if (!passive) event.preventDefault();
+    if (how.still && event.cancelable) event.preventDefault();
     follow(already + gone);
   };
   const end = (event: TouchEvent): void => {
@@ -84,7 +85,7 @@ export function pull(target: HTMLElement, how: Pull): () => void {
   };
 
   target.addEventListener("touchstart", start, { passive: true });
-  target.addEventListener("touchmove", move, { passive });
+  target.addEventListener("touchmove", move, { passive: !how.still });
   target.addEventListener("touchend", end);
   target.addEventListener("touchcancel", end);
   return () => {
@@ -106,6 +107,7 @@ export function pullAway(
   return pull(sheet, {
     along: "y",
     towards: 1,
+    still: true,
     from: ({ target }) => ((target as Element).closest(".list")?.scrollTop ?? 0) <= 0,
     far: () => FAR,
     to: (pulled) => void (sheet.style.transform = pulled === null ? "" : `translateY(${pulled}px)`),

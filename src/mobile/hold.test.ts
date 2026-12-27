@@ -74,8 +74,8 @@ it("keeps what follows a finger from this one, once it has held", () => {
   const follows = vi.fn();
   word.addEventListener("touchmove", follows);
   finger("touchstart");
-  finger("touchmove", 52);
+  expect(finger("touchmove", 52).defaultPrevented).toBe(false);
   vi.advanceTimersByTime(LONG);
-  finger("touchmove", 90);
+  expect(finger("touchmove", 90).defaultPrevented).toBe(true);
   expect(follows).toHaveBeenCalledOnce();
 });

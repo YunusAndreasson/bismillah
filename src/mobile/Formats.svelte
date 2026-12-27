@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import { leaveKeyboard } from "./keyboard.ts";
   import type { Format, Formats } from "./marks.ts";
 
   /** What a line is and how its words look, over the phone's own keyboard (ADR-0033). The words are
@@ -21,17 +22,17 @@
   ];
 </script>
 
-<!-- A press would take the keyboard from the page before it's a tap. -->
-<div id="formats" class="formats" role="group" aria-label="Format">
+<div id="formats" class="formats" role="group" aria-label="Format" {@attach leaveKeyboard}>
   {#each ROW as { format, name, letter } (format)}
     <button
       type="button"
       class={format}
       aria-label={name}
       aria-pressed={formats[format] === true}
-      disabled={formats[format] === null}
-      onmousedown={(event) => event.preventDefault()}
-      onclick={() => put(format)}
+      aria-disabled={formats[format] === null}
+      onclick={() => {
+        if (formats[format] !== null) put(format);
+      }}
     >
       <span>
         {#if letter}{letter}{:else if format === "bullet" || format === "numbered" || format === "quote"}

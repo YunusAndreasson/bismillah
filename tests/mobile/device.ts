@@ -492,6 +492,19 @@ export abstract class Page {
     );
   }
 
+  /** Presses the line over the page between its buttons, while somebody writes. */
+  async pressBeside(): Promise<void> {
+    const at = await this.#point(
+      `(() => {
+        const [format, done] = [...document.querySelectorAll('.top :is(.format, .done)')]
+          .map((button) => button.getBoundingClientRect());
+        return done && { x: (format.right + done.left) / 2, y: (done.top + done.bottom) / 2 };
+      })()`,
+      () => "the pen isn't up",
+    );
+    await this.#tapAt(at);
+  }
+
   /** One of the formats over the keyboard, which *Aa* brings. */
   async format(name: string): Promise<void> {
     if (!(await this.#has(".formats"))) {

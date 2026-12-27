@@ -32,8 +32,11 @@ export function hold(target: HTMLElement, held: (on: Element) => boolean): () =>
     }, LONG);
   };
   const move = (event: TouchEvent): void => {
-    // What follows a finger (pull.ts) doesn't follow this one any more.
-    if (spent) event.stopImmediatePropagation();
+    // Nothing follows this one any more, neither what pull.ts moves nor the list.
+    if (spent) {
+      event.stopImmediatePropagation();
+      if (event.cancelable) event.preventDefault();
+    }
     const [touch] = event.touches;
     if (!from || !touch) return;
     if (Math.hypot(touch.clientX - from.clientX, touch.clientY - from.clientY) > STRAY) forget();
@@ -53,7 +56,7 @@ export function hold(target: HTMLElement, held: (on: Element) => boolean): () =>
 
   // Before anything else hears of the finger.
   target.addEventListener("touchstart", start, { capture: true, passive: true });
-  target.addEventListener("touchmove", move, { capture: true, passive: true });
+  target.addEventListener("touchmove", move, { capture: true, passive: false });
   target.addEventListener("touchend", end, { capture: true });
   target.addEventListener("touchcancel", end, { capture: true });
   target.addEventListener("contextmenu", menu);

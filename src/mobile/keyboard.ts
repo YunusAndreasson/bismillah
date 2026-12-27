@@ -1,3 +1,10 @@
+import { on } from "svelte/events";
+
+/** What a writer reaches for while the keyboard is up. A press there would take it away before it's
+ * a tap, and so would one that misses a button, or finds one that can't be used just now. */
+export const leaveKeyboard = (part: HTMLElement): (() => void) =>
+  on(part, "mousedown", (event) => event.preventDefault());
+
 /** Something that brings the keyboard up has the focus. */
 const typing = () => document.activeElement?.matches("input, [contenteditable='true']") ?? false;
 

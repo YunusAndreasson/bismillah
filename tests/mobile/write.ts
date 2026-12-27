@@ -580,6 +580,20 @@ await test("bold words are bold in the file, whatever ends them", async (page) =
   expectText("One.\n\nTwo **more** and _أَمَانَةٌ_\n\n**Three**");
 });
 
+await test("a press that misses a button, or meets one that's off, leaves the keyboard", async (page) => {
+  const text = "It says `amana` here.";
+  await begin(page, text);
+  await page.writeAt("amana");
+  await page.pressBeside();
+  await page.expectWriting(true);
+  // Words in code can't be bold.
+  await page.format("Bold");
+  await page.expectWriting(true);
+  check((await page.formats()).length === 0, `lit is ${(await page.formats()).join(", ")}`);
+  await page.type("a");
+  await expectShown(page, text.replace("amana", "aamana"));
+});
+
 await test("a print that arrives while writing waits for the words to be saved", async (page) => {
   const frames = print(VOCALISED, 1, "نص.md", "whole");
   await page.write();
