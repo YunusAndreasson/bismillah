@@ -92,6 +92,10 @@ export interface Keyboard {
   words(text: string): Promise<void>;
   /** Leaves this word open. */
   opens(word: string): Promise<void>;
+  /** Opens this word again, which the caret is right behind. */
+  takesUp(word: string): Promise<void>;
+  /** Goes on with the word that's open and ends it, or begins one if it was told that none is. */
+  goesOn(letters: string): Promise<void>;
   /** Puts another word there once this one is whole, as a space or Return comes. */
   corrects(word: string, instead: string, at?: " " | "\n"): Promise<void>;
   /** Puts in letter by letter, and makes sure that the keyboard still knows where the caret is. */

@@ -26,6 +26,20 @@ const keysAtOnce = ViewPlugin.define((view) => {
   return { destroy: () => page.removeEventListener("keydown", keydown, true) };
 });
 
+/**
+ * Ends the word that the keyboard holds open, before something else than its own keys changes the
+ * page. Many keyboards put a whole word in again with each of its letters. With an EditContext none
+ * is told that the word has changed, or has moved, and it would put its own over that: a letter of
+ * the row was gone again, and so was a title. Below WebView 126 Chrome ends the word by itself.
+ */
+export function endWord(view: EditorView): void {
+  const page = view.contentDOM as HTMLElement & { editContext?: object | null };
+  const context = page.editContext;
+  if (!context || !view.compositionStarted) return;
+  page.editContext = null;
+  page.editContext = context;
+}
+
 /** Hyphens that are on the page and will be a dash after the next frame. */
 interface Hyphens {
   readonly typed: Transaction;

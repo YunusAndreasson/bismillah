@@ -49,10 +49,18 @@ public class Keys extends InputMethodService {
   /** Where Android said last that it is. */
   private int told;
 
+  /** The word that it holds open. It ends when the keyboard ends it, or when Android says so. */
+  private String open = "";
+
+  /** Whether Android has said that one is open. */
+  private boolean holds;
+
   @Override
   public void onStartInput(EditorInfo field, boolean restarting) {
     super.onStartInput(field, restarting);
     caret = told = field.initialSelEnd;
+    open = "";
+    holds = false;
   }
 
   @Override
@@ -61,6 +69,8 @@ public class Keys extends InputMethodService {
     boolean onTheWay = (now - old) * (caret - now) >= 0;
     if (!onTheWay) caret = now;
     told = now;
+    if (holds && end < 0) open = "";
+    holds = end >= 0;
   }
 
   /** As high as a keyboard is, because the page makes room for it. */
@@ -110,8 +120,19 @@ public class Keys extends InputMethodService {
       return "no field";
     switch (parts[0]) {
       case "compose":
-        return field.setComposingText(text, 1) ? "ok" : "refused";
+        open = text;
+        return field.setComposingText(open, 1) ? "ok" : "refused";
+      case "more":
+        open += text;
+        return field.setComposingText(open, 1) ? "ok" : "refused";
+      case "take":
+        open = text;
+        return field.setComposingRegion(told - text.length(), told) ? "ok" : "refused";
+      case "end":
+        open = "";
+        return field.finishComposingText() ? "ok" : "refused";
       case "commit":
+        open = "";
         caret += text.length();
         return field.commitText(text, 1) ? "ok" : "refused";
       case "place":

@@ -1056,8 +1056,32 @@ if (keyboard) {
     await page.writeOn();
     await keys.opens("Ah");
     await page.letter("ḥ");
-    await keys.words("mad.");
-    await expectWritten(page, "al-Aḥmad.");
+    await keys.goesOn("mad");
+    await keys.words(", Muh");
+    await keys.takesUp("Muh");
+    await page.letter("ḥ");
+    await keys.goesOn("ammad");
+    await expectWritten(page, "al-Aḥmad, Muḥammad");
+  });
+
+  await test("a format leaves the word that a keyboard holds open as it is, and so does Done", async (page) => {
+    const keys = await keyboard();
+    await page.write();
+    await keys.opens("Bre");
+    await page.format("Title");
+    await keys.goesOn("ad");
+    await keys.words("\nFl");
+    await keys.takesUp("Fl");
+    await page.format("List");
+    await keys.goesOn("our");
+    await keys.words(" ");
+    await page.format("Bold");
+    await keys.opens("and");
+    await page.format("Bold");
+    await keys.goesOn("s");
+    await keys.opens("alt");
+    await page.rest();
+    await expectWritten(page, "# Bread\n\n- Flour **and**salt");
   });
 
   await test("a keyboard still knows its place after a dash", async (page) => {

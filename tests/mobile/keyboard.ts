@@ -10,7 +10,7 @@ const SOCKET = "bismillah-keys";
 /** What a keyboard holds open until it's whole: a word, with an apostrophe in it as part of it. */
 const PARTS = /[\p{L}\p{M}\p{N}]+(?:'[\p{L}\p{M}\p{N}]+)*|[^]/gu;
 
-type Call = "compose" | "commit" | "place" | "enter" | "ready";
+type Call = "compose" | "more" | "take" | "end" | "commit" | "place" | "enter" | "ready";
 
 /**
  * The suite's own keyboard (keyboard/Keys.java), which `mobile/run.sh test` installs. Gboard on
@@ -75,6 +75,21 @@ export class TestKeyboard implements Keyboard {
       await this.#do("compose", open);
       await wait(STROKE);
     }
+  }
+
+  async takesUp(word: string): Promise<void> {
+    await this.#ready();
+    await this.#do("take", word);
+    await wait(STROKE);
+  }
+
+  async goesOn(letters: string): Promise<void> {
+    await this.#ready();
+    for (const letter of letters) {
+      await this.#do("more", letter);
+      await wait(STROKE);
+    }
+    await this.#do("end");
   }
 
   async words(text: string): Promise<void> {

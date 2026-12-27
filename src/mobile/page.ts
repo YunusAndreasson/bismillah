@@ -11,7 +11,7 @@ import { caretAboveKeyboard, evenCaret } from "./caret.ts";
 import { toTop } from "./clock.ts";
 import { found, setFound } from "./found.ts";
 import { gaps } from "./gaps.ts";
-import { phoneKeys } from "./keys.ts";
+import { endWord, phoneKeys } from "./keys.ts";
 import { put } from "./letters.ts";
 import { links } from "./links.ts";
 import { finish, formatsAt, marks, press, type Format, type Formats } from "./marks.ts";
@@ -260,13 +260,17 @@ export class WritingPage implements Page {
   /** One of the letters over the keyboard. */
   put(letter: string): void {
     const view = this.#editor?.view;
-    if (view) put(view, letter);
+    if (!view) return;
+    endWord(view);
+    put(view, letter);
   }
 
   /** One of the formats over the keyboard. */
   format(format: Format): void {
     const view = this.#editor?.view;
-    if (view) press(view, format);
+    if (!view) return;
+    endWord(view);
+    press(view, format);
   }
 
   /** Which of them there are where the pen is. */
@@ -278,7 +282,9 @@ export class WritingPage implements Page {
   /** Writes what's only drawn so far (marks.ts). */
   finish(): void {
     const view = this.#editor?.view;
-    if (view) finish(view);
+    if (!view) return;
+    endWord(view);
+    finish(view);
   }
 
   /** The next frame is drawn with what changed, and is on the screen by the third. */
@@ -289,6 +295,7 @@ export class WritingPage implements Page {
   rest(): void {
     const view = this.#editor?.view;
     if (!view) return;
+    endWord(view);
     view.contentDOM.blur();
     view.dispatch({
       selection: EditorSelection.cursor(view.state.selection.main.head),
