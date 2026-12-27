@@ -538,6 +538,8 @@ describe("the stick's first screens", () => {
       await session.execute((p) => window.__bismillah?.nextDialog(p), inside);
       await session.keys(["Control", "n"]);
       await session.waitUntil(() => existsSync(inside), { timeout: 10_000 });
+      // It opens a moment after it's written, and takes the focus: an open setting would close.
+      await session.$('footer.status .name[title="inside.md"]').waitForExist({ timeout: 20_000 });
 
       // Settings › This stick: the keyboard, applied in one step, and the clock.
       await session.keys(["Control", ","]);
