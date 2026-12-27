@@ -13,8 +13,8 @@ Somebody who opens the app on an iPhone has most likely written in Apple's Notes
 On the page:
 
 - **The line that's tapped stays under the finger.** From there typewriter scrolling goes on: lines go down to its usual place, or stay where they were if that's lower, and then the paper moves.
-- **Backspace right after Return closes only the gap,** and the caret stays on the new line. A phone's keyboard has no Shift-Return. Where a paragraph has lines already, Return adds another, and on an empty line it begins the next paragraph.
-- **`Aa`, the sign that Notes has for it, stands opposite *Done*** and opens a row over the keyboard: *Title*, *Heading*, bold, italic, two kinds of list and a quotation. It's the one sign that this adds to the page, and it writes Markdown. Bold words are drawn bold while they're typed and get their marks when they end, so the keyboard can still correct them.
+- **Backspace right after Return closes only the gap,** and the caret stays on the new line. A phone's keyboard has no Shift-Return. Where a paragraph has lines already, Return adds another, and on an empty line it begins the next paragraph. On an empty item it ends the list.
+- **`Aa`, the sign that Notes has for it, stands opposite *Done*** and opens a row over the keyboard: *Title*, *Heading*, bold, italic, two kinds of list and a quotation. It's the one sign that this adds to the page, and it writes Markdown. Bold words are drawn bold while they're typed and get their marks when they end, so the keyboard can still correct them. An edit that leaves marks which Markdown can't read, as `**two **`, is mended in the same way.
 - **A tap on a link opens it** in the phone's browser or its mail app while the pen is down. With the pen up it puts the caret there, as in any other words. Only `http`, `https` and `mailto` are let through. Anything else could start an app and have it do something, and a text may come from somebody else.
 - **A tap on the phone's clock goes to the top,** of the page or of the contents.
 
