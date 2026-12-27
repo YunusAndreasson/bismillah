@@ -328,10 +328,19 @@ export abstract class Page {
     await this.expectSheet(true);
   }
 
-  /** Makes a folder in the contents. */
+  /** Makes a folder in the contents, where nothing moves while it's named. */
   async makeFolder(name: string): Promise<void> {
+    const field = ".contents [type=text]";
+    const row = () =>
+      this.evaluate<number | null>(
+        "document.querySelector('.contents .row')?.getBoundingClientRect().top ?? null",
+      );
+    const before = await row();
     await this.#tapButton(".contents .sideways > button", "New folder", () => "there's no way to");
-    await this.#name(".contents [type=text]", name);
+    await this.#expect(field, true, "it can't be named");
+    const now = await row();
+    if (now !== before) throw new Error(`the first text went from ${before} to ${now}`);
+    await this.#name(field, name);
   }
 
   /** Gives the folder that's held another name. */

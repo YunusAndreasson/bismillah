@@ -641,9 +641,10 @@
 /* A folder's name, while it's typed (NameField.svelte). */
 .contents [type="text"],
 .sheet [type="text"] {
+  --high: calc(var(--ui-text) * var(--ui-line) + 12px);
   min-inline-size: 0;
-  /* As high as the word that it takes the place of. */
-  block-size: 36px;
+  /* Takes as much room as the word whose place it takes. */
+  block-size: var(--high);
   margin-block: -6px;
   scroll-margin-block: var(--shade);
   padding: 0 var(--space-3);
@@ -653,7 +654,7 @@
   background: var(--surface-panel);
   color: var(--text-primary);
   font: inherit;
-  line-height: 36px;
+  line-height: var(--high);
   user-select: text;
 }
 /* Their caret and the keyboard say that they have the focus. */
@@ -898,7 +899,8 @@
 }
 .sideways > [type="text"] {
   flex: 1 0 10em;
-  margin-inline: var(--space-2);
+  align-self: center;
+  margin: calc(var(--space-3) - 6px) var(--space-2);
 }
 /* Said by a line as well as in ink, and without a heavier letter, which would move the others. */
 .values :has(:checked) {
