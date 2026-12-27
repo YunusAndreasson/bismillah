@@ -230,6 +230,10 @@ export class Emulator implements Device {
       throw new Error(`the page never turned ${dark ? "dark" : "light"}`);
   }
 
+  enlarge(times: number): void {
+    adb("shell", "settings", "put", "system", "font_scale", String(times));
+  }
+
   clock(): boolean {
     const bar = /type=statusBars[^\n]*visible=(true|false)/.exec(
       adb("shell", "dumpsys", "window", "displays").toString(),

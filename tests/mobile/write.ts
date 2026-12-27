@@ -744,12 +744,14 @@ if (resize) {
   });
 
   await test("nothing is wider than the screen, on any phone and at any size", async (page) => {
-    /** What can be dragged sideways, all the way down the page. */
+    /** What can be dragged sideways, all the way down the page, and whether all of it can, down. */
     const sideways = () =>
       page.evaluate<string[]>(`(async () => {
         const found = [];
         const boxes = ['.top', '.cm-scroller', '.contents', '.contents .list', '.sheet', '.sheet .list'];
         const look = () => {
+          const { scrollHeight, clientHeight } = document.documentElement;
+          if (scrollHeight > clientHeight) found.push('page, down');
           for (const box of [document.documentElement, ...boxes.map((b) => document.querySelector(b))])
             if (box && box.scrollWidth > box.clientWidth) found.push(box.className || 'page');
         };
@@ -903,6 +905,35 @@ if (swipe && back && clock && place) {
     check(await until(clock, Boolean), "it doesn't come back");
     const [, after] = await place(page, "She");
     check(after === before, `the line was at ${before} and ended up at ${after}`);
+  });
+}
+
+const enlarge = device.enlarge?.bind(device);
+if (enlarge) {
+  await test("the page grows with the phone's type while it's open, and the rest by half", async (page) => {
+    await begin(page, "She baked it.");
+    await page.format("Bold");
+    const sizes = () =>
+      page.evaluate<[text: number, formats: number]>(`['.cm-line', '.formats'].map((part) =>
+        parseFloat(getComputedStyle(document.querySelector(part)).fontSize))`);
+    const [text, formats] = await sizes();
+    try {
+      enlarge(2);
+      const [grown, around] = await until(sizes, ([now]) => now > text);
+      check(grown === 2 * text, `the text went from ${text} to ${grown}`);
+      check(
+        around > formats && around <= 1.5 * formats,
+        `the row went from ${formats} to ${around}`,
+      );
+      // It's the same page, and the pen is still on it.
+      await page.type(" And we ate it.");
+      await page.format("Bold");
+      await expectShown(page, "She baked it. **And we ate it.**");
+    } finally {
+      enlarge(1);
+    }
+    const [back] = await until(sizes, ([now]) => now === text);
+    check(back === text, `the text went back to ${back}`);
   });
 }
 

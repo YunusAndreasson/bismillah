@@ -57,6 +57,8 @@ export interface Device {
   picture(): Promise<Buffer>;
   /** Turns the phone light or dark, and the app with it. */
   turn(page: Page, dark: boolean): Promise<void>;
+  /** Sets the size of type for every app on the phone, where there's a phone. */
+  enlarge?(times: number): void;
   /** Gives the app a screen of this size, in CSS pixels, where that's ours to say. */
   resize?(width: number, height: number): Promise<void>;
   /** Rests a finger on this word, and picks from the menu that Android shows over it. */

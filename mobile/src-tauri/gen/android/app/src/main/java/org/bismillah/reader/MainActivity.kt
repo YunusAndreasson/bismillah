@@ -8,8 +8,11 @@ import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlin.math.roundToInt
 
 class MainActivity : TauriActivity() {
+  private var page: WebView? = null
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
@@ -37,10 +40,20 @@ class MainActivity : TauriActivity() {
     super.onConfigurationChanged(newConfig)
     enableEdgeToEdge()
     window.setBackgroundDrawableResource(R.color.page)
+    sizeType(newConfig)
   }
 
   override fun onWebViewCreate(webView: WebView) {
     // Until the page is drawn, the window's colour shows, and not a white or black gap.
     webView.setBackgroundColor(Color.TRANSPARENT)
+    // Android would enlarge every letter alike, and nothing that belongs to them.
+    webView.settings.textZoom = 100
+    page = webView
+    sizeType(resources.configuration)
+  }
+
+  /** The page measures this, and grows as its styles say (src/mobile/size.ts). */
+  private fun sizeType(config: Configuration) {
+    page?.settings?.defaultFontSize = (16 * config.fontScale).roundToInt()
   }
 }
