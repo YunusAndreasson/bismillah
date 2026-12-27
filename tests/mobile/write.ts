@@ -740,6 +740,28 @@ if (resize) {
         .map((button) => button.getAttribute('aria-label'));
     })()`);
     check(over.length === 0, `these are too wide: ${over.join(", ")}`);
+    // A phone on its side has no room for a row of their own.
+    for (const size of [1, 1.5]) {
+      await resize(width, height);
+      await page.evaluate(`window.bismillahTest.size(${size})`);
+      await line();
+      await resize(640, 122);
+      await line();
+      const side = await page.evaluate<[string, number][]>(`(() => {
+        const box = (part) => document.querySelector(part).getBoundingClientRect();
+        const [first, last] = ['first', 'last'].map((which) =>
+          box('.formats button:' + which + '-child span'));
+        const caret = box('.cm-cursor-primary');
+        return [
+          ['the line over the page', box('.top').bottom], ['the caret', caret.top],
+          ['its end', caret.bottom], ['the keyboard', innerHeight],
+          ['Aa', box('.top .format').right], ['the first', first.left],
+          ['the last', last.right], ['Done', box('.top .done').left],
+        ];
+      })()`);
+      const over = side.filter(([, at], i) => i % 2 === 0 && at > (side[i + 1]?.[1] ?? 0));
+      check(over.length === 0, `at ${size}: ${JSON.stringify(side)}`);
+    }
     await resize(width, height);
   });
 

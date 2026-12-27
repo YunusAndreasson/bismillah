@@ -401,6 +401,20 @@
   color: var(--text-faint);
 }
 
+/* On its side a phone has two or three rows of the text left over its keyboard, and none to spare.
+   There they lie in the line over the page, between *Aa* and *Done*. */
+@media (min-width: 600px) and (max-height: 480px) {
+  .letters,
+  .formats {
+    z-index: 2;
+    order: -1;
+    margin-block: var(--edge) calc(-44px - var(--edge));
+    margin-inline: calc(var(--phone-margin) + 2.75 * var(--ui-text))
+      calc(var(--phone-margin) + 3.75 * var(--ui-text));
+    padding: 0;
+  }
+}
+
 /* ---- The contents ----------------------------------------------------------------------- */
 
 .contents {
