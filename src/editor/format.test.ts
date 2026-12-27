@@ -177,6 +177,16 @@ describe("marks", () => {
     expect(mark("A word| here", "bold")).toBe("A **word|** here");
     expect(mark("A **wo|rd** here", "bold")).toBe("A wo|rd here");
     expect(mark("قال بِسْ|مِ ثم", "italic")).toBe("قال _بِسْ|مِ_ ثم");
+    expect(mark("A snake_ca|se here", "bold")).toBe("A **snake_ca|se** here");
+  });
+
+  it("leaves the mark at a word's edge where it is", () => {
+    expect(mark("A _warm lo|af_ here", "bold")).toBe("A _warm **lo|af**_ here");
+    expect(mark("A _wa|rm loaf_ here", "bold")).toBe("A _**wa|rm** loaf_ here");
+    expect(mark("A _warm |loaf_| here", "bold")).toBe("A _warm **|loaf**_| here");
+    expect(mark("A |_warm| loaf_ here", "bold")).toBe("A |_**warm|** loaf_ here");
+    expect(mark("A |_warm_| loaf", "bold")).toBe("A **|_warm_|** loaf");
+    expect(mark("A __|__", "bold")).toBeNull();
   });
 
   it.each<Mark>(["bold", "italic", "strike", "code"])(

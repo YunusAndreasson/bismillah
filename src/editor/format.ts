@@ -83,7 +83,8 @@ function onCluster(state: EditorState, pos: number, forward: boolean): number {
   return line.from + (forward ? next : back);
 }
 
-/** Grows a span until it cuts no inline node in two. */
+/** Grows a span until it cuts no inline node in two. Where it has only one of a pair of marks, that
+ * one stays outside: a double click takes the `_` at the end of a word for a letter. */
 function whole(state: EditorState, start: Span, block: SyntaxNode): Span {
   const span = { ...start };
   for (let changed = true; changed;) {
@@ -99,6 +100,14 @@ function whole(state: EditorState, start: Span, block: SyntaxNode): Span {
         }
         if (node.to > span.to && node.from < span.to && node.from > span.from) {
           span.to = node.to;
+          changed = true;
+        }
+        const { firstChild: first, lastChild: last } = node.node;
+        if (node.to === span.to && node.from < span.from && last && last.from >= span.from) {
+          span.to = last.from;
+          changed = true;
+        } else if (node.from === span.from && node.to > span.to && first && first.to <= span.to) {
+          span.from = first.to;
           changed = true;
         }
       },
@@ -314,9 +323,14 @@ function toggleAtCaret(state: EditorState, mark: Mark): TransactionSpec | null {
   }
   const word = state.wordAt(pos);
   if (!word || !enclosing(state, word, TEXT_BLOCK)) return null;
+  // CodeMirror takes `_` for a letter, but at the edge of a word it's a mark, and stays outside.
+  const text = state.sliceDoc(word.from, word.to);
+  const letters = text.replace(/^_+|_+$/g, "");
+  if (!letters) return null;
+  const from = word.from + text.indexOf(letters);
   const span = {
-    from: onCluster(state, word.from, false),
-    to: onCluster(state, word.to, true),
+    from: onCluster(state, from, false),
+    to: onCluster(state, from + letters.length, true),
   };
   if (!canWrap(state, span, mark)) return null;
   const set = state.changes(wrapped(state, span, mark));
