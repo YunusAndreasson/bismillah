@@ -1,5 +1,6 @@
 mod folders;
 mod key;
+mod links;
 mod phone;
 mod place;
 mod search;
@@ -226,14 +227,19 @@ async fn document_open(app: AppHandle, id: String) -> Result<Opened, LibraryErro
 }
 
 /// Shows the phone's own list of apps for a copy of this text (ADR-0028). A name is only what
-/// the copy is called there.
-fn hand_over(app: &AppHandle, name: &str, bytes: &[u8]) -> Result<(), SaveError> {
+/// the copy is called there, and `words` are what a message says of it, if it can be one.
+fn hand_over(
+    app: &AppHandle,
+    name: &str,
+    bytes: &[u8],
+    words: Option<&str>,
+) -> Result<(), SaveError> {
     let cache = app
         .path()
         .app_cache_dir()
         .map_err(|_| SaveError::Unavailable)?;
     let copy = share::copy(&cache, name, bytes, now_ms()).map_err(|e| SaveError::from_io(&e))?;
-    share::offer(app, &copy)
+    share::offer(app, &copy, words)
 }
 
 /// A received text for another app, as it is on the disk. `name` is what the page calls it: the
@@ -244,6 +250,7 @@ async fn document_share(
     id: String,
     name: String,
     selection: bool,
+    words: Option<String>,
 ) -> Result<(), SaveError> {
     tauri::async_runtime::spawn_blocking(move || {
         let root = root(&app).map_err(|_| SaveError::Unavailable)?;
@@ -253,10 +260,18 @@ async fn document_share(
             .ok_or(SaveError::Removed)?;
         let file = name.rsplit('/').next().unwrap_or_default();
         let part = if selection { "Part of " } else { "" };
-        hand_over(&app, &format!("{part}{file}"), &bytes)
+        hand_over(&app, &format!("{part}{file}"), &bytes, words.as_deref())
     })
     .await
     .map_err(|_| SaveError::Unavailable)?
+}
+
+/// Whether the phone opened the link (links.rs).
+#[tauri::command]
+async fn link_open(app: AppHandle, address: String) -> bool {
+    tauri::async_runtime::spawn_blocking(move || links::open(&app, &address))
+        .await
+        .unwrap_or(false)
 }
 
 /// The texts that have all of these words in them, by ID or digest, and where. The files are read
@@ -426,10 +441,10 @@ async fn writing_copy(
 
 /// One of the writer's own texts for another app, as it is on the disk.
 #[tauri::command]
-async fn writing_share(app: AppHandle, id: String) -> Result<(), SaveError> {
+async fn writing_share(app: AppHandle, id: String, words: Option<String>) -> Result<(), SaveError> {
     let (title, bytes) = with_writing(app.clone(), move |writing, _| writing.read(&id)).await?;
     tauri::async_runtime::spawn_blocking(move || {
-        hand_over(&app, &title.unwrap_or_default(), &bytes)
+        hand_over(&app, &title.unwrap_or_default(), &bytes, words.as_deref())
     })
     .await
     .map_err(|_| SaveError::Unavailable)?
@@ -483,6 +498,11 @@ pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "android")]
     let builder = builder.plugin(phone::android::plugin());
+    #[cfg(target_os = "ios")]
+    let builder = builder.setup(|app| {
+        phone::hear_clock(app.handle());
+        Ok(())
+    });
     builder
         .manage(Receiving::default())
         .manage(Changing::default())
@@ -491,6 +511,7 @@ pub fn run() {
             documents,
             document_open,
             document_share,
+            link_open,
             search_texts,
             run_latest,
             phone_key,

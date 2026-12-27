@@ -23,6 +23,7 @@ import {
   type Reading,
   type RunProgress,
 } from "./receiving.ts";
+import { wordsOf } from "./words.ts";
 
 /** Nothing is said of a save, because it's taken for granted. After this long it can't be. */
 export const SLOW = 3000;
@@ -534,14 +535,18 @@ export class Phone {
   /** Shows the phone's own list of apps for a text (ADR-0028), with every word that's in it. Nothing
    * is said of what comes of that, because only the app that's picked knows. */
   async share(which: Which | null = this.open): Promise<void> {
+    if (which === null) return;
     if (this.#onPage(which) && !(await this.#settled(this.#turning))) return;
     // Android stops drawing the page once its list is over it, and the sheet would stay behind that.
     await this.#page.drawn();
     try {
       const id = ownId(which);
-      if (id !== null) await this.#io.shareOwn(id);
-      else if (which?.kind === "received")
-        await this.#io.shareReceived(which.digest, which.name ?? called(null), which.selection);
+      const message = wordsOf(await this.#read(which));
+      if (id !== null) await this.#io.shareOwn(id, message);
+      else if (which.kind === "received") {
+        const { digest, name, selection } = which;
+        await this.#io.shareReceived(digest, name ?? called(null), selection, message);
+      }
       // An earlier try that failed isn't true any more.
       if (this.#message.tone === "error") this.hush();
     } catch (error) {
@@ -549,25 +554,36 @@ export class Phone {
     }
   }
 
+  /** Opens a link that was tapped on the page (ADR-0033). */
+  async follow(address: string): Promise<void> {
+    if (!(await this.#io.openLink(address).catch(() => false)))
+      this.say("This link couldn't be opened");
+  }
+
   async copyText(which: Which | null = this.open): Promise<void> {
     if (which === null) return;
     const { clipboard } = navigator;
+    const blob = (text: string) => new Blob([text], { type: "text/plain" });
     try {
-      if (which === this.open || this.#onPage(which)) await clipboard.writeText(this.#page.text());
+      if (this.#shown(which)) await clipboard.writeText(this.#page.text());
       // A phone lets an app copy only within the tap that asks for it, so the words follow.
-      else await clipboard.write([new ClipboardItem({ "text/plain": this.#read(which) })]);
+      else
+        await clipboard.write([new ClipboardItem({ "text/plain": this.#read(which).then(blob) })]);
       this.say("Copied");
     } catch {
       this.say("The text couldn't be copied. Nothing has been changed.", "error");
     }
   }
 
-  async #read(which: Which): Promise<Blob> {
+  #shown = (which: Which): boolean => which === this.open || this.#onPage(which) !== null;
+
+  async #read(which: Which): Promise<string> {
+    if (this.#shown(which)) return this.#page.text();
     const { text } =
       which.kind === "own"
         ? await this.#io.openOwn(which.id ?? "")
         : await this.#io.openReceived(which.digest);
-    return new Blob([text], { type: "text/plain" });
+    return text;
   }
 
   // -------------------------------------------------------------------------------------

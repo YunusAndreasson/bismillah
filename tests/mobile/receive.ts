@@ -5,7 +5,7 @@
  *   pnpm mobile:host    on this computer, without Android's tools
  *   pnpm mobile:test    on the emulator
  */
-import { type Doc, type Page, type RunProgress, until, wait } from "./device.ts";
+import { type Doc, type Page, type RunProgress, SCREEN, until, wait } from "./device.ts";
 import {
   AWKWARD,
   BOM_CRLF,
@@ -295,6 +295,94 @@ await test("a text is found by the words in it, and opens where they are", async
   await page.search("nothing like it");
   check((await page.rows()).length === 0, JSON.stringify(await page.rows()));
 });
+
+await test("a tap on the clock goes to the top of a long text, or of the contents", async (page) => {
+  await page.feedRun(printLibrary(writeLibrary(testLibrary()), 2, 0, 400));
+  await page.feed(print(chapter(50_000, 0x2545f491), 3, "Chapter.md", "whole", 2));
+  const down = (what: string, far: number) =>
+    page.evaluate<number>(`(() => {
+      const scroller = document.querySelector('${what}');
+      scroller.scrollTop = ${far};
+      return scroller.scrollTop;
+    })()`);
+  const at = (what: string) => page.evaluate<number>(`document.querySelector('${what}').scrollTop`);
+  const first = await page.topRow();
+  check((await down(".cm-scroller", 1e6)) > 5000, "the text isn't long");
+  await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+  await until(
+    () => String(device.shell("cat $(find . -name place.json) /dev/null")),
+    (json) => /"top":[1-9]/.test(json),
+  );
+  // Where it opens now, nothing over the page has been measured.
+  await device.kill();
+  page = await device.open();
+  check(
+    (await until(
+      () => at(".cm-scroller"),
+      (top) => top > 5000,
+    )) > 5000,
+    "it isn't there",
+  );
+  await page.tapClock();
+  const top = await until(
+    () => at(".cm-scroller"),
+    (top) => top === 0,
+  );
+  check(top === 0, `the text stopped at ${top}`);
+  check((await page.topRow()) === first, await page.topRow());
+
+  // Only a low window has more texts than there's room for.
+  if (!device.resize) return;
+  const { width, height } = SCREEN;
+  await device.resize(width, 300);
+  await page.browse();
+  await down(".cm-scroller", 50);
+  check((await down(".contents .list", 1e6)) > 50, "the contents aren't long");
+  await page.tapClock();
+  const list = await until(
+    () => at(".contents .list"),
+    (top) => top === 0,
+  );
+  check(list === 0, `the contents stopped at ${list}`);
+  check((await at(".cm-scroller")) === 50, "the page went along");
+  await device.resize(width, height);
+});
+
+const opened = device.opened?.bind(device);
+if (opened)
+  await test("a tap on a link opens it, and puts the caret in it while somebody writes", async (page) => {
+    const text = [
+      "As [she](https://a.b/c_\\(d\\)) did, so www.example.org/ʿilm says.",
+      "| in a [table](mailto:her@example.org) | b |\n|---|---|\n| a [place](#here) | https://c.d/e |",
+      "Another line.",
+    ].join("\n\n");
+    await page.feed(print(Buffer.from(text), 1, "links.md", "whole"));
+    const follow = async (words: string, address: string): Promise<void> => {
+      await page.tapWords(words);
+      const at = await until(opened, Boolean);
+      check(at === address, `“${words}” leads to ${String(at)}`);
+      await page.expectWriting(false);
+    };
+    const followAll = async (): Promise<void> => {
+      await follow("she", "https://a.b/c_(d)");
+      await follow("example", "https://www.example.org/%CA%BFilm");
+      await follow("table", "mailto:her@example.org");
+      await follow("c.d", "https://c.d/e");
+    };
+    await followAll();
+    await page.tapWords("place");
+    await page.edit();
+    await page.rest();
+    await followAll();
+    // It leads nowhere outside, so it's words like any others.
+    await page.writeAt("place");
+    await page.tapWords("Another");
+    await page.tapWords("she");
+    await page.type("X");
+    const [first] = (await page.shown()).split("\n");
+    check(/\[s?Xs?he\]/.test(first ?? ""), `the caret went elsewhere: ${first ?? ""}`);
+    check(opened() === null, "it opened while somebody was writing");
+  });
 
 /** A small library: folders, an Arabic path, two files with the same bytes, BOM and CRLF. */
 function testLibrary(): Record<string, Buffer> {

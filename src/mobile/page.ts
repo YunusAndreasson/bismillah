@@ -8,10 +8,12 @@ import { createEditor, type Editor, type EditorConfig } from "../editor/setup.ts
 import { remeasure } from "../editor/typography.ts";
 import { focusedRange, setExample } from "../editor/zuhd.ts";
 import { caretAboveKeyboard, evenCaret } from "./caret.ts";
+import { toTop } from "./clock.ts";
 import { found, setFound } from "./found.ts";
 import { gaps } from "./gaps.ts";
 import { phoneKeys } from "./keys.ts";
 import { put } from "./letters.ts";
+import { links } from "./links.ts";
 import { finish, formatsAt, marks, press, type Format, type Formats } from "./marks.ts";
 import { phoneTouch } from "./touch.ts";
 
@@ -54,6 +56,8 @@ export interface PageEvents {
   under(on: boolean): void;
   /** The next letter may be in another format than the last one. */
   moved(): void;
+  /** A link was tapped. */
+  follow(address: string): void;
 }
 
 /** What the phone's settings change on the page. */
@@ -176,7 +180,13 @@ export class WritingPage implements Page {
         grammar: false,
         formatBar: false,
       },
-      extensions: [phoneTouch, gaps, found(), readOnly ? alwaysAtRest : this.#writing()],
+      extensions: [
+        links((address) => this.#on.follow(address)),
+        phoneTouch,
+        gaps,
+        found(),
+        readOnly ? alwaysAtRest : this.#writing(),
+      ],
       onChange: () => this.#on.edited(),
     });
     this.#editor = editor;
@@ -233,6 +243,12 @@ export class WritingPage implements Page {
     view.dispatch({
       effects: [setFound.of({ from, to }), EditorView.scrollIntoView(from, { y: "center" })],
     });
+  }
+
+  /** Glides to the very beginning. */
+  toTop(): void {
+    const scroller = this.#editor?.view.scrollDOM;
+    if (scroller) toTop(scroller);
   }
 
   write(): void {

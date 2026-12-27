@@ -122,10 +122,13 @@ export const bridge = {
   deleteFolder: (name: string) => invoke<null>("folder_delete", { name }),
   restoreFolder: (name: string) => invoke<null>("folder_restore", { name }),
   /** This and the next show the phone's own list of apps for a copy of the text (ADR-0028). Which
-   * one is picked isn't known here. They reject with a `SaveError` if there's nothing to show. */
-  shareOwn: (id: string) => invoke<null>("writing_share", { id }),
-  shareReceived: (digest: string, name: string, selection: boolean) =>
-    invoke<null>("document_share", { id: digest, name, selection }),
+   * one is picked isn't known here. An iPhone puts `words` into a message (words.ts), and every
+   * other app gets the file. They reject with a `SaveError` if there's nothing to show. */
+  shareOwn: (id: string, words: string | null) => invoke<null>("writing_share", { id, words }),
+  shareReceived: (digest: string, name: string, selection: boolean, words: string | null) =>
+    invoke<null>("document_share", { id: digest, name, selection, words }),
+  /** Opens an address in the phone's browser or mail app, and says whether it could. */
+  openLink: (address: string) => invoke<boolean>("link_open", { address }),
   /** Where the texts have all of these words, by the name of their file without its ending. */
   search: (query: string) => invoke<Record<string, Found>>("search_texts", { query }),
   place: () => invoke<Place | null>("place_get"),

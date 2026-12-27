@@ -73,6 +73,8 @@ export interface Device {
    * own, picked from Android's list. This computer has no such list, so here it's the copy that
    * would have been handed over. */
   shared(): Promise<Shared>;
+  /** The address that a tapped link would have opened here, once. A phone opens its browser. */
+  opened?(): string | null;
   /** From here on, a keyboard that types as the suite says, where there's Android to have one. */
   keyboard?(): Promise<Keyboard>;
   /** Lets go of what the suite started. */
@@ -80,7 +82,8 @@ export interface Device {
 }
 
 export type MenuEntry = "Copy" | "Paste" | "Select all";
-export type Shared = { name: string; bytes: Buffer };
+/** `words` are what a message would say. Only the iPhone puts them in one, so Android has none. */
+export type Shared = { name: string; bytes: Buffer; words?: string };
 
 export interface Keyboard {
   /** Holds each word open until it's whole, as many keyboards do. */
@@ -340,6 +343,13 @@ export abstract class Page {
       const lines = [...document.querySelectorAll('.cm-line')].filter((l) => l.textContent);
       return lines.find((l) => middle(l) > edge)?.textContent ?? '';
     })()`);
+
+  /** Says what Rust says when somebody taps the clock, which only an iPhone tells it. */
+  async tapClock(): Promise<void> {
+    await this.evaluate(
+      `window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "clock", payload: null })`,
+    );
+  }
 
   /** Looks for these words, in the texts as well, and waits for the answer. */
   async search(query: string): Promise<void> {

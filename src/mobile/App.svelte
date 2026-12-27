@@ -9,6 +9,7 @@
   } from "../core/appearance.ts";
   import { onBack } from "./back.ts";
   import { bridge, type PairingKey, type Settings } from "./bridge.ts";
+  import { onClock } from "./clock.ts";
   import Contents from "./Contents.svelte";
   import { called } from "./contents.ts";
   import { arrivedAt } from "./dates.ts";
@@ -51,6 +52,7 @@
     },
     under: (on) => (under = on),
     moved: () => untrack(() => moves++),
+    follow: (address) => void phone.follow(address),
   });
   const phone = new Phone(bridge, page);
 
@@ -157,6 +159,8 @@
   $effect(() =>
     phone.browsing || subject || pairing ? undefined : onBack(() => void phone.browse()),
   );
+
+  $effect(() => (phone.browsing || subject || pairing ? undefined : onClock(() => page.toTop())));
 
   // They lie to the left of the page, and come with a finger from that edge as well.
   $effect(() => {

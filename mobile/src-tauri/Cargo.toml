@@ -32,22 +32,33 @@ bismillah-text = { version = "1", path = "../../crates/bismillah-text" }
 bismillah-print = { version = "1", path = "../../crates/bismillah-print" }
 
 # The iPhone's own list of apps for a text that's shared (ADR-0028), its haptics and its status
-# bar (ADR-0030). All four come with Tauri.
+# bar (ADR-0030, ADR-0033), and its way to open a link (ADR-0033). All five come with Tauri.
 [target.'cfg(target_os = "ios")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["NSArray", "NSURL"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["CFCGTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "NSArray",
+    "NSDictionary",
+    "NSItemProvider",
+    "NSString",
+    "NSURL",
+] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = [
     "UIActivity",
+    "UIActivityItemProvider",
     "UIActivityViewController",
+    "UIApplication",
     "UIFeedbackGenerator",
     "UIImpactFeedbackGenerator",
     "UINotificationFeedbackGenerator",
     "UIPopoverPresentationController",
     "UIPresentationController",
     "UIResponder",
+    "UIScrollView",
     "UISelectionFeedbackGenerator",
     "UIView",
     "UIViewController",
     "block2",
+    "objc2-core-foundation",
 ] }

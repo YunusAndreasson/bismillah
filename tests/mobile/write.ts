@@ -251,6 +251,20 @@ await test("another app is given a shared text byte for byte, under its first li
   check((await page.status()) === "", await page.status());
 });
 
+await test("a message is given the words of a text, and a link's address", async (page) => {
+  const lines = [
+    "# To my son",
+    "I made **two loaves _of rye_**, as [she](https://a.b/c) did.",
+    "- أَمَانَةٌ",
+  ];
+  await begin(page, lines.join("\n"));
+  await page.act("Share");
+  const { bytes, words } = await device.shared();
+  check(String(bytes) === lines.join("\n\n"), `the file has ${String(bytes)}`);
+  const plain = "To my son\n\nI made two loaves of rye, as she (https://a.b/c) did.\n\n• أَمَانَةٌ";
+  check(words === undefined || words === plain, `it says ${words ?? ""}`);
+});
+
 await test("a deleted text can be recovered, at once and later, byte for byte", async (page) => {
   await begin(page, TYPED);
   for (const back of [

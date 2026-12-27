@@ -1,6 +1,6 @@
 import { execFileSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { Key, remote } from "webdriverio";
 import { setViewport } from "../app.ts";
@@ -138,8 +138,24 @@ export class Host implements Device {
     );
     if (!copy || more.length > 0)
       throw new Error(`the copies to share: ${[copy, ...more].join(" ")}`);
-    return { name: basename(copy), bytes: readFileSync(copy) };
+    const words = await until(
+      () => globSync(join(this.#cache, PACKAGE, "shared/*.words")),
+      (files) => files.length > 0,
+    );
+    return {
+      name: basename(copy),
+      bytes: readFileSync(copy),
+      words: readFileSync(words[0] ?? "", "utf8"),
+    };
   }
+
+  opened = (): string | null => {
+    const file = join(this.#cache, PACKAGE, "opened");
+    if (!existsSync(file)) return null;
+    const address = readFileSync(file, "utf8");
+    rmSync(file);
+    return address;
+  };
 
   /** There's no phone to follow here, so the page is told. */
   async turn(page: Page, dark: boolean): Promise<void> {

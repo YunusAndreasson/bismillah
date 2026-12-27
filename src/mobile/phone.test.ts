@@ -67,6 +67,8 @@ class FakeRust implements Bridge {
   fail: Partial<Record<keyof Bridge, unknown>> = {};
   gates: Partial<Record<keyof Bridge, Promise<void>>> = {};
   frames: Frame[] = [];
+  /** What a message would say of each text that was shared. */
+  messages: (string | null)[] = [];
   touches: Touch[] = [];
   /** Whether the phone's own bar with the clock can be seen. */
   bar = true;
@@ -212,13 +214,24 @@ class FakeRust implements Bridge {
     for (const stored of this.emptied.get(name) ?? []) stored.folder = name;
     return null;
   };
-  shareOwn = async (id: string) => {
+  shareOwn = async (id: string, words: string | null) => {
+    this.messages.push(words);
     await this.#do("shareOwn", this.#open(id).text);
     return null;
   };
-  shareReceived = async (digest: string, name: string, selection: boolean) => {
+  shareReceived = async (
+    digest: string,
+    name: string,
+    selection: boolean,
+    words: string | null,
+  ) => {
+    this.messages.push(words);
     await this.#do("shareReceived", `${digest} ${name}${selection ? " part" : ""}`);
     return null;
+  };
+  openLink = async (address: string) => {
+    await this.#do("openLink", address);
+    return !address.startsWith("mailto:");
   };
   search = async (query: string) => {
     await this.#do("search", query);
@@ -1010,6 +1023,21 @@ describe("sharing", () => {
     expect(rust.shared()).toEqual(["shareOwn other", `shareReceived ${digest} Letters/a.md`]);
   });
 
+  it("has the words for a message, from the page or from the disk", async () => {
+    const other = rust.write("# Bread\n\n**Flour**");
+    const digest = rust.print("Letters/a.md", "> exact");
+    const book = rust.write("a book ".repeat(5000));
+    rust.write("mine");
+    await phone.start();
+    page.type("*mine*, edited");
+    await phone.share();
+    await phone.share({ kind: "own", id: other });
+    await phone.share({ kind: "received", name: "Letters/a.md", selection: false, digest });
+    await phone.share({ kind: "own", id: book });
+    expect(rust.messages).toEqual(["mine, edited", "Bread\n\nFlour", "exact", null]);
+    expect(page.shows).toBe(1);
+  });
+
   it("waits until the sheet is off the screen", async () => {
     rust.write("mine");
     await phone.start();
@@ -1042,6 +1070,21 @@ describe("sharing", () => {
     delete rust.fail.shareOwn;
     await phone.share();
     expect(said(phone)).toBe("");
+  });
+});
+
+describe("a link that's tapped", () => {
+  it("opens, and it's said only if it can't be", async () => {
+    await phone.start();
+    await phone.follow("https://a.b/c");
+    expect(rust.calls).toContain("openLink https://a.b/c");
+    expect(said(phone)).toBe("");
+    await phone.follow("mailto:a@b.c");
+    expect(said(phone)).toBe("This link couldn't be opened");
+    phone.hush();
+    rust.fail.openLink = new Error("gone");
+    await phone.follow("https://a.b/c");
+    expect(said(phone)).toBe("This link couldn't be opened");
   });
 });
 

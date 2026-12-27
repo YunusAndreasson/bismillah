@@ -4,6 +4,7 @@
   import Wordmark from "../ui/Wordmark.svelte";
   import { onBack } from "./back.ts";
   import type { Found } from "./bridge.ts";
+  import { onClock, toTop } from "./clock.ts";
   import {
     ALL,
     folders,
@@ -140,6 +141,11 @@
   $effect(() => {
     void [asked, shelf.id];
     list?.scrollTo(0, 0);
+  });
+  $effect(() => {
+    if (!open || asking || !list) return;
+    const scroller = list;
+    return onClock(() => toTop(scroller));
   });
   // Whoever begins to scroll is done typing.
   $effect(() => (list ? on(list, "touchmove", () => field?.blur(), { passive: true }) : undefined));

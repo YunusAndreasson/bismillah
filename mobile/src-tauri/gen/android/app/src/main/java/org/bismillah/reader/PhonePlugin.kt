@@ -1,8 +1,10 @@
 package org.bismillah.reader
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
@@ -22,6 +24,11 @@ class CopyArgs {
 }
 
 @InvokeArg
+class LinkArgs {
+  lateinit var address: String
+}
+
+@InvokeArg
 class TouchArgs {
   lateinit var touch: String
 }
@@ -31,7 +38,7 @@ class ClockArgs {
   var shown = true
 }
 
-/** What Android does for the page, when phone.rs and share.rs ask. */
+/** What Android does for the page, when phone.rs, share.rs and links.rs ask. */
 @TauriPlugin
 class PhonePlugin(private val activity: Activity) : Plugin(activity) {
   /**
@@ -50,6 +57,19 @@ class PhonePlugin(private val activity: Activity) : Plugin(activity) {
     }
     activity.startActivity(Intent.createChooser(send, null))
     invoke.resolve()
+  }
+
+  /** The browser or the mail app, for a link that links.rs has let through (ADR-0033). */
+  @Command
+  fun open(invoke: Invoke) {
+    val address = Uri.parse(invoke.parseArgs(LinkArgs::class.java).address)
+    val view = Intent(Intent.ACTION_VIEW, address).addCategory(Intent.CATEGORY_BROWSABLE)
+    try {
+      activity.startActivity(view)
+      invoke.resolve()
+    } catch (_: ActivityNotFoundException) {
+      invoke.reject("no app opens this")
+    }
   }
 
   /** An older Android takes the nearest that it has. */
