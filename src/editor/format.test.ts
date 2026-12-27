@@ -189,6 +189,40 @@ describe("marks", () => {
     expect(mark("A __|__", "bold")).toBeNull();
   });
 
+  it.each([
+    ["among those chosen", "A |l**oaf**| here", "A **|loaf|** here"],
+    ["at their beginning", "A |**loa**f| here", "A **|loaf|** here"],
+    ["right after them", "A |l|**oaf** here", "A **|l|oaf** here"],
+    ["right before them", "A **loa**|f| here", "A **loa|f|** here"],
+    ["in the word at the caret", "A lo|a**f** here", "A **lo|af** here"],
+    ["that begin before them", "A **warm |loaf** here|", "A **warm |loaf here|**"],
+    ["one after the other", "|A **warm** and **big** loaf|", "**|A warm and big loaf|**"],
+  ])("gives words one pair with those that have it, %s", (_name, before, after) => {
+    expect(formatState(at(before)).active.bold).toBe(false);
+    expect(mark(before, "bold")).toBe(after);
+  });
+
+  it("keeps the writer's own star when it does", () => {
+    expect(mark("|A *warm* loaf| here", "italic")).toBe("*|A warm loaf|* here");
+  });
+
+  it("leaves the marks around the words readable", () => {
+    expect(mark("un**|believ|**able", "italic")).toBe("un***|believ|***able");
+    expect(mark("و**|الكتاب|**", "italic")).toBe("و***|الكتاب|***");
+    expect(mark("A **|warm| loaf** here", "italic")).toBe("A **_|warm|_ loaf** here");
+    // Nothing can stand between `~~` and the letter before it.
+    expect(mark("un~~|believ|able~~", "bold")).toBeNull();
+  });
+
+  it.each([
+    ["from the end of a line", "> A loaf|\n> and tea| today", "> A loaf|\n> **and tea|** today"],
+    ["from the mark itself", "> A loaf\n|> and tea| today", "> A loaf\n|> **and tea|** today"],
+    ["up to the mark", "> |A loaf\n> |and tea", "> **|A loaf**\n> |and tea"],
+    ["in a quote within one", "> > A loaf\n|> > and tea|", "> > A loaf\n|> > **and tea|**"],
+  ])("never takes a quote's own mark for one of its words, %s", (_name, before, after) => {
+    expect(mark(before, "bold")).toBe(after);
+  });
+
   it.each<Mark>(["bold", "italic", "strike", "code"])(
     "%s writes no empty pair, which wouldn't be that mark",
     (kind) => {

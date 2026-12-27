@@ -1,11 +1,12 @@
 import { language, syntaxTree } from "@codemirror/language";
 import {
+  ChangeSet,
   EditorSelection,
   findClusterBreak,
   type EditorState,
   type TransactionSpec,
 } from "@codemirror/state";
-import type { SyntaxNode } from "@lezer/common";
+import type { SyntaxNode, Tree } from "@lezer/common";
 
 /**
  * Formatting a selection (ADR-0019): explicit, undoable commands that only insert or
@@ -27,9 +28,11 @@ interface Span {
   to: number;
 }
 
-interface Insertion {
-  from: number;
-  insert: string;
+/** Words that get a mark, those of its kind that come off them for it, and whether they're
+ * the writer's own `*`, so that `*this*` doesn't become `_this_`. */
+interface Words extends Span {
+  marks?: readonly Span[];
+  star?: boolean;
 }
 
 const NODE: Record<Mark, string> = {
@@ -56,6 +59,8 @@ const LITERAL = /^(?:InlineCode|URL|LinkTitle|LinkLabel|Autolink)$/;
 /** Blocks whose lines "Turn into" leaves alone. */
 const FIXED_BLOCK =
   /^(?:Frontmatter|FencedCode|CodeBlock|Table|HTMLBlock|LinkReference|HorizontalRule|CommentBlock|ProcessingInstructionBlock)$/;
+
+const INLINE_MARK = /^(?:Emphasis|Strikethrough|Code|Link)Mark$/;
 
 const WORD = /[\p{L}\p{N}\p{M}]/u;
 
@@ -116,6 +121,11 @@ function whole(state: EditorState, start: Span, block: SyntaxNode): Span {
   return span;
 }
 
+/** A block's text with its lines joined and every letter still in its place. The marks of a
+ * quote aren't its words, and would end the paragraph for the parser. */
+const wordsOf = (state: EditorState, { from, to }: Span): string =>
+  state.sliceDoc(from, to).replace(/\n[\s>]*/g, (gap) => " ".repeat(gap.length));
+
 /** The part of each text block that's in `from` to `to`, without the spaces around it and
  * without block marks: a span can't cross a blank line, and `** word **` isn't emphasis. */
 function spans(state: EditorState, { from, to }: Span = state.selection.main): Span[] {
@@ -135,7 +145,7 @@ function spans(state: EditorState, { from, to }: Span = state.selection.main): S
           end = Math.min(end, mark.from);
         }
       }
-      const text = state.sliceDoc(start, end);
+      const text = wordsOf(state, block).slice(start - block.from, end - block.from);
       const lead = text.length - text.trimStart().length;
       const trail = text.length - text.trimEnd().length;
       if (lead === text.length) return false;
@@ -163,9 +173,33 @@ function isActive(state: EditorState, span: Span, mark: Mark): boolean {
   return enclosing(state, span, NODE[mark]) !== null;
 }
 
+/** Takes in the words within a span or right beside it that have the mark already. They all
+ * get one pair, because `**l**oaves****` would be mostly asterisks. */
+function withMarked(state: EditorState, span: Span, mark: Mark): Words {
+  if (mark === "code") return span;
+  const marks: Span[] = [];
+  let { from, to } = span;
+  syntaxTree(state).iterate({
+    ...span,
+    enter({ name, node }) {
+      if (name !== NODE[mark]) return;
+      from = Math.min(from, node.from);
+      to = Math.max(to, node.to);
+      marks.push(...removeMarks(node, mark));
+    },
+  });
+  marks.sort((a, b) => a.from - b.from);
+  return {
+    from,
+    to,
+    marks,
+    star: marks.some(({ from }) => state.sliceDoc(from, from + 1) === "*"),
+  };
+}
+
 /** Whether a mark can be added here: not inside code or an address, and code can't hold
  * other marks, which would then read as literal asterisks. */
-function canWrap(state: EditorState, span: Span, mark: Mark): boolean {
+function canWrap(state: EditorState, span: Words, mark: Mark): boolean {
   if (enclosing(state, span, LITERAL)) return false;
   if (mark === "code") {
     if (state.sliceDoc(span.from, span.to).includes("`")) return false;
@@ -183,52 +217,75 @@ function canWrap(state: EditorState, span: Span, mark: Mark): boolean {
 }
 
 /**
- * Whether the parser would read the wrapped words as this mark, with the letters on
- * either side: `**"word"**x` is only asterisks, because a closing mark can't sit between
- * punctuation and a letter. Lines are joined so a quote's marks don't end the paragraph.
+ * Whether the parser would read the words as this mark, and every mark around and among
+ * them as before: `**"word"**x` is only asterisks, because a closing mark can't sit
+ * between punctuation and a letter.
  */
-function readsAsMark(state: EditorState, span: Span, mark: Mark): boolean {
+function readsAsMark(state: EditorState, words: Words, mark: Mark): boolean {
+  const { from, to, marks = [] } = words;
   const parser = state.facet(language)?.parser;
-  if (!parser) return false;
-  const text = markFor(state, span, mark);
-  const words = state.sliceDoc(span.from, span.to).replace(/\s*\n[\s>]*/g, " ");
-  const before = Array.from(state.sliceDoc(Math.max(0, span.from - 2), span.from)).at(-1) ?? "";
-  const after = Array.from(state.sliceDoc(span.to, span.to + 2))[0] ?? "";
-  const start = before.length + text.length;
-  const end = start + words.length;
-  let reads = false;
-  parser.parse(`${before}${text}${words}${text}${after}`).iterate({
+  const block = enclosing(state, words, TEXT_BLOCK);
+  if (!parser || !block) return false;
+  const text = wordsOf(state, block);
+  const between = (from: number, to: number) => text.slice(from - block.from, to - block.from);
+  const bare = [...marks, { from: to, to }]
+    .map((off, i) => between(marks[i - 1]?.to ?? from, off.from))
+    .join("");
+
+  const insert = markFor(state, words, mark);
+  const before = between(block.from, from) + insert;
+  const read = parser.parse(before + bare + insert + between(to, block.to));
+  const start = before.length;
+  const end = start + bare.length;
+  let isIn = false;
+  read.iterate({
+    from: start,
+    to: end,
     enter(node) {
-      if (
-        node.name === NODE[mark] &&
-        node.from === before.length &&
-        node.to === end + text.length
-      ) {
-        reads = start < end;
-      }
+      if (node.name === NODE[mark] && node.from < start && node.to > end) isIn = true;
     },
   });
-  return reads;
+  const off = marks.reduce((length, { from, to }) => length + to - from, 0);
+  return isIn && marksIn(read) === marksIn(syntaxTree(state), block) - off + 2 * insert.length;
 }
 
-/** `_` can't open or close inside a word; `*` can, so a word's part takes `*`. */
-function markFor(state: EditorState, span: Span, mark: Mark): string {
+/** How much of the text is marks. */
+function marksIn(tree: Tree, { from, to }: Span = { from: 0, to: tree.length }): number {
+  let length = 0;
+  tree.iterate({
+    from,
+    to,
+    enter({ name, from, to }) {
+      if (INLINE_MARK.test(name)) length += to - from;
+    },
+  });
+  return length;
+}
+
+/** `_` can't open or close inside a word; `*` can, so a word's part takes `*`. Neither can
+ * the marks around it, with a `_` beside them. */
+function markFor(state: EditorState, { from, to, star }: Words, mark: Mark): string {
   if (mark === "bold") return "**";
   if (mark === "strike") return "~~";
   if (mark === "code") return "`";
-  const before = state.sliceDoc(Math.max(0, span.from - 1), span.from);
-  const after = state.sliceDoc(span.to, Math.min(state.doc.length, span.to + 1));
-  return WORD.test(before) || WORD.test(after) ? "*" : "_";
+  const before = /.?[*_~]*$/su.exec(state.sliceDoc(Math.max(0, from - 8), from));
+  const after = /^[*_~]*.?/su.exec(state.sliceDoc(to, to + 8));
+  return star || WORD.test(before?.[0] ?? "") || WORD.test(after?.[0] ?? "") ? "*" : "_";
 }
 
+const mapped = (pos: number, steps: readonly ChangeSet[], side: -1 | 1): number =>
+  steps.reduce((pos, changes) => changes.mapPos(pos, side), pos);
+
+const inOne = (steps: readonly ChangeSet[]): ChangeSet =>
+  steps.reduce((all, changes) => all.compose(changes));
+
 /** The edit's selection: the same words, on the inside of any mark added at its edges. */
-function keepSelection(state: EditorState, spec: TransactionSpec): TransactionSpec {
-  const changes = state.changes(spec.changes);
+function keepSelection(state: EditorState, ...steps: ChangeSet[]): TransactionSpec {
   const { anchor, head, from, to } = state.selection.main;
-  const mappedFrom = changes.mapPos(from, 1);
-  const mappedTo = Math.max(mappedFrom, changes.mapPos(to, -1));
+  const mappedFrom = mapped(from, steps, 1);
+  const mappedTo = Math.max(mappedFrom, mapped(to, steps, -1));
   return {
-    changes,
+    changes: inOne(steps),
     selection:
       anchor <= head
         ? EditorSelection.range(mappedFrom, mappedTo)
@@ -250,19 +307,24 @@ export function removeMarks(node: SyntaxNode, mark: Mark): Span[] {
   ];
 }
 
-const wrapped = (state: EditorState, { from, to }: Span, mark: Mark): Insertion[] => {
-  const insert = markFor(state, { from, to }, mark);
-  return [
-    { from, insert },
-    { from: to, insert },
-  ];
-};
+/** What takes off the marks that all these words have, and then what gives them theirs. */
+function wrapping(state: EditorState, all: readonly Words[], mark: Mark): ChangeSet[] {
+  const bare = state.changes(all.flatMap(({ marks = [] }) => marks));
+  const added = all.flatMap((words) => {
+    const insert = markFor(state, words, mark);
+    return [words.from, words.to].map((at) => ({ from: bare.mapPos(at), insert }));
+  });
+  return [bare, ChangeSet.of(added, bare.newLength)];
+}
 
 /** What gives these words the mark, wherever it can go and they don't have it. */
-export function addMarks(state: EditorState, range: Span, mark: Mark): Insertion[] {
-  return spans(state, range)
-    .filter((span) => !isActive(state, span, mark) && canWrap(state, span, mark))
-    .flatMap((span) => wrapped(state, span, mark));
+export function addMarks(state: EditorState, range: Span, mark: Mark, star = false): ChangeSet {
+  const all = spans(state, range)
+    .filter((span) => !isActive(state, span, mark))
+    .map((span) => withMarked(state, span, mark))
+    .map((words) => ({ ...words, star: star || words.star === true }))
+    .filter((words) => canWrap(state, words, mark));
+  return inOne(wrapping(state, all, mark));
 }
 
 /** The words with this mark that a caret is among, or right after them and their mark. */
@@ -299,11 +361,13 @@ export function toggleMark(state: EditorState, mark: Mark): TransactionSpec | nu
       seen.add(node.from);
       return removeMarks(node, mark);
     });
-    return changes.length ? keepSelection(state, { changes }) : null;
+    return changes.length ? keepSelection(state, state.changes(changes)) : null;
   }
-  const wrap = found.filter((span) => !isActive(state, span, mark));
-  if (!wrap.every((span) => canWrap(state, span, mark))) return null;
-  return keepSelection(state, { changes: wrap.flatMap((span) => wrapped(state, span, mark)) });
+  const all = found
+    .filter((span) => !isActive(state, span, mark))
+    .map((span) => withMarked(state, span, mark));
+  if (!all.every((words) => canWrap(state, words, mark))) return null;
+  return keepSelection(state, ...wrapping(state, all, mark));
 }
 
 /** A caret takes the mark on the word it's in. An empty pair isn't Markdown (`****` is a
@@ -332,11 +396,12 @@ function toggleAtCaret(state: EditorState, mark: Mark): TransactionSpec | null {
     from: onCluster(state, from, false),
     to: onCluster(state, from + letters.length, true),
   };
-  if (!canWrap(state, span, mark)) return null;
-  const set = state.changes(wrapped(state, span, mark));
+  const words = withMarked(state, span, mark);
+  if (!canWrap(state, words, mark)) return null;
+  const steps = wrapping(state, [words], mark);
   return {
-    changes: set,
-    selection: EditorSelection.cursor(set.mapPos(pos, pos === span.to ? -1 : 1)),
+    changes: inOne(steps),
+    selection: EditorSelection.cursor(mapped(pos, steps, pos === span.to ? -1 : 1)),
     userEvent: FORMAT_EVENT,
   };
 }
@@ -407,7 +472,7 @@ export function setBlock(state: EditorState, block: Block): TransactionSpec | nu
     const from = line.from + indent.length;
     return [{ from, to: from + (mark?.length ?? 0), insert: markOfBlock(block, number) }];
   });
-  return changes.length ? keepSelection(state, { changes }) : null;
+  return changes.length ? keepSelection(state, state.changes(changes)) : null;
 }
 
 /** What the bar shows: which marks the selection has, which it can take, and its block. */
@@ -429,7 +494,10 @@ export function formatState(state: EditorState): FormatState {
     enabled[mark] =
       found.length > 0 &&
       (active[mark] ||
-        found.every((span) => isActive(state, span, mark) || canWrap(state, span, mark)));
+        found.every(
+          (span) =>
+            isActive(state, span, mark) || canWrap(state, withMarked(state, span, mark), mark),
+        ));
   }
   const lines = blockLines(state);
   const first = lines?.[0];

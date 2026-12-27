@@ -154,7 +154,6 @@ function isOver({ from }: Span, tr: Transaction): boolean {
 // ---- Marks that are there already ------------------------------------------------------
 
 const STYLED: Partial<Record<string, Style>> = { StrongEmphasis: "bold", Emphasis: "italic" };
-const STAR: Record<Style, string> = { bold: "**", italic: "*" };
 
 /** Whether Markdown reads the marks that are left as what they were. */
 function isRead(state: EditorState, { style, left }: Pick<Run, "style" | "left">): boolean {
@@ -238,22 +237,6 @@ function joined(state: EditorState, runs: Run[]): Run[] {
   return all;
 }
 
-/** What gives these words their marks. `*This*` doesn't become `_this_`. */
-function marking(state: EditorState, words: Span, style: Style, star: boolean): ChangeSet {
-  const add = (state: EditorState, words: Span): ChangeSet => {
-    const marks = addMarks(state, words, style);
-    return state.changes(star ? marks.map(({ from }) => ({ from, insert: STAR[style] })) : marks);
-  };
-  // Right before words that have it they're one, because `**a****b**` can't be read either.
-  const next = markedAt(state, words.to + 1, style, "among");
-  const joins = next?.from === words.to && /\S$/.test(state.sliceDoc(words.from, words.to));
-  const [first, last] = joins ? removeMarks(next, style) : [];
-  if (!first || !last) return add(state, words);
-  const bare = state.update({ changes: [first, last] });
-  const both = { from: words.from, to: bare.changes.mapPos(last.from) };
-  return bare.changes.compose(add(bare.state, both));
-}
-
 /** What the history always joins to the step before. */
 const WITH_THE_LAST = "input.type.compose";
 
@@ -276,7 +259,7 @@ function written(state: EditorState, scrollIntoView: boolean): TransactionSpec |
   for (const { style, from, to, left } of over.sort((a, b) => b.from - a.from)) {
     const words = { from: at(from, -1), to: at(to, 1) };
     const old = left.map((mark) => state.sliceDoc(mark.from, mark.to));
-    const changes = marking(next, words, style, old.join("").startsWith("*"));
+    const changes = addMarks(next, words, style, old.join("").startsWith("*"));
     const isPair = left.length > 0 && left.every(isLong);
     // Where Markdown would read none, as between a full stop and a letter, a pair stays as it was,
     // until there's a space.

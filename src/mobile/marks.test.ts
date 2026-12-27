@@ -303,6 +303,9 @@ describe("marks that are there already", () => {
     page("# **_two_ |buns**");
     await type("⏎");
     expect(shown()).toBe("# **_two_** \n\n**|buns**");
+    page("> a **|two** b");
+    await type("⏎");
+    expect(shown()).toBe("> a \n> **|two** b");
   });
 
   it("come together again with the lines", async () => {

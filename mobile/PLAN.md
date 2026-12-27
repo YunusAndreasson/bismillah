@@ -283,6 +283,7 @@ A touch design with the same writing page, and editing on the phone, marked *Edi
 
 **Found there on 2026-12-27, with what Notes' habits brought (ADR-0033), and mended:**
 - **Bold words came apart as they were changed.** Deleting the last of them left `**two **`, which Markdown reads as plain words with stars. So did Return among them, and Backspace right behind them took a star. The words stay bold now, and their marks are mended.
+- ***Bold* on a word that's partly bold did nothing, or left its stars on the page.** All of the words get one pair of marks now. In a quotation the `>` of a line went inside the marks, on the desktop as well, and stays outside now.
 - **What came after a list was read as more of its last item,** because Return on an empty item left no gap.
 - **A link's address stood in a text's name** in the contents.
 - **The list moved up by 16 px** while the first folder was named.
