@@ -228,11 +228,12 @@ const images = StateField.define<DecorationSet>({
 
 /** Where a link or image leads: its URL, or its reference's; null for none. */
 export function linkAddress(state: EditorState, node: SyntaxNode): string | null {
-  const url = node.getChild("URL");
-  if (url) return state.sliceDoc(url.from, url.to);
   const marks = node.getChildren("LinkMark");
   const start = marks[0];
   const close = marks.find((m) => state.sliceDoc(m.from, m.to) === "]");
+  // The words of a link can look like another address.
+  const url = node.getChildren("URL").find(({ from }) => !close || from > close.from);
+  if (url) return state.sliceDoc(url.from, url.to);
   if (!start || !close) return null;
   const label = node.getChild("LinkLabel");
   const name =
