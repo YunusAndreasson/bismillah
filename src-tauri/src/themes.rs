@@ -739,8 +739,9 @@ mod tests {
 
     /// The `--name: value` declarations of the first block after `selector`.
     fn css_block<'a>(css: &'a str, selector: &str) -> BTreeMap<&'a str, &'a str> {
-        let (_, rest) = css.split_once(selector).expect("selector");
-        let (_, rest) = rest.split_once('{').expect("{");
+        // The selector may bring its own brace.
+        let from = css.find(selector).and_then(|at| css.get(at..));
+        let (_, rest) = from.expect("selector").split_once('{').expect("{");
         let (block, _) = rest.split_once('}').expect("}");
         block
             .split(';')
