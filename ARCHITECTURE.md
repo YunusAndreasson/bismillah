@@ -66,7 +66,7 @@ A dependency is added only when it replaces difficult correctness, accessibility
 
 The editor's Markdown language is built from `@codemirror/lang-markdown`'s own parser and language data (`src/editor/dialect.ts`), not with its `markdown()`, which would also bundle and load the HTML, CSS and JavaScript grammars at every launch to highlight HTML that bismillah shows as text. Its Enter/Backspace keymap for lists and quotes and its link on pasting an address over a selection are kept as they were.
 
-`@codemirror/view@6.43.15` has a pinned pnpm patch in
+`@codemirror/view@6.44.5` has a pinned pnpm patch in
 `patches/@codemirror__view.patch` (ESM and CommonJS). Its default text-size probe
 always uses its existing undecorated measuring line. Sampling a short heading or
 code line instead can give unseen prose the heading's padding/font metrics, causing
@@ -528,7 +528,7 @@ unsafe operations inside unsafe functions are errors; Clippy flags `unwrap`,
 Assertions may panic in tests, including their setup helpers. The two diagnostic
 examples return errors. The pure checking crate forbids unsafe code; native FFI
 stays in `platform.rs` with safety comments. The machine's packaged Rust supplies
-Clippy and rustfmt (currently Rust 1.99); the manifest's Rust 1.90 minimum is not a
+Clippy and rustfmt (currently Rust 1.99); the manifest's Rust 1.94 minimum is not a
 claim that the gate tests older compilers.
 
 For a connected supply-chain check, run `pnpm verify --online` (also accepts

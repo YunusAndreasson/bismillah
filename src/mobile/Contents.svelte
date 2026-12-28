@@ -299,8 +299,10 @@
               aside?.close();
               const li = currentTarget.closest("li");
               if (li) void away(li);
-            }}><span>{DELETE}</span></button
+            }}
           >
+            <span>{DELETE}</span>
+          </button>
         {/if}
       </li>
     {/each}

@@ -585,26 +585,30 @@
 
 {#snippet keyHints(hints: readonly KeyHint[])}
   {#each hints as [key, action], i (i)}
-    <span class="hint"
-      ><kbd
-        >{#if key === "Enter" && current?.kind !== "setting" && opened === null}<span
-            aria-hidden="true">↵</span
-          ><span class="visually-hidden">{key}</span>{:else}{key}{/if}</kbd
-      >
-      {action}</span
-    >{i < hints.length - 1 ? " " : ""}
+    <span class="hint">
+      <kbd>
+        {#if key === "Enter" && current?.kind !== "setting" && opened === null}<span
+            aria-hidden="true"
+          >
+            ↵
+          </span><span class="visually-hidden">{key}</span>{:else}{key}{/if}
+      </kbd>
+      {action}
+    </span>{i < hints.length - 1 ? " " : ""}
   {/each}
 {/snippet}
 
 {#snippet inlineAbout(isCurrent: boolean)}
   <!-- Screen readers get it as the row's description, not in its name. -->
-  <span class="inline"
-    >{#if isCurrent && about && kind !== "settings"}<span
+  <span class="inline">
+    {#if isCurrent && about && kind !== "settings"}<span
         id="panel-about"
         class="panel-about-inline"
-        aria-hidden="true">{about}</span
-      >{/if}</span
-  >
+        aria-hidden="true"
+      >
+        {about}
+      </span>{/if}
+  </span>
 {/snippet}
 
 <Dialog.Root
@@ -665,8 +669,10 @@
             onclick={() => {
               actions.change({ ...values });
               focusField();
-            }}>{copy.actions.tryAgain}</button
+            }}
           >
+            {copy.actions.tryAgain}
+          </button>
         </div>
       {/if}
       <div class="panel-field">
@@ -684,8 +690,9 @@
             aria-label={t.widen(t.scopes[kind])}
             onmousedown={(event) => event.preventDefault()}
             onclick={() => switchTo("all")}
-            >{t.scopes[kind]}<span class="quiet" aria-hidden="true">×</span></button
           >
+            {t.scopes[kind]}<span class="quiet" aria-hidden="true">×</span>
+          </button>
         {/if}
         <input
           bind:this={field}
@@ -723,7 +730,7 @@
               <div class="panel-group" role="presentation">
                 <span id="panel-group-{group.id}">{group.label}</span>
                 {#if group.more}
-                  {@const more = group.more}
+                  {const more = $derived(group.more)}
                   <!-- With the pointer, the total narrows to its scope; Tab does it by
                        keyboard. -->
                   <span
@@ -732,21 +739,27 @@
                     aria-hidden="true"
                     title={t.scopes[more.scope]}
                     onmousedown={(event) => event.preventDefault()}
-                    onclick={() => switchTo(more.scope)}>{SEP}{more.total}</span
+                    onclick={() => switchTo(more.scope)}
                   >
+                    {SEP}{more.total}
+                  </span>
                 {/if}
               </div>
             {/if}
             {#each group.items as item, rowIndex (item.value)}
-              {@const index = (offsets[groupIndex] ?? 0) + rowIndex}
-              {@const isCurrent = item.value === selected}
-              {@const isOpen = opened === item.value}
+              {const index = $derived((offsets[groupIndex] ?? 0) + rowIndex)}
+              {const isCurrent = $derived(item.value === selected)}
+              {const isOpen = $derived(opened === item.value)}
               <div
                 id="panel-row-{index}"
-                class="panel-row"
-                class:current={isCurrent}
-                class:open={isOpen}
-                class:sub={!searching && item.kind === "setting" && item.entry.under !== undefined}
+                class={[
+                  "panel-row",
+                  {
+                    current: isCurrent,
+                    open: isOpen,
+                    sub: !searching && item.kind === "setting" && item.entry.under !== undefined,
+                  },
+                ]}
                 data-value={item.value}
                 role="option"
                 tabindex="-1"
@@ -764,53 +777,53 @@
                 onkeydown={() => {}}
               >
                 {#if item.kind === "file"}
-                  {@const [stem, ext] = split(item.name)}
-                  <span class="primary" class:active={item.path === library.active}
-                    ><bdi data-match>{stem}</bdi>{#if ext}<span class="quiet">{ext}</span
-                      >{/if}</span
-                  >
+                  {const [stem, ext] = $derived(split(item.name))}
+                  <span class={["primary", { active: item.path === library.active }]}>
+                    <bdi data-match>{stem}</bdi>{#if ext}<span class="quiet">{ext}</span>{/if}
+                  </span>
                   <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
-                  {#if searching && item.path === library.active}<span class="value"
-                      >{t.groups.current}</span
-                    >{/if}
+                  {#if searching && item.path === library.active}<span class="value">
+                      {t.groups.current}
+                    </span>{/if}
                 {:else if item.kind === "folder"}
-                  <span class="primary" data-full={item.path}
-                    ><bdi data-match>{item.name}</bdi><span class="quiet">/</span></span
-                  >
+                  <span class="primary" data-full={item.path}>
+                    <bdi data-match>{item.name}</bdi><span class="quiet">/</span>
+                  </span>
                   <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
                 {:else if item.kind === "command"}
-                  {@const on = item.command.toggle?.(context)}
-                  <span class="primary"
-                    ><span data-match
-                      >{group.id === "file.quickOpen" ? t.groups.all : item.command.label}</span
-                    ></span
-                  >
+                  {const on = $derived(item.command.toggle?.(context))}
+                  <span class="primary">
+                    <span data-match>
+                      {group.id === "file.quickOpen" ? t.groups.all : item.command.label}
+                    </span>
+                  </span>
                   {@render inlineAbout(isCurrent)}
-                  {@const key = shortcut(item.command)}
-                  <span class="value"
-                    >{#if on !== undefined}<span class="state" class:enabled={on}
-                        >{on ? t.on : t.off}</span
-                      >{/if}{#if key}<kbd>{key}</kbd>{/if}</span
-                  >
+                  {const key = $derived(shortcut(item.command))}
+                  <span class="value">
+                    {#if on !== undefined}<span class={["state", { enabled: on }]}>
+                        {on ? t.on : t.off}
+                      </span>{/if}{#if key}<kbd>{key}</kbd>{/if}
+                  </span>
                 {:else if item.kind === "setting"}
-                  <span class="primary" id="panel-label-{item.entry.id}"
-                    ><span data-match>{item.entry.label}</span></span
-                  >
+                  <span class="primary" id="panel-label-{item.entry.id}">
+                    <span data-match>{item.entry.label}</span>
+                  </span>
                   {@render inlineAbout(isCurrent)}
                   <!-- An opened choice or size shows its value in its control. -->
-                  <span class="value" class:repeated={isOpen && adjustable(item.entry)}
-                    ><bdi class:enabled={item.entry.kind === "switch" && values[item.entry.key]}
-                      >{shownValue(item.entry, values, settingsContext)}</bdi
-                    ></span
-                  >
+                  <span class={["value", { repeated: isOpen && adjustable(item.entry) }]}>
+                    <bdi
+                      class={{ enabled: item.entry.kind === "switch" && values[item.entry.key] }}
+                    >
+                      {shownValue(item.entry, values, settingsContext)}
+                    </bdi>
+                  </span>
                 {:else}
                   <span class="primary">{item.label}</span>
                 {/if}
               </div>
               {#if item.kind === "setting" && opened === item.value}
                 <div
-                  class="panel-opened"
-                  class:sub={!searching && item.entry.under !== undefined}
+                  class={["panel-opened", { sub: !searching && item.entry.under !== undefined }]}
                   data-value={item.value}
                   onkeydowncapture={openedKeys}
                   onfocusout={openedFocusOut}
@@ -833,7 +846,7 @@
         {/each}
         {#if offers.length > 0}
           <div role="group">
-            {#if !suggestion}<p class="panel-note" class:none={searching} role="presentation">
+            {#if !suggestion}<p class={["panel-note", { none: searching }]} role="presentation">
                 {#if searching}
                   {kind ? t.empty[kind] : ""}
                 {:else if library.view.kind === "none"}
@@ -845,12 +858,13 @@
                 {/if}
               </p>{/if}
             {#each offers as item (item.value)}
-              {@const index = items.indexOf(item)}
+              {const index = $derived(items.indexOf(item))}
               <div
                 id="panel-row-{index}"
-                class="panel-row"
-                class:centred={searching && !suggestion}
-                class:current={item.value === selected}
+                class={[
+                  "panel-row",
+                  { centred: searching && !suggestion, current: item.value === selected },
+                ]}
                 data-value={item.value}
                 role="option"
                 tabindex="-1"

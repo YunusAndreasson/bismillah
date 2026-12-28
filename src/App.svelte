@@ -179,10 +179,10 @@
 {#if titlebar}
   <div class="titlebar" data-tauri-drag-region></div>
 {/if}
-<div class="window" class:under-titlebar={titlebar} inert={workspace.shut}>
+<div class={["window", { "under-titlebar": titlebar }]} inert={workspace.shut}>
   <div class="notices-row"><Notices notices={workspace.notices} /></div>
   <div class="middle">
-    <main class="writing" class:hidden={workspace.welcome} bind:this={host}>
+    <main class={["writing", { hidden: workspace.welcome }]} bind:this={host}>
       {#if failure}
         <p class="failure" role="alert">{failure}</p>
       {/if}

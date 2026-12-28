@@ -75,9 +75,9 @@
       }}
     >
       {#if current}
-        <Dialog.Title class="prompt-title" title={current.title}
-          ><bdi>{current.title}</bdi></Dialog.Title
-        >
+        <Dialog.Title class="prompt-title" title={current.title}>
+          <bdi>{current.title}</bdi>
+        </Dialog.Title>
         <form onsubmit={submit}>
           <label for="prompt-name">{t.name}</label>
           <input

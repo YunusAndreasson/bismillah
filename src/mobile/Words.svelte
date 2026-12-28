@@ -18,6 +18,6 @@
   });
 </script>
 
-<span class="words" dir="auto"
-  >{#each parts as { words, lang }, at (at)}<span {lang}>{words}</span>{/each}</span
->
+<span class="words" dir="auto">
+  {#each parts as { words, lang }, at (at)}<span {lang}>{words}</span>{/each}
+</span>

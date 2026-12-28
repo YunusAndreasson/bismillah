@@ -146,9 +146,9 @@
     }}
   >
     {#each entry.options(context) as option (option.value)}
-      <RadioGroup.Item class="segment" value={option.value}
-        ><bdi>{option.label}</bdi></RadioGroup.Item
-      >
+      <RadioGroup.Item class="segment" value={option.value}>
+        <bdi>{option.label}</bdi>
+      </RadioGroup.Item>
     {/each}
   </RadioGroup.Root>
   {#if entry.id === "colours"}
@@ -179,8 +179,10 @@
       onclick={() => {
         const patch = entry.step(values, -1);
         if (patch) change(patch);
-      }}>−</button
+      }}
     >
+      −
+    </button>
     <output aria-live="polite">{entry.show(values)}</output>
     <button
       type="button"
@@ -189,14 +191,18 @@
       onclick={() => {
         const patch = entry.step(values, 1);
         if (patch) change(patch);
-      }}>+</button
+      }}
     >
+      +
+    </button>
     <button
       type="button"
       class="reset"
       disabled={entry.atDefault(values)}
-      onclick={() => change(entry.reset)}>{t.reset}</button
+      onclick={() => change(entry.reset)}
     >
+      {t.reset}
+    </button>
   </div>
 {:else if entry.kind === "fontName"}
   <input
@@ -217,7 +223,7 @@
       commitFont();
     }}
   />
-  <p class="hint" class:error={fontInvalid} id="set-font-name-hint">
+  <p class={["hint", { error: fontInvalid }]} id="set-font-name-hint">
     {#if fontInvalid}
       {t.customFontInvalid}
     {:else if fontMissing}
@@ -272,10 +278,12 @@
       type="button"
       class="action"
       disabled={applying || !keyboardChanged}
-      onclick={() => void apply()}>{t.stick.apply}</button
+      onclick={() => void apply()}
     >
+      {t.stick.apply}
+    </button>
   </div>
-  <p class="hint" class:error={keyboardProblem} role={keyboardProblem ? "alert" : "status"}>
+  <p class={["hint", { error: keyboardProblem }]} role={keyboardProblem ? "alert" : "status"}>
     {applying ? t.stick.applying : (keyboardProblem ?? "")}
   </p>
 {:else if entry.kind === "shortcuts"}

@@ -265,8 +265,10 @@
         aria-label="Format"
         aria-expanded={formatting}
         aria-controls={formatting ? "formats" : undefined}
-        onclick={() => (formatting = !formatting)}>Aa</button
+        onclick={() => (formatting = !formatting)}
       >
+        Aa
+      </button>
       <button type="button" class="ink done" onclick={done}>Done</button>
     {:else}
       {#if phone.open?.kind === "received"}

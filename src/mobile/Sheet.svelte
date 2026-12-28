@@ -119,8 +119,10 @@
                 <button
                   type="button"
                   class={act.apart ? "apart" : "ink"}
-                  onclick={() => choose(act)}>{act.label}</button
+                  onclick={() => choose(act)}
                 >
+                  {act.label}
+                </button>
               {/each}
             </div>
           {/if}
@@ -135,8 +137,10 @@
                   type="button"
                   class="ink"
                   aria-label="New folder"
-                  onclick={() => name("folder")}>New</button
+                  onclick={() => name("folder")}
                 >
+                  New
+                </button>
               {/if}
               {#if places.length > 0}
                 <Values name="folder" labelledby="choice-folder" values={places} sideways {touch} />

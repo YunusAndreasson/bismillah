@@ -1,8 +1,8 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index a75cdaf6caef51a98adee80a57536a9ca12a1e85..456b9684049d4ebda2b878e29b2bbe13db1329df 100644
+index 11e0e52..20c83dd 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -3065,7 +3065,10 @@ class DocView {
+@@ -3154,7 +3154,10 @@ class DocView {
              // to detect that situation.
              let track = browser.chrome || browser.ios ? { node: observer.selectionRange.focusNode, written: false } : undefined;
              this.tile.sync(track);
@@ -14,9 +14,9 @@ index a75cdaf6caef51a98adee80a57536a9ca12a1e85..456b9684049d4ebda2b878e29b2bbe13
                  this.forceSelection = true;
              this.tile.dom.style.height = "";
          });
-@@ -3398,29 +3401,11 @@ class DocView {
-         return getComputedStyle(tile.dom).direction == "rtl" ? exports.Direction.RTL : exports.Direction.LTR;
-     }
+@@ -3494,29 +3497,11 @@ class DocView {
+     // prefixed by a negative number indicating the extra space above
+     // the line.
      measureTextSize() {
 -        let lineMeasure = this.tile.blockTiles(tile => {
 -            if (tile.isLine() && tile.children.length && tile.length <= 20) {
@@ -49,7 +49,7 @@ index a75cdaf6caef51a98adee80a57536a9ca12a1e85..456b9684049d4ebda2b878e29b2bbe13
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
-@@ -8078,7 +8063,9 @@ class EditorView {
+@@ -8288,7 +8273,9 @@ class EditorView {
                  }
                  for (let e of tr.effects)
                      if (e.is(scrollIntoView))
@@ -61,10 +61,10 @@ index a75cdaf6caef51a98adee80a57536a9ca12a1e85..456b9684049d4ebda2b878e29b2bbe13
              this.viewState.update(update, scrollTarget);
              this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
 diff --git a/dist/index.js b/dist/index.js
-index bda68ef32c8741c3c3f85bcf877953496ccf6e20..94418e2d3da5d21285a572a7a5aba3f1dec76c7a 100644
+index 8c6b13d..f135510 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -3061,7 +3061,10 @@ class DocView {
+@@ -3150,7 +3150,10 @@ class DocView {
              // to detect that situation.
              let track = browser.chrome || browser.ios ? { node: observer.selectionRange.focusNode, written: false } : undefined;
              this.tile.sync(track);
@@ -76,9 +76,9 @@ index bda68ef32c8741c3c3f85bcf877953496ccf6e20..94418e2d3da5d21285a572a7a5aba3f1
                  this.forceSelection = true;
              this.tile.dom.style.height = "";
          });
-@@ -3394,29 +3397,11 @@ class DocView {
-         return getComputedStyle(tile.dom).direction == "rtl" ? Direction.RTL : Direction.LTR;
-     }
+@@ -3490,29 +3493,11 @@ class DocView {
+     // prefixed by a negative number indicating the extra space above
+     // the line.
      measureTextSize() {
 -        let lineMeasure = this.tile.blockTiles(tile => {
 -            if (tile.isLine() && tile.children.length && tile.length <= 20) {
@@ -111,7 +111,7 @@ index bda68ef32c8741c3c3f85bcf877953496ccf6e20..94418e2d3da5d21285a572a7a5aba3f1
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
-@@ -8073,7 +8058,9 @@ class EditorView {
+@@ -8283,7 +8268,9 @@ class EditorView {
                  }
                  for (let e of tr.effects)
                      if (e.is(scrollIntoView))

@@ -22,8 +22,7 @@
           {#each notice.actions as action (action.label)}
             <button
               type="button"
-              class:primary={action.primary}
-              class:destructive={action.destructive}
+              class={{ primary: action.primary, destructive: action.destructive }}
               onclick={() => action.run()}
             >
               {action.label}

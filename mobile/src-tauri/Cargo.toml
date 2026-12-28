@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "The bismillah phone app"
 edition = "2024"
 license = "GPL-3.0-or-later"
-rust-version = "1.90"
+rust-version = "1.94"
 publish = false
 
 # Its own workspace and lockfile: the phone's dependencies never enter the root Cargo.lock,

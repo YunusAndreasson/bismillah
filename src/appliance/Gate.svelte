@@ -75,7 +75,7 @@
   }
 </script>
 
-<div class:preparing={!ready} inert={!ready} aria-busy={!ready}>
+<div class={{ preparing: !ready }} inert={!ready} aria-busy={!ready}>
   {#if resuming}
     <Screen title={copy.appliance.wordmark}>
       <p class="note" role="status">{copy.stick.resuming}</p>

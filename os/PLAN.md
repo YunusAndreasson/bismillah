@@ -181,7 +181,7 @@ os/scripts/verify.sh # the OS gate: image contents, os:test, perf budgets (--fas
   - **`os/inputs.lock` records:**
     - the Debian snapshot date (`snapshot.debian.org`, with `trixie-security` for WebKitGTK 2.54.0)
     - the build container's image **digest**, not a tag
-    - the exact Rust toolchain (trixie's rustc is 1.85; the workspace needs ≥ 1.90, so a pinned rustup toolchain in the container)
+    - the exact Rust toolchain (trixie's rustc is 1.85; the workspace needs ≥ 1.94, so a pinned rustup toolchain in the container)
     - the Node and pnpm versions
     - the mkosi version, checked by `os/scripts/build.sh`, which refuses a different one
     - the tools-tree choice.

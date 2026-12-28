@@ -91,9 +91,9 @@
 </script>
 
 <footer bind:clientWidth={width} class="status" aria-label={copy.status.region}>
-  <div class="quiet start" class:faded={faded && !failed && !moreOpen}>
+  <div class={["quiet start", { faded: faded && !failed && !moreOpen }]}>
     {#each entries.slice(0, visible) as entry (entry.scope)}
-      {@const key = shortcuts.label(entry.id)}
+      {const key = $derived(shortcuts.label(entry.id))}
       <button
         type="button"
         class="panel-toggle"
@@ -102,8 +102,9 @@
         aria-expanded={panel === entry.scope}
         aria-keyshortcuts={ariaShortcut(key).replaceAll("Ctrl+", "Control+") || undefined}
         onclick={() => openSearch(entry.scope)}
-        >{entry.label}{#if key}<span class="key" aria-hidden="true">{key}</span>{/if}</button
       >
+        {entry.label}{#if key}<span class="key" aria-hidden="true">{key}</span>{/if}
+      </button>
     {/each}
     {#if visible < entries.length}
       <DropdownMenu.Root bind:open={moreOpen}>
@@ -132,14 +133,17 @@
     {/if}
   </div>
   {#if name !== null && saveState !== null}
-    <div class="quiet info" class:faded={faded && !failed}>
+    <div class={["quiet info", { faded: faded && !failed }]}>
       <span class="name" title={name}><bdi>{stem}</bdi>{ending}</span>
       <span class="sep" aria-hidden="true">·</span>
       <span
-        class="save"
-        class:routine={saveState.kind === "saved" || saveState.kind === "saving"}
-        class:error={failed}>{saveText}</span
+        class={[
+          "save",
+          { routine: saveState.kind === "saved" || saveState.kind === "saving", error: failed },
+        ]}
       >
+        {saveText}
+      </span>
       {#if minutes > 0}
         <span class="sep count-sep" aria-hidden="true">·</span>
         <span class="count">{copy.status.minutes(minutes)}</span>
@@ -153,11 +157,11 @@
     <span class="mode" role="status">{copy.status.transliteration}</span>
   {/if}
   {#if clock !== null}
-    <div class="quiet stick" class:faded>
+    <div class={["quiet stick", { faded }]}>
       {#if battery}
-        <span class="battery" title={copy.stick.batteryTitle(battery.percent, battery.charging)}
-          >{copy.stick.battery(battery.percent, battery.charging)}</span
-        >
+        <span class="battery" title={copy.stick.batteryTitle(battery.percent, battery.charging)}>
+          {copy.stick.battery(battery.percent, battery.charging)}
+        </span>
         <span class="sep" aria-hidden="true">·</span>
       {/if}
       <time class="clock">{clock}</time>

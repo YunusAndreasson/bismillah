@@ -69,7 +69,7 @@
         spellcheck="false"
         aria-labelledby={verb === "unlock" ? "screen-title" : undefined}
         aria-describedby="unlock-problem"
-        use:focus
+        {@attach focus}
         bind:value={passphrase}
         disabled={busy}
       />
@@ -78,9 +78,9 @@
     <KeyboardIndicator {names} />
     {#if keyboardDamaged}<p class="hint">{text.keyboardDamaged}</p>{/if}
     <div class="actions">
-      <button class="primary" type="submit" disabled={busy || passphrase === ""}
-        >{text.unlock.submit}</button
-      >
+      <button class="primary" type="submit" disabled={busy || passphrase === ""}>
+        {text.unlock.submit}
+      </button>
     </div>
     <p id="unlock-problem" class={problem ? "problem" : "note"} role={problem ? "alert" : "status"}>
       {busy ? text.unlock.working : (problem ?? "")}

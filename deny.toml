@@ -22,9 +22,6 @@ targets = [
 version = 2
 yanked = "deny"
 ignore = [
-  # proc-macro-error is unmaintained. It is a compile-time dependency of glib-macros in
-  # gtk-rs 0.18, the GTK3 bindings Tauri 2 uses on Linux, and never ships in the binary.
-  { id = "RUSTSEC-2024-0370", reason = "compile-time only, via Tauri's GTK3 bindings" },
   # Harper 3.2 pins zip 8 for Weirpack archives. English checking uses built-in
   # rules only. No document, dictionary or user file is opened as an archive.
   # Revisit before supporting rule packs and remove when Harper uses zip >= 9.0.5.

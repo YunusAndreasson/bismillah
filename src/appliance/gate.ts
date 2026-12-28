@@ -62,5 +62,5 @@ export function focus(node: HTMLElement) {
     if (node.isConnected) node.focus();
   });
   observer.observe(preparing, { attributes: true, attributeFilter: ["inert"] });
-  return { destroy: () => observer.disconnect() };
+  return () => observer.disconnect();
 }
