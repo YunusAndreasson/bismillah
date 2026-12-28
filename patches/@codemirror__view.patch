@@ -1,5 +1,5 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index 11e0e52..20c83dd 100644
+index 11e0e52065b0808e74c9a0c81fd781fe8b8dcff2..db78db9bfc0df7c5576e699fed2873d2ec8357ef 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
 @@ -3154,7 +3154,10 @@ class DocView {
@@ -49,7 +49,19 @@ index 11e0e52..20c83dd 100644
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
-@@ -8288,7 +8273,9 @@ class EditorView {
+@@ -7738,6 +7723,11 @@ class DOMObserver {
+         // The view wasn't updated but DOM/selection changes were seen. Reset the view.
+         if (this.view.state == startState && (domChange.domChanged || selChange))
+             this.view.update([]);
++        // bismillah: a drag of Android's handles always has something chosen. As its menu closes,
++        // Chrome puts the caret at the end of the choice, and that isn't a drag: left waiting,
++        // the caret stays where the redrawn line put it, and so do the next letters.
++        if (this.view.state.selection.main.empty)
++            this.view.inputState.endAndroidSelection();
+         return handled;
+     }
+     readMutation(rec) {
+@@ -8288,7 +8278,9 @@ class EditorView {
                  }
                  for (let e of tr.effects)
                      if (e.is(scrollIntoView))
@@ -61,7 +73,7 @@ index 11e0e52..20c83dd 100644
              this.viewState.update(update, scrollTarget);
              this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
 diff --git a/dist/index.js b/dist/index.js
-index 8c6b13d..f135510 100644
+index 8c6b13d6abeed56d3ce0e350211decc150ff167d..6e02aff4b2886841b493541a13dad106dfea84d3 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -3150,7 +3150,10 @@ class DocView {
@@ -111,7 +123,19 @@ index 8c6b13d..f135510 100644
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
-@@ -8283,7 +8268,9 @@ class EditorView {
+@@ -7733,6 +7718,11 @@ class DOMObserver {
+         // The view wasn't updated but DOM/selection changes were seen. Reset the view.
+         if (this.view.state == startState && (domChange.domChanged || selChange))
+             this.view.update([]);
++        // bismillah: a drag of Android's handles always has something chosen. As its menu closes,
++        // Chrome puts the caret at the end of the choice, and that isn't a drag: left waiting,
++        // the caret stays where the redrawn line put it, and so do the next letters.
++        if (this.view.state.selection.main.empty)
++            this.view.inputState.endAndroidSelection();
+         return handled;
+     }
+     readMutation(rec) {
+@@ -8283,7 +8273,9 @@ class EditorView {
                  }
                  for (let e of tr.effects)
                      if (e.is(scrollIntoView))
