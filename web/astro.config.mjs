@@ -3,7 +3,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig, sharpImageService } from "astro/config";
 
 export default defineConfig({
-  // The site's own address (wrangler.jsonc). Canonical URLs, the install commands
+  // The site's own address (cloudflare.config.ts). Canonical URLs, the install commands
   // (Commands.astro) and the sitemap come from it.
   site: "https://bismillah.ink",
   // Every page is a flat file (`about.html`, not `about/index.html`), and its URL

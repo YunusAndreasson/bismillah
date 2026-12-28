@@ -113,8 +113,8 @@ sample version. Never publish an image or deploy the site as part of a design re
   or chooses its name, and only from its button with reduced motion. Check keyboard, touch, reduced motion,
   JavaScript on and off, and the app’s capture quality on desktop and phone.
 - Prefer retrieval over memory for Astro and Cloudflare APIs, because both move fast
-  (the `docs-lookup` skill and the `astro-docs` MCP; the global `wrangler` and
-  `cloudflare` skills).
+  (the `docs-lookup` skill and the `astro-docs` MCP; `cf docs search`; the global
+  `cloudflare` skill).
 
 ## Layout
 
@@ -239,10 +239,10 @@ sample version. Never publish an image or deploy the site as part of a design re
 
 - `astro build` writes flat files to `dist/` (`build.format: "file"`, `trailingSlash:
   "never"`), so Cloudflare serves `/about` from `about.html` with no redirect.
-- `wrangler.jsonc`: the `bismillah` Worker, assets only (`./dist`, no `main`), with
-  `not_found_handling: "404-page"`, so an unknown path gets `404.html` with status 404.
-  `bismillah.ink` is a custom domain in `routes`: `wrangler deploy` makes its DNS record
-  and certificate in the account's zone. `workers_dev` and `preview_urls` are off, so
+- `cloudflare.config.ts`: the `bismillah` Worker, assets only (no `entrypoint`), with
+  `notFoundHandling: "404-page"`, so an unknown path gets `404.html` with status 404.
+  `bismillah.ink` is a custom domain in `domains`: `cf deploy` makes its DNS record
+  and certificate in the account's zone. `workersDev` and `previewUrls` are off, so
   that is the only address: a workers.dev one would be `<name>.<account>.workers.dev`,
   which names the account.
 - **Browsers:** current stable Chrome, Edge, Firefox and Safari, including iOS.
@@ -279,7 +279,7 @@ sample version. Never publish an image or deploy the site as part of a design re
   so the film stopped half a minute in (found live, 2026-11-03). `media-src` allows
   `blob:` for hls.js's Media Source.
 - The site is open to search engines (no `noindex`, since 2026-11-08). If the address
-  ever changes, change it together in `wrangler.jsonc` (`routes`), `astro.config.mjs` (`site`),
+  ever changes, change it together in `cloudflare.config.ts` (`domains`), `astro.config.mjs` (`site`),
   `scripts/ship.sh` (`DOMAIN`), `BASE` and the usage line in `public/install.sh` and
   `public/install.ps1`, the mail address in `src/copy.ts` and `../CODE_OF_CONDUCT.md`, and
   `../os/README.md`, `../README.md` and `../SECURITY.md`.
@@ -296,7 +296,7 @@ the app's.
 pnpm install        # pnpm switches itself to the version in packageManager
 pnpm dev            # astro dev
 pnpm build          # astro build → dist/
-pnpm preview        # build, then serve dist/ with `wrangler dev`: production headers and 404 (port 8787)
+pnpm preview        # build, then serve dist/ in workerd: production headers and 404 (port 8787)
 pnpm check          # Biome lint + format (pnpm check:fix writes the fixes)
 pnpm typecheck      # astro check
 pnpm verify         # check + typecheck + build: the gate before every commit, the same as CI
@@ -309,12 +309,14 @@ pnpm ship           # deploy to production, only when the author asks (see below
   every pull request that touches `web/`. It never deploys, so no Cloudflare credential
   lives in GitHub.
 - **Deploy**: `pnpm ship` from the author's machine is the only path. It refuses unless
-  bismillah.ink is on Cloudflare and takes mail (wrangler uploads the site before it attaches
+  bismillah.ink is on Cloudflare and takes mail (cf uploads the site before it attaches
   a domain, so a deploy without the zone would end on the old address) and `web/` is clean and
-  on main. Then it runs `pnpm verify`, `wrangler deploy` (the logged-in OAuth session, no API
+  on main. Then it runs `pnpm verify`, `cf deploy ./dist` (the logged-in OAuth session, no API
   token) with the last site commit as the message, and the smoke test against
-  https://bismillah.ink. Never run `wrangler deploy` directly,
+  https://bismillah.ink. Never run `cf deploy` directly,
   and ship only when the author asks.
+- **cf and wrangler:** `cf` deploys. `wrangler` stays only for `pnpm preview`, because in an
+  Astro project `cf dev` starts `astro dev`, which has no `_headers`, 404 status or flat-file URLs.
 
 ## Dependencies
 
@@ -336,5 +338,5 @@ pnpm ship           # deploy to production, only when the author asks (see below
 - Written here: `see-site`, which looks at the built site in Chromium and Firefox.
 - `.mcp.json` registers Astro's documentation server (`astro-docs`), which
   `docs-lookup` uses for current API answers.
-- Global skills that apply: `frontend-design`, `web-perf`, `wrangler`, `cloudflare`.
+- Global skills that apply: `frontend-design`, `web-perf`, `cloudflare`.
 - Start Claude Code in `web/` for site work, so `.mcp.json` applies.

@@ -1,5 +1,6 @@
 # dist/ and node_modules/ are ignored by the repo's root .gitignore.
 .astro/
+.cloudflare/
 .wrangler/
 
 # Personal Claude Code settings (shared ones live in .claude/settings.json).

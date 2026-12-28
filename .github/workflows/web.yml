@@ -5,7 +5,7 @@
 #
 # Deliberately not here:
 # - Deploys. The site ships from the author's machine with `pnpm ship` (logged-in
-#   wrangler), so no Cloudflare credential lives in GitHub (web/AGENTS.md).
+#   cf), so no Cloudflare credential lives in GitHub (web/AGENTS.md).
 # - The app. verify.yml runs its checks, and the whole gate is `pnpm verify` at the
 #   root, run locally (AGENTS.md).
 name: Web

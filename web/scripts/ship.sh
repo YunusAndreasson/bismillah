@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ship the site to production from this machine, the only deploy path. CI verifies
 # every push but never deploys, so no Cloudflare credential lives in GitHub. Uses
-# your logged-in wrangler (OAuth, see `pnpm exec wrangler whoami`).
+# your logged-in cf (OAuth, see `pnpm exec cf auth whoami`).
 #
 # Refuses unless web/ matches a commit on main, so every live version maps to a
 # commit (its message is the deploy message in the dashboard). Uncommitted work in
@@ -13,7 +13,7 @@ DOMAIN="bismillah.ink"
 URL="https://$DOMAIN"
 
 # The domain has to be in this Cloudflare account, and the contact address the site names
-# (src/copy.ts) has to take mail. wrangler uploads the site before it attaches a domain, so
+# (src/copy.ts) has to take mail. cf uploads the site before it attaches a domain, so
 # without the zone a deploy would fail halfway, with this site on the Worker's old address.
 if ! node --input-type=module -e '
   import { resolveMx, resolveNs } from "node:dns/promises";
@@ -49,6 +49,7 @@ if git fetch --quiet origin main 2>/dev/null && [[ "$(git rev-parse HEAD)" != "$
 fi
 
 pnpm verify
-pnpm exec wrangler deploy --message "$commit"
+# The folder `pnpm verify` just built. A bare `cf deploy` would build it again.
+pnpm exec cf deploy ./dist --message "$commit"
 scripts/smoke-test.sh "$URL"
 echo "Shipped ${commit%% *} to $URL"

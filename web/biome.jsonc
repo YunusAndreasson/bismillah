@@ -9,6 +9,7 @@
       "**",
       "!dist",
       "!.astro",
+      "!.cloudflare",
       "!.wrangler",
       "!.claude",
       "!.agents",
