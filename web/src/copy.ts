@@ -16,6 +16,15 @@ export type Text =
     )[];
 
 export const copy = {
+  guide: {
+    overview: "Writing with emotional",
+    intro: "An offline writing app for Linux and Mac.",
+    features: "See the editor, Zuhd mode, Arabic writing and file management.",
+    privacy: "Where pages are saved and how offline writing works.",
+    download: "Current availability of the desktop app and the bootable ink stick.",
+    faq: "Questions and answers",
+    help: "Cost, supported computers and differences from a word processor.",
+  },
   /** Always lowercase. In a text it gets its blue dots (Line.astro, Name.astro). */
   name: "emotional",
   title: "emotional: a typewriter you can download",
@@ -510,7 +519,8 @@ export const copy = {
             /** contact@ forwards to the maker (Cloudflare Email Routing); the GitHub is his. */
             q: "Who makes it?",
             a: [
-              "Yunus Andreasson. Write to ",
+              { text: "Yunus Andreasson", href: "https://andreassonphoto.com/" },
+              ". Write to ",
               { text: "contact@bismillah.ink", href: "mailto:contact@bismillah.ink" },
               ", or find him on ",
               { text: "GitHub", href: "https://github.com/YunusAndreasson" },

@@ -7,9 +7,10 @@ import { copy } from "../copy";
 
 interface Props {
   title?: string;
+  homepage?: boolean;
 }
 
-const { title = "emotional" } = Astro.props;
+const { title = "emotional", homepage = false } = Astro.props;
 
 const preview = await getImage({
   src: pen,
@@ -25,14 +26,30 @@ const previewUrl = new URL(preview.src, Astro.site).href;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {homepage && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "emotional",
+          url: Astro.site?.href,
+        })}
+      />
+    )}
+    {homepage && <link rel="canonical" href={Astro.site?.href} />}
     <meta name="description" content={copy.description} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#06080d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={duoRegular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={serifRegular} as="font" type="font/woff2" crossorigin />
+    <meta property="og:site_name" content="emotional" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={copy.description} />
     <meta property="og:image" content={previewUrl} />
