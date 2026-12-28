@@ -90,8 +90,8 @@ fn parse_colour(text: &str) -> Option<Rgb> {
     if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
-    let digit = |i: usize| u8::from_str_radix(&hex[i..i + 1], 16).ok();
-    let pair = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).ok();
+    let digit = |i: usize| u8::from_str_radix(hex.get(i..=i)?, 16).ok();
+    let pair = |i: usize| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok();
     match hex.len() {
         3 => Some([digit(0)? * 17, digit(1)? * 17, digit(2)? * 17]),
         6 => Some([pair(0)?, pair(2)?, pair(4)?]),
@@ -739,10 +739,10 @@ mod tests {
 
     /// The `--name: value` declarations of the first block after `selector`.
     fn css_block<'a>(css: &'a str, selector: &str) -> BTreeMap<&'a str, &'a str> {
-        let at = css.find(selector).expect("selector");
-        let open = at + css[at..].find('{').expect("{") + 1;
-        let close = open + css[open..].find('}').expect("}");
-        css[open..close]
+        let (_, rest) = css.split_once(selector).expect("selector");
+        let (_, rest) = rest.split_once('{').expect("{");
+        let (block, _) = rest.split_once('}').expect("}");
+        block
             .split(';')
             .filter_map(|d| {
                 // A declaration may follow a comment.

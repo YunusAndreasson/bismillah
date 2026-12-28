@@ -20,6 +20,8 @@ undocumented_unsafe_blocks = "warn"
 dbg_macro = "warn"
 todo = "warn"
 unimplemented = "warn"
+# A byte offset inside a letter panics, and every Arabic letter takes two bytes or more.
+string_slice = "warn"
 
 [profile.release]
 # Release logs record error kinds only, so no backtrace needs the symbol tables

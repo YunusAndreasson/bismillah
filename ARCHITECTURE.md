@@ -524,12 +524,13 @@ No type-aware rules are disabled for application or test code.
 
 Both Rust crates inherit the workspace lint policy: ignored must-use results and
 unsafe operations inside unsafe functions are errors; Clippy flags `unwrap`,
-`expect`, undocumented unsafe blocks, debug macros and unfinished implementations.
+`expect`, strings sliced by byte, undocumented unsafe blocks, debug macros and
+unfinished implementations.
 Assertions may panic in tests, including their setup helpers. The two diagnostic
 examples return errors. The pure checking crate forbids unsafe code; native FFI
 stays in `platform.rs` with safety comments. The machine's packaged Rust supplies
-Clippy and rustfmt (currently Rust 1.99); the manifest's Rust 1.94 minimum is not a
-claim that the gate tests older compilers.
+Clippy and rustfmt; the manifest's Rust 1.94 minimum is not a claim that the gate
+tests older compilers.
 
 For a connected supply-chain check, run `pnpm verify --online` (also accepts
 `--fast`): cargo-deny must refresh successfully and `pnpm audit` must pass for all
