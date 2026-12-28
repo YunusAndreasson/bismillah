@@ -16,9 +16,9 @@
     "not_found_handling": "404-page"
   },
 
-  // The site's own address (bought on Cloudflare, 2026-11-08), and its only one.
-  // `wrangler deploy` creates the DNS record and certificate for a custom domain
-  // in the account's bismillah.ink zone. workers.dev stays off, because its address
+  // The site's own address, and its only one. `wrangler deploy` creates the DNS record
+  // and certificate for a custom domain in the account's bismillah.ink zone, which has
+  // to exist first (scripts/ship.sh checks). workers.dev stays off, because its address
   // is <name>.<account>.workers.dev and names the account; per-version preview URLs
   // stay off too, as each would be another public copy of the site.
   "routes": [{ "pattern": "bismillah.ink", "custom_domain": true }],

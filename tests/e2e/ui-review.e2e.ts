@@ -125,7 +125,7 @@ describe("UI review: small windows and command feedback", () => {
     await browser.keys("Enter");
     await browser.$(".prompt").waitForDisplayed({ reverse: true });
     expect(folder.read(LONG_NAME).toString()).toBe(TEXT);
-    expect(await browser.getTitle()).toBe(`${LONG_NAME} — bismillah`);
+    expect(await browser.getTitle()).toBe(`${LONG_NAME} — emotional`);
   });
 
   it("keeps spelling actions reachable in a short window", async () => {
@@ -221,10 +221,12 @@ describe("UI review: small windows and command feedback", () => {
     const panel = () => browser.execute(() => window.__bismillah?.panel() ?? null);
     try {
       writeFileSync(keybindings, '"app.findAnything" = "Ctrl+Shift+B"\n');
+      await search().moveTo();
       await browser.waitUntil(async () => (await search().getText()).includes("Ctrl+Shift+B"));
       expect(await search().getAttribute("aria-keyshortcuts")).toBe("Control+Shift+B");
       await press("Control", "Shift", "B");
       await browser.waitUntil(async () => (await panel())?.kind === "all");
+      await browser.$(".panel-input").setValue(LONG_NAME);
       await browser.keys("F2");
       await browser.$(".prompt").waitForDisplayed();
       await browser.keys("Escape");
@@ -286,7 +288,7 @@ describe("UI review: small windows and command feedback", () => {
         );
         await press("Control", "n");
       }
-      await browser.waitUntil(async () => (await browser.getTitle()) === `${name} — bismillah`);
+      await browser.waitUntil(async () => (await browser.getTitle()) === `${name} — emotional`);
       await browser.waitUntil(() => browser.execute(() => window.__bismillah?.panel() === null));
       await settle(browser);
       await browser.waitUntil(() =>

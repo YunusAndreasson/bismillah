@@ -142,9 +142,10 @@ describe("library", () => {
     expect((await library()).name).toBe("Writing");
     await press("Enter");
     await until(async () => (await docText()).startsWith("# Letter to Ḥasan"), "never opened");
-    // It comes first now, as a recent file.
+    expect(await browser.$(".cm-content").getAttribute("aria-label")).toBe("Letter to Ḥasan.md");
+    // It comes first now, as the current file.
     await files();
-    expect((await rows())[0]).toBe("recent:Essays/2026/Letter to Ḥasan.md");
+    expect((await rows())[0]).toBe("file:Essays/2026/Letter to Ḥasan.md");
     expect(
       await browser.execute(() => document.querySelectorAll(".panel-row.current").length),
     ).toBe(1);
@@ -170,9 +171,13 @@ describe("library", () => {
     await press("ArrowDown");
     await selectedIs("file:Essays/2026/Letter to Ḥasan.md");
     await press("Enter");
-    await until(async () => (await docText()).startsWith("# Letter to Ḥasan"), "never opened");
-    expect((await library()).active).toBe("Essays/2026/Letter to Ḥasan.md");
-    expect(await browser.getTitle()).toBe("Letter to Ḥasan.md — bismillah");
+    // Its words don't tell: the last test left the same letter on the page, from its own folder.
+    await until(
+      async () => (await library()).active === "Essays/2026/Letter to Ḥasan.md",
+      "never opened",
+    );
+    expect(await docText()).toMatch(/^# Letter to Ḥasan/);
+    expect(await browser.getTitle()).toBe("Letter to Ḥasan.md — emotional");
     expect(
       await browser.execute(() => document.activeElement?.classList.contains("cm-content")),
     ).toBe(true);
@@ -218,7 +223,7 @@ describe("library", () => {
       "# Notes\n\nA list of things to read.\nMore.",
     );
     expect(existsSync(join(root, "Notes/notes.md"))).toBe(false);
-    expect(await browser.getTitle()).toBe("Reading list.md — bismillah");
+    expect(await browser.getTitle()).toBe("Reading list.md — emotional");
     expect((await library()).active).toBe("Notes/Reading list.md");
     await typeAtEnd(" Again.");
     await browser.execute(() => window.__bismillah?.flush());

@@ -21,14 +21,14 @@
     <p class="hint">{body}</p>
     <div class="actions">
       {#if restart}
-        <button type="button" use:focus onclick={() => power("reboot")}
-          >{copy.appliance.restart}</button
-        >
+        <button type="button" {@attach focus} onclick={() => power("reboot")}>
+          {copy.appliance.restart}
+        </button>
         <button type="button" onclick={() => power("off")}>{copy.appliance.powerOff}</button>
       {:else}
-        <button type="button" use:focus onclick={() => power("off")}
-          >{copy.appliance.powerOff}</button
-        >
+        <button type="button" {@attach focus} onclick={() => power("off")}>
+          {copy.appliance.powerOff}
+        </button>
       {/if}
     </div>
   </div>

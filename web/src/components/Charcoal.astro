@@ -1,0 +1,69 @@
+---
+import charcoal from "../assets/photographs/charcoal.jpg";
+import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
+import Line from "./Line.astro";
+import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
+import Statement from "./Statement.astro";
+
+// The stone to the left of the sheet is bare, so the words are written there. Under it, what his
+// student saw, and then his own words, with black all round them.
+const c = copy.charcoal;
+---
+
+<section>
+  <div class="laid">
+    <Photograph src={charcoal} alt={c.alt} />
+    <Statement kicker={c.kicker} heading={c.heading} />
+  </div>
+  <div class="wrap split said">
+    <p class="prose"><Line text={c.line} /></p>
+    <Quote quote={copy.quotes.charcoal} />
+  </div>
+  <div class="wrap own">
+    <Kicker text={c.own} />
+    <Quote quote={copy.quotes.blessings} large />
+  </div>
+</section>
+
+<style>
+  section {
+    --look: 76% 50%;
+  }
+  /* The word loses its ink while one reads the line. */
+  .laid :global(.ink) {
+    color: var(--shawl);
+    animation: drained linear both;
+    animation-timeline: var(--timeline);
+    animation-range: cover 38% cover 58%;
+  }
+  @keyframes drained {
+    from {
+      color: var(--wet);
+    }
+  }
+  .own {
+    margin-block-start: var(--space);
+  }
+  @container style(--window: wide) {
+    .laid {
+      --measure: 6.8em;
+    }
+  }
+  /* Wider than the page, the words stand further in: five lines keep them off the sheet. */
+  @media (width >= 124rem) {
+    .laid {
+      --measure: 5.6em;
+      --headline: 4.5rem;
+    }
+  }
+  @container style(--window: narrow) {
+    .laid .wrap {
+      margin-block-start: -9vw;
+    }
+    .said {
+      margin-block-start: var(--under-headline);
+    }
+  }
+</style>

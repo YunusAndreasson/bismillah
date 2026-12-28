@@ -1,27 +1,27 @@
 ---
-title: The bismillah guide
+title: The guide to emotional
 lang: en
 ---
 
-# The bismillah guide
+# The guide
 
-bismillah is a calm Markdown editor. It keeps your writing in plain files on your own computer, sets it in carefully chosen type, and stays out of the way. Everything it does is in this guide.
+This is a calm Markdown editor. It keeps your writing in plain files on your own computer, sets it in carefully chosen type, and stays out of the way. Everything it does is in this guide.
 
 This guide is a sample document. Try anything here: type, change the settings, press the shortcuts. Nothing you change in it is saved, and `F1` (*Help › Guide*) opens it again as it was.
 
 ## Your files
 
-Your writing lives in **Markdown files** (ending in `.md` or `.markdown`) in a folder you choose, called the **library**. bismillah has no database and no account: the files are the writing, and any other program can open them.
+Your writing lives in **Markdown files** (ending in `.md` or `.markdown`) in a folder you choose, called the **library**. There is no database and no account: the files are the writing, and any other program can open them.
 
 - *Open folder…* (`Ctrl+Shift+O`) makes a folder the library.
 - *Open…* (`Ctrl+O`) opens one file. A file from outside the library makes its folder the library.
 - *New file…* (`Ctrl+N`) asks where to save a new file, starting in the folder of the open document, or of the file you have highlighted in Search. It never replaces a file that is already there.
 
-When nothing is open, bismillah offers those three: open a folder, open a file, or start a new one. A quiet *Guide* button opens this guide.
+When nothing is open, the app offers those three: open a folder, open a file, or start a new one. A quiet *Guide* button opens this guide.
 
 ### Saving
 
-bismillah saves as you write. The status line at the bottom of the window says *Saving…* from your first change, and *Saved* only once the text is safely on disk. `Ctrl+S` (*Save now*) saves at once and shows that it did.
+The app saves as you write. The status line at the bottom of the window says *Saving…* from your first change, and *Saved* only once the text is safely on disk. `Ctrl+S` (*Save now*) saves at once and shows that it did.
 
 An explicit save confirms *Saved now* once it has finished; that message clears when you edit or change documents. Saving a sample explains that its changes cannot be saved: copy text you want to keep into a new file. A read-only file stays unchanged.
 
@@ -29,11 +29,11 @@ Your text is saved **exactly as you typed it**: line endings, vocalisation, punc
 
 ### When saving fails
 
-If a save fails, because the disk is full, say, or the folder has gone, a notice above the text says what happened, and the status line keeps saying *Not saved* until a save succeeds. When a recovery copy has been made, the notice says so. If recovery also fails, your text stays in the window: bismillah refuses to replace or close it until a durable copy exists. Use *Save elsewhere…* to keep it in another file. A sudden power loss can still lose edits that have not reached the disk or recovery.
+If a save fails, because the disk is full, say, or the folder has gone, a notice above the text says what happened, and the status line keeps saying *Not saved* until a save succeeds. When a recovery copy has been made, the notice says so. If recovery also fails, your text stays in the window: the app refuses to replace or close it until a durable copy exists. Use *Save elsewhere…* to keep it in another file. A sudden power loss can still lose edits that have not reached the disk or recovery.
 
 - *Try again* saves again; *Save elsewhere…* saves the text to another file.
-- If another program changes the file while you are editing it, bismillah shows both possibilities: *Keep mine* saves your text over theirs, *Load theirs* replaces your text with the file as it is now (yours stays in recovery), and *Save mine as…* keeps both. A file changed elsewhere while you have no unsaved changes simply reloads.
-- If bismillah or your computer stops before your text is saved, the text is waiting the next time you open that file: *Restore* puts it back, *Discard* lets it go. Other files with waiting text are mentioned when bismillah starts. You can open that recovery even if its original file or folder has gone. After *Restore*, use *Save it again* to recreate a missing file or *Save elsewhere…* to choose another location; opening recovery does not create files or folders.
+- If another program changes the file while you are editing it, the app shows both possibilities: *Keep mine* saves your text over theirs, *Load theirs* replaces your text with the file as it is now (yours stays in recovery), and *Save mine as…* keeps both. A file changed elsewhere while you have no unsaved changes simply reloads.
+- If the app or your computer stops before your text is saved, the text is waiting the next time you open that file: *Restore* puts it back, *Discard* lets it go. Other files with waiting text are mentioned when the app starts. You can open that recovery even if its original file or folder has gone. After *Restore*, use *Save it again* to recreate a missing file or *Save elsewhere…* to choose another location; opening recovery does not create files or folders.
 
 ## Writing
 
@@ -61,7 +61,7 @@ Select some words and a small bar appears above them: bold, italic, strikethroug
 
 ### Links and images
 
-Hover over a link or an image to see its address. Links never open: bismillah works without a network.
+Hover over a link or an image to see its address. Links never open: the app works without a network.
 
 An image shows below its line when it is a file inside your library. Images from the web are never loaded: a quiet note shows their address instead.
 
@@ -71,7 +71,7 @@ The `#` of a heading, the `>` of a quotation and the marks of a list hang in the
 
 ## Arabic, Qur’anic text and transliteration
 
-Arabic is as much at home in bismillah as English. Each line takes its direction from its first letter, so an Arabic paragraph reads from the right:
+Arabic is as much at home here as English. Each line takes its direction from its first letter, so an Arabic paragraph reads from the right:
 
 > بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
 
@@ -116,7 +116,7 @@ The dot comes before its letter, so a full stop after a word never changes it, a
 
 ## Spelling and grammar
 
-bismillah checks English and Arabic spelling and suggests English grammar corrections as you write, entirely on your computer. Nothing is sent anywhere.
+The app checks English and Arabic spelling and suggests English grammar corrections as you write, entirely on your computer. Nothing is sent anywhere.
 
 - A possible spelling mistake has a **wavy** underline; a grammar suggestion a **dotted** one. Neither appears while you are still typing the word.
 - `Ctrl+.` (*Show suggestions*) opens the suggestions for the word at the caret; `F7` and `Shift+F7` go to the next and previous one, and a right-click on a marked word opens them too.
@@ -130,7 +130,8 @@ bismillah checks English and Arabic spelling and suggests English grammar correc
 
 **Search** (`Ctrl+K`, or *Search* at the bottom left of the window) finds your files, the commands and the settings in one place. It opens near the top with the keyboard in its search field, so you can type at once.
 
-- With nothing typed, it lists the files you opened recently, so `Ctrl+K` then `Enter` goes back to the one before this. Type to find a file, a command or a setting: each kind has its own heading, a few of each, and a heading's number says how many there are in all.
+- Choose *New file…* to start writing or *All files* to browse. The current file appears above recent files. Search highlights the previous file, so `Ctrl+K` then `Enter` goes back to the one before this. Type to find a file, a command or a setting: each kind has its own heading, a few of each, and a heading's number says how many there are in all.
+- The bottom left also offers *Files*, *Commands* and *Settings*. In a narrow window, look under *More*.
 - `Ctrl+P` opens Search for files only, `Ctrl+Shift+P` for commands and `Ctrl+,` for settings. The kind shows at the start of the field; click it, or press `Backspace` in an empty field, to search everything again. Pressed again, the same key closes Search.
 - `Tab` moves to the next kind (everything, files, commands, settings) and `Shift+Tab` back, **keeping what you typed**.
 - Tap `Shift` twice to open Search, and twice again to close it. Typing a capital never opens it, nor does `Shift` with `Ctrl` or `Alt` held, so switching keyboard layouts is safe.
@@ -140,12 +141,13 @@ bismillah checks English and Arabic spelling and suggests English grammar correc
 
 ### Files
 
-With only files, Search lists your recent files, then every file, in natural order as a catalogue would list them: “Chapter 2” before “Chapter 10”, and “ʿIlm” under I. Each shows its folder at the right, so files with the same name are told apart.
+With only files, Search lists the current file, recent files, then the remaining files in natural order as a catalogue would list them: “Chapter 2” before “Chapter 10”, and “ʿIlm” under I. Each shows its folder at the right, so files with the same name are told apart.
 
+- If a name finds nothing, choose *New file* with that name. Check the name and folder in the save dialog. You can include an existing folder, as in `Essays/First draft`.
 - Type part of a name or a folder to find a file. Folders that match are listed too; `Enter` on a folder shows what is in it, as if you had typed its name and a `/`. Typing `Essays/` yourself does the same.
 - `Enter` opens a file and puts the caret in it.
 - `F2` (*Rename…*) renames the highlighted file or folder; Search stays open on its new name. Elsewhere, `F2` renames the open document.
-- `Delete` moves the highlighted file or folder to the trash, once nothing is after the caret in the search field, and *Undo* puts it straight back. bismillah never deletes anything outright.
+- `Delete` moves the highlighted file or folder to the trash, once nothing is after the caret in the search field, and *Undo* puts it straight back. The app never deletes anything outright.
 - `Ctrl+N` and `Ctrl+Shift+N` make a new file or folder beside the highlighted one, or in it when it is a folder.
 - With no folder open, Search offers *Open a folder…*; with an empty one, *New file…*.
 
@@ -186,7 +188,7 @@ Your settings are plain text files in `~/.config/bismillah/`, which you may also
 
 ### Colours
 
-Choose the colours in Settings › Appearance (*Colours*): bismillah’s own, *Sepia* or *Slate*, each in light and dark. *Theme* chooses light, dark or whatever your system uses, and *High contrast* gives black and white with the most contrast of all.
+Choose the colours in Settings › Appearance (*Colours*): *emotional*, *Sepia* or *Slate*, each in light and dark. *Theme* chooses light, dark or whatever your system uses, and *High contrast* gives black and white with the most contrast of all.
 
 A colour theme of your own is a small TOML or JSON file in `~/.config/bismillah/themes/`. Its name, without the ending, appears under *Colours*:
 
@@ -203,7 +205,7 @@ surface-editor = "#16181c"
 text-primary = "#d8d6d0"
 ```
 
-A theme sets only colours, for light, dark or both: `surface-editor`, `surface-panel`, `text-primary`, `text-secondary`, `syntax-marker`, `accent`, `selection-background`, `border-control`, `diagnostic-spelling`, `diagnostic-grammar`, `status-error` and `focus-ring`. Anything it leaves out keeps bismillah’s colour. Settings lists any colour that is hard to read on its background, or anything in the file that can’t be used, in plain words.
+A theme sets only colours, for light, dark or both: `surface-editor`, `surface-panel`, `text-primary`, `text-secondary`, `syntax-marker`, `accent`, `selection-background`, `border-control`, `diagnostic-spelling`, `diagnostic-grammar`, `status-error` and `focus-ring`. Anything it leaves out keeps the app’s own colour. Settings lists any colour that is hard to read on its background, or anything in the file that can’t be used, in plain words.
 
 ### Keyboard shortcuts
 
@@ -267,22 +269,22 @@ Changes apply everywhere as soon as you save the file, and an empty shortcut lea
 | Theme: System / Light / Dark | `Ctrl+Shift+L` |
 | Fullscreen | `F11` |
 | Guide | `F1` |
-| About bismillah | — |
+| About emotional | — |
 | Show the menu bar | `Alt` or `F10` |
 
-## On the bismillah stick
+## On the ink stick
 
-The bismillah stick starts a computer straight into bismillah, with your texts encrypted on the stick. Your passphrase opens them; nothing else runs, and nothing leaves the stick.
+The ink stick starts a computer straight into emotional, with your texts encrypted on the stick. Your passphrase opens them; nothing else runs, and nothing leaves the stick.
 
 - **Lock** hides your texts until you type the passphrase again. Closing the lid, and *Suspend*, lock before the computer sleeps.
 - **Power off** (`Ctrl`+`Q`), **Restart** and **Suspend** are in the File menu and Search. Each saves first.
-- The **battery** and the **clock** are at the end of the status line. At 10% bismillah tells you; at 3% it saves and powers off. That narrows the chance of losing what you just typed, but a battery can still die suddenly, so save as you would anywhere.
-- **Settings › This stick** has your keyboard layouts (up to four, and the key that switches between them), the time zone, and a correction for computers whose clock keeps local time, as Windows sets it. Applying layouts restarts bismillah, which saves first and comes back to where you were.
+- The **battery** and the **clock** are at the end of the status line. At 10% the app tells you; at 3% it saves and powers off. That narrows the chance of losing what you just typed, but a battery can still die suddenly, so save as you would anywhere.
+- **Settings › This stick** has your keyboard layouts (up to four, and the key that switches between them), the time zone, and a correction for computers whose clock keeps local time, as Windows sets it. Applying layouts restarts the app, which saves first and comes back to where you were.
 - The library is always the `Texts` folder on the stick.
 
 ## Your privacy
 
-bismillah has no accounts, no sync, no telemetry, no advertising and no generative AI: nothing writes your text for you. It has no networking features, and it works without a network. It never opens links or other apps.
+There are no accounts, no sync, no telemetry, no advertising and no generative AI: nothing writes your text for you. The app has no networking features, and it works without a network. It never opens links or other apps.
 
 It keeps a few files of its own, all on your computer:
 
@@ -295,6 +297,6 @@ It keeps a few files of its own, all on your computer:
 - **A shortcut doesn’t work**: Settings › Files & privacy lists the lines of `keybindings.toml` that couldn’t be used.
 - **A colour theme isn’t listed**: Settings › Appearance says what is wrong with the file.
 
-## About bismillah
+## About emotional
 
-bismillah is inspired by Islamic ethics: your words are a trust (amanah), your privacy is kept, and the tool practises restraint. *About bismillah* in the Help menu has its version, its inspiration and the licences of everything it is made with. It is free software under the [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html), version 3 or later: hover over that link to see where it leads.
+The app is inspired by Islamic ethics: your words are a trust (amanah), your privacy is kept, and the tool practises restraint. *About emotional* in the Help menu has its version, its inspiration and the licences of everything it is made with. It is free software under the [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html), version 3 or later: hover over that link to see where it leads.

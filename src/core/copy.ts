@@ -25,7 +25,7 @@ export type KeyHint = readonly [key: string, action: string];
 const SAVE_REASONS: Record<SaveError["kind"], string> = {
   disk_full: "the disk is full",
   read_only_volume: "the disk is read-only",
-  permission_denied: "bismillah isn't allowed to write there",
+  permission_denied: "the app isn't allowed to write there",
   removed: "the file was moved or deleted",
   unavailable: "its folder is no longer available",
   conflict: "the file changed on disk",
@@ -34,15 +34,15 @@ const SAVE_REASONS: Record<SaveError["kind"], string> = {
   closed: "the document was closed",
   exists: "a file with that name already exists",
   outside: "only the library is kept on the stick",
-  other: "of an input/output error",
+  other: "there was an input/output error",
 };
 
 const OPEN_REASONS: Record<OpenError["kind"], string> = {
   not_found: "it doesn't exist",
-  permission_denied: "bismillah isn't allowed to read it",
+  permission_denied: "the app isn't allowed to read it",
   not_a_file: "it isn't a file",
   outside: "it leads outside the library",
-  other: "of an input/output error",
+  other: "there was an input/output error",
 };
 
 const LIBRARY_REASONS: Record<Exclude<LibraryError["kind"], "invalid_name">, string> = {
@@ -50,11 +50,11 @@ const LIBRARY_REASONS: Record<Exclude<LibraryError["kind"], "invalid_name">, str
   invalid_path: "that isn't a place in the library",
   not_found: "it isn't there any more",
   exists: "something with that name is already there",
-  permission_denied: "bismillah isn't allowed to change that folder",
+  permission_denied: "the app isn't allowed to change that folder",
   read_only_volume: "the disk is read-only",
   disk_full: "the disk is full",
   unavailable: "the library folder isn't available",
-  other: "of an input/output error",
+  other: "there was an input/output error",
 };
 
 /** Why a typed name can't be used, as a sentence shown under the name field. */
@@ -113,14 +113,13 @@ export const copy = {
     `${quote(name)} mixes line endings. Your edits will be saved with ${ending} throughout.`,
   openFailed: (name: string, error: OpenError) =>
     `Couldn't open ${quote(name)} — ${OPEN_REASONS[error.kind]}.`,
+  keptEditing: (name: string) => `You kept typing, so ${quote(name)} stayed open.`,
   newFailed: (error: SaveError) => `Couldn't create the file — ${saveReason(error)}.`,
   trashed: (name: string) => `Moved ${quote(name)} to the trash.`,
   trashFailed: (name: string, error: LibraryError) =>
     `Couldn't move ${quote(name)} to the trash — ${libraryReason(error)}. It wasn't changed.`,
   untrashFailed: (name: string, error: LibraryError) =>
     `Couldn't put ${quote(name)} back — ${libraryReason(error)}. It is still in the trash.`,
-  renameFailed: (name: string, error: LibraryError) =>
-    `Couldn't rename ${quote(name)} — ${libraryReason(error)}.`,
   unsavedFirst: (name: string) =>
     `${quote(name)} has changes that aren't saved yet, so it stays as it is until they are.`,
   recoveryFirst: (name: string) =>
@@ -147,7 +146,7 @@ export const copy = {
   },
   /** The bismillah stick's first screens (os/PLAN.md, OS-2): setup, unlock, trouble. */
   appliance: {
-    wordmark: "bismillah",
+    wordmark: "emotional",
     powerOff: "Power off",
     restart: "Restart",
     poweringOff: "Powering off…",
@@ -201,7 +200,7 @@ export const copy = {
     },
     finish: {
       title: "Setup didn't finish",
-      hint: "Type the passphrase you chose, and bismillah completes the setup.",
+      hint: "Type the passphrase you chose to complete the setup.",
       submit: "Finish setup",
       working: "Finishing setup…",
       startOver: "Start over…",
@@ -217,11 +216,11 @@ export const copy = {
       body: "Your texts are not deleted, and nothing on this stick will change. Take the stick to the computer it was made on.",
     },
     twoSticks: {
-      title: "Two bismillah sticks are attached",
+      title: "Two ink sticks are attached",
       body: "Remove the one you didn't start from, then restart.",
     },
     notFound: {
-      title: "bismillah can't find this stick's texts",
+      title: "The app can't find this stick's texts",
       body: "Nothing on this stick or this computer will change. Restart from the stick, or take it to the computer it was made on.",
     },
   },
@@ -232,18 +231,18 @@ export const copy = {
     batteryTitle: (percent: number, charging: boolean) =>
       `Battery ${String(percent)}%${charging ? ", charging" : ""}`,
     batteryLow: (percent: number) =>
-      `The battery is at ${String(percent)}%. Plug the computer in: at 3% bismillah saves and powers off.`,
+      `The battery is at ${String(percent)}%. Plug the computer in: at 3% the app saves and powers off.`,
     powerFailed: "The stick didn't answer, so the computer is still on.",
     resuming: "Applying the keyboard layouts…",
     keyboardUnsaved: "Your text isn't saved yet, so the layouts weren't changed. Save first.",
     keyboardInvalid: "That keyboard layout isn't one this stick knows.",
   },
   welcome: {
-    title: "Nothing open",
+    title: "emotional",
     openFolder: "Open a folder…",
     open: "Open a file…",
     create: "New file…",
-    drop: "Or drop a Markdown file or folder here.",
+    drop: "Drop a Markdown file or folder here.",
     guide: "Guide",
   },
   library: {
@@ -275,14 +274,16 @@ export const copy = {
       commands: "Search commands",
       settings: "Search settings",
     },
-    /** A scope as the chip in the field, the key line and the menu name it. */
+    /** Scope names for the field, menu and status line. */
     scopes: { all: "Everything", files: "Files", commands: "Commands", settings: "Settings" },
     widen: (scope: string) => `${scope}: search everything instead`,
+    more: "More",
+    create: (name: string) => `New file ${quote(name)}…`,
     placeholders: {
-      all: "Search files, commands and settings",
-      files: "Find a file or folder",
-      commands: "Find a command",
-      settings: "Find a setting — changes apply immediately",
+      all: "Search…",
+      files: "Search…",
+      commands: "Search…",
+      settings: "Settings changes apply immediately",
     },
     empty: {
       all: "Nothing matches.",
@@ -291,6 +292,7 @@ export const copy = {
       settings: "No setting matches.",
     },
     groups: {
+      current: "Current",
       recent: "Recent",
       all: "All files",
       files: "Files",
@@ -304,7 +306,7 @@ export const copy = {
     noneYet: "None yet",
     /** Offered when a narrowed Search finds nothing. */
     searchEverything: "Search everything",
-    allFiles: (n: number) => `The first ${String(n)} files are listed. Type to find the others.`,
+    allFiles: (n: number) => `First ${String(n)} files shown. Search to find others.`,
     emptyFolder: (name: string) => `No Markdown files in ${quote(name)} yet.`,
     shortcuts: {
       none: "Not changed",
@@ -315,9 +317,9 @@ export const copy = {
     /** The key line: each key, then what it does now. */
     keys: {
       open: [["Enter", "open"]] as KeyHint[],
-      show: [["Enter", "look inside"]] as KeyHint[],
+      show: [["Enter", "browse"]] as KeyHint[],
       run: [["Enter", "run"]] as KeyHint[],
-      toggle: [["Enter", "on or off"]] as KeyHint[],
+      toggle: (on: boolean): KeyHint[] => [["Enter", on ? "turn off" : "turn on"]],
       choose: [
         ["← →", "change"],
         ["Enter", "all choices"],
@@ -346,23 +348,18 @@ export const copy = {
       ] as KeyHint[],
       openedOther: [["Esc", "done"]] as KeyHint[],
       rename: (key: string): KeyHint => [key, "rename"],
-      trash: (key: string): KeyHint => [key, "move to the trash"],
-      next: (scope: string): KeyHint[] => [
-        ["Tab", scope],
-        ["Esc", "close"],
-      ],
+      trash: (key: string): KeyHint => [key, "move to trash"],
     },
   },
   search: {
-    prompt: "Type text to find in this document.",
-    noMatches: "No matches. Try different text or turn off a search option.",
-    matchFound: "Match found. Enter for next · Shift+Enter for previous.",
-    invalidExpression:
-      "Invalid regular expression. Check the pattern or turn off Regular expression.",
+    prompt: "Find in this document",
+    noMatches: "No matches. Check the text or search options.",
+    matchFound: "Match found · Enter next · Shift+Enter previous",
+    invalidExpression: "Invalid regular expression. Check the pattern.",
   },
   navigation: {
-    hint: "Enter a line (12), relative move (+10 or -10), percentage (50%), or line:column (12:4; columns start at 0).",
-    invalid: "Enter a number, such as 12, +10, 50%, or 12:4. Your position hasn't changed.",
+    hint: "Line 12 · Offset +10 or -10 · 50% · Line:column 12:4 (columns start at 0)",
+    invalid: "Try 12, +10, 50% or 12:4. Your position hasn't changed.",
   },
   /** The bar over a selection (ADR-0019). */
   format: {
@@ -379,7 +376,7 @@ export const copy = {
       numbered: "Numbered list",
     },
     font: "Writing font",
-    fontHint: "Changes the writing font of every document, not only these words.",
+    fontHint: "Changes the writing font for all documents.",
   },
   checking: {
     spelling: "Possible spelling mistake",
@@ -420,9 +417,9 @@ export const copy = {
     problem: (p: ShortcutProblem) => `Line ${p.line}: ${shortcutProblem(p)}`,
   },
   themes: {
-    builtin: "bismillah",
+    builtin: "emotional",
     unusableNotice: (id: string) =>
-      `The colour theme ${quote(id)} can't be used, so bismillah's own colours apply.`,
+      `The colour theme ${quote(id)} can't be used, so the app's own colours apply.`,
     lightOnly: "light only",
     darkOnly: "dark only",
     hint: (folder: string) =>
@@ -448,7 +445,7 @@ export const copy = {
     whole: "whole document",
     selection: "selection",
     words: (n: number) => `${n.toLocaleString("en")} ${n === 1 ? "word" : "words"}`,
-    instruction: "Open bismillah Reader on your phone and point it at the code.",
+    instruction: "Open the emotional app on your phone and point it at the code.",
     time: (seconds: number) => {
       if (seconds < 60) return `About ${Math.max(5, Math.ceil(seconds / 5) * 5)} seconds.`;
       const minutes = Math.ceil(seconds / 60);
@@ -483,7 +480,8 @@ export const copy = {
     failed: "The code couldn't be made. Your document hasn't changed.",
   },
   about: {
-    title: "About bismillah",
+    title: "About emotional",
+    name: "emotional",
     tagline: "A calm Markdown editor. Just you and your words.",
     version: (v: string) => `Version ${v}`,
     /** The stick's system: its Debian snapshot ("20261021T083704Z") and commit. */
@@ -494,17 +492,17 @@ export const copy = {
     },
     inspiration: "Inspiration",
     inspirationText: [
-      "bismillah is inspired by Islamic ethics: the writer's words are a trust (amanah), their privacy is kept, and the tool practises restraint. These shape how it saves, what it refuses to collect, and how little it asks of your attention.",
+      "emotional is inspired by Islamic ethics: the writer's words are a trust (amanah), their privacy is kept, and the tool practises restraint. These shape how it saves, what it refuses to collect, and how little it asks of your attention.",
       "Zuhd (زهد) inspires a quieter space for writing. And the original iA Writer showed the way: a typewriter, with only the best of the computer.",
     ],
     licences: "Licences",
     licenceText:
-      "bismillah is free software: you may use, study, share and change it under the GNU General Public License, version 3 or later. It is made with:",
+      "emotional is free software: you may use, study, share and change it under the GNU General Public License, version 3 or later. It is made with:",
     fonts: "Fonts",
     language: "Spelling and grammar",
     software: "Software",
     installed:
-      "The fonts' and the dictionary's licences are installed with bismillah, in /usr/share/licenses/bismillah/.",
+      "The fonts' and the dictionary's licences are installed with the app, in /usr/share/licenses/bismillah/.",
     close: "Close",
   },
   settings: {
@@ -519,7 +517,7 @@ export const copy = {
     stick: {
       keyboard: "Keyboard",
       keyboardHint:
-        "Up to four layouts. Applying them restarts bismillah, which saves first and comes back to where you were.",
+        "Up to four layouts. Applying them restarts the app, which saves first and comes back to where you were.",
       layout: (n: number) => `Layout ${String(n)}`,
       noLayout: "None",
       switchKey: "Switch layouts with",
@@ -530,7 +528,7 @@ export const copy = {
         "grp:caps_toggle": "Caps Lock",
       } as Record<string, string>,
       apply: "Apply layouts",
-      applying: "Applying… bismillah restarts in a moment.",
+      applying: "Applying… The app restarts in a moment.",
       timeZone: "Time zone",
       localClock: "This computer's clock keeps local time",
       localClockHint:
@@ -540,18 +538,16 @@ export const copy = {
     },
     colours: "Colours",
     highContrast: "High contrast",
-    highContrastHint: "Black and white, with the most contrast. Used instead of the colours above.",
+    highContrastHint: "Overrides the colour theme with black and white.",
     customFont: "Font name",
-    customFontHint:
-      "Any font installed on this computer, by name. Letters it lacks come from iA Writer Duo.",
+    customFontHint: "Enter an installed font name. iA Writer Duo supplies missing letters.",
     customFontMissing: (name: string) =>
       `No installed font is called ${quote(name)}, so iA Writer Duo is used.`,
     customFontEmpty: "Type a font's name; until then iA Writer Duo is used.",
     customFontInvalid: "A font's name can't contain quotes, backslashes, “;”, “{” or “}”.",
     focusDimming: "Other text",
     dimmings: { quiet: "Quiet", faint: "Faint" },
-    focusDimmingHint:
-      "In Zuhd mode, the text outside the focus. Faint is harder to read; Quiet keeps every line easy to read.",
+    focusDimmingHint: "In Zuhd mode, Faint dims the surrounding text more than Quiet.",
     library: "Library folder",
     libraryNone: "No folder is open.",
     libraryUnavailable: (name: string) => `${quote(name)} isn't available.`,
@@ -563,12 +559,12 @@ export const copy = {
       `Settings, shortcuts, colour themes and your dictionary are plain text files in ${config}/: settings.toml, keybindings.toml, themes/ and dictionary.txt. Changes made there apply as soon as they're saved.`,
     privacy: "Privacy",
     privacyText:
-      "bismillah has no networking features. What you write, your dictionary and these settings stay on this computer, and spelling and grammar are checked here too.",
-    about: "About bismillah",
+      "emotional has no networking features. What you write, your dictionary and these settings stay on this computer, and spelling and grammar are checked here too.",
+    about: "About emotional",
     spelling: "Check spelling",
     spellingHint: "English and Arabic. Qur’anic text and IJMES transliteration are never marked.",
     grammar: "Grammar suggestions",
-    grammarHint: "English only. A suggestion can be wrong; every change is yours to make.",
+    grammarHint: "English only. Changes require your approval.",
     dialect: "English spelling",
     dialects: {
       british: "British",
@@ -577,7 +573,7 @@ export const copy = {
       australian: "Australian",
       indian: "Indian",
     },
-    dialectHint: "A document whose frontmatter says lang: en-US or en-GB uses that instead.",
+    dialectHint: "Frontmatter overrides this setting with lang: en-US or lang: en-GB.",
     reset: "Reset",
     smaller: "Smaller",
     bigger: "Bigger",
@@ -598,19 +594,18 @@ export const copy = {
     lineHeight: "Line height",
     fadeChrome: "Fade the status line while typing",
     basmallah: "Show the Basmallah opening",
-    basmallahHint: "Shown above every document, centred. It is never part of the file.",
+    basmallahHint: "Centred above the text and excluded from the file.",
     smartPunctuation: "Smart punctuation",
     smartPunctuationHint:
       "Typed quotes, dashes and ellipses become “ ” ‘ ’ – — …, and « » in Arabic.",
     formatBar: "Formatting bar",
-    formatBarHint: "Shows the formatting bar above text you select.",
+    formatBarHint: "Appears above selected text.",
     typewriter: "Typewriter scrolling",
-    typewriterHint: "Keeps the line you're writing near the middle of the window.",
+    typewriterHint: "Keeps the current line near the centre of the window.",
     alwaysShowMarkdown: "Always show Markdown",
-    alwaysShowMarkdownHint:
-      "Every mark stays visible. Off: the text reads as rendered, and Markdown shows only in the paragraph you're writing.",
+    alwaysShowMarkdownHint: "When off, only the current block shows its Markdown marks.",
     zuhd: "Zuhd mode",
-    zuhdHint: "Focus on the current sentence or paragraph.",
+    zuhdHint: "Dims everything outside the current sentence or paragraph.",
     focusOn: "Focus on",
     granularities: { sentence: "Sentence", paragraph: "Paragraph" },
   },
@@ -641,7 +636,7 @@ function shortcutProblem(p: ShortcutProblem): string {
     case "not_text":
       return `the shortcut for ${label(p.command)} needs quotes, like "${shortcutLabel("Mod-d")}".`;
     case "unreadable":
-      return `${quote(p.shortcut)} isn't a shortcut bismillah can read.`;
+      return `${quote(p.shortcut)} isn't a shortcut the app can read.`;
     case "kept":
       return `${shortcutLabel(p.shortcut)} is kept for ${p.shortcut === "F10" ? "the menu" : "the text"}, so ${label(p.command)} keeps its own shortcut.`;
     case "fixed":
@@ -663,7 +658,7 @@ function themeProblem(p: ThemeProblem): string {
     case "too_large":
       return "It's too large to be a theme.";
     case "schema":
-      return "It was made for another version of bismillah.";
+      return "It was made for another version of the app.";
     case "unknown_key":
       return `${quote(p.key)} isn't something a theme sets, so it's ignored.`;
     case "wrong_type":
@@ -671,7 +666,7 @@ function themeProblem(p: ThemeProblem): string {
         ? `${quote("name")} needs to be text.`
         : `${quote(p.key)} needs to be a table of colours.`;
     case "invalid_colour":
-      return `${quote(p.key)} isn't a colour bismillah can read${p.value ? ` (${quote(p.value)})` : ""}; write it as #rrggbb.`;
+      return `${quote(p.key)} isn't a colour the app can read${p.value ? ` (${quote(p.value)})` : ""}; write it as #rrggbb.`;
     case "no_colours":
       return "It sets no colours.";
     case "same_name":

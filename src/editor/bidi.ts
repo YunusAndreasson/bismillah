@@ -96,8 +96,8 @@ export function firstStrongDirection(state: EditorState, from: number, to: numbe
 
 /** The direction-deciding block for a line: its leaf block, or "ltr" for code. */
 function blockFor(state: EditorState, line: Line): SyntaxNode | "ltr" | null {
-  let pos = line.from;
-  while (pos < line.to && /\s/.test(state.doc.sliceString(pos, pos + 1))) pos++;
+  const first = line.text.search(/\S/);
+  const pos = first < 0 ? line.to : line.from + first;
   for (let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, 1); node;) {
     if (ALWAYS_LTR.has(node.name)) return "ltr";
     if (BLOCKS.has(node.name)) return node;
@@ -106,11 +106,28 @@ function blockFor(state: EditorState, line: Line): SyntaxNode | "ltr" | null {
   return null;
 }
 
+// Successive viewports overlap. Cache only the intrinsic direction (including
+// null), never the fallback inherited from another line. A new editor state
+// also invalidates the cache when background parsing advances without an edit.
+const directions = new WeakMap<EditorState, Map<number, Dir | null>>();
+
 export function lineDirection(state: EditorState, line: Line): Dir | null {
+  let cache = directions.get(state);
+  if (!cache) {
+    cache = new Map();
+    directions.set(state, cache);
+  }
+  const known = cache.get(line.from);
+  if (known !== undefined) return known;
   const block = blockFor(state, line);
-  if (block === "ltr") return "ltr";
-  if (block) return firstStrongDirection(state, block.from, block.to);
-  return firstStrongDirection(state, line.from, line.to);
+  const dir =
+    block === "ltr"
+      ? "ltr"
+      : firstStrongDirection(state, block?.from ?? line.from, block?.to ?? line.to);
+  // Bound memory independently of the size of the book.
+  if (cache.size >= 512) cache.clear();
+  cache.set(line.from, dir);
+  return dir;
 }
 
 const dirDeco = {

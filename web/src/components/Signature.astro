@@ -1,0 +1,40 @@
+---
+import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
+import Quote from "./Quote.astro";
+import Wordmark from "./Wordmark.astro";
+
+// The name once more, as large as it gets, and why it has dots.
+---
+
+<section class="wrap split">
+  <div class="name"><Wordmark /></div>
+  <div>
+    <Kicker text={copy.dots.kicker} />
+    <Quote quote={copy.quotes.dots} />
+  </div>
+</section>
+
+<style>
+  section {
+    align-items: center;
+    margin-block-start: var(--silence);
+  }
+  .name :global(svg) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+  /* The drops wait for the visitor. */
+  @media (prefers-reduced-motion: no-preference) {
+    .name {
+      --timeline: --signed;
+      view-timeline-name: --signed;
+    }
+    .name :global(.drop) {
+      --from: calc(60% + 2.5rem * sibling-index());
+      animation: soak cubic-bezier(0.15, 0.7, 0.2, 1) both;
+      animation-timeline: var(--timeline);
+      animation-range: entry var(--from) entry calc(var(--from) + 4rem);
+    }
+  }
+</style>

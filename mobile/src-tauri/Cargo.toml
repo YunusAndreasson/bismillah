@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "The bismillah phone app"
 edition = "2024"
 license = "GPL-3.0-or-later"
-rust-version = "1.90"
+rust-version = "1.94"
 publish = false
 
 # Its own workspace and lockfile: the phone's dependencies never enter the root Cargo.lock,
@@ -23,5 +23,42 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+# Words are compared without their marks and accents (search.rs). Both come with Tauri.
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
+icu_properties = { version = "2", default-features = false, features = ["compiled_data"] }
+# The writer's own texts keep the desktop's bytes and save errors (ADR-0027).
+bismillah-text = { version = "1", path = "../../crates/bismillah-text" }
 # The reading side of Print to Phone (ADR-0021).
-bismillah-print = { path = "../../crates/bismillah-print" }
+bismillah-print = { version = "1", path = "../../crates/bismillah-print" }
+
+# The iPhone's own list of apps for a text that's shared (ADR-0028), its haptics and its status
+# bar (ADR-0030, ADR-0033), and its way to open a link (ADR-0033). All five come with Tauri.
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["CFCGTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+    "NSArray",
+    "NSDictionary",
+    "NSItemProvider",
+    "NSString",
+    "NSURL",
+] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = [
+    "UIActivity",
+    "UIActivityItemProvider",
+    "UIActivityViewController",
+    "UIApplication",
+    "UIFeedbackGenerator",
+    "UIImpactFeedbackGenerator",
+    "UINotificationFeedbackGenerator",
+    "UIPopoverPresentationController",
+    "UIPresentationController",
+    "UIResponder",
+    "UIScrollView",
+    "UISelectionFeedbackGenerator",
+    "UIView",
+    "UIViewController",
+    "block2",
+    "objc2-core-foundation",
+] }

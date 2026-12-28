@@ -18,5 +18,8 @@ allowBuilds:
 # ("this.bridge.deleteEnv is not a function"). Keep the pair on one stable
 # release; drop this once rolldown's binding ships against a stable emnapi 2.
 overrides:
+  # domutils fixes its denial of service (GHSA-42h4-gpjh-8xhf) only in 4.x, and svgo's
+  # css-select 6 (through astro) still asks for 3.x. Drop this once svgo asks for 4.
+  domutils: ^4.1.0
   "@emnapi/core": 1.11.3
   "@emnapi/runtime": 1.11.3

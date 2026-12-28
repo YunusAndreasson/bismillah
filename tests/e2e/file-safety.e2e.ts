@@ -140,7 +140,7 @@ describe("file safety", () => {
     await typeAtEnd("!");
     expect(await flush()).toBe(false);
     expect(await saveError()).toBe("permission_denied");
-    expect(await statusText()).toContain("Not saved — bismillah isn't allowed to write there");
+    expect(await statusText()).toContain("Not saved — the app isn't allowed to write there");
     folder.unlock();
     await act("Try again");
     await waitForState("saved");

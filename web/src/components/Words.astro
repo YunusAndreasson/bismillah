@@ -1,0 +1,40 @@
+---
+import Dot from "./Dot.astro";
+
+/**
+ * What the site says in large letters. The word ink is written in ink, and blood in blood.
+ * Each line of the text is a phrase, and stays apart from the next in any window.
+ */
+interface Props {
+  text: string;
+  /** Its full stop is a drop of ink. */
+  drop?: boolean;
+}
+
+const { text, drop = false } = Astro.props;
+const phrases = text.split("\n");
+// The last word keeps the drop beside it.
+const last = text.lastIndexOf(" ") + 1;
+---
+
+{phrases.length > 1
+  ? phrases.map((phrase, i) => <span class="phrase"><Astro.self text={phrase} drop={drop && i === phrases.length - 1} />{" "}</span>)
+  : drop
+    ? <Fragment><Astro.self text={text.slice(0, last)} /><span class="last"><Astro.self text={text.slice(last, -1)} /><span class="visually-hidden">.</span><Dot /></span></Fragment>
+    : text.split(/\b(ink|blood)\b/i).map((piece, i) => (i % 2 ? <span class={piece.toLowerCase()}>{piece}</span> : piece))}
+
+<style>
+  .ink {
+    color: var(--wet);
+  }
+  .blood {
+    color: var(--blood);
+  }
+  .last {
+    white-space: nowrap;
+  }
+  .phrase {
+    display: block;
+    text-wrap: balance;
+  }
+</style>

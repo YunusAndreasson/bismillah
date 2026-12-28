@@ -6,7 +6,7 @@ import {
   applySuggestion,
   Diagnostic,
   diagnosticAt,
-  diagnosticField,
+  diagnosticMarks,
   diagnostics,
   nextDiagnostic,
   setBlockDiagnostics,
@@ -34,7 +34,7 @@ function withDiagnostics(doc = DOC): EditorState {
     placed(state, "a apple", "grammar"),
   ];
   state = state.update({
-    effects: setBlockDiagnostics.of({ from: 0, to: doc.length, found }),
+    effects: setBlockDiagnostics.of([{ from: 0, to: doc.length, found }]),
   }).state;
   return state;
 }
@@ -42,7 +42,7 @@ function withDiagnostics(doc = DOC): EditorState {
 /** The decorated text and its classes. */
 function decorated(state: EditorState): string[] {
   const out: string[] = [];
-  const set = state.field(diagnosticField).decorations;
+  const set = diagnosticMarks({ state, viewport: { from: 0, to: state.doc.length } });
   for (let it = set.iter(); it.value; it.next()) {
     const spec = it.value.spec as { class: string };
     out.push(`${state.sliceDoc(it.from, it.to)}:${spec.class}`);
@@ -60,17 +60,51 @@ describe("diagnostics", () => {
       "tomorow:cm-diag cm-diag-spelling",
       "a apple:cm-diag cm-diag-grammar",
     ]);
-    const set = state.field(diagnosticField).decorations;
+    const set = diagnosticMarks({ state, viewport: { from: 0, to: state.doc.length } });
     const spec = set.iter().value?.spec as { attributes: Record<string, string> } | undefined;
     expect(spec?.attributes).toEqual({ "aria-invalid": "spelling" });
+  });
+
+  it("draws only marks touching the viewport and keeps offscreen issues navigable", () => {
+    const state = withDiagnostics();
+    const from = DOC.indexOf("tomorow") + 2;
+    const to = DOC.indexOf("a apple") + 1;
+    const set = diagnosticMarks({ state, viewport: { from, to } });
+    expect(set.size).toBe(2);
+    expect(set.iter().from).toBe(DOC.indexOf("tomorow"));
+    expect(nextDiagnostic(state, 1)?.diagnostic.text).toBe("recieve");
+    expect(diagnosticAt(state, DOC.indexOf("recieve"))?.diagnostic.text).toBe("recieve");
+    expect(diagnosticAt(state, from)?.diagnostic.text).toBe("tomorow");
+  });
+
+  it("drops touched marks across disjoint edits and maps the one between them", () => {
+    const state = apply(withDiagnostics(), {
+      changes: [
+        { from: 7, insert: "x" },
+        { from: DOC.length - 2, to: DOC.length },
+      ],
+    });
+    expect(decorated(state)).toEqual(["tomorow:cm-diag cm-diag-spelling"]);
+    expect(visibleDiagnostics(state)[0]?.from).toBe(DOC.indexOf("tomorow") + 1);
   });
 
   it("replaces a block's results when new ones arrive", () => {
     let state = withDiagnostics();
     state = apply(state, {
-      effects: setBlockDiagnostics.of({ from: 0, to: 34, found: [placed(state, "letter")] }),
+      effects: setBlockDiagnostics.of([{ from: 0, to: 34, found: [placed(state, "letter")] }]),
     });
     expect(decorated(state).map((d) => d.split(":")[0])).toEqual(["letter", "a apple"]);
+  });
+
+  it("replaces disjoint blocks together in either order without clearing the gap", () => {
+    const state = withDiagnostics();
+    const next = apply(state, {
+      effects: setBlockDiagnostics.of([
+        { from: 35, to: DOC.length, found: [] },
+        { from: 0, to: 25, found: [placed(state, "letter")] },
+      ]),
+    });
+    expect(visibleDiagnostics(next).map((p) => p.diagnostic.text)).toEqual(["letter", "tomorow"]);
   });
 
   it("drops a diagnostic whose text is edited and moves the others", () => {
@@ -100,11 +134,13 @@ describe("diagnostics", () => {
       userEvent: "input.type",
     });
     state = apply(state, {
-      effects: setBlockDiagnostics.of({
-        from: 0,
-        to: state.doc.length,
-        found: [found[0] as Placed, { ...placed(state, "tomorow"), to: 35 }],
-      }),
+      effects: setBlockDiagnostics.of([
+        {
+          from: 0,
+          to: state.doc.length,
+          found: [found[0] as Placed, { ...placed(state, "tomorow"), to: 35 }],
+        },
+      ]),
     });
     expect(decorated(state).map((d) => d.split(":")[0])).toEqual(["recieve"]);
     state = apply(state, { selection: EditorSelection.cursor(0) });
@@ -143,11 +179,13 @@ describe("finding diagnostics", () => {
   it("finds the one at the caret, spelling before grammar", () => {
     let state = EditorState.create({ doc: "Their is", extensions: [diagnostics()] });
     state = apply(state, {
-      effects: setBlockDiagnostics.of({
-        from: 0,
-        to: 8,
-        found: [placed(state, "Their is", "grammar"), placed(state, "Their")],
-      }),
+      effects: setBlockDiagnostics.of([
+        {
+          from: 0,
+          to: 8,
+          found: [placed(state, "Their is", "grammar"), placed(state, "Their")],
+        },
+      ]),
     });
     expect(diagnosticAt(state, 2)?.diagnostic.kind).toBe("spelling");
     expect(diagnosticAt(state, 7)?.diagnostic.kind).toBe("grammar");

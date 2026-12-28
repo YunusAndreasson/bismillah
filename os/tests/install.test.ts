@@ -191,7 +191,7 @@ void test("a stick flash.sh wrote updates through the command and keeps its text
   const url = await site("update", img);
   const { status, out } = await run(url, target, ["1", "test stick"]);
   assert.equal(status, 0, out);
-  assert.match(out, /is a bismillah stick/);
+  assert.match(out, /is an ink stick/);
   const after = identify(target);
   assert.deepEqual(after.gpt, before);
   assert.deepEqual(after.file, before);
@@ -232,7 +232,7 @@ void test("a damaged download, a wrong name or no image yet writes nothing", asy
   writeFileSync(join(out, "current"), "none\n");
   r = await run(url, target, ["test stick"]);
   assert.notEqual(r.status, 0);
-  assert.match(r.out, /No bismillah stick image is published yet/);
+  assert.match(r.out, /No ink stick image is published yet/);
 });
 
 void test("a cut-off download of the script runs nothing", () => {

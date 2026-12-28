@@ -22,13 +22,22 @@ pub fn draw(frame: &Frame, scale: u32, quiet: u32) -> (Vec<u8>, usize) {
     (image, side)
 }
 
-/// Finds and reads the one QR code in a greyscale image.
+/// Finds and reads the one QR code in a greyscale image. A sealed text is as good as random, and
+/// in one picture of many thousands its modules look like the corner of a second code. That one
+/// can't be read. Now and then the real one can't be either, until the picture is turned.
 pub fn read_code(image: Vec<u8>, side: usize) -> String {
-    let mut prepared =
-        rqrr::PreparedImage::prepare_from_greyscale(side, side, |x, y| image[y * side + x]);
-    let grids = prepared.detect_grids();
-    assert_eq!(grids.len(), 1);
-    grids[0].decode().unwrap().1
+    let read = |at: &dyn Fn(usize, usize) -> usize| {
+        let mut prepared =
+            rqrr::PreparedImage::prepare_from_greyscale(side, side, |x, y| image[at(x, y)]);
+        let grids = prepared.detect_grids();
+        let mut read = grids.iter().filter_map(|grid| grid.decode().ok());
+        let text = read.next().map(|(_, text)| text);
+        assert!(read.next().is_none());
+        text
+    };
+    read(&|x, y| y * side + x)
+        .or_else(|| read(&|x, y| (side - 1 - x) * side + y))
+        .unwrap()
 }
 
 /// A file in tests/fixtures/print/, one `key: value` a line, then the parts.
@@ -42,9 +51,9 @@ pub struct Vector {
 }
 
 fn unhex(text: &str) -> Vec<u8> {
-    (0..text.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap())
+    text.as_bytes()
+        .chunks(2)
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
         .collect()
 }
 

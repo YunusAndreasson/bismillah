@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { remote } from "webdriverio";
 import { capabilities, freePort, REPO, startDriver } from "../tests/driver.ts";
+import type { CommandId } from "../src/core/commands.ts";
 
 interface A11yNode {
   role: string;
@@ -144,7 +145,7 @@ const browser = await remote({
   logLevel: "error",
   capabilities: capabilities(),
 });
-const run = (id: string) => browser.execute((c: string) => window.__bismillah?.run(c as never), id);
+const run = (id: CommandId) => browser.execute((c: CommandId) => window.__bismillah?.run(c), id);
 const settle = () =>
   browser.execute(async () => {
     await window.__bismillah?.lintSettled();
@@ -396,7 +397,7 @@ const STATES: State[] = [
     expect: (doc) => {
       // Named by its visible title, the app's name, and described by its one line.
       const dialog = find(doc, (n) => n.role === "dialog" && showing(n));
-      return dialog[0]?.name === "bismillah" && dialog[0].description
+      return dialog[0]?.name === "emotional" && dialog[0].description
         ? []
         : ["About isn't named by its title and described by its tagline"];
     },

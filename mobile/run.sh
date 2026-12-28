@@ -3,8 +3,11 @@
 #   build             release APK, signed with the debug key, checked for INTERNET
 #   dev               debug APK, installed and opened on the emulator
 #   show              the installed app, on an emulator with a window
-#   shot [out-dir] [pages]   specimen screenshots from the running app, light and dark
-#   test [shots-dir]  the storage's unit tests, then real frames through the debug app (M1)
+#   shot [out-dir] [pages]   the app's screens and the specimen's first pages, light and dark
+#   test              the storage's unit tests, then receiving and writing in the debug app
+#   ios               the types of the Rust that only the iPhone runs. Building it needs a Mac
+#
+# shot and test start the app from nothing, so the texts in it on that emulator are lost.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -48,7 +51,43 @@ device() {
   until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 }
 
-tauri() { (cd "$here" && ../node_modules/.bin/tauri "$@"); }
+# Gradle keeps its debug key in one of two folders, depending on whether the shell sets
+# XDG_CONFIG_HOME, and Android refuses an update that's signed with another key.
+android_user=$HOME/.config/.android
+tauri() { (cd "$here" && ANDROID_USER_HOME=$android_user ../node_modules/.bin/tauri "$@"); }
+
+# What the suites print and read back comes from the root workspace, on the system's Rust like
+# the rest of it.
+frames() {
+  (cd "$here/.." && env -u CARGO_HOME -u RUSTUP_HOME PATH="/usr/bin:$PATH" \
+    cargo build -q -p bismillah-print --example frames --example library_frames --locked)
+}
+
+# With the key Gradle signs debug builds with, so that a release installs over one.
+sign() {
+  local keystore=$android_user/debug.keystore
+  [ -f "$keystore" ] || keytool -genkeypair -keystore "$keystore" -storepass android \
+    -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US"
+  "$build_tools/zipalign" -f 4 "$1" "$2.aligned"
+  "$build_tools/apksigner" sign --ks "$keystore" --ks-pass pass:android --out "$2" "$2.aligned"
+  rm -f "$2.aligned" "$2.idsig"
+}
+
+# The suite's own app (tests/mobile/keyboard), a keyboard and a taker of what's shared. Without
+# Gradle: it's two classes.
+keyboard() {
+  local from=$here/../tests/mobile/keyboard out=$here/src-tauri/target/keyboard android
+  android=$(ls "$ANDROID_HOME"/platforms/*/android.jar | sort -V | tail -1)
+  mkdir -p "$out"
+  "$JAVA_HOME/bin/javac" -d "$out" -cp "$android" "$from"/*.java
+  "$build_tools/d8" --lib "$android" --min-api 29 --output "$out" "$out"/keys/*.class
+  "$build_tools/aapt2" compile --dir "$from/res" -o "$out/res.zip"
+  "$build_tools/aapt2" link -I "$android" --manifest "$from/AndroidManifest.xml" \
+    -o "$out/unsigned.apk" "$out/res.zip"
+  zip -qj "$out/unsigned.apk" "$out/classes.dex"
+  sign "$out/unsigned.apk" "$out/keyboard.apk"
+}
 
 refuse_internet() {
   if "$build_tools/aapt2" dump permissions "$1" | grep -q 'android.permission.INTERNET'; then
@@ -76,14 +115,7 @@ case "${1:-}" in
     tauri android build --apk --target x86_64 --target aarch64
     unsigned=$outputs/universal/release/app-universal-release-unsigned.apk
     signed=$outputs/universal/release/bismillah-release.apk
-    # The key Gradle signs debug builds with, so that either build installs over the other.
-    keystore=$HOME/.config/.android/debug.keystore
-    [ -f "$keystore" ] || keytool -genkeypair -keystore "$keystore" -storepass android \
-      -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 \
-      -dname "CN=Android Debug,O=Android,C=US"
-    "$build_tools/zipalign" -f 4 "$unsigned" "$signed.aligned"
-    "$build_tools/apksigner" sign --ks "$keystore" --ks-pass pass:android --out "$signed" "$signed.aligned"
-    rm -f "$signed.aligned" "$signed.idsig"
+    sign "$unsigned" "$signed"
     refuse_internet "$signed"
     refuse_backup "$signed"
     ;;
@@ -104,43 +136,34 @@ case "${1:-}" in
     adb shell am start -n "$package/.MainActivity"
     ;;
   shot)
-    out=${2:-$here/dist-shots}
-    pages=${3:-9}
+    frames
     device
-    mkdir -p "$out"
-    for mode in light dark; do
-      [ "$mode" = light ] && night=no || night=yes
-      adb shell cmd uimode night "$night" >/dev/null
-      adb shell am force-stop "$package"
-      adb shell am start -n "$package/.MainActivity" >/dev/null
-      # The first paint takes seconds on the emulator, and an unpainted screen is one flat colour.
-      for _ in $(seq 60); do
-        sleep 1
-        adb exec-out screencap -p >"$out/specimen-$mode-0.png"
-        [ "$(stat -c %s "$out/specimen-$mode-0.png")" -gt 60000 ] && break
-      done
-      sleep 2
-      for page in $(seq 0 "$pages"); do
-        adb exec-out screencap -p >"$out/specimen-$mode-$page.png"
-        echo "$out/specimen-$mode-$page.png"
-        adb shell input swipe 540 2000 540 400 900
-        sleep 2
-      done
-    done
-    adb shell cmd uimode night no >/dev/null
+    node "$here/../tests/mobile/shots.ts" "${2:-$here/dist-shots}" "${3:-9}"
     ;;
   test)
     (cd "$here/src-tauri" && cargo test)
-    # The frames come from the root workspace, on the system's Rust like the rest of it.
-    (cd "$here/.." && env -u CARGO_HOME -u RUSTUP_HOME PATH="/usr/bin:$PATH" \
-      cargo build -q -p bismillah-print --example frames --example library_frames --locked)
+    frames
+    keyboard
     tauri android build --debug --apk --target x86_64
     device
     adb install -r "$outputs/universal/debug/app-universal-debug.apk"
-    node "$here/../tests/mobile/receive.ts" "${2:-}"
+    adb install -r "$here/src-tauri/target/keyboard/keyboard.apk"
+    failed=0
+    node "$here/../tests/mobile/receive.ts" || failed=1
+    node "$here/../tests/mobile/write.ts" || failed=1
+    exit $failed
+    ;;
+  ios)
+    rustup target add aarch64-apple-ios
+    # The one file in the tree that isn't Rust includes no headers, so an empty SDK will do.
+    export SDKROOT=$here/src-tauri/target/iPhoneOS.sdk IPHONEOS_DEPLOYMENT_TARGET=16.2
+    export CC_aarch64_apple_ios=clang AR_aarch64_apple_ios=llvm-ar
+    mkdir -p "$SDKROOT"
+    cd "$here/src-tauri"
+    cargo check --locked --lib --target aarch64-apple-ios
     ;;
   *)
-    echo "usage: mobile/run.sh build|dev|show|shot|test" >&2
+    echo "usage: mobile/run.sh build|dev|show|shot|test|ios" >&2
     exit 2
     ;;
 esac

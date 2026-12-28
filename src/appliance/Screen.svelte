@@ -41,7 +41,7 @@
     width: min(195px, 60vw);
     height: auto;
     margin-bottom: var(--space-4);
-    fill: var(--text-faint);
+    fill: var(--text-secondary);
   }
   h1 {
     margin: 0;
@@ -139,8 +139,8 @@
     color: var(--text-secondary);
   }
   .screen :global(button.destructive) {
-    color: var(--status-error);
-    border-color: var(--status-error);
+    color: var(--action-destructive);
+    border-color: var(--action-destructive);
   }
   .screen :global(button:disabled) {
     cursor: default;

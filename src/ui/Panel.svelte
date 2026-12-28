@@ -10,6 +10,9 @@
   import type { LibraryStore } from "../core/library.svelte.ts";
   import {
     adjacent,
+    canTrash,
+    creationSuggestion,
+    initialSelection,
     ALL_FILES,
     groups,
     itemsOf,
@@ -60,7 +63,7 @@
       change: (patch: Partial<Settings>) => void;
       rename: (path: string) => void;
       trash: (path: string) => void;
-      newFile: (folder: string) => void;
+      newFile: (folder?: string, suggested?: string) => void;
       newFolder: (folder: string) => void;
       retry: () => void;
       openAbout: () => void;
@@ -109,16 +112,23 @@
     nodes: library.nodes,
     recent: library.recent,
     active: library.active,
+    ready: library.ready,
     commands: COMMANDS,
     context,
     settings: entries,
   });
   const listed = $derived(kind === null ? [] : groups(kind, query, input));
   const searching = $derived(query.trim() !== "");
-  const prefix = $derived(splitQuery(query).folder);
+  const parts = $derived(splitQuery(query));
 
   /** Lists files: Files, or everything. */
   const findsFiles = $derived(kind === "files" || kind === "all");
+
+  const suggestion = $derived(
+    findsFiles && searching && listed.length === 0
+      ? creationSuggestion(query, library.nodes)
+      : null,
+  );
 
   // What Search offers when the library has nothing to list.
   const offers = $derived.by((): Item[] => {
@@ -128,10 +138,21 @@
       label,
       run,
     });
-    // Narrowed and nothing found: the way out, with the query kept.
-    if (searching && kind !== null && kind !== "all" && listed.length === 0)
-      return [action("everything", t.searchEverything, () => switchTo("all"))];
-    if (!findsFiles || searching) return [];
+    if (searching) {
+      if (listed.length) return [];
+      const result: Item[] = [];
+      const candidate = suggestion;
+      if (candidate)
+        result.push(
+          action("create", t.create(candidate.name), () =>
+            choose(() => actions.newFile(candidate.folder, candidate.name), false),
+          ),
+        );
+      if (kind && kind !== "all")
+        result.push(action("everything", t.searchEverything, () => switchTo("all")));
+      return result;
+    }
+    if (!findsFiles) return [];
     const view = library.view;
     const openFolder = () => choose(() => actions.runCommand("library.openFolder"), false);
     if (view.kind === "none") return [action("open", copy.library.openFolder, openFolder)];
@@ -140,11 +161,20 @@
         action("retry", copy.library.tryAgain, actions.retry),
         action("choose", copy.library.chooseFolder, openFolder),
       ];
-    if (library.files.length === 0)
+    if (kind === "files" && library.files.length === 0)
       return [action("new", copy.library.newFile, () => choose(() => actions.newFile(""), false))];
     return [];
   });
   const items = $derived([...itemsOf(listed), ...offers]);
+  // Use one offset per group instead of searching the whole list for each row.
+  const offsets = $derived.by(() => {
+    let next = 0;
+    return listed.map((group) => {
+      const start = next;
+      next += group.items.length;
+      return start;
+    });
+  });
   const current = $derived(items.find((i) => i.value === selected) ?? null);
   const currentIndex = $derived(current ? items.indexOf(current) : -1);
   const fileCount = $derived(
@@ -164,6 +194,7 @@
     untrack(() => {
       if (now === null) {
         lastKind = null;
+        selected = "";
         opened = null;
         if (wanted) focused();
         return;
@@ -183,7 +214,7 @@
         return;
       }
       if (fresh || !list.some((i) => i.value === selected)) {
-        selected = list[0]?.value ?? "";
+        selected = initialSelection(now, q, list);
         opened = null;
       }
     });
@@ -269,6 +300,14 @@
     field.selectionStart === field.value.length &&
     field.selectionEnd === field.value.length;
 
+  // Hints follow caret moves too. Key handlers read the live selection because
+  // selectionchange may arrive after the next keydown.
+  const arrowsAdjust = $derived(kind === "settings" && !RTL.test(query));
+  let atEnd = $state(true);
+  function trackCaret() {
+    atEnd = caretAtEnd();
+  }
+
   /** The file or folder a Files key acts on. */
   const entry = (item: Item | null) =>
     item && (item.kind === "file" || item.kind === "folder") ? item : null;
@@ -310,7 +349,7 @@
     // ← → change a setting only where the writer chose Settings; elsewhere, and with
     // right-to-left text in the query, they move the caret.
     if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && plain && !event.shiftKey) {
-      if (kind !== "settings" || RTL.test(query)) return;
+      if (!arrowsAdjust) return;
       if (current?.kind !== "setting" || !adjustable(current.entry) || !caretAtEnd()) return;
       event.preventDefault();
       const patch = adjust(
@@ -332,12 +371,14 @@
       actions.rename(target.path);
     } else if (bound("file.trash", event)) {
       // Delete in the field deletes text, until there is none after the caret.
-      if (!target || (event.key === "Delete" && !caretAtEnd())) return;
+      if (!target || !canTrash(event, caretAtEnd())) return;
       event.preventDefault();
       choose(() => actions.trash(target.path), false);
     } else if (bound("file.new", event)) {
       event.preventDefault();
-      if (target) choose(() => actions.newFile(folder), false);
+      const candidate = suggestion;
+      if (candidate) choose(() => actions.newFile(candidate.folder, candidate.name), false);
+      else if (target) choose(() => actions.newFile(folder), false);
       else choose(() => actions.runCommand("file.new"), false);
     } else if (bound("library.newFolder", event)) {
       event.preventDefault();
@@ -353,7 +394,7 @@
         return;
       case "folder":
         // Its own files and folders.
-        query = `${item.path}/`;
+        query = `${item.path}/${item.rest ?? ""}`;
         return;
       case "command":
         runListed(item.command);
@@ -439,22 +480,15 @@
     return shortcuts.label(c.id) || (c.gesture ?? "");
   }
 
-  /** Its complete text on hover, only while it is cut short (DESIGN.md §6). */
-  function fullText(node: HTMLElement, text: string) {
-    let full = text;
-    const show = () => {
-      if (node.scrollWidth > node.clientWidth) node.title = full;
-      else node.removeAttribute("title");
-    };
-    node.addEventListener("mouseenter", show);
-    return {
-      update(next: string) {
-        full = next;
-      },
-      destroy() {
-        node.removeEventListener("mouseenter", show);
-      },
-    };
+  /** One listener for the list. Measure only the label being hovered, even
+   * when Files opens with hundreds of rows. */
+  function showFullText(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return;
+    const node = event.target.closest<HTMLElement>(".panel-row .primary, .panel-row .inline");
+    if (!node || (event.relatedTarget instanceof Node && node.contains(event.relatedTarget)))
+      return;
+    if (node.scrollWidth > node.clientWidth) node.title = node.dataset.full ?? node.textContent;
+    else node.removeAttribute("title");
   }
 
   function split(name: string): [string, string] {
@@ -465,7 +499,8 @@
   /** What the highlighted row is: a command's description, a setting's hint or a note's
    * text. A file's or folder's folder is on its row already. */
   function describe(item: Item): string | null {
-    if (item.kind === "command") return item.command.description ?? null;
+    if (item.kind === "command")
+      return PANEL_COMMANDS.has(item.command.id) ? null : (item.command.description ?? null);
     if (item.kind !== "setting") return null;
     const e = item.entry;
     if (e.kind === "note") return e.text(settingsContext);
@@ -497,7 +532,10 @@
       case "file":
       case "folder": {
         const rename = shortcuts.label("file.rename");
-        const trash = shortcuts.label("file.trash");
+        const trash =
+          !atEnd && shortcuts.keyFor("file.trash")?.endsWith("Delete")
+            ? ""
+            : shortcuts.label("file.trash");
         return [
           ...(item.kind === "file" ? k.open : k.show),
           ...(rename ? [k.rename(rename)] : []),
@@ -505,17 +543,21 @@
         ];
       }
       case "command":
-        return item.command.toggle ? k.toggle : k.run;
+        return item.command.toggle
+          ? k.toggle(item.command.toggle(context))
+          : PANEL_COMMANDS.has(item.command.id)
+            ? k.open
+            : k.run;
       case "action":
         return k.run;
       case "setting":
         switch (item.entry.kind) {
           case "switch":
-            return k.toggle;
+            return k.toggle(values[item.entry.key]);
           case "choice":
-            return k.choose;
+            return arrowsAdjust && atEnd ? k.choose : k.choose.slice(1);
           case "stepper":
-            return k.step;
+            return arrowsAdjust && atEnd ? k.step : k.step.slice(1);
           case "fontName":
             return k.type;
           case "library":
@@ -543,19 +585,30 @@
 
 {#snippet keyHints(hints: readonly KeyHint[])}
   {#each hints as [key, action], i (i)}
-    <span class="hint"><kbd>{key}</kbd> {action}</span>{i < hints.length - 1 ? " " : ""}
+    <span class="hint">
+      <kbd>
+        {#if key === "Enter" && current?.kind !== "setting" && opened === null}<span
+            aria-hidden="true"
+          >
+            ↵
+          </span><span class="visually-hidden">{key}</span>{:else}{key}{/if}
+      </kbd>
+      {action}
+    </span>{i < hints.length - 1 ? " " : ""}
   {/each}
 {/snippet}
 
 {#snippet inlineAbout(isCurrent: boolean)}
   <!-- Screen readers get it as the row's description, not in its name. -->
-  <span class="inline" use:fullText={isCurrent ? (about ?? "") : ""}
-    >{#if isCurrent && about && kind !== "settings"}<span
+  <span class="inline">
+    {#if isCurrent && about && kind !== "settings"}<span
         id="panel-about"
         class="panel-about-inline"
-        aria-hidden="true">{about}</span
-      >{/if}</span
-  >
+        aria-hidden="true"
+      >
+        {about}
+      </span>{/if}
+  </span>
 {/snippet}
 
 <Dialog.Root
@@ -570,6 +623,7 @@
       class="panel"
       aria-label={kind ? t.names[kind] : undefined}
       aria-describedby={undefined}
+      onpointerover={showFullText}
       onkeydown={panelKey}
       onEscapeKeydown={(event) => {
         // Esc closes an opened row first, then the panel.
@@ -615,8 +669,10 @@
             onclick={() => {
               actions.change({ ...values });
               focusField();
-            }}>{copy.actions.tryAgain}</button
+            }}
           >
+            {copy.actions.tryAgain}
+          </button>
         </div>
       {/if}
       <div class="panel-field">
@@ -634,8 +690,9 @@
             aria-label={t.widen(t.scopes[kind])}
             onmousedown={(event) => event.preventDefault()}
             onclick={() => switchTo("all")}
-            >{t.scopes[kind]}<span class="quiet" aria-hidden="true">×</span></button
           >
+            {t.scopes[kind]}<span class="quiet" aria-hidden="true">×</span>
+          </button>
         {/if}
         <input
           bind:this={field}
@@ -653,6 +710,11 @@
           dir="auto"
           spellcheck="false"
           autocomplete="off"
+          onfocus={trackCaret}
+          onselectionchange={trackCaret}
+          onkeyup={trackCaret}
+          onpointerup={trackCaret}
+          oninput={trackCaret}
           onkeydown={fieldKeys}
         />
       </div>
@@ -662,13 +724,13 @@
         role="listbox"
         aria-label={kind ? t.names[kind] : undefined}
       >
-        {#each listed as group (group.id)}
+        {#each listed as group, groupIndex (group.id)}
           <div role="group" aria-labelledby={group.label ? `panel-group-${group.id}` : undefined}>
             {#if group.label}
               <div class="panel-group" role="presentation">
                 <span id="panel-group-{group.id}">{group.label}</span>
                 {#if group.more}
-                  {@const more = group.more}
+                  {const more = $derived(group.more)}
                   <!-- With the pointer, the total narrows to its scope; Tab does it by
                        keyboard. -->
                   <span
@@ -677,27 +739,35 @@
                     aria-hidden="true"
                     title={t.scopes[more.scope]}
                     onmousedown={(event) => event.preventDefault()}
-                    onclick={() => switchTo(more.scope)}>{SEP}{more.total}</span
+                    onclick={() => switchTo(more.scope)}
                   >
+                    {SEP}{more.total}
+                  </span>
                 {/if}
               </div>
             {/if}
-            {#each group.items as item (item.value)}
-              {@const index = items.indexOf(item)}
-              {@const isCurrent = item.value === selected}
-              {@const isOpen = opened === item.value}
+            {#each group.items as item, rowIndex (item.value)}
+              {const index = $derived((offsets[groupIndex] ?? 0) + rowIndex)}
+              {const isCurrent = $derived(item.value === selected)}
+              {const isOpen = $derived(opened === item.value)}
               <div
                 id="panel-row-{index}"
-                class="panel-row"
-                class:current={isCurrent}
-                class:open={isOpen}
-                class:sub={!searching && item.kind === "setting" && item.entry.under !== undefined}
+                class={[
+                  "panel-row",
+                  {
+                    current: isCurrent,
+                    open: isOpen,
+                    sub: !searching && item.kind === "setting" && item.entry.under !== undefined,
+                  },
+                ]}
                 data-value={item.value}
                 role="option"
                 tabindex="-1"
                 aria-selected={isCurrent}
                 aria-describedby={isCurrent && about ? "panel-about" : undefined}
-                onmousemove={() => select(item.value)}
+                onmousemove={() => {
+                  if (opened === null) select(item.value);
+                }}
                 onmousedown={(event) => event.preventDefault()}
                 onclick={() => {
                   select(item.value);
@@ -707,54 +777,53 @@
                 onkeydown={() => {}}
               >
                 {#if item.kind === "file"}
-                  {@const [stem, ext] = split(item.name)}
-                  <span
-                    class="primary"
-                    class:active={item.path === library.active}
-                    use:fullText={item.name}
-                    ><bdi data-match>{stem}</bdi>{#if ext}<span class="quiet">{ext}</span
-                      >{/if}</span
-                  >
-                  <span class="inline" use:fullText={parentOf(item.path)}
-                    ><bdi data-match>{parentOf(item.path)}</bdi></span
-                  >
+                  {const [stem, ext] = $derived(split(item.name))}
+                  <span class={["primary", { active: item.path === library.active }]}>
+                    <bdi data-match>{stem}</bdi>{#if ext}<span class="quiet">{ext}</span>{/if}
+                  </span>
+                  <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
+                  {#if searching && item.path === library.active}<span class="value">
+                      {t.groups.current}
+                    </span>{/if}
                 {:else if item.kind === "folder"}
-                  <span class="primary" use:fullText={item.path}
-                    ><bdi data-match>{item.name}</bdi><span class="quiet">/</span></span
-                  >
-                  <span class="inline" use:fullText={parentOf(item.path)}
-                    ><bdi data-match>{parentOf(item.path)}</bdi></span
-                  >
+                  <span class="primary" data-full={item.path}>
+                    <bdi data-match>{item.name}</bdi><span class="quiet">/</span>
+                  </span>
+                  <span class="inline"><bdi data-match>{parentOf(item.path)}</bdi></span>
                 {:else if item.kind === "command"}
-                  {@const on = item.command.toggle?.(context)}
-                  <span class="primary" use:fullText={item.command.label}
-                    ><span data-match>{item.command.label}</span></span
-                  >
+                  {const on = $derived(item.command.toggle?.(context))}
+                  <span class="primary">
+                    <span data-match>
+                      {group.id === "file.quickOpen" ? t.groups.all : item.command.label}
+                    </span>
+                  </span>
                   {@render inlineAbout(isCurrent)}
-                  {@const key = shortcut(item.command)}
-                  <span class="value"
-                    >{#if on !== undefined}<span class="state">{on ? t.on : t.off}</span
-                      >{/if}{#if key}<kbd>{key}</kbd>{/if}</span
-                  >
+                  {const key = $derived(shortcut(item.command))}
+                  <span class="value">
+                    {#if on !== undefined}<span class={["state", { enabled: on }]}>
+                        {on ? t.on : t.off}
+                      </span>{/if}{#if key}<kbd>{key}</kbd>{/if}
+                  </span>
                 {:else if item.kind === "setting"}
-                  <span
-                    class="primary"
-                    id="panel-label-{item.entry.id}"
-                    use:fullText={item.entry.label}><span data-match>{item.entry.label}</span></span
-                  >
+                  <span class="primary" id="panel-label-{item.entry.id}">
+                    <span data-match>{item.entry.label}</span>
+                  </span>
                   {@render inlineAbout(isCurrent)}
                   <!-- An opened choice or size shows its value in its control. -->
-                  <span class="value" class:repeated={isOpen && adjustable(item.entry)}
-                    ><bdi>{shownValue(item.entry, values, settingsContext)}</bdi></span
-                  >
+                  <span class={["value", { repeated: isOpen && adjustable(item.entry) }]}>
+                    <bdi
+                      class={{ enabled: item.entry.kind === "switch" && values[item.entry.key] }}
+                    >
+                      {shownValue(item.entry, values, settingsContext)}
+                    </bdi>
+                  </span>
                 {:else}
                   <span class="primary">{item.label}</span>
                 {/if}
               </div>
               {#if item.kind === "setting" && opened === item.value}
                 <div
-                  class="panel-opened"
-                  class:sub={!searching && item.entry.under !== undefined}
+                  class={["panel-opened", { sub: !searching && item.entry.under !== undefined }]}
                   data-value={item.value}
                   onkeydowncapture={openedKeys}
                   onfocusout={openedFocusOut}
@@ -777,44 +846,53 @@
         {/each}
         {#if offers.length > 0}
           <div role="group">
-            <p class="panel-note" class:none={searching} role="presentation">
-              {#if searching}
-                {kind ? t.empty[kind] : ""}
-              {:else if library.view.kind === "none"}
-                {copy.library.none}
-              {:else if library.view.kind === "unavailable"}
-                {copy.library.unavailable(library.view.name)}
-              {:else}
-                {copy.library.empty(library.view.name)}
-              {/if}
-            </p>
+            {#if !suggestion}<p class={["panel-note", { none: searching }]} role="presentation">
+                {#if searching}
+                  {kind ? t.empty[kind] : ""}
+                {:else if library.view.kind === "none"}
+                  {copy.library.none}
+                {:else if library.view.kind === "unavailable"}
+                  {copy.library.unavailable(library.view.name)}
+                {:else}
+                  {copy.library.empty(library.view.name)}
+                {/if}
+              </p>{/if}
             {#each offers as item (item.value)}
-              {@const index = items.indexOf(item)}
+              {const index = $derived(items.indexOf(item))}
               <div
                 id="panel-row-{index}"
-                class="panel-row"
-                class:centred={searching}
-                class:current={item.value === selected}
+                class={[
+                  "panel-row",
+                  { centred: searching && !suggestion, current: item.value === selected },
+                ]}
                 data-value={item.value}
                 role="option"
                 tabindex="-1"
                 aria-selected={item.value === selected}
-                onmousemove={() => select(item.value)}
+                onmousemove={() => {
+                  if (opened === null) select(item.value);
+                }}
                 onmousedown={(event) => event.preventDefault()}
                 onclick={() => activate(item)}
                 onkeydown={() => {}}
               >
-                {#if item.kind === "action"}<span class="primary">{item.label}</span>{/if}
+                {#if item.kind === "action"}
+                  <span class="primary">{item.label}</span>
+                  {#if suggestion && item.value === "action:create"}
+                    <span class="inline"><bdi>{suggestion.folder ?? ""}</bdi></span>
+                    <span class="value"><kbd>{shortcuts.label("file.new")}</kbd></span>
+                  {/if}
+                {/if}
               </div>
             {/each}
           </div>
         {:else if items.length === 0}
           <p class="panel-note none" role="presentation">{kind ? t.empty[kind] : ""}</p>
         {/if}
-        {#if findsFiles && prefix && fileCount === 0 && listed.length > 0}
-          <p class="panel-note" role="presentation">{t.emptyFolder(prefix)}</p>
+        {#if findsFiles && parts.folder && !parts.rest.trim() && fileCount === 0 && listed[0]?.id === "folder"}
+          <p class="panel-note" role="presentation">{t.emptyFolder(parts.folder)}</p>
         {/if}
-        {#if kind === "files" && !searching && library.files.length > ALL_FILES}
+        {#if listed.some((group) => group.limited)}
           <p class="panel-note" role="presentation">{t.allFiles(ALL_FILES)}</p>
         {/if}
         {#if kind === "files" && library.view.kind === "ready" && library.view.truncated}
@@ -827,9 +905,7 @@
       {/if}
       <p class="panel-keys">
         <span class="now">{@render keyHints(keys)}</span>
-        {#if kind}<span class="always"
-            >{@render keyHints(t.keys.next(t.scopes[adjacent(kind, 1)]))}</span
-          >{/if}
+        {#if kind && opened === null}<span class="always"><kbd>Esc</kbd></span>{/if}
       </p>
       <p class="visually-hidden" role="status">{announced}</p>
     </Dialog.Content>
@@ -911,7 +987,11 @@
     padding: 1px var(--space-2);
     cursor: pointer;
   }
+  .panel-scope:hover {
+    background: var(--surface-selected);
+  }
   .panel-input {
+    caret-color: var(--accent);
     flex: 1;
     min-width: 0;
     font: inherit;
@@ -977,8 +1057,8 @@
   .panel-group {
     padding: var(--space-3) var(--space-3) var(--space-1);
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--ui-caption);
+    font-weight: 600;
     scroll-margin-block: var(--space-2);
   }
   [role="group"]:first-child .panel-group {
@@ -1042,7 +1122,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--ui-detail);
   }
   /* The open document, as the tree marked it. */
   .primary.active {
@@ -1053,6 +1133,7 @@
   }
   .value {
     display: flex;
+    align-items: baseline;
     gap: var(--space-4);
     justify-content: flex-end;
     min-width: 0;
@@ -1069,6 +1150,31 @@
   }
   kbd {
     font: inherit;
+  }
+  .value kbd {
+    font-size: var(--ui-detail);
+    font-variant-numeric: tabular-nums;
+  }
+  .value bdi,
+  .value kbd {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Keep the word On beside the indicator in both scopes. The neutral row
+     fill is reserved for navigation, independent of the switch state. */
+  .value .enabled {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .enabled::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline-end: var(--space-2);
+    vertical-align: 0.12em;
+    background: var(--accent);
+    border-radius: 50%;
   }
   /* An opened row continues the highlighted one, under the same edge. */
   .panel-row.open {
@@ -1104,7 +1210,7 @@
     margin: 0;
     padding: var(--space-3) var(--panel-edge);
     border-block-start: 1px solid var(--border-subtle);
-    font-size: 13px;
+    font-size: var(--ui-detail);
     line-height: 1.4;
     color: var(--text-secondary);
     overflow: hidden;
@@ -1142,7 +1248,7 @@
     padding: var(--space-2) var(--panel-edge);
     border-block-start: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--ui-caption);
   }
   .hint + .hint {
     margin-inline-start: var(--space-2);

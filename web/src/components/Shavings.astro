@@ -1,0 +1,39 @@
+---
+import shavings from "../assets/photographs/shavings.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+
+// The water is dark and still, and the story lies on it, under the one shaving.
+const s = copy.shavings;
+---
+
+<section class="laid">
+  <Photograph src={shavings} alt={s.alt} />
+  <Statement kicker={s.kicker} lines={[s.line]} source={s.source} />
+</section>
+
+<style>
+  section {
+    --look: 34% 50%;
+    align-items: end;
+  }
+  @container style(--window: wide) {
+    section {
+      --room: 45%;
+    }
+    .wrap {
+      padding-block-end: 7vw;
+    }
+  }
+  /* From the curl in the water to the heap beside it. */
+  @container style(--window: narrow) {
+    section {
+      --shape: 1.1;
+      --look: 49% 50%;
+    }
+    .wrap {
+      margin-block-start: -4vw;
+    }
+  }
+</style>

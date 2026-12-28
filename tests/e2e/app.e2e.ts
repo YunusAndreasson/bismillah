@@ -50,6 +50,6 @@ describe("the app", () => {
   });
 
   it("names the document in the window title", async () => {
-    expect(await browser.getTitle()).toBe("specimen.md — bismillah");
+    expect(await browser.getTitle()).toBe("specimen.md — emotional");
   });
 });

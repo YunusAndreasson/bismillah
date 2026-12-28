@@ -1,7 +1,7 @@
 //! Writes tests/fixtures/print/: `cargo run -p bismillah-print --example vectors`.
 //! Only for a new format version; `the_shared_vectors_still_hold` guards the old ones.
 
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used)]
 
 use std::fmt::Write as _;
 

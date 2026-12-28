@@ -107,6 +107,13 @@ describe("addresses on hover", () => {
     const undefinedRef = linkIn("A [sic] here.", 3);
     expect(linkAddress(undefinedRef.state, undefinedRef.node)).toBeNull();
   });
+
+  it("is never the words of the link, which can look like another", () => {
+    const inline = linkIn("[https://e.com](https://r.example)", 0);
+    expect(linkAddress(inline.state, inline.node)).toBe("https://r.example");
+    const ref = linkIn("[https://e.com][1]\n\n[1]: https://r.example", 0);
+    expect(linkAddress(ref.state, ref.node)).toBe("https://r.example");
+  });
 });
 
 describe("switching live preview off and on", () => {

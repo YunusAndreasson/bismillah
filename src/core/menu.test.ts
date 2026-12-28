@@ -39,7 +39,7 @@ describe("the native menu", () => {
   it("on macOS has the App and Window menus and the system's own editing items", () => {
     const menus = outline(menuLayout(true, own));
     expect(menus.map(([title]) => title)).toEqual([
-      "bismillah",
+      "emotional",
       "File",
       "Edit",
       "Format",

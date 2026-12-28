@@ -15,7 +15,7 @@ use harper_core::parsers::{Mask, PlainEnglish};
 use harper_core::spell::{
     Dictionary, FstDictionary, MergedDictionary, MutableDictionary, suggest_correct_spelling,
 };
-use harper_core::{DictWordMetadata, Document, Masker, Span, TokenStringExt};
+use harper_core::{CharStringExt, DictWordMetadata, Document, Masker, Span, TokenStringExt};
 
 use crate::personal::Personal;
 use crate::routing::Dialect;
@@ -111,13 +111,16 @@ impl English {
     ) -> Vec<Span<char>> {
         let dialect = dialect.harper();
         let source = doc.get_source();
-        // Harper's own test (its `SpellCheck` rule): in the dialect, in this case or lower case.
+        // Harper's own test (its `SpellCheck` rule): in the dialect, in this case or lower
+        // case. Its dictionary writes contractions with a straight apostrophe, and smart
+        // punctuation types ’, so the lookup uses Harper's straight form of the word.
         let known = |w: &[char]| {
+            let w = w.normalized();
             let lower: Vec<char> = w.iter().flat_map(|c| c.to_lowercase()).collect();
             self.dictionary
-                .get_word_metadata(w)
+                .get_word_metadata(&w)
                 .is_some_and(|m| m.dialects.is_dialect_enabled(dialect))
-                && (self.dictionary.contains_exact_word(w)
+                && (self.dictionary.contains_exact_word(&w)
                     || self.dictionary.contains_exact_word(&lower))
         };
         doc.iter_words()

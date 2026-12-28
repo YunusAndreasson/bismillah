@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { arrivedAs, exact, nameParts, receiving, refused, runStanding } from "./receiving.ts";
+import { alreadyShowing, arrivedAs, exact, receiving, refused, runStanding } from "./receiving.ts";
 
 describe("the words for receiving", () => {
+  it("reloads a repaired copy and updates the label for identical texts", () => {
+    const frame = { name: "نص.md", digest: "id" };
+    const open = { ...frame, selection: false, bytes: 1, exact: true };
+    expect(alreadyShowing(null, frame)).toBe(false);
+    expect(alreadyShowing(open, frame)).toBe(true);
+    expect(alreadyShowing({ ...open, exact: false }, frame)).toBe(false);
+    expect(alreadyShowing({ ...open, name: "other.md" }, frame)).toBe(false);
+    expect(alreadyShowing({ ...open, digest: "different" }, frame)).toBe(false);
+  });
+
   it("counts bytes in plain English", () => {
     expect(exact(1)).toBe("Exact, 1 byte");
     expect(exact(50_123)).toBe("Exact, 50,123 bytes");
@@ -30,19 +40,16 @@ describe("the words for receiving", () => {
     expect(runStanding(run(1, 1, []))).toBe("The 1 text is here, exact.");
   });
 
-  it("keeps a name's ending out of its isolate", () => {
-    expect(nameParts("نص.md")).toEqual({ stem: "نص", ending: ".md" });
-    expect(nameParts("Chapter.MARKDOWN")).toEqual({ stem: "Chapter", ending: ".MARKDOWN" });
-    expect(nameParts("notes.txt")).toEqual({ stem: "notes.txt", ending: "" });
-  });
-
-  it("says nothing was stored, whatever went wrong", () => {
-    for (const error of ["damaged", "version", "too_long", "not_stored", "unknown", null]) {
+  it("says nothing was stored for a rejected print", () => {
+    for (const error of ["damaged", "version", "too_long", "other_key"]) {
       expect(refused(error)).toMatch(/nothing was (stored|kept)/);
     }
   });
 
   it("never claims more on an error it doesn't know", () => {
+    // A write can fail after the bytes land, while saving the name or run progress.
+    expect(refused("not_stored")).toContain("couldn't confirm");
+    expect(refused(null)).toBe(refused("not_stored"));
     expect(refused({ message: "toString" })).toBe(refused("not_stored"));
     expect(refused("toString")).toBe(refused("not_stored"));
   });

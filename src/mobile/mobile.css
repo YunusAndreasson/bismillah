@@ -6,38 +6,127 @@
  */
 .cm-editor .cm-content {
   --hang-gutter: var(--phone-margin) !important;
+  /* The marks of an Arabic heading hang past the right edge while they're out of sight, and
+     the page could be dragged sideways to them. */
+  overflow-x: clip;
 }
 
 .cm-editor .cm-line.cm-hang:not(.cm-h1, .cm-h2, .cm-h3, .cm-h4, .cm-h5, .cm-h6) {
   padding-inline-start: calc(var(--hang-gutter) + var(--hang) + var(--shift));
 }
 
+/* A heading's marks are in sight only while its line is written on. They hang in the margin
+   as far as it goes, and the heading gives way for the rest. */
+.cm-editor
+  .cm-line.cm-hang:is(.cm-h1, .cm-h2, .cm-h3, .cm-h4, .cm-h5, .cm-h6):not(:has(.cm-md-hidden)) {
+  padding-inline-start: max(var(--hang-gutter), calc(var(--hang) + var(--space-2)));
+}
+
 .cm-editor .cm-line.cm-hang.cm-md-quote {
   --line-start: calc(
-    var(--hang-gutter) + var(--hang) + var(--shift, 0px) - var(--quote-bar-width) / 2
+    var(--hang-gutter) + var(--quote-hang) + var(--shift, 0px) - var(--quote-bar-width) / 2
   );
 }
 
-/* Text size and margins, the phone's own settings. */
-:root {
-  --phone-margin: 20px;
+/* A page this small needs less than a whole line to part two paragraphs (gaps.ts). */
+.cm-editor {
+  --gap: calc(0.6 * var(--L));
 }
-:root[data-phone-margins="small"] {
-  --phone-margin: 12px;
-}
-:root[data-phone-margins="large"] {
-  --phone-margin: 32px;
-}
-:root[data-phone-size="small"] {
-  --doc-scale: 0.9;
-}
-:root[data-phone-size="large"] {
-  --doc-scale: 1.15;
+.cm-editor .cm-line.cm-gap {
+  line-height: var(--gap);
 }
 
+/* Arabic as large as the Latin letters beside it. */
+:root,
+:root[data-profile="duo"] {
+  --doc-arabic-scale: 1.25;
+  --doc-quran-scale: 1.3;
+}
+:root[data-profile="serif"] {
+  --doc-arabic-scale: 1.17;
+  --doc-quran-scale: 1.22;
+}
+/* It reaches further up and down than they do, so a paragraph of it has more room between its
+   rows. That comes from the line and not from its words, so nothing moves with the first letter
+   or the first mark. */
+.cm-editor .cm-line[dir="rtl"] {
+  --row: max(var(--L), 1.7 * var(--doc-px) * var(--doc-arabic-scale));
+  --gap: calc(0.6 * var(--row));
+}
+.cm-editor .cm-line[dir="rtl"]:not(.cm-gap, .cm-h1, .cm-h2, .cm-h3, .cm-h4, .cm-h5, .cm-h6) {
+  line-height: var(--row);
+}
+.cm-editor .cm-line[dir="rtl"]:is(.cm-h1, .cm-h2, .cm-h3, .cm-h4, .cm-h5, .cm-h6) {
+  line-height: calc(1.6em * var(--doc-arabic-scale));
+}
+.cm-editor .cm-ar:not(.cm-quran),
+.cm-editor .cm-line[dir="rtl"] .cm-ar.cm-ar-voc {
+  line-height: 1;
+}
+/* Among Latin letters there's only their row, which marks need a little more than. */
+.cm-editor .cm-ar.cm-ar-voc {
+  line-height: 1.5;
+}
+
+/* As tall as the letters of its line, after a word of Arabic too (caret.ts). */
+.cm-editor .cm-cursor {
+  block-size: var(--caret-height) !important;
+  margin-block-start: var(--caret-shift);
+}
+
+/* “Select all” in a phone's own menu gives up where the page begins or ends with something that
+   can't be edited, as the Basmallah or a drawn table. What can't be chosen is passed over. Where
+   nothing can be edited it takes the whole window, and so what stands around the page as well. */
+.cm-content [contenteditable="false"],
+.cm-content [contenteditable="false"] *,
+.top,
+.letters,
+.formats,
+.contents,
+.notice {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/*
+ * The size of type is the phone's own (size.ts). A page grows as far as its reader needs, and what
+ * stands around it only by half, or it would leave no room for the page.
+ */
+:root {
+  --phone-margin: 20px;
+  --shade: 14px;
+  --phone-scale: 1;
+  --doc-scale: var(--phone-scale);
+  --chrome-scale: min(var(--phone-scale), 1.5);
+  --ui-size: calc(14px * var(--chrome-scale));
+  --ui-text: calc(16px * var(--chrome-scale));
+  /* The part of the screen that the clock and the camera take (App.svelte, holdTop). */
+  --edge: max(env(safe-area-inset-top), var(--held-top, 0px));
+  --foot: env(safe-area-inset-bottom);
+  --sides: env(safe-area-inset-left) env(safe-area-inset-right);
+  /* As the phone's own pages come and go: quick to answer, and soft at the end. */
+  --turn: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+:root[data-keyboard] {
+  --foot: 0px;
+}
+
+/* The part of the screen that the keyboard leaves free (keyboard.ts). */
 #app {
+  position: relative;
+  overflow: clip;
+  block-size: var(--page-size, 100%);
+  translate: 0 var(--page-start, 0px);
+}
+
+/* The page, and nothing else: the line over it is on the same paper. Sideways it's left to
+   pull.ts, which brings in the contents. */
+.desk {
   display: flex;
   flex-direction: column;
+  block-size: 100%;
+  padding-inline: var(--sides);
+  touch-action: pan-y pinch-zoom;
 }
 
 #page {
@@ -49,178 +138,834 @@
   block-size: 100%;
 }
 
-/*
- * The quiet line: Search at the start, as on the desktop's status line, and what's known
- * about the text after it, clear of Android's home gesture.
- */
-.quiet {
+/* The line over the page is room enough, so a text begins right under it, where its first marks
+   aren't in the shade of that line. */
+.cm-editor .cm-content {
+  padding-block-start: var(--shade);
+}
+.cm-editor .cm-content > .cm-line:first-child:is(.cm-h1, .cm-h2, .cm-h3) {
+  padding-block-start: 0;
+}
+
+/* The words that a search led to. The Arabic's own font has far more room over its letters than
+   they take. */
+.cm-editor .found {
+  background: linear-gradient(var(--surface-match) 0 0) no-repeat bottom / 100% 2.2em;
+}
+
+/* An empty page needs no words: the pen lies where the first one will go. Drawn over the line, so
+   that nothing is in the text that a keyboard could stumble on. */
+.cm-editor:not(.cm-focused)
+  .cm-content[contenteditable="true"]:not(:has(.cm-line ~ .cm-line))
+  .cm-line:has(> br:only-child) {
+  position: relative;
+}
+.cm-editor:not(.cm-focused)
+  .cm-content[contenteditable="true"]:not(:has(.cm-line ~ .cm-line))
+  .cm-line:has(> br:only-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(0.18 * var(--L));
+  inline-size: 2px;
+  background: var(--accent);
+}
+
+/* ---- The line over the page ---------------------------------------------------------- */
+
+.top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding-inline: calc(var(--phone-margin) - var(--space-3)) var(--phone-margin);
-  padding-block-end: env(safe-area-inset-bottom);
-  color: var(--text-secondary);
-}
-
-.quiet .search {
-  flex: none;
-  min-block-size: 48px;
-  padding-inline: var(--space-3);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-}
-
-#status {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-#status.warning {
-  color: var(--text-primary);
-}
-
-/* Search, as a sheet from the bottom, with no motion of its own (ADR-0018). */
-.sheet-scrim {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-}
-
-.sheet {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  display: flex;
-  flex-direction: column;
-  max-block-size: 80dvh;
-  padding-block-end: env(safe-area-inset-bottom);
-  background: var(--surface-editor);
-  box-shadow: var(--shadow-overlay);
-  color: var(--text-primary);
-}
-
-.sheet .field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--phone-margin) var(--space-2);
-}
-
-.sheet input {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 48px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 16px / var(--ui-line) var(--ui-font);
-}
-
-.sheet input::placeholder {
-  color: var(--text-secondary);
-}
-
-.sheet .close {
-  flex: none;
-  min-block-size: 48px;
-  padding-inline: var(--space-3);
-  border: 0;
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
-}
-
-.sheet .list {
-  overflow-y: auto;
-  padding-block-end: var(--space-2);
-}
-
-.sheet h2 {
-  margin: var(--space-3) 0 var(--space-1);
-  padding-inline: var(--phone-margin);
+  min-block-size: 44px;
+  padding-block-start: var(--edge);
   color: var(--text-secondary);
   font: var(--ui-size) / var(--ui-line) var(--ui-font);
 }
 
-.sheet ul {
+/* A row of text goes under it softly, and isn't cut in half. */
+.top::after,
+.contents::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  block-size: var(--shade);
+  background: linear-gradient(var(--surface-editor), transparent);
+  pointer-events: none;
+}
+
+.top button,
+.contents button,
+.notice button,
+.sheet button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.top .ink,
+.contents .ink,
+.notice .ink,
+.sheet .ink {
+  color: var(--accent);
+}
+
+.top button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 10px;
+  font-size: var(--ui-text);
+}
+/* Its point stands over the first letter of the text. */
+.top .back {
+  position: static;
+  padding-inline: calc(var(--phone-margin) - 7px) 6px;
+}
+/* The name leads back as well, as beside any other phone's arrow. */
+.top:has(.shown) .back::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--edge) 0;
+  inset-inline: 0 40%;
+}
+.top :is(.done, .more) {
+  justify-content: flex-end;
+  padding-inline: 12px var(--phone-margin);
+}
+.top .done {
+  margin-inline-start: auto;
+  font-weight: 600;
+}
+/* Where the way back is while nobody writes, from the edge of the text. */
+.top .format {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  padding-inline: var(--phone-margin) 12px;
+}
+
+.top h1 {
+  flex: 1;
+  display: flex;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  font: inherit;
+}
+.top .when {
+  flex: none;
+}
+/* A name on one line, which is cut at its end, wherever that is. It has room for the marks over and
+   under a line of Arabic, which would be cut off too. */
+.top bdi,
+.sheet > .title > :is(.words, bdi) {
+  display: block;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block: -0.5em;
+  padding-block: 0.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What isn't needed goes, and comes back in its place. */
+.top :is(h1, .back) {
+  transition:
+    opacity var(--motion-slow),
+    visibility 0s;
+}
+.top h1:not(.shown),
+.writing .top :is(h1, .back) {
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: 0s, var(--motion-slow);
+}
+
+.icon {
+  flex: none;
+  inline-size: calc(24px * var(--chrome-scale));
+  block-size: calc(24px * var(--chrome-scale));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.drops {
+  inline-size: calc(24px * var(--chrome-scale));
+  block-size: auto;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ---- The letters over the keyboard (Letters.svelte) ------------------------------------- */
+
+.letters {
+  flex: none;
+  display: flex;
+  padding: 0 8px var(--foot);
+  color: var(--text-secondary);
+  /* As they come out on the page. */
+  font: calc(19px * var(--chrome-scale)) / 1 var(--doc-font);
+  /* Once the keyboard is there, which takes a moment. */
+  animation: arrive var(--motion-slow) 400ms backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.letters button,
+.formats button {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+/* ʿ and ʾ are too small to be told apart. */
+.letters button:nth-child(-n + 2) {
+  padding-block-start: 0.3em;
+  font-size: 1.6em;
+}
+.letters button:active {
+  color: var(--accent);
+}
+
+/* ---- What a line is, and how its words look (Formats.svelte) ------------------------------ */
+
+.formats {
+  flex: none;
+  display: flex;
+  padding: 0 calc(var(--phone-margin) - var(--space-2)) var(--foot);
+  color: var(--text-secondary);
+  /* All of it fits on a small phone with large type. */
+  font: min(var(--ui-text), 5.4vw) / 1 var(--ui-font);
+  animation: arrive var(--motion-slow);
+}
+/* They share a phone's width, and on anything wider begin where the text does. */
+.formats button {
+  flex: 1 1 auto;
+  max-inline-size: 96px;
+  padding: 0 var(--space-2);
+}
+.formats button:first-child {
+  text-align: start;
+}
+.formats button:last-child {
+  text-align: end;
+}
+/* Words and signs are as high as each other, so that the lines under them are too. */
+.formats span {
+  display: inline-block;
+  padding-block: 5px;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.formats .bold {
+  font-weight: 700;
+}
+.formats .italic {
+  font-style: italic;
+}
+.formats .icon {
+  display: block;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  margin-block: -0.15em;
+}
+/* What's chosen is said as anywhere in the app: by a line, and by the darker letter. */
+.formats [aria-pressed="true"] {
+  color: var(--text-primary);
+}
+.formats [aria-pressed="true"] span {
+  padding-block-end: 3px;
+  border-block-end: 2px solid var(--accent);
+}
+.formats button:active {
+  color: var(--accent);
+}
+.formats button[aria-disabled="true"] {
+  color: var(--text-faint);
+}
+
+/* On its side a phone has two or three rows of the text left over its keyboard, and none to spare.
+   There they lie in the line over the page, between *Aa* and *Done*. */
+@media (min-width: 600px) and (max-height: 480px) {
+  .letters,
+  .formats {
+    z-index: 2;
+    order: -1;
+    margin-block: var(--edge) calc(-44px - var(--edge));
+    margin-inline: calc(var(--phone-margin) + 2.75 * var(--ui-text))
+      calc(var(--phone-margin) + 3.75 * var(--ui-text));
+    padding: 0;
+  }
+}
+
+/* ---- The contents ----------------------------------------------------------------------- */
+
+.contents {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-block-start: var(--edge);
+  padding-inline: var(--sides);
+  background: var(--surface-editor);
+  /* Its edge, while it's on its way. */
+  box-shadow: 1px 0 0 var(--border-subtle);
+  color: var(--text-primary);
+  font: var(--ui-text) / var(--ui-line) var(--ui-font);
+  outline: none;
+  touch-action: pan-y pinch-zoom;
+  translate: -100% 0;
+  visibility: hidden;
+  transition:
+    translate var(--turn),
+    visibility 0s 240ms;
+}
+.contents.open {
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+}
+/* It's at the finger. */
+.contents[data-held] {
+  visibility: visible;
+  transition: none;
+}
+.contents::before {
+  inset-block-start: var(--edge);
+}
+
+/* A tablet's whole width would part each name from its date. */
+.contents :is(.list, .bar) {
+  --aside: max(0px, (100% - 640px) / 2);
+}
+.contents .list {
+  flex: 1;
+  min-block-size: 0;
+  padding: 28px var(--aside) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* What's found begins at the top, however little it is, so that nothing moves as one types. */
+.contents .list:not(:has(h1)) {
+  padding-block-start: var(--space-3);
+}
+
+.contents h1 {
+  margin: 0 var(--phone-margin) var(--space-4);
+  font-size: calc(30px * var(--chrome-scale));
+  line-height: 1;
+}
+
+.contents h2 {
+  margin: var(--space-8) var(--phone-margin) var(--space-1);
+  color: var(--text-secondary);
+  font: 600 var(--ui-size) / var(--ui-line) var(--ui-font);
+}
+.contents .quietly {
+  margin: var(--space-1) var(--phone-margin);
+  color: var(--text-secondary);
+}
+
+.contents ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-.sheet li button {
+/* What's behind a row stands beside it, and the two give way together (swipe.ts). */
+.contents li {
+  position: relative;
+  overflow: clip;
+}
+.contents .row,
+.contents .behind {
+  translate: calc(-1 * var(--by, 0px)) 0;
+  transition: translate var(--turn);
+}
+.contents [data-held] :is(.row, .behind) {
+  transition: none;
+}
+.contents .row {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
   inline-size: 100%;
   min-block-size: 48px;
-  padding: var(--space-3) var(--phone-margin);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 16px / var(--ui-line) var(--ui-font);
+  padding: 10px var(--phone-margin);
   text-align: start;
 }
+.contents .behind {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  inline-size: 100%;
+  padding: 0;
+  background: var(--surface-selected);
+  color: var(--action-destructive);
+  text-align: start;
+}
+.contents .behind span {
+  display: inline-block;
+  padding-inline: var(--phone-margin);
+}
+/* Letting go does it now, and then it's on its way. */
+.contents :is([data-held="loose"], [data-gone]) .behind {
+  background: var(--action-destructive);
+  color: var(--surface-editor);
+}
 
-.sheet li button:active {
+/* The writer's words are set as on the page, and what the app says of them is quieter. */
+.contents .text {
+  flex: 1;
+  min-inline-size: 0;
+}
+.contents .words {
+  display: -webkit-box;
+  /* From its own edge, and where that is depends on its first letter. */
+  inline-size: fit-content;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  /* Room for the marks over and under a line of Arabic, which would be cut off. */
+  margin-block: -0.5em -0.3em;
+  padding-block: 0.5em 0.3em;
+}
+.words {
+  /* Smaller than on the page, by as much in every font. */
+  font:
+    calc(0.85 * var(--doc-size) * var(--doc-scale)) / 1.6 var(--doc-font),
+    var(--doc-font-arabic),
+    var(--ui-font);
+}
+.words [lang="ar"] {
+  font-family: var(--doc-font-arabic);
+  font-size: calc(var(--doc-arabic-scale) * 1em);
+  line-height: 1.7;
+}
+.contents .under,
+.contents .detail {
+  color: var(--text-secondary);
+}
+.contents .under {
+  display: block;
+}
+.contents .under,
+.contents .detail {
+  font-size: var(--ui-size);
+}
+.contents .detail {
+  flex: none;
+}
+
+/* The text that's on the page. */
+.contents [aria-current] {
+  background: var(--surface-panel);
+}
+/* While a sheet is open over them, it's what that is about. */
+.contents:has(.held) [aria-current]:not(.held) {
+  background: none;
+}
+.contents .held {
   background: var(--surface-selected);
 }
 
-.sheet .label {
+.contents .pair {
+  margin-block-start: var(--space-8);
+  min-block-size: 44px;
+  padding-inline: var(--phone-margin);
+  color: var(--text-secondary);
+  font-size: var(--ui-size);
+}
+
+/* Within reach of a thumb: what is found, and what is new. */
+.contents .bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--aside) calc(var(--space-1) + var(--foot))
+    calc(var(--phone-margin) + var(--aside));
+}
+.contents .bar button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-block-size: 48px;
+}
+.contents .pen {
+  min-inline-size: 56px;
+  margin-inline-start: auto;
+  padding-inline: 12px var(--phone-margin);
+}
+.contents .field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  border-radius: 10px;
+  background: var(--surface-panel);
+}
+.contents .clear {
+  min-inline-size: 40px;
+  /* As high as the field, and the rest of what a finger needs is around that. */
+  margin-block: -4px;
+  padding-inline: var(--space-2);
+  color: var(--text-secondary);
+}
+.contents .clear .icon {
+  inline-size: calc(20px * var(--chrome-scale));
+}
+.contents [type="search"] {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--space-3);
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  /* As high as the field, because Arabic reaches further down than Latin and would be cut off. */
+  line-height: 2.5;
+  user-select: text;
+}
+/* The app has one of its own. */
+.contents ::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* A folder's name, while it's typed (NameField.svelte). */
+.contents [type="text"],
+.sheet [type="text"] {
+  --high: calc(var(--ui-text) * var(--ui-line) + 12px);
+  min-inline-size: 0;
+  /* Takes as much room as the word whose place it takes. */
+  block-size: var(--high);
+  margin-block: -6px;
+  scroll-margin-block: var(--shade);
+  padding: 0 var(--space-3);
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: var(--high);
+  user-select: text;
+}
+/* Their caret and the keyboard say that they have the focus. */
+.contents input:focus-visible,
+.sheet [type="text"]:focus-visible {
+  outline: none;
+}
+.contents input::placeholder,
+.sheet [type="text"]::placeholder {
+  color: var(--text-secondary);
+}
+
+/* ---- What the app has to say -------------------------------------------------------- */
+
+.notice {
+  position: absolute;
+  z-index: 3;
+  inset-inline: var(--space-3);
+  inset-block-end: calc(var(--space-3) + var(--foot));
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: min(100% - 2 * var(--space-3), 440px);
+  min-block-size: 44px;
+  margin-inline: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--surface-editor);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font: var(--ui-size) / var(--ui-line) var(--ui-font);
+  /* What's under it can still be tapped. */
+  pointer-events: none;
+}
+.notice.lifted {
+  inset-block-end: calc(64px + var(--foot));
+}
+/* With nothing to say it isn't there, except to who listens. */
+.notice:not(.says) {
+  min-block-size: 0;
+  border: 0;
+  box-shadow: none;
+}
+.notice.says #status {
+  padding: 10px var(--space-4);
+}
+#status {
+  margin: 0;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-
-.sheet .folder {
-  display: block;
-  color: var(--text-secondary);
-  font-size: var(--ui-size);
+.notice[data-tone="warning"] #status {
+  color: var(--status-warning);
 }
-
-.sheet .detail {
+.notice[data-tone="error"] #status {
+  color: var(--status-error);
+}
+.notice button {
+  pointer-events: auto;
   flex: none;
+  min-block-size: 44px;
+  padding-inline: var(--space-2) var(--space-4);
+  font-weight: 600;
+}
+
+/* ---- What can be done with a text -------------------------------------------------------- */
+
+/* The page stays as it is, undimmed, and nothing on it moves. The scrim only takes the tap that
+   closes the sheet. */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+}
+
+.sheet {
+  position: fixed;
+  z-index: 1;
+  /* Where there's width to spare, it stands on the side that it's asked for from. */
+  inset-inline-end: env(safe-area-inset-right);
+  inset-block-end: calc(100% - var(--page-start, 0px) - var(--page-size, 100%));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* A tablet's whole width would part each name from its values. */
+  inline-size: min(100%, 480px);
+  max-block-size: calc(3 / 4 * var(--page-size, 100%));
+  padding-block-end: var(--foot);
+  border-block-start: 1px solid var(--border-subtle);
+  border-start-start-radius: 16px;
+  border-start-end-radius: 16px;
+  background: var(--surface-editor);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text-primary);
+  font: var(--ui-text) / var(--ui-line) var(--ui-font);
+  outline: none;
+}
+/* A few rows is all that's left over a keyboard, so it may take the whole of that. */
+:root[data-keyboard] .sheet {
+  max-block-size: var(--page-size, 100%);
+}
+
+/* The bar that says on any phone that a sheet can be pulled down. A tap closes it as well, so it's
+   over the room that a title has for its marks. */
+.sheet .grip {
+  position: relative;
+  flex: none;
+  align-self: center;
+  inline-size: 88px;
+  block-size: 24px;
+  padding: 0;
+}
+.sheet .grip::before {
+  content: "";
+  display: block;
+  inline-size: 36px;
+  block-size: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--border-subtle);
+}
+
+.sheet .list {
+  flex: 1;
+  min-block-size: 0;
+  padding-block-end: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet .title,
+.sheet p {
+  margin: var(--space-2) var(--phone-margin);
+}
+.sheet .title {
+  font-weight: 600;
+}
+.pairing .title {
+  font-size: calc(20px * var(--chrome-scale));
+}
+/* What a sheet over the contents is about. */
+.sheet > .title {
+  flex: none;
+  margin-block: 0;
+  padding-block: var(--space-1);
+}
+.sheet .quietly {
+  margin-block: 0 var(--space-2);
   color: var(--text-secondary);
   font-size: var(--ui-size);
 }
 
-.sheet .nothing {
-  margin: var(--space-4) var(--phone-margin);
+/* Each is a word, in ink because it acts. */
+.sheet .acts {
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: calc(var(--phone-margin) - 10px);
+}
+.sheet .acts button {
+  min-block-size: 48px;
+  padding-inline: 10px;
+}
+.sheet .apart {
+  margin-inline-start: auto;
   color: var(--text-secondary);
 }
 
-/* The key is copied by hand, so it's large, fixed-width and in groups that line up. */
-.sheet.pairing {
-  padding-block-end: calc(env(safe-area-inset-bottom) + var(--space-4));
+/* What belongs to this text ends here, and what follows is for every page. */
+.sheet hr {
+  margin: var(--space-1) var(--phone-margin);
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+}
+.sheet .list > hr:first-child {
+  display: none;
 }
 
-.sheet.pairing p {
-  margin: var(--space-2) var(--phone-margin);
-  font: 16px / var(--ui-line) var(--ui-font);
+/* Where a value has no room beside its name, they all go under it, from the same edge. */
+.sheet .choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  padding-inline: var(--phone-margin);
 }
-
-.pairing-title {
+.sheet .choice > :is(span, button) {
+  padding: var(--space-3) 0 0;
+}
+.sheet .choice:not(:has(.values)) {
+  padding-block-end: var(--space-3);
+}
+.sheet .choice > .values {
+  margin-inline: calc(-1 * var(--space-2));
+}
+.sheet .choice > .sideways {
+  flex: 0 0 calc(100% + 2 * var(--phone-margin));
+  margin-inline: calc(-1 * var(--phone-margin));
+}
+.sheet [type="text"] {
   flex: 1;
-  margin: 0;
-  font: 600 16px / var(--ui-line) var(--ui-font);
+}
+/* Nothing else is asked for meanwhile. */
+.sheet .renaming {
+  display: flex;
+  padding: var(--space-3) var(--phone-margin) var(--space-4);
 }
 
-.sheet.pairing .key {
+/* ---- One of a few words (Values.svelte) --------------------------------------------------- */
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+.values label {
+  position: relative;
+  flex: none;
+  padding: var(--space-3) var(--space-2);
+  border-radius: 8px;
+}
+.sideways {
+  display: flex;
+  align-items: baseline;
+  box-sizing: border-box;
+  overflow-x: auto;
+  padding-inline: calc(var(--phone-margin) - var(--space-2));
+  scroll-padding-inline: var(--phone-margin);
+  scrollbar-width: none;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.sideways .values {
+  flex: none;
+  flex-wrap: nowrap;
+}
+/* What makes another one stands at the far end. */
+.sideways > button {
+  flex: none;
+  margin-inline-start: auto;
+  padding: var(--space-3) var(--space-2);
+  border-radius: 8px;
+}
+.sideways > [type="text"] {
+  flex: 1 0 10em;
+  align-self: center;
+  margin: calc(var(--space-3) - 6px) var(--space-2);
+}
+/* Said by a line as well as in ink, and without a heavier letter, which would move the others. */
+.values :has(:checked) {
+  color: var(--text-primary);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 6px;
+}
+
+/* ---- The key for a stick ------------------------------------------------------------------- */
+
+/* The key is copied by hand, so it's large and fixed-width, with four groups in each row. */
+.pairing .key {
+  max-inline-size: 22ch;
   font:
-    22px / 1.6 "Bismillah Mono",
+    min(26px * var(--chrome-scale), 7vw) / 1.5 "Bismillah Mono",
     monospace;
   word-spacing: 0.2em;
   user-select: all;
 }
-
-.sheet.pairing .words {
+.pairing .words-to-match {
   font-weight: 600;
 }
 
-.sheet :focus-visible,
-.quiet :focus-visible {
+/* A tap is answered by what it does, and in a list by its own ground. */
+.contents :is(button, label),
+.sheet :is(button, label) {
+  -webkit-tap-highlight-color: transparent;
+}
+.contents .list :is(button, label):active,
+.sheet .list :is(button, label):active {
+  background: var(--surface-selected);
+}
+
+.top :focus-visible,
+.formats :focus-visible,
+.notice :focus-visible,
+.contents :is(button, label):is(:focus-visible, :has(:focus-visible)),
+.sheet :is(button, label):is(:focus-visible, :has(:focus-visible)) {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
+}
+
+/* In a writer's own colours a background isn't there, and these are nothing else. */
+@media (forced-colors: active) {
+  .contents [aria-current] {
+    outline: 1px solid;
+    outline-offset: -4px;
+  }
+  .sheet .grip::before,
+  .cm-line::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }

@@ -3,7 +3,7 @@
 //!
 //! `frames <density> <name> <whole|selection|wrong-digest> <count> <file>`
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#![allow(clippy::unwrap_used)]
 
 #[allow(dead_code)]
 #[path = "../tests/reader/mod.rs"]

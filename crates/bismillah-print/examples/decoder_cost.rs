@@ -1,7 +1,7 @@
 //! What a long print costs a reader: `cargo run --release -p bismillah-print --example
 //! decoder_cost`. The `ur` decoder copies as it reassembles (mobile/PLAN.md, M3).
 
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::print_stdout)]
+#![allow(clippy::unwrap_used)]
 
 use std::time::{Duration, Instant};
 

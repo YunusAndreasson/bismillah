@@ -2,9 +2,10 @@ import { markdownKeymap, markdownLanguage, pasteURLAsLink } from "@codemirror/la
 import { Language, LanguageSupport } from "@codemirror/language";
 import { MarkdownParser, type BlockContext, type Line, type MarkdownConfig } from "@lezer/markdown";
 import { styleTags, tags as t } from "@lezer/highlight";
-import { Prec, type Extension } from "@codemirror/state";
+import { Prec, type Extension, type Text } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 
+const OPENING = /^---[ \t]*$/;
 const FENCE = /^(?:---|\.\.\.)[ \t]*$/;
 
 /**
@@ -20,7 +21,7 @@ export const frontmatter: MarkdownConfig = {
       name: "Frontmatter",
       before: "HorizontalRule",
       parse(cx: BlockContext, line: Line) {
-        if (cx.lineStart !== 0 || !/^---[ \t]*$/.test(line.text)) return false;
+        if (cx.lineStart !== 0 || !OPENING.test(line.text)) return false;
         const from = cx.lineStart;
         const marks = [cx.elt("FrontmatterMark", from, from + 3)];
         let end = from + line.text.length;
@@ -39,23 +40,27 @@ export const frontmatter: MarkdownConfig = {
   ],
 };
 
-/**
- * Where the frontmatter ends (after its closing fence, before the line break), or null
- * when the text has none: the same rule as the parser above, for code that works on
- * plain text (the caret's starting place). Without a closing fence
- * the frontmatter runs to the end, as it does in the editor.
- */
-export function frontmatterEnd(text: string): number | null {
-  const first = /^---[ \t]*(?:\n|$)/.exec(text);
-  if (!first) return null;
-  let pos = first[0].length;
-  if (!first[0].endsWith("\n")) return text.length;
-  while (pos <= text.length) {
-    const next = text.indexOf("\n", pos);
-    const end = next < 0 ? text.length : next;
-    if (FENCE.test(text.slice(pos, end))) return end;
-    if (next < 0) return text.length;
-    pos = next + 1;
+function* linesOf(text: string): Generator<string, void> {
+  let from = 0;
+  while (from <= text.length) {
+    const next = text.indexOf("\n", from);
+    yield text.slice(from, next < 0 ? text.length : next);
+    if (next < 0) break;
+    from = next + 1;
+  }
+}
+
+/** Offset after the closing fence, before the line break. Unclosed metadata
+ * runs to the end. Read only the header, even for an immutable CodeMirror book. */
+export function frontmatterEnd(text: string | Text): number | null {
+  if (typeof text === "string" && !text.startsWith("---")) return null;
+  const lines = typeof text === "string" ? linesOf(text) : text.iterLines();
+  const first = lines.next().value ?? "";
+  if (!OPENING.test(first)) return null;
+  let end = first.length;
+  for (const line of lines) {
+    end += 1 + line.length;
+    if (FENCE.test(line)) return end;
   }
   return text.length;
 }

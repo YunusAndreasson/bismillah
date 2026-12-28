@@ -1,0 +1,153 @@
+---
+import mine from "../assets/photographs/hand-are-mine.png";
+import eat from "../assets/photographs/hand-eat.png";
+import mama from "../assets/photographs/hand-mama.png";
+import words from "../assets/photographs/hand-these-words.png";
+import shoe from "../assets/photographs/shoe.jpg";
+import tall from "../assets/photographs/shoe-phone.jpg";
+import { copy } from "../copy";
+import Hers from "./Hers.astro";
+import Kicker from "./Kicker.astro";
+import Photograph from "./Photograph.astro";
+
+// The pen again. She signs what she typed with what he calls her, and the visitor's own
+// scrolling writes it.
+const s = copy.shoe;
+---
+
+<section class="laid">
+  <Photograph class="shoes" src={shoe} portrait={tall} portraitWidths={[480, 750, 1080, tall.width]}
+    alt={s.alt} quality={80} sizes="(orientation: portrait) 130vw, 100vw" />
+  <div class="wrap">
+    <Kicker text={s.kicker} />
+    <p class="signed">
+      <Hers src={words} text={s.line[0]} />
+      <Hers src={mine} text={s.line[1]} />
+    </p>
+    <p class="after"><Hers src={eat} text={s.after} /></p>
+    <p class="name"><Hers src={mama} text={s.name} /></p>
+  </div>
+</section>
+
+<style>
+  /* The door is dark and shut, and she writes the last lines in front of it, in every window. */
+  section {
+    --shape: initial;
+    display: grid;
+    overflow: clip;
+  }
+  .signed,
+  .after,
+  .name {
+    --tall: 1.2em;
+    display: grid;
+    margin-inline-start: -0.06em;
+    font-size: clamp(2.375rem, 5.6vw, 8rem);
+  }
+  @media (orientation: landscape) {
+    section {
+      --room: 50%;
+    }
+  }
+  /* She thinks of it when she has already signed. It is the line people remember. */
+  .after {
+    --tall: 0.86em;
+    margin-block-start: 0.3em;
+  }
+  .name {
+    --tall: 1.5em;
+    margin-block-start: 0.28em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Day comes under the door. */
+    .shoes :global(img) {
+      animation: dawn linear both;
+      animation-timeline: var(--timeline);
+      animation-range: entry 45% cover 46%;
+    }
+    /* The pen goes from left to right, one line after the other, as the page scrolls. */
+    .wrap :global(.hers) {
+      mask: linear-gradient(98deg, #000 45%, transparent 50%) no-repeat 0 0 / 240% 100%;
+      animation: writes linear both;
+      animation-timeline: var(--timeline);
+      animation-range: cover 12% cover 25%;
+    }
+    .signed :global(.hers + .hers) {
+      animation-range: cover 15.5% cover 26%;
+    }
+    .after :global(.hers) {
+      animation-range: cover 18% cover 28%;
+    }
+    /* His name for her comes last, when the whole letter is in view. */
+    .name :global(.hers) {
+      animation-range: cover 22% cover 33%;
+    }
+  }
+  @keyframes dawn {
+    from {
+      opacity: 0.22;
+    }
+  }
+  @keyframes writes {
+    from {
+      mask-position: 100% 0;
+    }
+  }
+  /* On a phone the letter comes closer, so that it can be read, and the words stand on the
+     door above it. It begins almost as far down as the picture is wide. */
+  @media (orientation: portrait) {
+    section {
+      --wide: clamp(100vw, 68svh, 130vw);
+      align-items: start;
+    }
+    .shoes :global(img) {
+      inline-size: var(--wide);
+      max-inline-size: none;
+      margin-inline-start: max(100vw - var(--wide), 50vw - 0.55 * var(--wide));
+    }
+    .wrap {
+      display: grid;
+      align-content: end;
+      block-size: calc(0.88 * var(--wide) - 7vw);
+    }
+    .signed,
+    .after,
+    .name {
+      font-size: clamp(2.375rem, 12vw, 8rem);
+    }
+    .after {
+      --tall: 0.92em;
+    }
+    /* There is more page to scroll before the letter is in view. */
+    .wrap :global(.hers) {
+      animation-range: cover 20% cover 34%;
+    }
+    .signed :global(.hers + .hers) {
+      animation-range: cover 26% cover 37%;
+    }
+    .after :global(.hers) {
+      animation-range: cover 30% cover 42%;
+    }
+    .name :global(.hers) {
+      animation-range: cover 35% cover 46%;
+    }
+  }
+  /* On paper they stand under it, and an upright sheet has room for both. */
+  @media print {
+    section {
+      overflow: visible;
+    }
+  }
+  @media print and (orientation: portrait) {
+    .shoes :global(img) {
+      --look: 50% 75%;
+      inline-size: 100%;
+      max-block-size: 45svh;
+      margin-inline-start: 0;
+    }
+    .wrap {
+      display: block;
+      block-size: auto;
+    }
+  }
+</style>

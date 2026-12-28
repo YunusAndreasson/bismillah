@@ -5,22 +5,11 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directory: /
-    cooldown:
-      default-days: 7
+    directories: ["/", "/mobile/src-tauri"]
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
-    ignore:
-      # The seal (ADR-0023) is written against hpke 0.13's single-shot API, which
-      # 0.15 renamed; moving to it is a code change to review, not a version bump.
-      - dependency-name: "hpke"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # sha2 0.11's hashers no longer implement io::Write, which the installer
-      # streams files into (bismillah-install); moving is a code change too.
-      - dependency-name: "sha2"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       tauri:
         patterns: ["tauri", "tauri-*", "wry", "tao"]
@@ -28,8 +17,6 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /
-    cooldown:
-      default-days: 7
     schedule:
       interval: weekly
     cooldown:
@@ -49,8 +36,6 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /web
-    cooldown:
-      default-days: 7
     schedule:
       interval: weekly
     cooldown:
@@ -65,10 +50,10 @@ updates:
         patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
-    cooldown:
-      default-days: 7
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

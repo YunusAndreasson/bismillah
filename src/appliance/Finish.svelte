@@ -88,20 +88,21 @@
           type="text"
           autocomplete="off"
           spellcheck="false"
-          use:focus
+          {@attach focus}
           bind:value={typed}
         />
       </div>
       <div class="actions">
-        <button class="start" type="button" onclick={() => ((confirming = false), (typed = ""))}
-          >{text.finish.cancel}</button
-        >
+        <button class="start" type="button" onclick={() => ((confirming = false), (typed = ""))}>
+          {text.finish.cancel}
+        </button>
         <button
           class="destructive"
           type="submit"
           disabled={busy || typed.trim().toLowerCase() !== text.finish.confirmWord}
-          >{text.finish.confirm}</button
         >
+          {text.finish.confirm}
+        </button>
       </div>
       <p class={problem ? "problem" : "note"} role={problem ? "alert" : "status"}>
         {problem ?? ""}
@@ -118,22 +119,22 @@
           autocomplete="off"
           spellcheck="false"
           aria-describedby="finish-problem"
-          use:focus
+          {@attach focus}
           bind:value={passphrase}
           disabled={busy}
         />
       </div>
-      <label class="check"
-        ><input type="checkbox" bind:checked={shown} />{text.showPassphrase}</label
-      >
+      <label class="check">
+        <input type="checkbox" bind:checked={shown} />{text.showPassphrase}
+      </label>
       <KeyboardIndicator {names} />
       <div class="actions">
-        <button class="start" type="button" onclick={() => (confirming = true)} disabled={busy}
-          >{text.finish.startOver}</button
-        >
-        <button class="primary" type="submit" disabled={busy || passphrase === ""}
-          >{text.finish.submit}</button
-        >
+        <button class="start" type="button" onclick={() => (confirming = true)} disabled={busy}>
+          {text.finish.startOver}
+        </button>
+        <button class="primary" type="submit" disabled={busy || passphrase === ""}>
+          {text.finish.submit}
+        </button>
       </div>
       <p
         id="finish-problem"

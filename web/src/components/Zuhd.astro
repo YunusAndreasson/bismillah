@@ -1,0 +1,44 @@
+---
+import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
+import Quote from "./Quote.astro";
+
+// What Zuhd mode is named after. The quotation is read as the mode shows a page: the sentence one
+// is in is lit, and the other one waits.
+---
+
+<section class="wrap">
+  <Kicker text={copy.zuhd.kicker} />
+  <Quote quote={copy.quotes.zuhd} large />
+</section>
+
+<style>
+  section {
+    margin-block: var(--silence);
+  }
+  /* The first two lines are the first sentence. */
+  @media (prefers-reduced-motion: no-preference) {
+    section {
+      --timeline: --read;
+      view-timeline-name: --read;
+    }
+    section :global(.english span) {
+      animation: light linear both;
+      animation-timeline: var(--timeline);
+      animation-range: cover 52% cover 57%;
+    }
+    section :global(.english span:nth-child(-n + 2)) {
+      animation-name: dim;
+    }
+  }
+  @keyframes light {
+    from {
+      color: var(--shawl);
+    }
+  }
+  @keyframes dim {
+    to {
+      color: var(--shawl);
+    }
+  }
+</style>

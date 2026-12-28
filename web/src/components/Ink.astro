@@ -1,0 +1,46 @@
+---
+import letter from "../assets/photographs/letter.jpg";
+import dry from "../assets/photographs/letter-dry.jpg";
+import { copy } from "../copy";
+import Once from "./Once.astro";
+import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
+import Statement from "./Statement.astro";
+
+const i = copy.ink;
+---
+
+<section>
+  <div class="paper">
+    <Photograph src={letter} before={dry} alt={i.alt} />
+    <Once film="/media/letter/v2" label={i.label} />
+  </div>
+  <Statement name={i.name} heading={i.heading} lines={[i.line]}>
+    <Quote quote={copy.quotes.pens} />
+  </Statement>
+</section>
+
+<style>
+  section {
+    --measure: 9.5em;
+    margin-block-start: 0;
+  }
+  .paper {
+    position: relative;
+  }
+  /* The lower half of the photograph is black but for the drop, so the words stand in it
+     to the left of the drop. */
+  .wrap {
+    position: relative;
+    margin-block-start: -20vw;
+  }
+  @container style(--window: narrow) {
+    section {
+      --shape: 0.94;
+      --look: 66% 50%;
+    }
+    .wrap {
+      margin-block-start: -8vw;
+    }
+  }
+</style>

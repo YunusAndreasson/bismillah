@@ -22,8 +22,9 @@ describe("formatting bar screenshots", () => {
     await browser.$(".format-bar").waitForExist();
     await settle(browser);
     // Changing the theme flashes WebKit's overlay scrollbar, which then fades on its own,
-    // later on a slower machine (an emulated one): look again until it has gone.
-    await browser.pause(1500);
+    // later on a slower machine (an emulated one): look again until it has gone. A new
+    // baseline has nothing to look for, so it waits out the fade.
+    await browser.pause(process.env.UPDATE_BASELINES === "1" ? 6000 : 1500);
     let changed: number;
     for (const deadline = Date.now() + 6000; ; await browser.pause(500)) {
       changed = compareWithBaseline(name, await browser.takeScreenshot());
@@ -46,8 +47,7 @@ describe("formatting bar screenshots", () => {
 
   it("over a Latin line, light", () =>
     shoot("format-bar-latin-light", "plain Markdown", "light", 1280));
-  it("over an Arabic line, dark", () =>
-    shoot("format-bar-arabic-dark", "ٱلرَّحْمَٰنِ", "dark", 1280));
+  it("over an Arabic line, dark", () => shoot("format-bar-arabic-dark", "ٱلرَّحْمَٰنِ", "dark", 1280));
   it("over a mixed line in a narrow window, light", () =>
     shoot("format-bar-mixed-narrow", "أَمَانَةٌ sits", "light", 640));
 });

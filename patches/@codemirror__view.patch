@@ -1,10 +1,22 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index b20aa9d84be6ff4b85b126bdd930065277668a26..625d253c1ced9e8236f2e24558e24a66b9ac75d5 100644
+index 11e0e52065b0808e74c9a0c81fd781fe8b8dcff2..2a1bd1d50e7c8c85e286a3c17f51edee07dab807 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -3373,29 +3373,11 @@ class DocView {
-         return getComputedStyle(tile.dom).direction == "rtl" ? exports.Direction.RTL : exports.Direction.LTR;
-     }
+@@ -3154,7 +3154,10 @@ class DocView {
+             // to detect that situation.
+             let track = browser.chrome || browser.ios ? { node: observer.selectionRange.focusNode, written: false } : undefined;
+             this.tile.sync(track);
+-            if (track && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
++            // bismillah: with nothing selected there's nothing to get confused about, and on a page
++            // without focus the flag would wait for the next selection. Setting that once more
++            // takes Android's handles and menu away.
++            if (track && track.node && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
+                 this.forceSelection = true;
+             this.tile.dom.style.height = "";
+         });
+@@ -3494,29 +3497,11 @@ class DocView {
+     // prefixed by a negative number indicating the extra space above
+     // the line.
      measureTextSize() {
 -        let lineMeasure = this.tile.blockTiles(tile => {
 -            if (tile.isLine() && tile.children.length && tile.length <= 20) {
@@ -37,13 +49,72 @@ index b20aa9d84be6ff4b85b126bdd930065277668a26..625d253c1ced9e8236f2e24558e24a66
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
+@@ -4858,6 +4843,14 @@ class InputState {
+             this.draggedContent = this.draggedContent.map(update.changes);
+         if (update.transactions.length)
+             this.lastKeyCode = this.lastSelectionTime = 0;
++        // bismillah: while a finger drags Android's handles, only the page's own selection changes,
++        // and it always has something chosen. After anything else (Cut, Paste, Bold, a letter, the
++        // caret that Copy leaves behind) the page has to hear where the selection is, or it stays
++        // where the redrawn line put it, and so do the next letters.
++        let { main } = update.state.selection, { domChanged } = this.view.docView;
++        let dragged = domChanged && domChanged.newSel && domChanged.newSel.eq(main) && !main.empty && !update.docChanged;
++        if (update.transactions.length && !dragged)
++            this.dropAndroidSelection();
+     }
+     destroy() {
+         if (this.mouseSelection)
+@@ -4869,6 +4862,12 @@ class InputState {
+         this.view.win.clearTimeout(this.androidSelection);
+         this.androidSelection = this.view.win.setTimeout(() => this.endAndroidSelection(), 1000);
+     }
++    // bismillah: ends the wait where the selection is written right after.
++    dropAndroidSelection() {
++        this.view.win.clearTimeout(this.androidSelection);
++        this.androidSelection = -1;
++        this.androidSelectionNeedsFlush = false;
++    }
+     endAndroidSelection() {
+         if (this.androidSelection > -1) {
+             this.view.win.clearTimeout(this.androidSelection);
+@@ -8288,7 +8287,9 @@ class EditorView {
+                 }
+                 for (let e of tr.effects)
+                     if (e.is(scrollIntoView))
+-                        scrollTarget = e.value.clip(this.state);
++                        // bismillah: within the document this transaction made, not the one
++                        // before it. Typewriter scrolling follows the caret past the old end.
++                        scrollTarget = e.value.clip(tr.state);
+             }
+             this.viewState.update(update, scrollTarget);
+             this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
+@@ -8362,6 +8363,7 @@ class EditorView {
+             this.inputState.ensureHandlers(this.plugins);
+             (_a = this.inputState.mouseSelection) === null || _a === void 0 ? void 0 : _a.destroy();
+             this.inputState.draggedContent = null;
++            this.inputState.dropAndroidSelection(); // bismillah: it's about the text before this one
+             this.mountStyles();
+             this.updateAttrs();
+             this.bidiCache = [];
 diff --git a/dist/index.js b/dist/index.js
-index 216f754db06f65f7f17f056b47d8f6fab45067bf..826cd9a18023a84ccc55af4cbe1c8c533d9134e2 100644
+index 8c6b13d6abeed56d3ce0e350211decc150ff167d..983c20ce3cb346752b78e2a8150f06be2fe40ac7 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -3369,29 +3369,11 @@ class DocView {
-         return getComputedStyle(tile.dom).direction == "rtl" ? Direction.RTL : Direction.LTR;
-     }
+@@ -3150,7 +3150,10 @@ class DocView {
+             // to detect that situation.
+             let track = browser.chrome || browser.ios ? { node: observer.selectionRange.focusNode, written: false } : undefined;
+             this.tile.sync(track);
+-            if (track && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
++            // bismillah: with nothing selected there's nothing to get confused about, and on a page
++            // without focus the flag would wait for the next selection. Setting that once more
++            // takes Android's handles and menu away.
++            if (track && track.node && (track.written || observer.selectionRange.focusNode != track.node || !this.tile.dom.contains(track.node)))
+                 this.forceSelection = true;
+             this.tile.dom.style.height = "";
+         });
+@@ -3490,29 +3493,11 @@ class DocView {
+     // prefixed by a negative number indicating the extra space above
+     // the line.
      measureTextSize() {
 -        let lineMeasure = this.tile.blockTiles(tile => {
 -            if (tile.isLine() && tile.children.length && tile.length <= 20) {
@@ -76,3 +147,50 @@ index 216f754db06f65f7f17f056b47d8f6fab45067bf..826cd9a18023a84ccc55af4cbe1c8c53
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
+@@ -4854,6 +4839,14 @@ class InputState {
+             this.draggedContent = this.draggedContent.map(update.changes);
+         if (update.transactions.length)
+             this.lastKeyCode = this.lastSelectionTime = 0;
++        // bismillah: while a finger drags Android's handles, only the page's own selection changes,
++        // and it always has something chosen. After anything else (Cut, Paste, Bold, a letter, the
++        // caret that Copy leaves behind) the page has to hear where the selection is, or it stays
++        // where the redrawn line put it, and so do the next letters.
++        let { main } = update.state.selection, { domChanged } = this.view.docView;
++        let dragged = domChanged && domChanged.newSel && domChanged.newSel.eq(main) && !main.empty && !update.docChanged;
++        if (update.transactions.length && !dragged)
++            this.dropAndroidSelection();
+     }
+     destroy() {
+         if (this.mouseSelection)
+@@ -4865,6 +4858,12 @@ class InputState {
+         this.view.win.clearTimeout(this.androidSelection);
+         this.androidSelection = this.view.win.setTimeout(() => this.endAndroidSelection(), 1000);
+     }
++    // bismillah: ends the wait where the selection is written right after.
++    dropAndroidSelection() {
++        this.view.win.clearTimeout(this.androidSelection);
++        this.androidSelection = -1;
++        this.androidSelectionNeedsFlush = false;
++    }
+     endAndroidSelection() {
+         if (this.androidSelection > -1) {
+             this.view.win.clearTimeout(this.androidSelection);
+@@ -8283,7 +8282,9 @@ class EditorView {
+                 }
+                 for (let e of tr.effects)
+                     if (e.is(scrollIntoView))
+-                        scrollTarget = e.value.clip(this.state);
++                        // bismillah: within the document this transaction made, not the one
++                        // before it. Typewriter scrolling follows the caret past the old end.
++                        scrollTarget = e.value.clip(tr.state);
+             }
+             this.viewState.update(update, scrollTarget);
+             this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
+@@ -8357,6 +8358,7 @@ class EditorView {
+             this.inputState.ensureHandlers(this.plugins);
+             (_a = this.inputState.mouseSelection) === null || _a === void 0 ? void 0 : _a.destroy();
+             this.inputState.draggedContent = null;
++            this.inputState.dropAndroidSelection(); // bismillah: it's about the text before this one
+             this.mountStyles();
+             this.updateAttrs();
+             this.bidiCache = [];

@@ -1,518 +1,321 @@
 <script lang="ts">
-  import { onBackButtonPress } from "@tauri-apps/api/app";
-  import { invoke } from "@tauri-apps/api/core";
-  import type { PluginListener } from "@tauri-apps/api/core";
-  import { Dialog } from "bits-ui";
-  import { onMount } from "svelte";
-  import specimen from "../../docs/specimen.md?raw";
-  import { loadFonts, setProfile, setTheme, type Profile, type Theme } from "../core/appearance.ts";
-  import { createEditor, type Editor } from "../editor/setup.ts";
-  import { remeasure } from "../editor/typography.ts";
+  import { onMount, untrack } from "svelte";
   import {
-    arrivedAs,
-    exact,
-    nameParts,
-    receiving,
-    refused,
-    runStanding,
-    type Frame,
-    type RunProgress,
-  } from "./receiving.ts";
-  import { arrived, arrivedAt, matching, next, pathParts, SECTIONS, type Row } from "./sheet.ts";
+    loadFonts,
+    loadOtherFonts,
+    setHighContrast,
+    setProfile,
+    setTheme,
+  } from "../core/appearance.ts";
+  import { onBack } from "./back.ts";
+  import { bridge, type PairingKey, type Settings } from "./bridge.ts";
+  import { onClock } from "./clock.ts";
+  import Contents from "./Contents.svelte";
+  import { called } from "./contents.ts";
+  import { arrivedAt } from "./dates.ts";
+  import Formats from "./Formats.svelte";
+  import Icon from "./Icon.svelte";
+  import { followKeyboard, leaveKeyboard } from "./keyboard.ts";
+  import Letters from "./Letters.svelte";
+  import type { Format } from "./marks.ts";
+  import Notice from "./Notice.svelte";
+  import { WritingPage } from "./page.ts";
+  import Pairing from "./Pairing.svelte";
+  import { Phone } from "./phone.svelte.ts";
+  import { pull } from "./pull.ts";
+  import { aboutText, contentsOf, type About } from "./rows.ts";
+  import Sheet from "./Sheet.svelte";
+  import { followTextSize, setTextSize } from "./size.ts";
 
-  type Step = "small" | "medium" | "large";
-  interface Settings {
-    theme: Theme;
-    profile: Exclude<Profile, "custom">;
-    size: Step;
-    margins: Step;
-  }
-  interface Version {
-    digest: string;
-    bytes: number;
-    received_ms: number | null;
-  }
-  interface TextDocument {
-    name: string | null;
-    selection: boolean;
-    versions: Version[];
-  }
-  interface Opened {
-    text: string;
-    bytes: number;
-    exact: boolean;
-  }
-
-  const THEMES: readonly Settings["theme"][] = ["system", "light", "dark"];
-  const PROFILES: readonly Settings["profile"][] = ["duo", "serif", "plex-arabic", "amiri"];
-  const STEPS: readonly Step[] = ["small", "medium", "large"];
-  const PROFILE_NAMES: Record<Settings["profile"], string> = {
-    duo: "Duo",
-    serif: "Serif",
-    "plex-arabic": "Plex Arabic",
-    amiri: "Amiri",
-  };
-  const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-  const UNNAMED = "Unnamed text";
-
-  let page = $state<HTMLElement>();
-  let editor: Editor | null = null;
-  let documents = $state.raw<TextDocument[]>([]);
-  /** What's on the page, or nothing for the sample. */
-  let reading = $state.raw<{ name: string | null; selection: boolean; digest: string } | null>(
-    null,
-  );
-  /** How the last run stands, for the sheet: it outlives a restart. */
-  let latestRun = $state.raw<RunProgress | null>(null);
-  /** The run coming in right now, for the quiet line. */
-  let liveRun: RunProgress | null = null;
-  let settings = $state.raw<Settings>({
-    theme: "system",
-    profile: "duo",
-    size: "medium",
-    margins: "medium",
+  let desk = $state<HTMLElement>();
+  let top = $state<HTMLElement>();
+  let paper = $state<HTMLElement>();
+  let contents = $state<HTMLElement>();
+  let over = $state<HTMLElement | null>(null);
+  /** Counts what changes on the page, because Svelte can't watch what can be undone there. */
+  let edits = $state(0);
+  /** Counts what the pen does there, and an effect that moves it doesn't follow this. */
+  let moves = $state(0);
+  /** The line that the text goes by is out of view. */
+  let under = $state(false);
+  /** The formats lie over the keyboard. */
+  let formatting = $state(false);
+  const page = new WritingPage(() => paper, {
+    edited: () => {
+      edits++;
+      phone.edited();
+    },
+    writing: (on) => {
+      if (on) holdTop();
+      else formatting = false;
+      phone.wrote(on);
+    },
+    under: (on) => (under = on),
+    moved: () => untrack(() => moves++),
+    follow: (address) => void phone.follow(address),
   });
-  let sheetOpen = $state(false);
-  /** The key to type into the stick, while it's on the screen. */
-  let pairing = $state.raw<{ key: string; words: string } | null>(null);
-  let query = $state("");
+  const phone = new Phone(bridge, page);
 
-  // The quiet line: a name in any script, isolated, and what's known about it.
-  let line = $state<{
-    before: string;
-    stem: string;
-    after: string;
-    warning: boolean;
-  }>({ before: "", stem: "", after: "", warning: false });
+  /** What the sheet is about, while it's open. */
+  let subject = $state.raw<(() => About) | null>(null);
+  let pairing = $state.raw<PairingKey | null>(null);
+  let settings = $state.raw<Settings>({
+    profile: "duo",
+    lit: "paragraph",
+    typewriter: "on",
+    transliteration: "off",
+    opening: "plain",
+  });
 
-  /** Bumped by anything said on the quiet line, so that a slow opening, as at start-up,
-   * can't overwrite something newer: a print's arrival above all. */
-  let said = 0;
-  /** Which opening of a text is current, so a slower one can't replace a newer page. */
-  let opening = 0;
-
-  function say(text: string, warning = false): void {
-    said++;
-    line = { before: text, stem: "", after: "", warning };
-  }
-
-  function sayText(name: string, selection: boolean, state: string, warning = false): void {
-    const { stem, ending } = nameParts(name);
-    said++;
-    line = {
-      before: selection ? "Part of " : "",
-      stem,
-      after: `${ending}. ${state}`,
-      warning,
-    };
-  }
-
-  function show(text: string, label: string): void {
-    if (!page) return;
-    editor?.view.destroy();
-    const shown = createEditor({
-      parent: page,
-      doc: text,
-      readOnly: true,
-      steadyCaret: true,
-      label,
-      config: { typewriter: false, spelling: false, grammar: false, formatBar: false },
-    });
-    // A reading view has no caret to reveal Markdown at: the heading it would open on
-    // has no gutter here to hang its marks in.
-    shown.view.dispatch({ selection: { anchor: shown.view.state.doc.length } });
-    // Hanging marks are measured in the document's fonts, which arrive after layout.
-    void document.fonts.ready.then(() => {
-      remeasure(shown.view);
-    });
-    editor = shown;
-  }
-
-  async function refresh(): Promise<void> {
-    try {
-      documents = await invoke<TextDocument[]>("documents");
-    } catch {
-      say("The texts on this phone can't be read just now.", true);
-    }
-  }
-
-  function showSample(): void {
-    reading = null;
-    show(specimen, "specimen.md");
-    say("A sample. Nothing has been received yet.");
-  }
-
-  async function openText(doc: TextDocument, version: Version): Promise<void> {
-    const name = doc.name ?? UNNAMED;
-    const earlier = doc.versions[0]?.digest !== version.digest;
-    const mine = ++opening;
-    const before = said;
-    try {
-      const opened = await invoke<Opened>("document_open", { id: version.digest });
-      if (mine !== opening) return;
-      show(opened.text, name);
-      reading = { name: doc.name, selection: doc.selection, digest: version.digest };
-      if (said !== before) return;
-      if (opened.exact) {
-        const when = earlier ? `An earlier version, from ${arrived(version.received_ms)}. ` : "";
-        sayText(name, doc.selection, `${when}${exact(opened.bytes)}`);
-      } else {
-        sayText(
-          name,
-          doc.selection,
-          "This copy has changed since it arrived. Print it again for an exact one.",
-          true,
-        );
-      }
-    } catch {
-      if (mine === opening && said === before)
-        say("This text can't be read just now. Nothing has been changed.", true);
-    }
-  }
-
-  async function openLatest(doc: TextDocument): Promise<void> {
-    const latest = doc.versions[0];
-    if (latest) await openText(doc, latest);
-  }
-
-  function apply(chosen: Settings): void {
-    setTheme(chosen.theme);
+  async function apply(chosen: Settings): Promise<void> {
     setProfile(chosen.profile);
-    paintBars();
-    const root = document.documentElement;
-    root.dataset.phoneSize = chosen.size;
-    root.dataset.phoneMargins = chosen.margins;
-    void loadFonts(chosen.profile).then(() => {
-      if (editor) remeasure(editor.view);
+    page.configure({
+      basmallah: chosen.opening === "basmallah",
+      typewriter: chosen.typewriter === "on",
+      zuhd: chosen.lit !== "page",
+      focusGranularity: chosen.lit === "sentence" ? "sentence" : "paragraph",
     });
+    await loadFonts(chosen.profile);
+    page.remeasure();
   }
 
   async function change(patch: Partial<Settings>): Promise<void> {
     settings = { ...settings, ...patch };
-    apply(settings);
+    void apply(settings);
+    if ("lit" in patch && over) page.showZuhd(over.getBoundingClientRect().top);
     try {
-      await invoke("settings_set", { settings });
+      await bridge.setSettings(settings);
     } catch {
-      say("That setting applies for now, but it couldn't be saved.", true);
+      phone.say("That setting applies for now, but it couldn't be saved.", "error");
     }
   }
 
-  /** One text of a run came in. The page stays as it is, so nothing moves under a writer
-   * reading it, unless all it holds is the sample. */
-  async function runArrived(run: RunProgress): Promise<void> {
-    liveRun = run;
-    latestRun = run;
-    await refresh();
-    const first = documents[0];
-    if (reading === null && first) await openLatest(first);
-    say(runStanding(run));
-  }
+  /** A phone that can't read a stick's codes yet has nothing to pair for. Until there's a camera only
+   * the tests bring prints (mobile/PLAN.md, M2). */
+  const reads = import.meta.env.TAURI_ENV_DEBUG === "true";
 
-  /** One QR code's text. What it did is on the quiet line; a stray changes nothing. */
-  async function receiveFrame(text: string): Promise<Frame | { state: "refused" }> {
+  async function pair(): Promise<void> {
     try {
-      const frame = await invoke<Frame>("receive_frame", { text });
-      if (frame.state === "receiving") {
-        const progress = receiving(frame.resolved, frame.total);
-        say(liveRun ? `${runStanding(liveRun)} ${progress}.` : progress);
-      }
-      if (frame.state === "stored") {
-        if (frame.run) {
-          await runArrived(frame.run);
-        } else {
-          liveRun = null;
-          // A still code completes on every frame, and the page mustn't rebuild each time.
-          opening++;
-          if (frame.text !== null && reading?.digest !== frame.digest) show(frame.text, frame.name);
-          reading = { name: frame.name, selection: frame.selection, digest: frame.digest };
-          sayText(frame.name, frame.selection, arrivedAs(frame.bytes, frame.sealed));
-          await refresh();
-        }
-      }
-      return frame;
-    } catch (error) {
-      say(refused(error), true);
-      return { state: "refused" };
-    }
-  }
-
-  async function showPairing(): Promise<void> {
-    try {
-      pairing = await invoke<{ key: string; words: string }>("phone_key");
+      pairing = await bridge.phoneKey();
     } catch {
-      say("This phone's key can't be read just now. Nothing has been changed.", true);
+      phone.say("This phone's key can't be read just now. Nothing has been changed.", "error");
     }
   }
 
-  /** The open text's versions, when there's more than the one. */
-  const versions = $derived.by<Version[]>(() => {
-    const open = reading;
-    if (!open || open.selection) return [];
-    const doc = documents.find((d) => d.name === open.name && !d.selection);
-    return doc && doc.versions.length > 1 ? doc.versions : [];
+  const about = $derived.by(() => {
+    void edits;
+    return subject?.() ?? null;
   });
 
-  function documentOf(version: Version): TextDocument | undefined {
-    return documents.find(
-      (d) => d.name === reading?.name && !d.selection && d.versions.includes(version),
-    );
-  }
-
-  const documentId = (doc: TextDocument) =>
-    `${doc.selection ? "part" : "whole"}:${doc.name ?? ""}:${doc.versions[0]?.digest ?? ""}`;
-
-  const rows = $derived.by<Row[]>(() => [
-    ...documents.map((doc): Row => ({
-      id: documentId(doc),
-      section: "Texts",
-      label: doc.name ?? UNNAMED,
-      run: () => openLatest(doc),
-    })),
-    ...versions.map((version, index): Row => ({
-      id: `version:${version.digest}`,
-      section: "Versions",
-      label: `${arrivedAt(version.received_ms)}${index === 0 ? ", latest" : ""}`,
-      run: () => {
-        const doc = documentOf(version);
-        return doc ? openText(doc, version) : undefined;
-      },
-    })),
-    ...(latestRun && latestRun.have < latestRun.count
-      ? [
-          {
-            id: "run",
-            section: "Commands",
-            label: `Library print: ${latestRun.have} of ${latestRun.count} texts`,
-            run: () => {
-              if (latestRun) say(runStanding(latestRun));
-            },
-          } satisfies Row,
-        ]
-      : []),
-    {
-      id: "pair",
-      section: "Commands",
-      label: "Pair with a stick",
-      run: showPairing,
-    },
-    {
-      id: "sample",
-      section: "Commands",
-      label: "Show the sample",
-      run: showSample,
-    },
-    {
-      id: "theme",
-      section: "Settings",
-      label: `Theme: ${capital(settings.theme)}`,
-      run: () => change({ theme: next(THEMES, settings.theme) }),
-    },
-    {
-      id: "font",
-      section: "Settings",
-      label: `Font: ${PROFILE_NAMES[settings.profile]}`,
-      run: () => change({ profile: next(PROFILES, settings.profile) }),
-    },
-    {
-      id: "size",
-      section: "Settings",
-      label: `Text size: ${capital(settings.size)}`,
-      run: () => change({ size: next(STEPS, settings.size) }),
-    },
-    {
-      id: "margins",
-      section: "Settings",
-      label: `Margins: ${capital(settings.margins)}`,
-      run: () => change({ margins: next(STEPS, settings.margins) }),
-    },
-  ]);
-
-  const shown = $derived(matching(rows, query));
-  const sections = $derived(
-    SECTIONS.map((section) => ({
-      section,
-      rows: shown.filter((row) => row.section === section),
-    })).filter((group) => group.rows.length > 0),
-  );
-
-  /** Opening a text or running a command closes the sheet; a setting stays to be seen. */
-  async function choose(row: Row): Promise<void> {
-    if (row.section !== "Settings") sheetOpen = false;
-    await row.run();
-  }
-
-  function documentOfRow(row: Row): TextDocument | undefined {
-    return row.section === "Texts" ? documents.find((d) => documentId(d) === row.id) : undefined;
-  }
-
-  /** What's quiet beside a text in the list: its folder, and what else is known. */
-  function textDetail(doc: TextDocument | undefined): string {
-    const count = doc?.versions.length ?? 0;
-    return [
-      doc?.selection ? "Part" : "",
-      count > 1 ? `${count} versions` : "",
-      arrived(doc?.versions[0]?.received_ms ?? null),
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  }
-
-  /** The bars follow the page: Android knows only the system's theme by itself. */
-  function paintBars(): void {
-    const dark =
-      settings.theme === "dark" ||
-      (settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    (window as { bismillahBars?: { set(dark: boolean): void } }).bismillahBars?.set(dark);
-  }
-
-  // While the sheet is open, the back gesture closes it. Otherwise it leaves the app, as
-  // anywhere else on the phone.
-  let backListener: Promise<PluginListener> | null = null;
-  $effect(() => {
-    if (sheetOpen) query = "";
-  });
-  $effect(() => {
-    if (!sheetOpen && pairing === null) return;
-    backListener = onBackButtonPress(() => {
-      sheetOpen = false;
-      pairing = null;
-    });
-    return () => {
-      void backListener?.then((listener) => listener.unregister());
-      backListener = null;
+  /** What's open. The writer's own text goes by its first line, which says so itself while it's
+   * in view. A print goes by its file, and an earlier version by when it came as well. */
+  const name = $derived.by(() => {
+    const { open } = phone;
+    if (open?.kind === "own") return { text: open.title ?? "", when: "", shown: under };
+    if (!open) return { text: "", when: "", shown: false };
+    const versions = phone.received.find(
+      (text) => text.name === open.name && text.selection === open.selection,
+    )?.versions;
+    const at = versions?.findIndex((version) => version.digest === open.digest) ?? 0;
+    return {
+      text: called(open.name),
+      when: at > 0 ? arrivedAt(versions?.[at]?.received_ms ?? null) : "",
+      shown: true,
     };
   });
 
+  const formats = $derived.by(() => {
+    void moves;
+    return formatting ? page.formats() : null;
+  });
+
+  /** *Done* and the drops share a place, so a second tap in a hurry still means *Done*. */
+  let doneAt = -Infinity;
+  function done(): void {
+    doneAt = performance.now();
+    page.rest();
+  }
+  function more(): void {
+    if (performance.now() - doneAt > 600)
+      subject = () => aboutText(phone, page, settings, (patch) => void change(patch));
+  }
+
+  /** The phone's clock goes while somebody writes, and on some phones the room for it as well. The
+   * page keeps that room until the phone is turned, so that no line moves. */
+  function holdTop(): void {
+    if (!top) return;
+    document.documentElement.style.setProperty("--held-top", getComputedStyle(top).paddingTop);
+  }
+
+  /** Light and dark follow the phone by themselves (tokens.css). */
+  const contrast = window.matchMedia("(prefers-contrast: more)");
+  const followContrast = (): void => setHighContrast(contrast.matches);
+
+  $effect(() => {
+    if (!subject) page.showZuhd(null);
+  });
+
+  // The contents are where the app begins, so from there Android's own way back leaves it.
+  $effect(() =>
+    phone.browsing || subject || pairing ? undefined : onBack(() => void phone.browse()),
+  );
+
+  $effect(() => (phone.browsing || subject || pairing ? undefined : onClock(() => page.toTop())));
+
+  // They lie to the left of the page, and come with a finger from that edge as well.
+  $effect(() => {
+    if (!desk) return;
+    let held = false;
+    return pull(desk, {
+      along: "x",
+      towards: 1,
+      // Reading is mostly scrolling, which never waits for anything here.
+      still: false,
+      from: ({ clientX }) => clientX < 24 && !phone.browsing && phone.open !== null,
+      far: () => window.innerWidth / 3,
+      to: (pulled) => {
+        if (!contents) return;
+        if (pulled !== null && !held) void phone.list();
+        held = pulled !== null;
+        contents.toggleAttribute("data-held", held);
+        contents.style.translate =
+          pulled === null ? "" : `calc(-100% + ${String(Math.min(pulled, window.innerWidth))}px) 0`;
+      },
+      loose: () => bridge.touch("loose"),
+      done: () => (phone.browsing = true),
+    });
+  });
+
   onMount(() => {
+    const unscale = followTextSize(() => page.remeasure());
     void (async () => {
-      settings = await invoke<Settings>("settings_get").catch(() => settings);
-      apply(settings);
-      await refresh();
-      latestRun = await invoke<RunProgress | null>("run_latest").catch(() => null);
-      // A print may have arrived meanwhile, and its page and words stay.
-      if (editor) return;
-      const newest = documents[0];
-      if (newest) await openLatest(newest);
-      else if (said === 0) showSample();
-      else show(specimen, "specimen.md");
+      settings = await bridge.settings().catch(() => settings);
+      // The page is measured in its fonts, so they come before it.
+      await apply(settings);
+      await phone.start();
+      // The first word in italics or of the Qur'an would wait for its font and then move the line.
+      await loadOtherFonts();
+      page.remeasure();
     })();
 
-    const system = window.matchMedia("(prefers-color-scheme: dark)");
-    system.addEventListener("change", paintBars);
+    followContrast();
+    contrast.addEventListener("change", followContrast);
+    // Out of sight, the app can be ended without a word. Back in sight, there may be room on
+    // the disk for what couldn't be saved.
+    const seen = () => {
+      if (document.hidden) page.finish();
+      void phone.keep();
+    };
+    document.addEventListener("visibilitychange", seen);
+    const upright = window.matchMedia("(orientation: portrait)");
+    const turned = () => document.documentElement.style.removeProperty("--held-top");
+    upright.addEventListener("change", turned);
+    const unfollow =
+      window.visualViewport &&
+      followKeyboard(window.visualViewport, () => {
+        if (phone.writing) page.rest();
+      });
 
-    // The way in until the camera exists. Debug builds only: tests/mobile/receive.ts.
-    if (import.meta.env.TAURI_ENV_DEBUG === "true") {
+    // The way in until the camera exists: tests/mobile/.
+    if (reads) {
       Object.assign(window, {
         bismillahTest: {
-          receiveFrame,
+          receiveFrame: (text: string) => phone.receive(text),
           status: () => document.getElementById("status")?.textContent?.trim() ?? "",
-          shown: () => editor?.view.state.doc.toString() ?? "",
-          documents: () => invoke<TextDocument[]>("documents"),
+          saved: () => phone.saved,
+          shown: () => page.text(),
+          documents: () => bridge.received(),
+          own: () => bridge.own(),
           settings: () => settings,
-          openSheet: () => (sheetOpen = true),
-          closeSheet: () => (sheetOpen = false),
-          phoneKey: () => invoke<{ key: string; words: string }>("phone_key"),
-          closePairing: () => (pairing = null),
+          phoneKey: () => bridge.phoneKey(),
+          // What the phone itself decides, where there's no phone.
+          theme: setTheme,
+          size: (scale: number) => {
+            setTextSize(scale);
+            page.remeasure();
+          },
         },
       });
     }
     return () => {
-      system.removeEventListener("change", paintBars);
+      page.destroy();
+      unscale();
+      unfollow?.();
+      document.removeEventListener("visibilitychange", seen);
+      upright.removeEventListener("change", turned);
+      contrast.removeEventListener("change", followContrast);
     };
   });
 </script>
 
-<div id="page" bind:this={page}></div>
-
-<footer class="quiet">
-  <button type="button" class="search" onclick={() => (sheetOpen = true)}>Search</button>
-  <p id="status" role="status" class:warning={line.warning}>
-    {line.before}{#if line.stem}<bdi>{line.stem}</bdi>{/if}{line.after}
-  </p>
-</footer>
-
-<Dialog.Root
-  open={pairing !== null}
-  onOpenChange={(open) => {
-    if (!open) pairing = null;
-  }}
->
-  <Dialog.Portal>
-    <Dialog.Overlay class="sheet-scrim" />
-    <Dialog.Content class="sheet pairing" aria-describedby="pairing-how">
-      <div class="field">
-        <Dialog.Title class="pairing-title">Pair with a stick</Dialog.Title>
-        <Dialog.Close class="close">Close</Dialog.Close>
-      </div>
-      {#if pairing}
-        <p id="pairing-how">
-          On the stick, choose Pair with phone and type this key. You only do it once.
-        </p>
-        <p class="key" dir="ltr">{pairing.key}</p>
-        <p>
-          The stick then shows these four words. If they match, only this phone can read what it
-          prints.
-        </p>
-        <p class="words" dir="ltr">{pairing.words}</p>
+<!-- One text, and as little as possible beside it. -->
+<main class={["desk", { writing: phone.writing }]} inert={phone.browsing} bind:this={desk}>
+  <header class="top" bind:this={top} {@attach leaveKeyboard}>
+    <button type="button" class="back" aria-label="All texts" onclick={() => void phone.browse()}>
+      <Icon name="back" />
+    </button>
+    <h1 class={{ shown: name.shown }}>
+      <bdi>{name.text}</bdi>
+      {#if name.when}<span class="when">{name.when}</span>{/if}
+    </h1>
+    {#if phone.writing}
+      <button
+        type="button"
+        class={["format", { ink: formatting }]}
+        aria-label="Format"
+        aria-expanded={formatting}
+        aria-controls={formatting ? "formats" : undefined}
+        onclick={() => (formatting = !formatting)}
+      >
+        Aa
+      </button>
+      <button type="button" class="ink done" onclick={done}>Done</button>
+    {:else}
+      {#if phone.open?.kind === "received"}
+        <button type="button" class="ink" onclick={() => void phone.edit()}>Edit</button>
       {/if}
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+      <button
+        type="button"
+        class="ink more"
+        aria-label="More"
+        aria-haspopup="dialog"
+        onclick={more}
+      >
+        <Icon name="more" />
+      </button>
+    {/if}
+  </header>
+  <div id="page" bind:this={paper}></div>
+  {#if phone.writing && formats}
+    <Formats {formats} put={(format: Format) => page.format(format)} />
+  {:else if phone.writing && settings.transliteration === "on"}
+    <Letters put={(letter: string) => page.put(letter)} />
+  {/if}
+</main>
 
-<Dialog.Root bind:open={sheetOpen}>
-  <Dialog.Portal>
-    <Dialog.Overlay class="sheet-scrim" />
-    <Dialog.Content
-      class="sheet"
-      onOpenAutoFocus={(event) => {
-        // The keyboard comes up only when the writer taps the field.
-        event.preventDefault();
-      }}
-    >
-      <Dialog.Title class="visually-hidden">Search</Dialog.Title>
-      <div class="field">
-        <input
-          type="search"
-          dir="auto"
-          placeholder="Search"
-          aria-label="Search texts, commands and settings"
-          bind:value={query}
-        />
-        <Dialog.Close class="close">Close</Dialog.Close>
-      </div>
-      <div class="list">
-        {#each sections as group (group.section)}
-          <h2>{group.section}</h2>
-          <ul>
-            {#each group.rows as row (row.id)}
-              {@const doc = documentOfRow(row)}
-              {@const here = row.section === "Versions" && row.id === `version:${reading?.digest}`}
-              <li>
-                <button
-                  type="button"
-                  aria-current={here ? "true" : undefined}
-                  onclick={() => choose(row)}
-                >
-                  {#if group.section === "Texts"}
-                    {@const path = pathParts(row.label)}
-                    {@const parts = nameParts(path.file)}
-                    <span class="label">
-                      {#if path.folder}<bdi class="folder">{path.folder}</bdi>{/if}
-                      <span><bdi>{parts.stem}</bdi>{parts.ending}</span>
-                    </span>
-                    <span class="detail">{textDetail(doc)}</span>
-                  {:else}
-                    <span class="label">{row.label}</span>
-                    {#if here}<span class="detail">Showing</span>{/if}
-                  {/if}
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="nothing">Nothing matches.</p>
-        {/each}
-      </div>
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+<Contents
+  open={phone.browsing}
+  bind:shelf={phone.shelf}
+  bind:self={contents}
+  contents={contentsOf(phone)}
+  find={(words: string) => phone.find(words)}
+  begin={(folder: string | null) => void phone.begin(folder)}
+  add={(folder: string) => phone.addFolder(folder)}
+  more={(about: () => About) => (subject = about)}
+  asking={subject !== null}
+  pair={reads ? () => void pair() : null}
+  touch={bridge.touch}
+/>
+<Notice line={phone.line} lifted={phone.browsing} />
+<Sheet
+  bind:open={
+    () => subject !== null,
+    (open) => {
+      if (!open) subject = null;
+    }
+  }
+  bind:self={over}
+  {about}
+  touch={bridge.touch}
+/>
+<Pairing bind:shown={pairing} touch={bridge.touch} />

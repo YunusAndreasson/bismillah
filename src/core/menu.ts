@@ -90,7 +90,7 @@ export function menuLayout(mac: boolean, item: (command: Command) => MenuEntry):
     COMMANDS.filter((c) => c.id === id).map((c) => ({ ...c, separatorBefore: false })),
   );
   const app: SubmenuOptions = {
-    text: "bismillah",
+    text: "emotional",
     items: [
       ...entries(about ?? []),
       separator,

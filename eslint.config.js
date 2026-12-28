@@ -54,6 +54,25 @@ export default defineConfig(
       },
     },
   },
+  {
+    files: ["src/**/*.ts", "src/**/*.svelte"],
+    ignores: ["src/core/ipc.ts", "src/mobile/bridge.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@tauri-apps/api/core",
+              importNames: ["invoke"],
+              message:
+                "Call Rust through src/core/ipc.ts, or src/mobile/bridge.ts on the phone, so that command names and payloads are typed in one place.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   ...svelte.configs.recommended,
   {
     files: ["**/*.svelte", "**/*.svelte.ts"],

@@ -95,7 +95,7 @@ mod tests {
         assert_eq!(o.char_to_utf16(4), 5);
         assert_eq!(o.utf16_to_char(5), 4);
         assert_eq!(o.char_to_byte(4), 7);
-        assert_eq!(&text[o.char_to_byte(4)..], "recieve");
+        assert_eq!(text.get(o.char_to_byte(4)..), Some("recieve"));
         // Inside the surrogate pair: the start rounds down, the end takes the pair.
         assert_eq!(o.utf16_to_char(3), 2);
         assert_eq!(o.utf16_range_to_chars(2, 3), (2, 3));
@@ -108,7 +108,7 @@ mod tests {
         let o = Offsets::new(text);
         assert_eq!(o.char_to_utf16(6), 6);
         assert_eq!(o.char_to_byte(6), 7);
-        assert_eq!(&text[o.char_to_byte(6)..], "recieve");
+        assert_eq!(text.get(o.char_to_byte(6)..), Some("recieve"));
     }
 
     #[test]
@@ -120,7 +120,7 @@ mod tests {
         assert_eq!(o.utf16_len(), 12);
         assert_eq!(o.char_to_utf16(7), 7);
         assert_eq!(o.char_to_byte(7), 13);
-        assert_eq!(&text[o.char_to_byte(7)..], "كتابب");
+        assert_eq!(text.get(o.char_to_byte(7)..), Some("كتابب"));
     }
 
     #[test]
@@ -128,7 +128,7 @@ mod tests {
         let text = "one\r\ntwo recieve";
         let o = Offsets::new(text);
         assert_eq!(o.char_to_utf16(9), 9);
-        assert_eq!(&text[o.char_to_byte(9)..], "recieve");
+        assert_eq!(text.get(o.char_to_byte(9)..), Some("recieve"));
         assert_eq!(o.utf16_range_to_chars(3, 5), (3, 5));
     }
 

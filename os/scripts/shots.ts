@@ -1,13 +1,14 @@
 /**
- * The stick's real screens, for the website (pnpm os:shots): the debug image in a VM
- * with a 2880×1800 screen at 2× (a 1440×900 laptop, sharp on a high-density display),
+ * The stick's real screens (pnpm os:shots): the debug image in a VM with a 2880×1800
+ * screen at 2× (a 1440×900 laptop, sharp on a high-density display),
  * walked by keyboard through setup, writing, Zuhd mode, Arabic, checking, Files, both
  * themes and the lock. The screens are the release image's: the debug image differs
  * only in what it logs and its root command line, which places the documents.
  *
  *   node os/scripts/shots.ts
  *
- * Writes os/out/shots/<name>.png. web/scripts/screens.sh takes the ones the site uses.
+ * Writes os/out/shots/<name>.png. The website's setup screen comes from
+ * scripts/site-setup.ts, which needs no image.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,8 +17,7 @@ import { here, mark, passphraseAndCreate, PLAIN, sleep } from "./steps.ts";
 
 const out = join(root, "os/out/shots");
 
-/** Her page as the website sets it (web/src/content/her-page.md, the film's own lines),
- * so the screen on her laptop shows the words the visitor has just watched written. */
+/** Her page in the film, in the film's own lines. */
 const herPage = readFileSync(join(root, "web/src/content/her-page.md"), "utf8");
 
 /** The manifesto (../MANIFESTO.md), exactly as written, one file per section in a

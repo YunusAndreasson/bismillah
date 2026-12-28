@@ -29,5 +29,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "jsdom",
+    // Reuse jsdom per worker while keeping a separate VM context for every test file.
+    pool: "vmThreads",
   },
 });

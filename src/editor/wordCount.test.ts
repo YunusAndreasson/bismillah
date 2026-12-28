@@ -1,3 +1,4 @@
+import { Text } from "@codemirror/state";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { countWords, readingMinutes, WordCounter } from "./wordCount.ts";
@@ -38,6 +39,7 @@ describe("word count", () => {
     ] as const) {
       expect(countWords(text)).toBe(expected);
       expect(counter.count(text)).toBe(expected);
+      expect(counter.countDoc(Text.of(text.split("\n")))).toBe(expected);
     }
   });
 
@@ -62,8 +64,53 @@ describe("word counts after edits", () => {
       "",
     ];
     for (const doc of documents) {
-      for (const text of [doc, `${doc}\nNew words عَرَبِيَّةٌ`, doc.slice(0, doc.length / 2), doc])
-        expect(counter.count(text)).toBe(countWords(text));
+      for (const text of [doc, `${doc}\nNew words عَرَبِيَّةٌ`, doc.slice(0, doc.length / 2), doc]) {
+        const expected = countWords(text);
+        expect(counter.count(text)).toBe(expected);
+        expect(counter.countDoc(Text.of(text.split("\n")))).toBe(expected);
+      }
+    }
+  });
+
+  it("reuses untouched branches when editing a long bilingual book", () => {
+    const counter = new WordCounter();
+    const doc = Text.of(
+      Array.from({ length: 4096 }, (_, i) => `عَرَبِيَّةٌ chapter ${i} [link](local.md)`),
+    );
+    const edited = doc.replace(
+      doc.line(2000).from,
+      doc.line(2001).to,
+      Text.of(["a change", "", "نَصّ"]),
+    );
+    expect(counter.countDoc(doc)).toBe(countWords(doc.toString()));
+    const expected = countWords(edited.toString());
+    const segment = vi.spyOn(Intl.Segmenter.prototype, "segment");
+    try {
+      expect(counter.countDoc(edited)).toBe(expected);
+      expect(segment.mock.calls.length).toBeLessThan(100);
+      segment.mockClear();
+      expect(counter.countDoc(edited)).toBe(expected);
+      expect(segment).not.toHaveBeenCalled();
+    } finally {
+      segment.mockRestore();
+    }
+  });
+
+  it("rechecks titles and metadata that span branches after edits", () => {
+    const counter = new WordCounter();
+    const doc = Text.of([
+      "---",
+      "title: hidden",
+      "---",
+      "[label](target",
+      ' "a title',
+      ...Array<string>(100).fill("still hidden"),
+      'ends here") prose',
+    ]);
+    const opened = doc.replace(doc.line(3).from, doc.line(3).to, Text.empty);
+    const broken = doc.replace(doc.length - 8, doc.length, Text.of(["more words"]));
+    for (const edit of [doc, opened, broken, doc]) {
+      expect(counter.countDoc(edit)).toBe(countWords(edit.toString()));
     }
   });
 

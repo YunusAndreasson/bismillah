@@ -1,5 +1,6 @@
-//! What a phone can change: theme, font, text size and margins (mobile/PLAN.md, M3). Each
-//! field falls back alone, so a damaged or older file never costs the rest.
+//! What a writer can change here: only what the phone doesn't already ask its owner for every app,
+//! as it does for light and dark, the size of the type and the keyboard (ADR-0030). Each field
+//! falls back alone, so a damaged or older file never costs the rest.
 
 use std::fs;
 use std::io;
@@ -11,15 +12,6 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::store;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Theme {
-    #[default]
-    System,
-    Light,
-    Dark,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Profile {
     #[default]
@@ -29,17 +21,47 @@ pub enum Profile {
     Amiri,
 }
 
+/// Not a `bool`, because a field falls back to its type's default, and this one starts on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Step {
-    Small,
+pub enum Switch {
     #[default]
-    Medium,
-    Large,
+    On,
+    Off,
+}
+
+/// And this one is off until somebody asks for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Extra {
+    #[default]
+    Off,
+    On,
+}
+
+/// What a page begins with. On a phone the Basmallah (ADR-0008) is there for whoever asks for it.
+/// It was on by itself before, and every file said so under another name, `basmallah`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Opening {
+    #[default]
+    Plain,
+    Basmallah,
+}
+
+/// What stays lit around the caret while the rest of the page dims (Zuhd mode), or the whole page.
+/// It was the whole page by itself before, and every file said so under another name, `zuhd`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Lit {
+    #[default]
+    Paragraph,
+    Sentence,
+    Page,
 }
 
 /// A value this version doesn't know becomes the default, leaving the other fields alone.
-fn lenient<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+pub fn lenient<'de, D, T>(deserializer: D) -> Result<T, D::Error>
 where
     D: Deserializer<'de>,
     T: DeserializeOwned + Default,
@@ -52,13 +74,16 @@ where
 #[serde(default)]
 pub struct Settings {
     #[serde(deserialize_with = "lenient")]
-    pub theme: Theme,
-    #[serde(deserialize_with = "lenient")]
     pub profile: Profile,
     #[serde(deserialize_with = "lenient")]
-    pub size: Step,
+    pub lit: Lit,
     #[serde(deserialize_with = "lenient")]
-    pub margins: Step,
+    pub typewriter: Switch,
+    /// The letters of transliteration, over the keyboard.
+    #[serde(deserialize_with = "lenient")]
+    pub transliteration: Extra,
+    #[serde(deserialize_with = "lenient")]
+    pub opening: Opening,
 }
 
 pub fn load(root: &Path) -> Settings {
@@ -92,10 +117,11 @@ mod tests {
         let dir = scratch("round");
         assert_eq!(load(&dir), Settings::default());
         let chosen = Settings {
-            theme: Theme::Dark,
             profile: Profile::PlexArabic,
-            size: Step::Large,
-            margins: Step::Small,
+            lit: Lit::Sentence,
+            typewriter: Switch::Off,
+            transliteration: Extra::On,
+            opening: Opening::Basmallah,
         };
         save(&dir, &chosen).unwrap();
         assert_eq!(load(&dir), chosen);
@@ -108,11 +134,27 @@ mod tests {
         assert_eq!(load(&dir), Settings::default());
         fs::write(
             dir.join("settings.json"),
-            br#"{"theme":"sepia","size":"large","later":1}"#,
+            br#"{"profile":"helvetica","lit":"page","opening":"basmallah","typewriter":false,"later":1}"#,
         )
         .unwrap();
         let settings = load(&dir);
-        assert_eq!(settings.theme, Theme::System);
-        assert_eq!(settings.size, Step::Large);
+        assert_eq!(settings.profile, Profile::Duo);
+        assert_eq!(settings.lit, Lit::Page);
+        assert_eq!(settings.opening, Opening::Basmallah);
+        assert_eq!(settings.typewriter, Switch::On);
+    }
+
+    #[test]
+    fn a_file_from_before_does_not_choose_what_nobody_chose() {
+        let dir = scratch("before");
+        fs::write(
+            dir.join("settings.json"),
+            br#"{"theme":"dark","profile":"serif","size":"large","zuhd":"off","basmallah":"on"}"#,
+        )
+        .unwrap();
+        let settings = load(&dir);
+        assert_eq!(settings.opening, Opening::Plain);
+        assert_eq!(settings.lit, Lit::Paragraph);
+        assert_eq!(settings.profile, Profile::Serif);
     }
 }

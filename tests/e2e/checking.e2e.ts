@@ -53,7 +53,7 @@ async function menu() {
   return browser.execute(() => window.__bismillah?.suggestions() ?? null);
 }
 
-async function waitForMenu() {
+async function waitForMenu(timeout = 5000) {
   let last: unknown = null;
   try {
     await browser.waitUntil(
@@ -68,7 +68,7 @@ async function waitForMenu() {
         }));
         return (await menu())?.focused != null;
       },
-      { timeout: 5000 },
+      { timeout },
     );
   } catch {
     throw new Error(
@@ -162,7 +162,8 @@ describe("spelling and grammar", () => {
   it("F7 selects the next issue and opens its suggestions; Enter replaces it, undoably", async () => {
     await caretAt("# Checking");
     await press("F7");
-    const opened = await waitForMenu();
+    // The first English request queues behind the suggestion thread’s dictionary warmup.
+    const opened = await waitForMenu(20_000);
     expect(opened?.kind).toBe("Possible spelling mistake");
     expect(opened?.explanation).toBe("“recieve” isn't in the English dictionary.");
     expect(opened?.items[0]).toBe("receive");
@@ -343,6 +344,28 @@ describe("spelling and grammar", () => {
     await frames();
     const after: Probe[] = await browser.execute(() => window.__bismillah?.diagnostics() ?? []);
     expect(after.find((d) => d.text === "mistaek")?.drawn).toBe(true);
+  });
+
+  it("finishes a long paragraph and draws an offscreen issue after F7", async () => {
+    const doc =
+      "`" + "x".repeat(6100) + "`\n\n" + "A clean sentence.\n\n".repeat(100) + "I will recieve it.";
+    await open(folder.file("long.md", doc));
+    expect(await marks()).toEqual(["spelling:recieve"]);
+    expect(await browser.execute(() => document.querySelector(".cm-diag") === null)).toBe(true);
+    await press("F7");
+    await waitForMenu();
+    expect(await selected()).toBe("recieve");
+    await browser.waitUntil(
+      () =>
+        browser.execute(
+          () =>
+            document.querySelector('.cm-diag[aria-invalid="spelling"]')?.textContent === "recieve",
+        ),
+      { timeout: 5000 },
+    );
+    await press("Escape");
+    await waitForNoMenu();
+    expect(await docText()).toBe(doc);
   });
 
   it("says so when the document has no issues", async () => {

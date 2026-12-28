@@ -2,6 +2,7 @@
   import { commandById, type CommandId } from "../core/commands.ts";
   import { shortcuts } from "../core/keybindings.svelte.ts";
   import { copy } from "../core/copy.ts";
+  import Wordmark from "./Wordmark.svelte";
 
   /**
    * The first screen when nothing is open (DESIGN.md §15): a simple choice, nothing
@@ -18,7 +19,7 @@
 </script>
 
 <div class="welcome">
-  <h1 class="title">{copy.welcome.title}</h1>
+  <h1 class="title" aria-label={copy.welcome.title}><Wordmark /></h1>
   <div class="actions">
     {#each actions as action (action.id)}
       <button type="button" onclick={() => run(action.id)}>
@@ -27,10 +28,10 @@
       </button>
     {/each}
   </div>
-  {#if !stick}<p class="hint">{copy.welcome.drop}</p>{/if}
   <button type="button" class="guide" onclick={() => run("app.guide")}>
     <span>{copy.welcome.guide}</span><kbd>{shortcuts.label("app.guide")}</kbd>
   </button>
+  {#if !stick}<p class="hint">{copy.welcome.drop}</p>{/if}
 </div>
 
 <style>
@@ -38,53 +39,58 @@
     box-sizing: border-box;
     height: 100%;
     display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--space-4);
-    padding: var(--space-6);
+    grid-template-columns: min(100%, 20rem);
+    place-content: safe center;
+    overflow: auto;
+    gap: var(--space-2);
+    padding: var(--space-4);
     color: var(--text-primary);
   }
+  /* The wordmark, about as wide as the ﷽ above a page (DESIGN.md §7), as in About. */
   .title {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--text-secondary);
+    margin: 0 var(--space-3) var(--space-4);
+    font-size: 3rem;
+    line-height: 1;
   }
   .actions {
     display: grid;
-    gap: var(--space-2);
-    min-width: 16rem;
+    gap: var(--space-1);
   }
   button {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-6);
+    gap: var(--space-4);
     font: inherit;
     color: var(--text-primary);
-    background: var(--surface-editor);
-    border: 1px solid var(--border-control);
+    background: var(--surface-panel);
+    border: 0;
     border-radius: 6px;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-3);
     cursor: pointer;
   }
-  button:hover {
-    background: var(--surface-panel);
+  .guide {
+    background: transparent;
+    color: var(--accent);
+  }
+  button:hover,
+  button:focus-visible {
+    background: var(--surface-selected);
+    color: var(--text-primary);
   }
   button:focus-visible {
     outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline-offset: 1px;
   }
-  kbd {
+  kbd,
+  .hint {
     font: inherit;
+    font-size: var(--ui-detail);
     color: var(--text-secondary);
   }
   .hint {
     margin: 0;
-    color: var(--text-secondary);
-  }
-  .guide {
-    border: 0;
-    color: var(--accent);
-    padding: var(--space-1) var(--space-2);
+    border-block-start: 1px solid var(--border-subtle);
+    padding: var(--space-3) var(--space-3) 0;
   }
 </style>

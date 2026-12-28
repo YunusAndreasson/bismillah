@@ -91,13 +91,17 @@ export class PrintRun {
    * the same one carries on. */
   async fit(pixels: number): Promise<void> {
     if (this.#closed) return;
-    try {
-      this.#sizes ??= await this.#io.sizes();
-    } catch {
-      this.#fail();
-      return;
+    if (!this.#sizes) {
+      const measurement = ++this.#generation;
+      try {
+        const sizes = await this.#io.sizes();
+        if (this.#closed || measurement !== this.#generation) return;
+        this.#sizes = sizes;
+      } catch {
+        if (!this.#closed && measurement === this.#generation) this.#fail();
+        return;
+      }
     }
-    if (this.#closed) return;
     const density = chooseDensity(pixels, this.#sizes.sides);
     if (density === this.density && this.status !== "measuring") return;
     this.density = density;
@@ -132,7 +136,7 @@ export class PrintRun {
 
   /** Starts or resumes the frames. */
   play(): void {
-    if (this.#closed || this.job === null || this.job.still) return;
+    if (this.#closed || this.status === "playing" || this.job === null || this.job.still) return;
     if (this.status === "rested") this.#playedFor = 0;
     this.status = "playing";
     this.#schedule();
@@ -140,6 +144,7 @@ export class PrintRun {
 
   pause(): void {
     if (this.status !== "playing") return;
+    this.#generation++; // Discard a frame still in flight, even if play resumes immediately.
     this.#stopTimer();
     this.status = "paused";
   }
@@ -202,8 +207,9 @@ export class PrintRun {
   }
 
   async #show(): Promise<void> {
+    const generation = this.#generation;
     const frame = await this.#io.frame();
-    if (frame === null || this.#closed) return;
+    if (frame === null || generation !== this.#generation || this.#closed) return;
     this.frame = frame;
     this.shown++;
   }

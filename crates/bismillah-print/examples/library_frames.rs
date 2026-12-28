@@ -4,7 +4,7 @@
 //! `library_frames <density> <folder> <from> <frames>`. The folder's files, sorted by path,
 //! are the library, so a text's number is the same in every call.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#![allow(clippy::unwrap_used)]
 
 #[allow(dead_code)]
 #[path = "../tests/reader/mod.rs"]

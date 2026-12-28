@@ -1,0 +1,16 @@
+[package]
+name = "bismillah-text"
+version.workspace = true
+description = "A text's bytes and the editor's text, and why a save failed: one contract for the desktop and the phone"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+# No Tauri dependency (.claude/rules/rust.md).
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"

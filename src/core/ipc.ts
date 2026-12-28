@@ -38,6 +38,7 @@ export interface OpenedDocument {
    * are never saved. */
   sample: boolean;
   recovery: RecoveryEntry | null;
+  recovery_token: number | null;
   pending_recovery: PendingRecovery[];
 }
 
@@ -181,7 +182,6 @@ export interface PrintFrame {
   place: { index: number; count: number; name: string; round: number } | null;
 }
 export const printSizes = () => invoke<PrintSizes>("print_sizes");
-export type PairError = "not_a_key" | "not_saved";
 /** Keeps the phone's key and resolves with its check words. */
 export const printPair = (key: string) => invoke<string>("print_pair", { key });
 export const printStart = (id: number, text: string, selection: boolean, density: number) =>
@@ -200,8 +200,10 @@ export const openDialog = () => invoke<OpenedDocument | null>("doc_open_dialog")
 /** Help › Guide: the bundled guide, as a sample that is never saved. */
 export const openGuide = () => invoke<OpenedDocument>("doc_open_guide");
 /** `folder`: a library folder to start the dialog in. */
-export const newDialog = (folder: string | null = null) =>
-  invoke<OpenedDocument | null>("doc_new_dialog", { folder });
+export const newDialog = (folder: string | null = null, suggested: string | null = null) =>
+  invoke<OpenedDocument | null>("doc_new_dialog", { folder, suggested });
+export const resumeDocument = (replacing: number, original: number) =>
+  invoke<string | null>("doc_resume", { replacing, original });
 export const openRequested = () => invoke<OpenedDocument | null>("doc_open_requested");
 export const openRecovered = (token: number) =>
   invoke<OpenedDocument>("doc_open_recovered", { token });
@@ -218,8 +220,13 @@ export const settleRecovery = (id: number) => invoke<null>("recovery_settle", { 
 
 export const libraryGet = (refresh: boolean) => invoke<LibraryView>("library_get", { refresh });
 export const libraryOpenDialog = () => invoke<LibraryView | null>("library_open_dialog");
-export const libraryOpenFile = (path: string) =>
-  invoke<OpenedDocument>("library_open_file", { path });
+export interface LibraryOpen {
+  document: OpenedDocument;
+  generation: number;
+  recent: string[];
+}
+
+export const libraryOpenFile = (path: string) => invoke<LibraryOpen>("library_open_file", { path });
 /** Resolves with the new folder's path. */
 export const libraryNewFolder = (parent: string, name: string) =>
   invoke<string>("library_new_folder", { parent, name });

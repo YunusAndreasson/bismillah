@@ -1,0 +1,30 @@
+---
+import type { Text } from "../copy";
+import Line from "./Line.astro";
+
+/** The narrator, in a line above a headline: whose story begins, where and when. Over a list it is
+ * the heading itself. */
+interface Props {
+  text: Text;
+  as?: "p" | "h2";
+  id?: string;
+}
+
+const { text, as: Tag = "p", ...rest } = Astro.props;
+---
+
+<Tag {...rest} class="kicker"><Line text={text} /></Tag>
+
+<style>
+  .kicker {
+    max-inline-size: min(36em, var(--room, 100%));
+    font: var(--narrator);
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-box: normal;
+    text-wrap: balance;
+  }
+  p {
+    margin-block-end: var(--copy-gap);
+  }
+</style>

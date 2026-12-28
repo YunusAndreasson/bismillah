@@ -25,6 +25,14 @@ function panelFeedback(): Extension {
     previous = { state: view.state, panel };
     let status = panel.querySelector<HTMLElement>(".cm-search-feedback");
     if (!status) {
+      // Keep the native labels and tab order together when the options wrap.
+      const labels = panel.querySelectorAll("label");
+      if (labels.length) {
+        const options = document.createElement("div");
+        options.className = "cm-search-options";
+        labels[0]?.before(options);
+        options.append(...labels);
+      }
       status = document.createElement("div");
       status.className = "cm-search-feedback";
       status.id = `search-feedback-${++feedbackId}`;

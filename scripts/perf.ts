@@ -4,7 +4,7 @@
  * headless (scripts/headless.sh), never on the author's desktop.
  *
  *   pnpm perf [-- --binary target/release/bismillah] [--runs 10] [--idle 60]
- *             [--parts launch,typing,editing,scrolling,wordcount,idle,caret,resources,navigation]
+ *             [--parts launch,restore,typing,editing,scrolling,wordcount,idle,caret,resources,navigation,checking,boundary]
  *
  * 1. Launch to an editable caret: from the process's start to the `bismillah:editable`
  *    mark (the document is in the editor, which has focus), for a short document with no
@@ -28,6 +28,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { execFileSync } from "node:child_process";
+import { Text } from "@codemirror/state";
 import { remote } from "webdriverio";
 import { freePort, REPO, startDriver } from "../tests/driver.ts";
 import { countWords, WordCounter } from "../src/editor/wordCount.ts";
@@ -151,8 +152,9 @@ const ms = (n: number) => `${Math.round(n)} ms`;
 // ---------------------------------------------------------------------------------------
 // The app.
 
-const port = await freePort();
-const driver = await startDriver(port);
+const justWords = parts.size === 1 && parts.has("wordcount");
+const port = justWords ? 0 : await freePort();
+const driver = justWords ? null : await startDriver(port);
 const scratch = mkdtempSync(join(tmpdir(), "bismillah-perf-"));
 
 async function launch(doc: string) {
@@ -160,7 +162,9 @@ async function launch(doc: string) {
     hostname: "127.0.0.1",
     port,
     logLevel: "error",
-    capabilities: { "tauri:options": { application: binary, args: [doc] } } as never,
+    capabilities: {
+      "tauri:options": { application: binary, args: [doc] },
+    } as WebdriverIO.Capabilities,
   });
   // Not the e2e suite's waitForApp: it parses the whole document and waits for checking.
   await browser.waitUntil(
@@ -220,6 +224,13 @@ function memory(pid: number): string {
  * the word count run, and returns each key's time to the end of the next painted frame
  * and the frame intervals while typing.
  */
+declare global {
+  interface Window {
+    /** What the typing probe below collects in the app's page. */
+    __perf?: { frames: number[]; keys: number[]; typing: number[] };
+  }
+}
+
 async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   await browser.execute((n: string) => {
     const view = window.__bismillah?.view;
@@ -232,7 +243,7 @@ async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   }, needle);
   await browser.execute(() => {
     const perf = { frames: [] as number[], keys: [] as number[], typing: [0, 0] };
-    (window as unknown as { __perf: typeof perf }).__perf = perf;
+    window.__perf = perf;
     const loop = (t: number) => {
       perf.frames.push(t);
       requestAnimationFrame(loop);
@@ -254,7 +265,7 @@ async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   });
   const mark = (i: 0 | 1) =>
     browser.execute((n: number) => {
-      (window as unknown as { __perf: { typing: number[] } }).__perf.typing[n] = performance.now();
+      if (window.__perf) window.__perf.typing[n] = performance.now();
     }, i);
   await mark(0);
   for (let burst = 0; burst < 8; burst++) {
@@ -263,9 +274,7 @@ async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   }
   await mark(1);
   return browser.execute(() => {
-    const perf = (
-      window as unknown as { __perf: { frames: number[]; keys: number[]; typing: number[] } }
-    ).__perf;
+    const perf = window.__perf ?? { frames: [], keys: [], typing: [] };
     const [from = 0, to = 0] = perf.typing;
     const frames = perf.frames.filter((t) => t >= from && t <= to);
     const intervals = frames.slice(1).map((t, i) => t - (frames[i] ?? t));
@@ -282,16 +291,18 @@ try {
   if (parts.has("wordcount")) {
     const source = book(1024 * 1024);
     const counter = new WordCounter();
-    counter.count(source);
+    const doc = Text.of(source.split("\n"));
+    counter.countDoc(doc);
     const full: number[] = [];
     const cached: number[] = [];
     for (let i = 0; i < 30; i++) {
-      const edited = `${source}\nA new sentence ${i}.`;
+      const next = doc.append(Text.of(["", `A new sentence ${i}.`]));
+      const edited = next.toString();
       let start = performance.now();
       const expected = countWords(edited);
       full.push(performance.now() - start);
       start = performance.now();
-      const actual = counter.count(edited);
+      const actual = counter.countDoc(next);
       cached.push(performance.now() - start);
       if (expected !== actual) throw new Error("word counts differ");
     }
@@ -319,16 +330,77 @@ try {
   }
   const inLibrary = join(library, "letter.md");
   writeFileSync(inLibrary, readFileSync(short, "utf8"));
-  if (parts.has("idle") && !parts.has("launch")) {
-    const { browser } = await launch(library);
-    await browser.deleteSession();
-  }
   // A document alone in its folder, with nothing remembered: no library to list.
   const alone = join(scratch, "Alone");
   mkdirSync(alone);
   const lone = join(alone, "letter.md");
   writeFileSync(lone, readFileSync(short, "utf8"));
   const remembered = join(process.env.XDG_DATA_HOME ?? "", "bismillah", "state.json");
+
+  // A small writing folder next to a large hidden tree. The listing is tiny, but
+  // Linux registers a recursive watch for every directory, including hidden ones.
+  if (parts.has("restore")) {
+    const root = join(scratch, "Projects");
+    for (let group = 0; group < 50; group++) {
+      const dir = join(root, ".cache", String(group));
+      mkdirSync(dir, { recursive: true });
+      for (let i = 0; i < 1000; i++) mkdirSync(join(dir, String(i)));
+    }
+    const doc = join(root, "letter.md");
+    mkdirSync(join(process.env.XDG_DATA_HOME ?? "", "bismillah"), { recursive: true });
+    const samples = [];
+    for (let i = 0; i < runs; i++) {
+      writeFileSync(doc, readFileSync(short));
+      writeFileSync(
+        remembered,
+        JSON.stringify({ library: root, last_document: doc, recent: [doc] }),
+      );
+      const { browser, launchMs, pid, stages } = await launch(doc);
+      try {
+        const ready = await browser.execute(async () => {
+          const hooks = window.__bismillah;
+          if (hooks?.library().active !== "letter.md" || !document.querySelector(".status"))
+            throw new Error("Missing restored document or status line");
+          await new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          );
+          return performance.timeOrigin + performance.now();
+        });
+        samples.push({ launchMs, readyMs: ready - startedAt(pid), stages });
+
+        // An external edit straight after startup must reach the clean editor even
+        // if recursive watch registration is still in progress. Check later edits too.
+        for (const text of ["First change.", "Second change."]) {
+          writeFileSync(doc, text);
+          await browser.waitUntil(
+            () =>
+              browser.execute(
+                (expected) => window.__bismillah?.view.state.doc.toString() === expected,
+                text,
+              ),
+            { timeout: 30_000, interval: 100, timeoutMsg: "External edit missed after restore" },
+          );
+        }
+      } finally {
+        await browser.deleteSession();
+      }
+    }
+    results.restore = samples;
+    lines.push(
+      `Remembered library with 50,000 hidden directories, median of ${runs}: editable ${ms(
+        quantile(
+          samples.map((s) => s.launchMs),
+          0.5,
+        ),
+      )}, UI ready ${ms(
+        quantile(
+          samples.map((s) => s.readyMs),
+          0.5,
+        ),
+      )}`,
+    );
+    rmSync(remembered, { force: true });
+  }
 
   // Measure demand-loading separately: ordinary English checking, Arabic-only
   // checking, and a session whose writer switched both checkers off. Keep the same
@@ -378,6 +450,118 @@ try {
     rmSync(join(configDir, "settings.toml"), { force: true });
   }
 
+  // Sustained editing after the initial check. Repetition keeps the Rust cache hot
+  // while exercising thousands of distinct diagnostic positions in the webview.
+  if (parts.has("checking")) {
+    const configDir = join(process.env.XDG_CONFIG_HOME ?? "", "bismillah");
+    mkdirSync(configDir, { recursive: true });
+    const settings = join(configDir, "settings.toml");
+    const paragraph = "I will recieve the letter tomorow. الكتابةُ أمانةٌ. هاذا نص.";
+    const paragraphs = 4000;
+    for (const enabled of [false, true]) {
+      const doc = join(scratch, "checking.md");
+      writeFileSync(doc, (paragraph + "\n\n").repeat(paragraphs));
+      writeFileSync(
+        settings,
+        `schema = 1\ncheck_spelling = ${enabled}\ncheck_grammar = ${enabled}\n`,
+      );
+      rmSync(remembered, { force: true });
+      const { browser, pid } = await launch(doc);
+      try {
+        await browser.setTimeout({ script: 120_000 });
+        const pids = family(pid);
+        const start = performance.now();
+        const initial = cpuMs(pids);
+        // CodeMirror limits background parsing ahead of the viewport. Parse the entire fixture.
+        await browser.execute(() => window.__bismillah?.settle());
+        const settled = await browser.execute(() => window.__bismillah?.lintSettled(110_000));
+        if (!settled) throw new Error("checking did not settle");
+        const settleMs = Math.round(performance.now() - start);
+        const settleCpuMs = cpuMs(pids) - initial;
+        const diagnostics = await browser.execute(() => window.__bismillah?.diagnostics().length);
+        if (
+          diagnostics === undefined ||
+          (enabled ? diagnostics !== paragraphs * 3 : diagnostics !== 0)
+        )
+          throw new Error(`unexpected diagnostic count: ${diagnostics}`);
+        await browser.pause(2000);
+        const rssBefore = rssMiB(pids);
+        const before = cpuMs(pids);
+        const edits = await browser.execute(async () => {
+          const view = window.__bismillah?.view;
+          if (!view) throw new Error("no editor");
+          const original = view.state.doc.toString();
+          const at = view.state.doc.lineAt(Math.floor(original.length / 2)).from;
+          view.dispatch({ selection: { anchor: at }, scrollIntoView: true });
+          const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+          await frame();
+          const times = [];
+          for (let i = 0; i < 120; i++) {
+            const start = performance.now();
+            view.dispatch({
+              changes: { from: at, insert: "A" },
+              selection: { anchor: at + 1 },
+              userEvent: "input.type",
+            });
+            view.dispatch({
+              changes: { from: at, to: at + 1 },
+              selection: { anchor: at },
+              userEvent: "delete.backward",
+            });
+            times.push(performance.now() - start);
+            await frame();
+          }
+          if (original !== view.state.doc.toString()) throw new Error("edit mismatch");
+          return times;
+        });
+        const editCpuMs = cpuMs(pids) - before;
+        const rssAfter = rssMiB(pids);
+        const name = `Checking ${enabled ? "on" : "off"}`;
+        results[name] = {
+          diagnostics,
+          settleMs,
+          settleCpuMs,
+          rssBefore,
+          editCpuMs,
+          rssAfter,
+          edits,
+        };
+        lines.push(
+          `${name}, ${diagnostics} diagnostics: settled after ready in ${settleMs} ms (${settleCpuMs} ms CPU); 120 insert/delete pairs ${editCpuMs} ms CPU, median ${ms(quantile(edits, 0.5))}, p95 ${ms(quantile(edits, 0.95))}; RSS ${rssBefore} → ${rssAfter} MiB`,
+        );
+      } finally {
+        await browser.deleteSession();
+        rmSync(settings, { force: true });
+      }
+    }
+  }
+
+  // A paragraph bigger than the checker budget used to loop indefinitely.
+  // Leave the app alone during the CPU sample, even on a broken baseline.
+  if (parts.has("boundary")) {
+    const doc = join(scratch, "boundary.md");
+    const text =
+      "`" + "x".repeat(6100) + "`\n\n" + "A clean sentence.\n\n".repeat(100) + "I will recieve it.";
+    writeFileSync(doc, text);
+    const { browser, pid } = await launch(doc);
+    try {
+      await browser.execute(() => window.__bismillah?.settle());
+      await browser.pause(15_000);
+      const settled = await browser.execute(() => window.__bismillah?.lintSettled(1000));
+      const diagnostics = await browser.execute(() => window.__bismillah?.diagnostics().length);
+      const pids = family(pid);
+      const start = cpuMs(pids);
+      await browser.pause(idleSeconds * 1000);
+      const cpu = cpuMs(pids) - start;
+      results.boundary = { settled, diagnostics, cpu, seconds: idleSeconds, rss: rssMiB(pids) };
+      lines.push(
+        `Long paragraph, settled ${settled}, ${diagnostics} diagnostics: ${cpu} ms CPU in ${idleSeconds} s`,
+      );
+    } finally {
+      await browser.deleteSession();
+    }
+  }
+
   if (parts.has("navigation")) {
     const root = join(scratch, "Navigation");
     for (let folder = 0; folder < 40; folder++) {
@@ -388,12 +572,15 @@ try {
         writeFileSync(join(dir, `${name} ${file}.md`), "Text.\n");
       }
     }
-    const { browser } = await launch(lone);
+    // Launch with the folder. The test_library IPC hook is debug-only.
+    const { browser } = await launch(root);
     try {
-      await browser.execute(async (path: string) => {
-        await window.__bismillah?.setLibrary(path);
+      // Four rounds include 52 queries, 16 panel openings and four file loads.
+      // Keep software rendering inside the driver deadline without changing timings.
+      await browser.setTimeout({ script: 110_000 });
+      await browser.execute(async () => {
         await window.__bismillah?.lintSettled(30_000);
-      }, root);
+      });
       await browser.pause(3000);
       const measured = await browser.execute(async () => {
         // A MessageChannel task after rAF runs after the frame paints, as in typeIn.
@@ -409,14 +596,33 @@ try {
               channel.port2.postMessage(null);
             }),
           );
+        const hooks = window.__bismillah;
+        if (!hooks || hooks.library().paths.length !== 10_040)
+          throw new Error("navigation library missing");
+        const panels = {
+          "app.findAnything": [] as number[],
+          "app.settings": [] as number[],
+          "app.commandPalette": [] as number[],
+        };
+        const fileOpens: number[] = [];
         const opened: number[] = [];
         const queries: { query: string; ms: number; count: number }[] = [];
         for (let round = 0; round < 4; round++) {
+          for (const id of ["app.findAnything", "app.settings", "app.commandPalette"] as const) {
+            const start = performance.now();
+            hooks.run(id);
+            await painted();
+            panels[id].push(performance.now() - start);
+            if (!document.querySelector(".panel-input")) throw new Error(id + " did not open");
+            hooks.run(id);
+            await painted();
+            if (document.querySelector(".panel-input")) throw new Error(id + " did not close");
+          }
           let start = performance.now();
-          window.__bismillah?.run("file.quickOpen");
+          hooks.run("file.quickOpen");
           await painted();
           opened.push(performance.now() - start);
-          const input = document.querySelector<HTMLInputElement>(".picker-input");
+          const input = document.querySelector<HTMLInputElement>(".panel-input");
           if (!input) throw new Error("quick open did not open");
           for (const query of [
             "n",
@@ -427,6 +633,9 @@ try {
             "hadith",
             "سلام",
             "chapter 2",
+            "Part 25/",
+            "Part 25/notes",
+            "Part 25/سلام",
             "zzzz",
             "",
           ]) {
@@ -437,16 +646,26 @@ try {
             queries.push({
               query,
               ms: performance.now() - start,
-              count: document.querySelectorAll(".picker-item").length,
+              count: document.querySelectorAll('#panel-list [role="option"]').length,
             });
           }
           // Escape follows the actual dialog close path, including focus return.
           input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           await painted();
+          const name = round % 2 ? "سَلَام 2.md" : "notes 0.md";
+          start = performance.now();
+          await hooks.openLibraryFile("Part " + String(round) + "/" + name);
+          await painted();
+          fileOpens.push(performance.now() - start);
+          if (hooks.view.contentDOM.getAttribute("aria-label") !== name)
+            throw new Error("wrong file opened");
         }
-        return { opened, queries };
+        return { opened, queries, panels, fileOpens };
       });
       results.navigation = measured;
+      for (const [id, times] of Object.entries(measured.panels))
+        lines.push(`${id} to paint, median ${ms(quantile(times, 0.5))}`);
+      lines.push(`Library file to paint, median ${ms(quantile(measured.fileOpens, 0.5))}`);
       lines.push(
         `Quick open, 10,000 files: open median ${ms(quantile(measured.opened, 0.5))}; query median ${ms(
           quantile(
@@ -704,28 +923,39 @@ try {
   // 3. Idle, with the short document in its library of 1,000 files, once checking has
   // settled.
   if (parts.has("idle")) {
+    // Previous scenarios can clear or replace the remembered library.
+    await (await launch(library)).browser.deleteSession();
     const { browser: idle, pid: idlePid } = await launch(inLibrary);
-    await idle.execute(async () => {
-      await window.__bismillah?.lintSettled(30_000);
-    });
-    await idle.pause(5000);
-    const pids = family(idlePid);
-    const before = cpuMs(pids);
-    await idle.pause(idleSeconds * 1000);
-    const used = cpuMs(pids) - before;
-    results.idle = {
-      seconds: idleSeconds,
-      cpuMs: used,
-      processes: pids.length,
-      rssMiB: rssMiB(pids),
-    };
-    lines.push(
-      `Idle for ${idleSeconds} s with a library of 1,000 files (${pids.length} processes): ${used} ms of CPU; ${memory(idlePid)}`,
-    );
-    await idle.deleteSession();
+    try {
+      await idle.setTimeout({ script: 40_000 });
+      const ready = await idle.execute(async () => {
+        const hooks = window.__bismillah;
+        return (
+          (await hooks?.lintSettled(30_000)) &&
+          hooks?.library().paths.filter((path) => path.endsWith(".md")).length === 1001
+        );
+      });
+      if (!ready) throw new Error("idle library or checking did not settle");
+      await idle.pause(5000);
+      const pids = family(idlePid);
+      const before = cpuMs(pids);
+      await idle.pause(idleSeconds * 1000);
+      const used = cpuMs(pids) - before;
+      results.idle = {
+        seconds: idleSeconds,
+        cpuMs: used,
+        processes: pids.length,
+        rssMiB: rssMiB(pids),
+      };
+      lines.push(
+        `Idle for ${idleSeconds} s with a library of 1,000 files (${pids.length} processes): ${used} ms of CPU; ${memory(idlePid)}`,
+      );
+    } finally {
+      await idle.deleteSession();
+    }
   }
 } finally {
-  driver.kill();
+  driver?.kill();
   rmSync(scratch, { recursive: true, force: true });
 }
 

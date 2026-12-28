@@ -1,0 +1,55 @@
+---
+import { copy } from "../copy";
+
+/**
+ * A film that plays once over its picture, when it comes into view (site.ts, once). It is a
+ * button, because anything that moves for more than five seconds needs a way to stop it: a
+ * press pauses it, and plays it again when it is done. Where it won't play by itself
+ * (without the script, with reduced motion), the picture shows how it ends, and until then
+ * how it begins (Photograph.astro, before).
+ */
+interface Props {
+  /** The folder of its files in public/media/ (scripts/media.sh), and of those for a window taller
+      than it is wide. */
+  film: string;
+  narrow?: string;
+  /** What it shows, for the button's name. */
+  label: string;
+}
+
+const { film, narrow, label } = Astro.props;
+---
+
+<button type="button" hidden data-once data-label={label} data-play={copy.motion.play}
+  data-pause={copy.motion.pause}>
+  <video muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"
+    data-folder={film} data-narrow={narrow}></video>
+</button>
+
+<style>
+  button {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    background: none;
+    cursor: default;
+    outline-offset: -2px;
+    object-fit: cover;
+    object-position: var(--look, 50% 50%);
+  }
+  video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: inherit;
+    object-position: inherit;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  button:global([data-shown]) video {
+    opacity: 1;
+  }
+</style>

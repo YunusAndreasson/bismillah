@@ -1,17 +1,19 @@
-import { EditorSelection, EditorState } from "@codemirror/state";
+import { defaultKeymap } from "@codemirror/commands";
+import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import { ensureSyntaxTree } from "@codemirror/language";
+import { EditorView, keymap, runScopeHandlers } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import { markdownDialect } from "./dialect.ts";
-import { paragraphBreak, paragraphs, undoBreak } from "./paragraphs.ts";
+import { gapCloses, paragraphBreak, paragraphs, undoBreak } from "./paragraphs.ts";
 
 /** A parsed state with the caret at `|` (removed from the text). */
-function at(marked: string): EditorState {
+function at(marked: string, more: Extension = []): EditorState {
   const caret = marked.indexOf("|");
   const doc = marked.replace("|", "");
   const state = EditorState.create({
     doc,
     selection: EditorSelection.cursor(caret),
-    extensions: [markdownDialect(), paragraphs()],
+    extensions: [markdownDialect(), paragraphs(), keymap.of(defaultKeymap), more],
   });
   ensureSyntaxTree(state, state.doc.length, 5000);
   return state.update({}).state;
@@ -100,5 +102,68 @@ describe("Backspace after a paragraph break", () => {
       userEvent: "input",
     }).state;
     expect(undoBreak(typed)).toBeNull();
+  });
+});
+
+describe("without a Shift-Enter, on a phone (ADR-0033)", () => {
+  /** What's typed there, with `⏎` for Enter and `⌫` for Backspace, and the caret marked. */
+  function typed(keys: string, marked = "|"): string {
+    const view = new EditorView({ state: at(marked, gapCloses.of(true)) });
+    for (const key of keys) {
+      const name = { "⏎": "Enter", "⌫": "Backspace" }[key];
+      if (name) {
+        const pressed = new KeyboardEvent("keydown", { key: name });
+        expect(runScopeHandlers(view, pressed, "editor")).toBe(true);
+      } else view.dispatch(view.state.replaceSelection(key));
+    }
+    const { state } = view;
+    const { head } = state.selection.main;
+    view.destroy();
+    return `${state.sliceDoc(0, head)}|${state.sliceDoc(head)}`;
+  }
+
+  it("begins a paragraph with Enter, as anywhere", () => {
+    expect(typed("One.⏎Two.")).toBe("One.\n\nTwo.|");
+  });
+
+  it("closes the gap with Backspace, and joins the lines with the next", () => {
+    expect(typed("One.⏎⌫")).toBe("One.\n|");
+    expect(typed("One.⏎⌫⌫")).toBe("One.|");
+    // Later as well, because it's an ordinary Backspace.
+    expect(typed("⌫", "One.\n\n|Two.")).toBe("One.\n|Two.");
+  });
+
+  it("goes on with lines where there are lines", () => {
+    expect(typed("12 High Street⏎⌫Leeds⏎England")).toBe("12 High Street\nLeeds\nEngland|");
+    expect(typed("⏎Floor 2", "12 High Street|\nLeeds")).toBe("12 High Street\nFloor 2|\nLeeds");
+  });
+
+  it("begins a paragraph with Enter on the empty line after them", () => {
+    expect(typed("One,⏎⌫two⏎⏎Three")).toBe("One,\ntwo\n\nThree|");
+  });
+
+  it("leaves lists to themselves", () => {
+    expect(typed("- one⏎two")).toBe("- one\n- two|");
+  });
+
+  it.each([
+    ["with a gap", "- one⏎⏎Two", "|", "- one\n\nTwo|"],
+    ["that Backspace closes", "1. one⏎⏎⌫", "|", "1. one\n|"],
+    ["before what comes after it", "⏎Two", "- one\n- |\n\nThree", "- one\n\nTwo|\n\nThree"],
+    [
+      "and begins another for what's left",
+      "⏎Two",
+      "- one\n- |\n- three",
+      "- one\n\nTwo|\n\n- three",
+    ],
+    ["one level at a time", "⏎", "- one\n  - two\n  - |", "- one\n  - two\n- |"],
+    ["where there's a gap already", "⏎Two", "- one\n\n- |", "- one\n\nTwo|"],
+    ["where nothing was in it", "⏎", "One.\n\n- |", "One.\n\n|"],
+  ])("ends a list %s", (_name, keys, before, after) => {
+    expect(typed(keys, before)).toBe(after);
+  });
+
+  it("doesn't take a rule for a list", () => {
+    expect(typed("⏎", "Title\n-|")).toBe("Title\n-\n|");
   });
 });

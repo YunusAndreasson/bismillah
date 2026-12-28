@@ -4,6 +4,7 @@ export type Frame =
   | { state: "receiving"; resolved: number; total: number }
   | {
       state: "stored";
+      library_changed: boolean;
       digest: string;
       name: string;
       selection: boolean;
@@ -14,6 +15,22 @@ export type Frame =
       text: string | null;
       run: RunProgress | null;
     };
+
+export interface Reading {
+  name: string | null;
+  selection: boolean;
+  digest: string;
+  bytes: number;
+  exact: boolean;
+}
+
+/** A damaged copy has the requested digest as its ID, even when its bytes differ. */
+export function alreadyShowing(
+  reading: Reading | null,
+  frame: Pick<Reading, "digest" | "name">,
+): boolean {
+  return reading?.exact === true && reading.digest === frame.digest && reading.name === frame.name;
+}
 
 /** How far a *Print whole library* run has got, in the numbers the stick shows. */
 export interface RunProgress {
@@ -59,20 +76,11 @@ export function runStanding(run: RunProgress): string {
   return `${grouped.format(run.have)} of ${grouped.format(run.count)} texts are here. Still lacks ${list}.`;
 }
 
-/** As on the desktop's status line: the name is isolated without its ending, so an Arabic
- * name reads "سلام.md" in the interface's direction rather than "md.سلام". */
-export function nameParts(name: string): { stem: string; ending: string } {
-  const match = /\.(md|markdown)$/i.exec(name);
-  return match
-    ? { stem: name.slice(0, match.index), ending: match[0] }
-    : { stem: name, ending: "" };
-}
-
 const refusals: Record<ReceiveError, string> = {
   damaged: "These codes didn't make a whole text, so nothing was stored. Show the print again.",
-  version: "These codes are from another version of bismillah, so nothing was stored.",
+  version: "These codes are from another version of the app, so nothing was stored.",
   too_long: "This text is too long for this app, so nothing was stored.",
-  not_stored: "The text arrived, but this phone couldn't store it, so nothing was kept.",
+  not_stored: "This phone couldn't confirm the text was stored. Show the print again.",
   other_key:
     "These codes are sealed to another key, so nothing was stored. Type this phone's key into the stick again.",
 };

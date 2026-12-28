@@ -1,0 +1,47 @@
+---
+import type { Text } from "../copy";
+import Feature from "./Feature.astro";
+import Headline from "./Headline.astro";
+import Kicker from "./Kicker.astro";
+import Line from "./Line.astro";
+
+// What a photograph says, large, then in a few lines: under it, or laid on its dark part (.laid
+// in Base.astro). A quotation in the slot stands beside those lines.
+interface Props {
+  /** What the app calls it. */
+  name?: string;
+  /** Whose story it is, and when. */
+  kicker?: Text;
+  heading?: string;
+  lines?: readonly Text[];
+  /** The book a story is told in. */
+  source?: string;
+}
+
+const { name, kicker, heading, lines = [], source, ...rest } = Astro.props;
+---
+
+<div {...rest} class="wrap">
+  {name && <Feature name={name} />}
+  {kicker && <Kicker text={kicker} />}
+  {heading && <Headline text={heading} />}
+  {lines.length > 0 && (
+    <div class:list={["said", { split: Astro.slots.has("default") }]}>
+      <div>
+        {lines.map((line) => <p class="prose"><Line text={line} /></p>)}
+        {source && <cite>{source}</cite>}
+      </div>
+      <slot />
+    </div>
+  )}
+</div>
+
+<style>
+  .said {
+    max-inline-size: var(--room, none);
+
+    :global(h2) + & {
+      margin-block-start: var(--under-headline);
+    }
+  }
+</style>

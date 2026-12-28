@@ -43,6 +43,13 @@ describe("lineHang", () => {
     ]);
   });
 
+  it("keeps every list marker, including ordered lists with a closing parenthesis", () => {
+    for (const prefix of ["+ ", "* ", "- ", "1) ", "12. "]) {
+      expect(hangs(prefix + "كلمة")[0]?.prefix).toBe(prefix);
+    }
+    expect(hangs("Latin prose\nنص عربي\n\n===\n")).toEqual([null, null, null, null, null]);
+  });
+
   it("keeps task boxes on the reading edge", () => {
     expect(hangs("- [ ] open")[0]).toEqual({ prefix: "- ", shift: [], level: 0 });
   });

@@ -3,16 +3,10 @@
 // ADR-0017), on this site's own address (astro.config.mjs `site`), so the address
 // changes in one place at launch. Both are written here; with the script, a visitor
 // sees only their own computer's (site.ts). Without it, or on a phone or tablet, which
-// can't make a stick, both stay. Stick.astro places it twice, inside step 2 when the
-// steps stand one under another and under all three when they stand side by side;
-// CSS shows one, so `where` keeps the ids apart.
+// can't make a stick, both stay.
 import { copy } from "../copy";
 
-interface Props {
-  where: string;
-}
-const { where } = Astro.props;
-const s = copy.stick;
+const s = copy.make;
 const site = Astro.site;
 if (!site) throw new Error("Commands.astro: the commands need `site` in astro.config.mjs");
 const lines = {
@@ -30,48 +24,46 @@ const commands = (["unix", "windows"] as const).map((os) => ({
   {
     commands.map((c) => (
       <div class="for" data-os={c.os}>
-        <p class="label" id={`command-${c.os}-${where}`}>
+        <p class="label note" id={`command-${c.os}`}>
           {c.label}
         </p>
         <div class="command" data-command>
           <code>{c.parts.map((part, i) => (i === 0 ? part : [<wbr />, part]))}</code>
           <button
             type="button"
+            class="control"
             hidden
             data-copy
             data-copied={s.copied}
-            aria-describedby={`command-${c.os}-${where}`}
+            aria-describedby={`command-${c.os}`}
           >
             {s.copy}
           </button>
-          <span class="visually-hidden" role="status" data-copy-status />
         </div>
       </div>
     ))
   }
-  <p class="details">{s.update}</p>
-  <p class="details">{s.details}</p>
+  <p class="details note">{s.update}</p>
+  <p class="details note">{s.details}</p>
 </div>
 
 <style>
   /* Each command under the name of the computers it is for, when both show. */
   .for + .for {
-    margin-block-start: calc(0.75 * var(--L));
+    margin-block-start: 1.25em;
   }
 
-  .label,
-  .details {
-    color: var(--page-secondary);
-    font-size: var(--size-small);
+  .note {
+    text-wrap: balance;
   }
 
   .label {
-    margin: 0 0 calc(0.25 * var(--L));
+    margin-block-end: 0.4em;
   }
 
-  /* The command, in the machine's dark: what to paste into the terminal. One click
-     selects all of it; with the script, a button copies it. In a narrow column the
-     button goes under the command, so the address keeps its words whole. */
+  /* The command: what to paste into the terminal. One click
+       selects all of it; with the script, a button copies it. In a narrow column the
+       button goes under the command, so the address keeps its words whole. */
   .command {
     display: flex;
     flex-wrap: wrap;
@@ -79,47 +71,56 @@ const commands = (["unix", "windows"] as const).map((os) => ({
     align-items: center;
     gap: 4px 12px;
     padding: 8px 8px 8px 16px;
-    background: var(--night);
-    color: var(--page);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
     font-size: var(--size-ui);
   }
 
   /* An address breaks after a slash (the <wbr>s) or at a space, and inside a word only
-     when a column is too narrow for anything else, so it never pushes the page wider. */
+       when a column is too narrow for anything else, so it never pushes the page wider. */
   .command code {
-    /* Room for a command's first line, curl -fsSL https://bismillah.ink/. */
+    /* Room for a command's first line, curl -fsSL https://emotional.ink/. */
     flex: 1 1 33ch;
     min-inline-size: 0;
     padding-block: 10px;
-    font: inherit;
+    font: 500 1rem / 1.5 var(--mono);
+    font-size-adjust: none;
+    color: inherit;
     white-space: pre-wrap;
+    text-wrap: balance;
     overflow-wrap: anywhere;
     user-select: all;
   }
 
-  /* Green means something to press, as in the editor. */
   .command button {
     flex: none;
-    min-inline-size: 8ch;
-    block-size: 44px;
+    display: grid;
+    align-content: center;
+    block-size: var(--press);
     padding-inline: 16px;
     border: 0;
-    background: var(--caret);
+    background: var(--ink);
     color: var(--page);
-    font: inherit;
-    cursor: pointer;
-  }
 
-  .command button:focus-visible {
-    outline-color: var(--page);
-    outline-offset: -5px;
+    /* Room for the longer of its two words, so that nothing moves. */
+    &::after {
+      content: attr(data-copied) / "";
+      block-size: 0;
+      visibility: hidden;
+    }
+
+    &:focus-visible {
+      outline-color: var(--page);
+      outline-offset: -5px;
+    }
   }
 
   .details {
-    margin: calc(0.25 * var(--L)) 0 0;
+    margin-block-start: 0.4em;
   }
 
   .for + .details {
-    margin-block-start: calc(0.5 * var(--L));
+    margin-block-start: 0.8em;
   }
 </style>

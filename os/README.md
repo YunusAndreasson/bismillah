@@ -1,6 +1,6 @@
-# The bismillah stick
+# The ink stick
 
-A USB stick that starts a laptop straight into bismillah and nothing else. The stick has no network, no shell and no other program. Your texts are encrypted on it, and the laptop it boots on is left untouched. You don't change the laptop's firmware settings: Secure Boot stays on.
+A USB stick that starts a laptop straight into emotional and nothing else. The stick has no network, no shell and no other program. Your texts are encrypted on it, and the laptop it boots on is left untouched. You don't change the laptop's firmware settings: Secure Boot stays on.
 
 This folder builds it. The plan and each phase's results are in [PLAN.md](PLAN.md), and the decisions are in [ADR-0013](../docs/decisions/0013-appliance-os.md) and [ADR-0014](../docs/decisions/0014-stick-stays-on-debian.md). The security audit is [docs/audits/2026-10-22-stick-1.0.md](../docs/audits/2026-10-22-stick-1.0.md).
 
@@ -15,16 +15,16 @@ while typing. Physical clicks and two-finger scrolling remain available.
 On a Mac or a Linux computer, in a terminal:
 
 ```bash
-curl -fsSL https://bismillah.ink/install.sh | sh
+curl -fsSL https://emotional.ink/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://bismillah.ink/install.ps1 | iex
+irm https://emotional.ink/install.ps1 | iex
 ```
 
-The command downloads the published image (about 350 MB) and checks each part against its sha256. It then lists the USB disks and asks which one is the stick. It refuses a disk that isn't USB, that holds the computer's own system, or that is too small, and it writes nothing until you type the stick's name back. It asks for your password (on Windows, for permission) only to read and write the stick. On a bismillah stick it offers to update the system and keep the texts, or to erase the stick and start again. Everything it writes is read back. How it works, and why it is trusted: [ADR-0017](../docs/decisions/0017-published-stick.md).
+The command downloads the published image (about 350 MB) and checks each part against its sha256. It then lists the USB disks and asks which one is the stick. It refuses a disk that isn't USB, that holds the computer's own system, or that is too small, and it writes nothing until you type the stick's name back. It asks for your password (on Windows, for permission) only to read and write the stick. On an ink stick it offers to update the system and keep the texts, or to erase the stick and start again. Everything it writes is read back. How it works, and why it is trusted: [ADR-0017](../docs/decisions/0017-published-stick.md).
 
 No image is published yet (the hosting is still to be chosen), so for now the command says so and stops. `pnpm os:installer` builds the installer for each OS, and `pnpm os:publish` turns a release build into the download (`os/out/publish/`).
 
@@ -86,7 +86,7 @@ Each claim says how it is known: **tested** means a VM scenario checks it on eve
 
 - **Tested: the stick sends nothing on a network.** In a VM with network cards attached, including PCIe and USB cards plugged in while it runs, the release image sends zero frames. The frames are captured by QEMU, outside the stick.
 - **Audited:** the image has no network, Wi-Fi or Bluetooth drivers, and no network firmware.
-- **Tested: your texts are encrypted at rest** (LUKS2, Argon2id). A lost or stolen stick that is powered off reveals only the keyboard layout's name and that it is a bismillah stick.
+- **Tested: your texts are encrypted at rest** (LUKS2, Argon2id). A lost or stolen stick that is powered off reveals only the keyboard layout's name and that it is an ink stick.
 - **Tested: the stick never writes to the laptop's disks.** It never mounts them or uses their swap, and it never assembles their RAID or LVM volumes (it has no tools for either). In the VM the laptop's disk is a qcow2 overlay. After setup, writing and power-off, QEMU counts zero write requests to it and the overlay holds no data.
 - **Measured and disclosed: firmware variables.** One boot through the stick changes these variables in the laptop's firmware:
   - `SbatLevel`, written by shim. It records the Secure Boot revocation level (SBAT) that current shims all write. Another system on the laptop that boots with Secure Boot on through an older shim or GRUB would then be refused until it is updated. With Secure Boot off, SBAT isn't enforced.
