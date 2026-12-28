@@ -17,7 +17,9 @@ export function setTextSize(scale: number): void {
 export function followTextSize(changed: () => void): () => void {
   const letter = document.createElement("span");
   letter.className = "visually-hidden";
-  letter.setAttribute("aria-hidden", "true");
+  // Nobody reads it, and where nothing can be written “Select all” would end in it, which closes
+  // Android's menu.
+  letter.inert = true;
   letter.style.font = BODY.font;
   // On the page it would be more than the screen holds, and the whole app could be scrolled.
   letter.style.position = "fixed";
