@@ -56,10 +56,13 @@ Writer: a typewriter, with only the best of the computer.
 - **The ink stick.** A USB stick that starts a PC laptop straight into
   emotional, with no network, no other apps and your texts encrypted on it
   ([os/README.md](os/README.md)). Its image isn't published yet.
+- **A phone app.** The same writing page on a phone, with texts kept there as
+  Markdown files ([mobile/PLAN.md](mobile/PLAN.md)). It isn't published yet.
 
 And just as deliberately, it has **no** accounts, subscriptions, ads, telemetry,
-cloud sync, generative AI, or networking features. Nothing writes for you, and
-links never open. See [PRIVACY.md](PRIVACY.md).
+cloud sync, generative AI, or networking features. Nothing writes for you. On the
+desktop and the stick links never open, and the phone hands a tapped link to its
+browser or mail app. See [PRIVACY.md](PRIVACY.md).
 
 <table>
   <tr>
