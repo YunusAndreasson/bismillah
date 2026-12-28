@@ -22,7 +22,7 @@ RUN rm -f /etc/apt/sources.list.d/* \
       librsvg2-dev libssl-dev \
  && rm -rf /var/lib/apt/lists/*
 
-# trixie's rustc is 1.85; the workspace needs >= 1.90 (Cargo.toml rust-version).
+# trixie's rustc is 1.85; the workspace needs >= 1.94 (Cargo.toml rust-version).
 # The installers are checked against the hashes in os/inputs.lock before they run:
 # this container compiles the helper that runs as root on the stick.
 ARG RUST_VERSION

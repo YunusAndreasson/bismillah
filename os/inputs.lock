@@ -8,7 +8,7 @@
 DEBIAN_SNAPSHOT=20261021T083704Z
 # The app's build container (os/build/Containerfile): its base by digest, not a tag.
 CONTAINER_BASE=docker.io/library/debian@sha256:913f6706df59a68922d1dd08f78c2476560a8d367897200a6005b00e5f67c2d5
-# trixie's rustc is 1.85; the workspace needs >= 1.90 (Cargo.toml rust-version).
+# trixie's rustc is 1.85; the workspace needs >= 1.94 (Cargo.toml rust-version).
 RUST_VERSION=1.99.0
 # The installers the container runs, checked by hash (static.rust-lang.org's
 # rustup-init.sha256; nodejs.org's SHASUMS256.txt for the linux-x64 tarball).
