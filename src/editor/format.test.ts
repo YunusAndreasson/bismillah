@@ -131,7 +131,7 @@ describe("marks", () => {
 
   it("never parts a letter from its vowel marks", () => {
     const text = "بِسْمِ";
-    // After the first letter, before its kasra.
+    // From after the first letter, before its kasra, to before the second one's sukūn.
     const state = EditorState.create({
       doc: text,
       selection: EditorSelection.range(1, 3),
@@ -140,9 +140,8 @@ describe("marks", () => {
     ensureSyntaxTree(state, text.length, 5000);
     const parsed = state.update({}).state;
     const next = parsed.update(toggleMark(parsed, "bold") ?? {}).state;
-    const doc = next.doc.toString();
-    expect(doc.replaceAll("**", "")).toBe(text);
-    expect(doc).not.toMatch(/\*\*[ً-ْ]/u);
+    // Both letters that the selection has a part of, each with its mark.
+    expect(next.doc.toString()).toBe("**بِسْ**مِ");
   });
 
   it("takes a mark it would cut through whole", () => {

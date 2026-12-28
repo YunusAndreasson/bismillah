@@ -202,6 +202,7 @@ describe("document session", () => {
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
     expect(await sample.flush()).toBe(true);
     expect(sample.state.kind).toBe("sample");
+    expect(sample.canLeave).toBe(true);
     const readOnly = new DocumentSession(doc({ read_only: true }), () => text, io);
     expect(readOnly.state.kind).toBe("read_only");
     expect(await readOnly.flush()).toBe(true);
@@ -224,6 +225,9 @@ describe("document session", () => {
     const session = new DocumentSession(doc(), () => text, io);
     type(session, "a");
     session.dispose();
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
+    type(session, "b");
+    void session.save(true);
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
     expect(calls).toHaveLength(0);
   });

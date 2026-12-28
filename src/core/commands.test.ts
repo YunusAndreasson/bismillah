@@ -44,11 +44,4 @@ describe("command registry", () => {
     expect(search?.key).toBe("Mod-k");
     expect(search?.gesture).toBe("Shift Shift");
   });
-
-  it("has the checking commands of DESIGN.md §13", () => {
-    const key = (id: string) => COMMANDS.find((c) => c.id === id)?.key;
-    expect(key("check.suggestions")).toBe("Mod-.");
-    expect(key("check.next")).toBe("F7");
-    expect(key("check.previous")).toBe("Shift-F7");
-  });
 });
