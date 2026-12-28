@@ -959,6 +959,65 @@ if (enlarge) {
   });
 }
 
+/** Chooses the second word of a line and drags the choice on over the third, as a finger does with
+ * Android's handles. The next thing can follow at once: through the menu itself (below) it's too
+ * late here to come while CodeMirror still waits for more of the drag. */
+async function drag(page: Page, line: number): Promise<void> {
+  for (const words of [1, 2]) {
+    await page.evaluate(`(() => {
+      const lines = [...document.querySelectorAll('.cm-line')].filter((each) => each.textContent.trim());
+      const spaces = [...lines[${line}].textContent.matchAll(/ /g)].map((space) => space.index);
+      const at = (place) => {
+        const texts = document.createTreeWalker(lines[${line}], NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          if (place <= texts.currentNode.length) return [texts.currentNode, place];
+          place -= texts.currentNode.length;
+        }
+      };
+      getSelection().setBaseAndExtent(...at(spaces[0] + 1), ...at(spaces[${words}]));
+    })()`);
+    await wait(100);
+  }
+}
+
+/** What the menu's entry tells the page. */
+const pick = (page: Page, entry: "cut" | "paste") =>
+  page.evaluate(`(() => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', '7');
+    document.querySelector('.cm-content').dispatchEvent(
+      new ClipboardEvent('${entry}', { clipboardData, bubbles: true, cancelable: true }));
+  })()`);
+
+for (const [script, words, typed] of [
+  ["Latin", "one two three four.", "XY"],
+  ["Arabic", "بسم الله الرحمن الرحيم.", "سص"],
+] as const) {
+  await test(`what follows a choice made with the handles goes in its place, in ${script}`, async (page) => {
+    await begin(page, `${words}\n${words}\n${words}\n${words}`);
+    const acts = [
+      () => pick(page, "cut"),
+      () => pick(page, "paste"),
+      () => page.format("Bold"),
+      () => Promise.resolve(),
+    ];
+    for (const [line, act] of acts.entries()) {
+      await drag(page, line);
+      await act();
+      await page.type(typed);
+      // Longer than CodeMirror waits, so that every line begins afresh.
+      await wait(1200);
+    }
+    const [first, , , last] = words.split(" ");
+    const text = [typed, `7${typed}`, `**${typed}**`, typed]
+      .map((put) => `${first} ${put} ${last}`)
+      .join("\n\n");
+    await expectShown(page, text);
+    await page.waitForSaved();
+    expectText(text);
+  });
+}
+
 const menu = device.menu?.bind(device);
 if (menu) {
   await test("Android's own menu copies, pastes and chooses all, each in its place", async (page) => {

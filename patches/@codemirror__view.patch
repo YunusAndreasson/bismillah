@@ -1,5 +1,5 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index 11e0e52065b0808e74c9a0c81fd781fe8b8dcff2..db78db9bfc0df7c5576e699fed2873d2ec8357ef 100644
+index 11e0e52065b0808e74c9a0c81fd781fe8b8dcff2..2a1bd1d50e7c8c85e286a3c17f51edee07dab807 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
 @@ -3154,7 +3154,10 @@ class DocView {
@@ -49,19 +49,35 @@ index 11e0e52065b0808e74c9a0c81fd781fe8b8dcff2..db78db9bfc0df7c5576e699fed2873d2
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
-@@ -7738,6 +7723,11 @@ class DOMObserver {
-         // The view wasn't updated but DOM/selection changes were seen. Reset the view.
-         if (this.view.state == startState && (domChange.domChanged || selChange))
-             this.view.update([]);
-+        // bismillah: a drag of Android's handles always has something chosen. As its menu closes,
-+        // Chrome puts the caret at the end of the choice, and that isn't a drag: left waiting,
-+        // the caret stays where the redrawn line put it, and so do the next letters.
-+        if (this.view.state.selection.main.empty)
-+            this.view.inputState.endAndroidSelection();
-         return handled;
+@@ -4858,6 +4843,14 @@ class InputState {
+             this.draggedContent = this.draggedContent.map(update.changes);
+         if (update.transactions.length)
+             this.lastKeyCode = this.lastSelectionTime = 0;
++        // bismillah: while a finger drags Android's handles, only the page's own selection changes,
++        // and it always has something chosen. After anything else (Cut, Paste, Bold, a letter, the
++        // caret that Copy leaves behind) the page has to hear where the selection is, or it stays
++        // where the redrawn line put it, and so do the next letters.
++        let { main } = update.state.selection, { domChanged } = this.view.docView;
++        let dragged = domChanged && domChanged.newSel && domChanged.newSel.eq(main) && !main.empty && !update.docChanged;
++        if (update.transactions.length && !dragged)
++            this.dropAndroidSelection();
      }
-     readMutation(rec) {
-@@ -8288,7 +8278,9 @@ class EditorView {
+     destroy() {
+         if (this.mouseSelection)
+@@ -4869,6 +4862,12 @@ class InputState {
+         this.view.win.clearTimeout(this.androidSelection);
+         this.androidSelection = this.view.win.setTimeout(() => this.endAndroidSelection(), 1000);
+     }
++    // bismillah: ends the wait where the selection is written right after.
++    dropAndroidSelection() {
++        this.view.win.clearTimeout(this.androidSelection);
++        this.androidSelection = -1;
++        this.androidSelectionNeedsFlush = false;
++    }
+     endAndroidSelection() {
+         if (this.androidSelection > -1) {
+             this.view.win.clearTimeout(this.androidSelection);
+@@ -8288,7 +8287,9 @@ class EditorView {
                  }
                  for (let e of tr.effects)
                      if (e.is(scrollIntoView))
@@ -72,8 +88,16 @@ index 11e0e52065b0808e74c9a0c81fd781fe8b8dcff2..db78db9bfc0df7c5576e699fed2873d2
              }
              this.viewState.update(update, scrollTarget);
              this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
+@@ -8362,6 +8363,7 @@ class EditorView {
+             this.inputState.ensureHandlers(this.plugins);
+             (_a = this.inputState.mouseSelection) === null || _a === void 0 ? void 0 : _a.destroy();
+             this.inputState.draggedContent = null;
++            this.inputState.dropAndroidSelection(); // bismillah: it's about the text before this one
+             this.mountStyles();
+             this.updateAttrs();
+             this.bidiCache = [];
 diff --git a/dist/index.js b/dist/index.js
-index 8c6b13d6abeed56d3ce0e350211decc150ff167d..6e02aff4b2886841b493541a13dad106dfea84d3 100644
+index 8c6b13d6abeed56d3ce0e350211decc150ff167d..983c20ce3cb346752b78e2a8150f06be2fe40ac7 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -3150,7 +3150,10 @@ class DocView {
@@ -123,19 +147,35 @@ index 8c6b13d6abeed56d3ce0e350211decc150ff167d..6e02aff4b2886841b493541a13dad106
          let dummy = document.createElement("div"), lineHeight, charWidth, textHeight;
          dummy.className = "cm-line";
          dummy.style.width = "99999px";
-@@ -7733,6 +7718,11 @@ class DOMObserver {
-         // The view wasn't updated but DOM/selection changes were seen. Reset the view.
-         if (this.view.state == startState && (domChange.domChanged || selChange))
-             this.view.update([]);
-+        // bismillah: a drag of Android's handles always has something chosen. As its menu closes,
-+        // Chrome puts the caret at the end of the choice, and that isn't a drag: left waiting,
-+        // the caret stays where the redrawn line put it, and so do the next letters.
-+        if (this.view.state.selection.main.empty)
-+            this.view.inputState.endAndroidSelection();
-         return handled;
+@@ -4854,6 +4839,14 @@ class InputState {
+             this.draggedContent = this.draggedContent.map(update.changes);
+         if (update.transactions.length)
+             this.lastKeyCode = this.lastSelectionTime = 0;
++        // bismillah: while a finger drags Android's handles, only the page's own selection changes,
++        // and it always has something chosen. After anything else (Cut, Paste, Bold, a letter, the
++        // caret that Copy leaves behind) the page has to hear where the selection is, or it stays
++        // where the redrawn line put it, and so do the next letters.
++        let { main } = update.state.selection, { domChanged } = this.view.docView;
++        let dragged = domChanged && domChanged.newSel && domChanged.newSel.eq(main) && !main.empty && !update.docChanged;
++        if (update.transactions.length && !dragged)
++            this.dropAndroidSelection();
      }
-     readMutation(rec) {
-@@ -8283,7 +8273,9 @@ class EditorView {
+     destroy() {
+         if (this.mouseSelection)
+@@ -4865,6 +4858,12 @@ class InputState {
+         this.view.win.clearTimeout(this.androidSelection);
+         this.androidSelection = this.view.win.setTimeout(() => this.endAndroidSelection(), 1000);
+     }
++    // bismillah: ends the wait where the selection is written right after.
++    dropAndroidSelection() {
++        this.view.win.clearTimeout(this.androidSelection);
++        this.androidSelection = -1;
++        this.androidSelectionNeedsFlush = false;
++    }
+     endAndroidSelection() {
+         if (this.androidSelection > -1) {
+             this.view.win.clearTimeout(this.androidSelection);
+@@ -8283,7 +8282,9 @@ class EditorView {
                  }
                  for (let e of tr.effects)
                      if (e.is(scrollIntoView))
@@ -146,3 +186,11 @@ index 8c6b13d6abeed56d3ce0e350211decc150ff167d..6e02aff4b2886841b493541a13dad106
              }
              this.viewState.update(update, scrollTarget);
              this.bidiCache = CachedOrder.update(this.bidiCache, update.changes);
+@@ -8357,6 +8358,7 @@ class EditorView {
+             this.inputState.ensureHandlers(this.plugins);
+             (_a = this.inputState.mouseSelection) === null || _a === void 0 ? void 0 : _a.destroy();
+             this.inputState.draggedContent = null;
++            this.inputState.dropAndroidSelection(); // bismillah: it's about the text before this one
+             this.mountStyles();
+             this.updateAttrs();
+             this.bidiCache = [];

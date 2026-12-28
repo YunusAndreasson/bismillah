@@ -80,12 +80,15 @@ was a line too low. The scrolling regression (`tests/e2e/scrolling.e2e.ts`) cove
 four bundled profiles and both kinds of growth. A third change, of the same day, is for
 phones: a page drawn while nothing on it is selected no longer has its next selection set
 a second time, which took Android's handles and menu off the first word that was chosen in
-a received text (§12.5). A fourth (2026-12-28) came with 6.44, which leaves the page's caret alone
-for a second when it takes a change of the selection for a drag of Android's handles. It took the
-caret that *Copy* leaves behind for one too, so letters typed at once could land further on. With
-nothing chosen there's no drag, and the wait ends. Re-evaluate this
-patch when upgrading CodeMirror, and run `pnpm mobile:test` then, because `pnpm verify` sees
-nothing of Android; do not silently carry it to a new version.
+a received text (§12.5). A fourth (2026-12-28) came with 6.44, which leaves the page's
+selection alone for a second when a change of it looks like a drag of Android's handles, because
+Chrome ends a drag when the page sets the selection. That's right while a finger drags on through
+a long text. But Cut, Paste, Bold, a letter or the caret that *Copy* leaves behind within that
+second redraw the line as well, the caret went with it, and what was typed next came in at the
+wrong place. The wait now ends with the first change that isn't the drag's own
+(`src/mobile/keys.test.ts`, `tests/mobile/write.ts`). Re-evaluate this
+patch when upgrading CodeMirror, and run `pnpm mobile:test` then, because `pnpm verify` runs
+no real Android; do not silently carry it to a new version.
 
 
 Whether the writer's *Another font* is installed is asked of fontconfig's `fc-list -q` (`platform.rs`), a program that comes with fontconfig, which WebKitGTK needs anyway; the webview can't tell, because WebKitGTK draws an unknown family in a substitute font.

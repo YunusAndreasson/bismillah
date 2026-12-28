@@ -4,6 +4,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { paragraphs } from "../editor/paragraphs.ts";
 import { markdownDialect } from "../editor/dialect.ts";
+import { toggleMark } from "../editor/format.ts";
 import { typingAids } from "../editor/typingAids.ts";
 import { phoneKeys } from "./keys.ts";
 
@@ -173,5 +174,71 @@ describe("hyphens on a phone", () => {
     key("Backspace");
     await frame();
     expect(view.state.doc.toString()).toBe("so -");
+  });
+});
+
+describe.each([
+  ["Latin", "First.\n\none |two three| four.", "XY", "new"],
+  ["Arabic", "أول.\n\nبسم الله |الرحمن الرحيم| آمين.", "سص", "كتاب"],
+])("words chosen with Android's handles a moment ago, in %s", (_, marked, typed, copied) => {
+  const [before = "", chosen = "", after = ""] = marked.split("|");
+  /** Until page and editor have heard of each other, and long before CodeMirror's second is over. */
+  const heard = () => new Promise((done) => setTimeout(done, 40));
+
+  /** A long press on the first word, and then its second handle is dragged to the last one's end. */
+  async function drag(): Promise<Keyboard> {
+    const { keyboard } = open(before + chosen + after);
+    view.focus();
+    const start = view.domAtPos(before.length);
+    for (const length of [chosen.indexOf(" "), chosen.length]) {
+      const end = view.domAtPos(before.length + length);
+      document.getSelection()?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
+      await heard();
+    }
+    const { from, to } = view.state.selection.main;
+    expect(view.state.sliceDoc(from, to)).toBe(chosen);
+    return keyboard;
+  }
+
+  async function type(keyboard: Keyboard): Promise<string> {
+    for (const letter of typed) {
+      await heard();
+      keyboard.commit(letter);
+    }
+    await heard();
+    return view.state.doc.toString();
+  }
+
+  function pick(action: "cut" | "paste"): void {
+    const clipboardData = {
+      getData: () => copied,
+      setData: vi.fn(),
+      clearData: vi.fn(),
+      files: [],
+    };
+    const event = new Event(action, { bubbles: true, cancelable: true });
+    view.contentDOM.dispatchEvent(Object.assign(event, { clipboardData }));
+  }
+
+  it("are cut, and the next letters go where they were", async () => {
+    const keyboard = await drag();
+    pick("cut");
+    expect(await type(keyboard)).toBe(before + typed + after);
+  });
+
+  it("are pasted over, and the next letters go after that", async () => {
+    const keyboard = await drag();
+    pick("paste");
+    expect(await type(keyboard)).toBe(before + copied + typed + after);
+  });
+
+  it("are made bold, and the next letters replace them", async () => {
+    const keyboard = await drag();
+    view.dispatch(toggleMark(view.state, "bold") ?? {});
+    expect(await type(keyboard)).toBe(`${before}**${typed}**${after}`);
+  });
+
+  it("are typed over", async () => {
+    expect(await type(await drag())).toBe(before + typed + after);
   });
 });
