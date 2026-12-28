@@ -42,7 +42,6 @@
   --space-8: 32px;
   --space-12: 48px;
 
-  --motion-fast: 120ms;
   --motion-slow: 180ms;
 
   /* Stacking: the docked library sits over the writing area's margin; menus, the

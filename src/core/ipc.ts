@@ -182,7 +182,6 @@ export interface PrintFrame {
   place: { index: number; count: number; name: string; round: number } | null;
 }
 export const printSizes = () => invoke<PrintSizes>("print_sizes");
-export type PairError = "not_a_key" | "not_saved";
 /** Keeps the phone's key and resolves with its check words. */
 export const printPair = (key: string) => invoke<string>("print_pair", { key });
 export const printStart = (id: number, text: string, selection: boolean, density: number) =>

@@ -120,8 +120,6 @@ export const copy = {
     `Couldn't move ${quote(name)} to the trash — ${libraryReason(error)}. It wasn't changed.`,
   untrashFailed: (name: string, error: LibraryError) =>
     `Couldn't put ${quote(name)} back — ${libraryReason(error)}. It is still in the trash.`,
-  renameFailed: (name: string, error: LibraryError) =>
-    `Couldn't rename ${quote(name)} — ${libraryReason(error)}.`,
   unsavedFirst: (name: string) =>
     `${quote(name)} has changes that aren't saved yet, so it stays as it is until they are.`,
   recoveryFirst: (name: string) =>

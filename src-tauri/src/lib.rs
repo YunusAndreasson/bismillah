@@ -7,11 +7,7 @@
 
 #![cfg_attr(
     test,
-    allow(
-        clippy::unwrap_used,
-        clippy::expect_used,
-        reason = "test fixtures should fail immediately"
-    )
+    allow(clippy::unwrap_used, reason = "test fixtures should fail immediately")
 )]
 
 mod app;

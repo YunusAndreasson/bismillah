@@ -1,6 +1,6 @@
 //! Sealing (ADR-0023): what a camera that isn't the phone gets, and typing the key.
 
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#![allow(clippy::unwrap_used)]
 
 use bismillah_print::{
     DENSITIES, PhoneKey, PhoneSecret, Playlist, Printer, Receiver, Refusal, Step, envelope, open,

@@ -2,7 +2,7 @@
 //! and damage that a QR code's own error correction can't see. It costs time, or it's
 //! refused. It never yields wrong bytes.
 
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used)]
 
 use std::io::Write as _;
 

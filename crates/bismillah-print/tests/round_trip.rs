@@ -1,11 +1,7 @@
 //! A reader's whole path, checked against what the writer typed: frames drawn as QR
 //! images, read back, reassembled, verified and inflated, byte for byte.
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::cast_possible_truncation
-)]
+#![allow(clippy::unwrap_used)]
 
 mod reader;
 
