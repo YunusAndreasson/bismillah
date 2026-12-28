@@ -2,7 +2,7 @@
 
 The site of **emotional**, the writing app in the repo root ([../AGENTS.md](../AGENTS.md)).
 It is built with Astro 7, fully static, and served by Cloudflare as the `bismillah`
-Worker's static assets: files only, no Worker script. Its one address is https://bismillah.ink for now,
+Worker's static assets, with one small script for the 404s. Its one address is https://bismillah.ink for now,
 and will be https://emotional.ink.
 
 **Status** The app was called bismillah until 2026-12-23 (../docs/decisions/0026-emotional.md), and
@@ -53,9 +53,9 @@ sample version. Never publish an image or deploy the site as part of a design re
 - The name is “emotional”, always lowercase and with its blue dots in every text (GUIDELINES.md, The
   idea), and the stick is “the ink stick”. The Worker, the packages and the repository are still
   `bismillah`: never rename those (ADR-0026).
-- **Static by default.** No adapter, no Pages Functions or Worker script, no
-  request-time code. Anything live runs in the browser. Adding `@astrojs/cloudflare`
-  or a `functions/` folder is a decision: say why first.
+- **Static by default.** No adapter, and no request-time code but `src/worker.ts`, which
+  answers an address that isn't a file with the 404 page. Anything live runs in the
+  browser. Adding `@astrojs/cloudflare` or more to the Worker is a decision: say why first.
 - Use Astro first. The client module `src/scripts/site.ts` adds the tour's recordings, the two films
   that play once, image zoom, the film's player and the install
   commands, and keeps the visitor's place when a phone is turned or a window resized (`keep`). Without it
@@ -239,8 +239,10 @@ sample version. Never publish an image or deploy the site as part of a design re
 
 - `astro build` writes flat files to `dist/` (`build.format: "file"`, `trailingSlash:
   "never"`), so Cloudflare serves `/about` from `about.html` with no redirect.
-- `cloudflare.config.ts`: the `bismillah` Worker, assets only (no `entrypoint`), with
-  `notFoundHandling: "404-page"`, so an unknown path gets `404.html` with status 404.
+- `cloudflare.config.ts`: the `bismillah` Worker. Files are answered from `dist/`
+  (`wrangler.config.ts`) without running any code. `src/worker.ts` answers an unknown path with
+  `404.html`, status 404 and `no-store`. Don't set `notFoundHandling` instead: it gives a missing
+  `/_astro/` or `/media/` file the year-long caching in `public/_headers`.
   `bismillah.ink` is a custom domain in `domains`: `cf deploy` makes its DNS record
   and certificate in the account's zone. `workersDev` and `previewUrls` are off, so
   that is the only address: a workers.dev one would be `<name>.<account>.workers.dev`,
@@ -311,7 +313,7 @@ pnpm ship           # deploy to production, only when the author asks (see below
 - **Deploy**: `pnpm ship` from the author's machine is the only path. It refuses unless
   bismillah.ink is on Cloudflare and takes mail (cf uploads the site before it attaches
   a domain, so a deploy without the zone would end on the old address) and `web/` is clean and
-  on main. Then it runs `pnpm verify`, `cf deploy ./dist` (the logged-in OAuth session, no API
+  on main. Then it runs `pnpm verify`, `cf-wrangler build` and `cf deploy --prebuilt` (the logged-in OAuth session, no API
   token) with the last site commit as the message, and the smoke test against
   https://bismillah.ink. Never run `cf deploy` directly,
   and ship only when the author asks.

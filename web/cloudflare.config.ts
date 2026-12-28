@@ -1,7 +1,7 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
-// A static site: no Worker script, only assets. Every request is a file from ./dist,
-// which costs no Worker invocation and has no request-time code to break. Ship with
+// A static site: every request for a file is answered from ./dist, which costs no Worker
+// invocation. The one script answers what isn't a file, with the 404 page. Ship with
 // `pnpm ship`, never a bare `cf deploy` (AGENTS.md).
 export default defineConfig({
   worker: {
@@ -10,10 +10,11 @@ export default defineConfig({
     // At or before the installed workerd's build date, so `pnpm preview` runs it.
     compatibilityDate: "2026-10-23",
 
-    // The folder isn't named here: `cf deploy ./dist` and `pnpm preview` name it.
-    // Astro writes a real 404.html. This is the static-site mode, NOT
-    // "single-page-application", which would answer 200 to every unknown path.
-    assets: { notFoundHandling: "404-page" },
+    // No `assets.notFoundHandling`: Cloudflare would then answer the 404s itself, with the
+    // caching public/_headers gives the address, and a browser would keep a missing /_astro/
+    // or /media/ file as missing for a year. The folder is in wrangler.config.ts.
+    entrypoint: "./src/worker.ts",
+    env: { ASSETS: bindings.assets() },
 
     // The site's own address, and its only one. `cf deploy` creates the DNS record and
     // certificate for a custom domain in the account's bismillah.ink zone, which has to

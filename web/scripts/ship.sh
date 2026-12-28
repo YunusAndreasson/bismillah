@@ -49,7 +49,9 @@ if git fetch --quiet origin main 2>/dev/null && [[ "$(git rev-parse HEAD)" != "$
 fi
 
 pnpm verify
-# The folder `pnpm verify` just built. A bare `cf deploy` would build it again.
-pnpm exec cf deploy ./dist --message "$commit"
+# The folder `pnpm verify` just built, bundled with the Worker. A bare `cf deploy` would run
+# `astro build` again and leave the Worker out.
+pnpm exec cf-wrangler build
+pnpm exec cf deploy --prebuilt --message "$commit"
 scripts/smoke-test.sh "$URL"
 echo "Shipped ${commit%% *} to $URL"

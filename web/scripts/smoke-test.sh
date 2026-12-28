@@ -48,6 +48,16 @@ if [[ "$status" != 404 ]]; then
 fi
 echo "ok  $base/smoke-test-no-such-page → 404"
 
+# A missing file is never cached: it can be there a second later, when the deploy has spread.
+for path in _astro/no-such-file.js media/no-such-file.mp4; do
+  head="$(curl "${opts[@]}" --head "$base/$path" | tr -d '\r')"
+  if [[ "$head" != *" 404"* || "$head" != *[Cc]ache-[Cc]ontrol:\ no-store* ]]; then
+    echo "$base/$path isn't an uncached 404" >&2
+    exit 1
+  fi
+  echo "ok  $base/$path → 404, not cached"
+done
+
 csp="$(curl "${opts[@]}" --head "$base/" | tr -d '\r' | grep -i '^content-security-policy:' || true)"
 if [[ "$csp" != *"default-src 'self'"* ]]; then
   echo "$base/ has no same-origin Content-Security-Policy" >&2
