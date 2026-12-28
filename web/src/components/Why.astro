@@ -1,0 +1,22 @@
+---
+import { copy } from "../copy";
+import Quote from "./Quote.astro";
+
+// The page has said what the app is and does. From here it is about writing. Nothing introduces
+// the quotation: a line that did sounded like an advertisement for it.
+---
+
+<section class="wrap">
+  <Quote quote={copy.quotes.heart} large />
+</section>
+
+<style>
+  section {
+    padding-block: clamp(104px, 21svh, 280px);
+  }
+  @media print {
+    section {
+      padding-block: var(--group);
+    }
+  }
+</style>

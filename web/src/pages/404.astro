@@ -1,33 +1,26 @@
 ---
+import Headline from "../components/Headline.astro";
+import Wordmark from "../components/Wordmark.astro";
 import { copy } from "../copy";
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Not found · bismillah">
-  <main class="night">
-    <h1>{copy.notFound}</h1>
-    <p><a href="/" data-wordmark>bismillah</a></p>
+<Base title="Not found · emotional">
+  <main class="wrap">
+    <Headline as="h1" text={copy.notFound} drop />
+    <p><a href="/" data-wordmark aria-label={copy.name}><Wordmark /></a></p>
   </main>
 </Base>
 
 <style>
   main {
-    box-sizing: border-box;
-    min-block-size: 100svh;
     display: grid;
-    place-content: center;
-    padding: var(--gutter);
-    text-align: center;
+    align-content: center;
+    gap: var(--under-headline);
+    min-block-size: 100svh;
   }
-
-  h1 {
-    margin: 0;
-    font-size: var(--size-page);
-    font-weight: 400;
-  }
-
-  p {
-    margin: 8px 0 0;
-    color: var(--shawl-light);
+  a {
+    display: inline-block;
+    font-size: 2rem;
   }
 </style>

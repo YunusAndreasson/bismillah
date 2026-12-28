@@ -3,6 +3,7 @@
   import { FONTS, LANGUAGE, SOFTWARE, type Credit } from "../core/about.ts";
   import { copy } from "../core/copy.ts";
   import type { StickInfo } from "../core/ipc.ts";
+  import Wordmark from "./Wordmark.svelte";
 
   /**
    * About (DESIGN.md §4): what bismillah is, its inspiration in a few sentences, and
@@ -35,7 +36,7 @@
         close?.focus({ preventScroll: true });
       }}
     >
-      <Dialog.Title class="about-title">bismillah</Dialog.Title>
+      <Dialog.Title class="about-title" aria-label={t.name}><Wordmark /></Dialog.Title>
       <p class="tagline" id="about-tagline">{t.tagline}</p>
       {#if version}<p class="quiet">{t.version(version)}</p>{/if}
       {#if stick}<p class="quiet">{t.stick(stick.snapshot, stick.commit)}</p>{/if}
@@ -95,15 +96,15 @@
   }
   :global(.about-title) {
     margin: 0;
-    font-size: 1.4rem;
-    font-weight: 600;
+    font-size: 3rem;
+    line-height: 1;
   }
   p {
     margin: var(--space-2) 0 0;
     max-inline-size: 44rem;
   }
   .tagline {
-    margin-block-start: var(--space-1);
+    margin-block-start: var(--space-3);
   }
   /* In capitals; aria-label keeps the name as written for screen readers. */
   h2 {

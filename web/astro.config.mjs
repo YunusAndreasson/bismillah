@@ -1,14 +1,6 @@
 // @ts-check
 import { satteri } from "@astrojs/markdown-satteri";
-import { defineConfig } from "astro/config";
-
-// The browsers the site is built for: Baseline Widely Available, the versions Vite 8
-// targets by default, with features every major browser has shipped for at least 30
-// months. Lightning CSS lowers newer CSS and adds the vendor prefixes these need, and
-// the script is lowered to them. Astro builds for `esnext` instead, which lowers and
-// prefixes nothing, so the floor is set here. Older browsers still get the page:
-// the film with the browser's own controls, her screen as a still, the text in ink.
-const browsers = ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"];
+import { defineConfig, sharpImageService } from "astro/config";
 
 export default defineConfig({
   // The site's own address (wrangler.jsonc). Canonical URLs, the install commands
@@ -21,6 +13,9 @@ export default defineConfig({
   // Stylesheets are files, never inlined, so the CSP in public/_headers can allow only
   // the site's own (`style-src 'self'`).
   build: { format: "file", inlineStylesheets: "never" },
+  // A photograph is an AVIF (Photograph.astro), and a screen of the app a WebP that loses nothing
+  // (captures.ts): flat colours and sharp letters are a fifth of the PNG that way.
+  image: { service: sharpImageService({ webp: { lossless: true, effort: 6 } }) },
   markdown: {
     // Her page shows exactly as it was typed: no smart quotes, dashes or
     // ellipses added (AGENTS.md: save, and show, exactly what the writer typed).
@@ -28,24 +23,9 @@ export default defineConfig({
   },
   // The dev toolbar would sit over the film in every local preview.
   devToolbar: { enabled: false },
-  integrations: [
-    {
-      // The script is built by Vite's client environment, whose target Astro sets to
-      // `esnext` over any in `vite`. This hook, after Astro's config, is the place to
-      // change it (Astro's v6 upgrade guide). Fail rather than lose the floor quietly.
-      name: "browsers",
-      hooks: {
-        "astro:build:setup": ({ vite }) => {
-          const client = vite.environments?.client?.build;
-          if (!client) throw new Error("astro.config.mjs: no client build to target");
-          client.target = browsers;
-        },
-      },
-    },
-  ],
   vite: {
-    // The stylesheets are built by the prerender environment, which takes this.
-    build: { cssTarget: browsers },
+    // Current stable browsers. Keep native modules and CSS through minification.
+    build: { target: "esnext", cssTarget: "esnext" },
     // Without a named tsconfig, Vite looks up the one that governs each file, and for
     // a file web/tsconfig.json doesn't include (anything in node_modules) it climbs
     // out of web/ to the app's root tsconfig. That extends @tsconfig/svelte, which

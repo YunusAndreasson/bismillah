@@ -1,0 +1,139 @@
+---
+import day from "../assets/photographs/morning.jpg";
+import blue from "../assets/photographs/morning-blue.jpg";
+import tall from "../assets/photographs/morning-phone.jpg";
+import tallBlue from "../assets/photographs/morning-phone-blue.jpg";
+import { copy } from "../copy";
+import Headline from "./Headline.astro";
+import Photograph from "./Photograph.astro";
+
+// The first picture again, and the night is over. The page stands still while it gets light: black,
+// the blue hour, white paper. From here on what the site says is ink (Base.astro, .day).
+const m = copy.morning;
+const picture = {
+  sizes: "(orientation: portrait) max(100vw, 57vh), max(100vw, 178vh)",
+  portraitWidths: [480, 750, 1080, tall.width],
+};
+---
+
+<section>
+  <div class="window">
+    <Photograph src={day} portrait={tall} alt={m.alt} {...picture} />
+    <Photograph class="blue" src={blue} portrait={tallBlue} alt="" {...picture} />
+    <div class="wrap"><Headline text={m.heading} drop /></div>
+  </div>
+</section>
+<div class="dawn" data-dawn></div>
+
+<style>
+  /* As tall as a phone's window gets, so that what follows never shows under it. */
+  .window {
+    --look: 100% 55%;
+    --words: calc(var(--bar) + var(--sky));
+    position: relative;
+    block-size: max(100lvh, 30rem);
+    overflow: clip;
+  }
+  .window :global(:is(picture, img)) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .window :global(.blue) {
+    display: none;
+    /* While its picture is on the way, the night still ends in blue. */
+    background: #24468f;
+  }
+  /* The night. Where nothing moves, it ends over the words. */
+  .window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      #06080d,
+      #24468f calc(0.45 * var(--words)),
+      #a9bfee calc(0.9 * var(--words)),
+      #fff calc(1.4 * var(--words))
+    );
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  /* As large as the first words of the page, and in the same place. */
+  .wrap {
+    --headline: var(--size-sky);
+    position: absolute;
+    inset: var(--words) 0 auto;
+    z-index: 1;
+
+    :global(h2) {
+      inline-size: fit-content;
+      letter-spacing: -0.065em;
+      word-spacing: -0.13em;
+      text-box: normal;
+    }
+  }
+  /* From here to the end of the page it is day. */
+  .dawn {
+    position: absolute;
+    inset: 18svh 0 0;
+    pointer-events: none;
+  }
+  @media (orientation: portrait) {
+    .window {
+      --look: 50% 80%;
+    }
+    .wrap {
+      --measure: 5em;
+    }
+  }
+  /* A sheet of its own. The photograph is still the one that the window took, and in the wide one
+     the pen is on the right. */
+  @media print {
+    .window {
+      --look: 86% 80%;
+      break-inside: avoid;
+    }
+  }
+  @container style(--shots: dissolve) {
+    section {
+      --timeline: --dawn;
+      view-timeline-name: --dawn;
+      /* From the window's own edge, and not from under the masthead (scroll-padding). */
+      view-timeline-inset: 0px;
+      block-size: calc(100lvh + 170svh);
+    }
+    .dawn {
+      inset-block-start: 84svh;
+    }
+    .window {
+      position: sticky;
+      inset-block-start: 0;
+    }
+    .window::after,
+    .window :global(.blue) {
+      display: block;
+      animation: fade linear both;
+      animation-timeline: var(--timeline);
+    }
+    .window::after {
+      background: #06080d;
+      mix-blend-mode: normal;
+      animation-range: contain 0svh contain 50svh;
+    }
+    .window :global(.blue) {
+      animation-range: contain 60svh contain 106svh;
+    }
+    .wrap {
+      animation: appear linear both;
+      animation-timeline: var(--timeline);
+      animation-range: contain 98svh contain 118svh;
+    }
+    /* Its full stop falls last, as the first one did. */
+    .wrap :global(svg) {
+      animation: soak linear both;
+      animation-timeline: var(--timeline);
+      animation-range: contain 118svh contain 130svh;
+    }
+  }
+</style>

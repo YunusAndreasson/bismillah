@@ -1,0 +1,21 @@
+---
+import { DROP } from "../ink";
+---
+
+<!-- A drop of blue ink for a full stop, in the text around it. -->
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d={DROP} /></svg>
+
+<style>
+  svg {
+    display: inline-block;
+    inline-size: 0.2em;
+    block-size: 0.2em;
+    margin-inline-start: 0.07em;
+    vertical-align: -0.02em;
+    fill: var(--wet);
+    overflow: visible;
+    animation-name: soak;
+    animation-fill-mode: both;
+    animation-timing-function: ease-out;
+  }
+</style>

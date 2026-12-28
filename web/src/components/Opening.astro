@@ -1,0 +1,109 @@
+---
+import lake from "../assets/photographs/lake.jpg";
+import pen from "../assets/photographs/pen.jpg";
+import early from "../assets/photographs/pen-early.jpg";
+import ribbon from "../assets/photographs/ribbon.jpg";
+import struck from "../assets/photographs/ribbon-struck.jpg";
+import { copy } from "../copy";
+import { published } from "../downloads";
+import Headline from "./Headline.astro";
+import Line from "./Line.astro";
+import Play from "./Play.astro";
+import Sheet from "./Sheet.astro";
+import Shot from "./Shot.astro";
+import Typed from "./Typed.astro";
+
+// What this is, twice: in words over the pen, and then without them. With the first scroll the
+// pen turns into the hammer of a typewriter, in the same lake of ink, and types the answer. Then
+// the window that is reflected in the ink becomes the app's, with the first line of a letter.
+const { header: h, typewriter: t } = copy;
+---
+
+<Shot src={ribbon} alt={t.alt} struck={struck} lake={lake} writes={t.heading}
+  from={{ src: pen, before: early, alt: h.alt, film: { folder: "/media/pen/v2", label: h.spreading }, eager: true }}>
+  <Fragment slot="from">
+    <Headline as="h1" text={h.what} drop />
+    <p class="prose">{h.intro.map((line) => <Fragment><span class="whole"><Line text={line} /></span>{" "}</Fragment>)}</p>
+    <div class="actions control">
+      <a href="#download">{h.download}</a>
+      <a href="#film" class="watch"><Play />{h.watch}</a>
+      {published ? <span>{h.now}</span> : <strong>{h.later}</strong>}
+    </div>
+  </Fragment>
+  <Headline text={t.heading}><Typed text={t.heading} /></Headline>
+  <p class="prose line"><Line text={t.line} /></p>
+  <Sheet slot="into" />
+</Shot>
+
+<style>
+  /* The full stop falls once the line has been read. */
+  h1 :global(svg) {
+    animation-duration: 1.6s;
+    animation-delay: 0.9s;
+  }
+  /* Its longer line can't break, so it never gets larger than the width allows. */
+  h2 {
+    --fits: calc((100vw - 2 * var(--gutter)) / 9.4);
+    --lead: min(var(--fits), clamp(2.5rem, min(5.6vw, 22svh - 5rem), 7.75rem));
+  }
+  .prose {
+    max-inline-size: 39em;
+    margin-block: 0.7em 0.5em;
+  }
+  /* Two lines on a laptop, and clear of the hammer. */
+  @media (orientation: landscape) {
+    .line {
+      max-inline-size: min(42em, 68vw);
+    }
+  }
+  .whole {
+    display: inline-block;
+  }
+  .watch {
+    text-decoration: none;
+  }
+  .actions span {
+    color: var(--secondary);
+  }
+  /* On a phone each line of the headline fills the width. */
+  @media (orientation: portrait) {
+    h1 {
+      max-inline-size: 5em;
+    }
+    h2 {
+      --lead: min(var(--fits), 8rem);
+    }
+  }
+  @container style(--shots: dissolve) {
+    h2 :global(.typed > span),
+    .actions,
+    .line {
+      animation: appear linear both;
+      animation-timeline: var(--timeline);
+      animation-range: contain 84svh contain 90svh;
+    }
+    /* One for each fall of the hammer (Shot.astro). */
+    h2 :global(.typed > span) {
+      --struck: calc(var(--types) + var(--beat) * (sibling-index() - 1));
+      animation-name: letter;
+      animation-timing-function: step-end;
+      animation-range: contain var(--struck) contain calc(var(--struck) + 0.1svh);
+    }
+    /* What can't be seen can't be pressed. */
+    .actions {
+      animation-name: gone;
+      animation-timing-function: step-end;
+      animation-range: contain 0% contain 23svh;
+    }
+  }
+  @keyframes letter {
+    from {
+      visibility: hidden;
+    }
+  }
+  @keyframes gone {
+    to {
+      visibility: hidden;
+    }
+  }
+</style>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's surface-editor (src/styles/tokens.css) by night. -->
+    <color name="page">#12151C</color>
+</resources>

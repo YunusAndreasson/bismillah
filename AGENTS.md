@@ -1,10 +1,12 @@
 # AGENTS.md
 
-**bismillah** is a free, offline, minimal Markdown editor in the spirit of the original iA Writer, built with Tauri 2, Svelte 5, CodeMirror 6 and a Rust core. It has two features beyond typing (spelling in English and Arabic, grammar suggestions in English), so the quality of its typography, interaction and reliability *is* the product.
+**emotional** (always lowercase) is a free, offline, minimal Markdown editor in the spirit of the original iA Writer, built with Tauri 2, Svelte 5, CodeMirror 6 and a Rust core. It has two features beyond typing (spelling in English and Arabic, grammar suggestions in English), so the quality of its typography, interaction and reliability *is* the product.
 
-**Status:** Phase 6 (personal 1.0) was built on 2026-10-19 and waits for the author's acceptance check ([PLAN.md](PLAN.md)): version 1.0.0, the polished local package (`packaging/check.sh`), the guide inside the app (Help › Guide, `F1`), the bāʾ icon, the accessibility audit (`pnpm a11y`), the measured performance budgets (`pnpm perf`), and the 1.0 audit (docs/audits/2026-10-19-personal-1.0.md). Phases 4 and 5 were built the same day and the author moved on; Phases 2 and 3 were accepted on 2026-10-18; Phase 1 was built that day and the author moved on; the earlier phases' manual checks are still listed in PLAN.md. Phase 0's spikes were accepted on 2026-10-18 ([docs/spikes/](docs/spikes/README.md)). Keep this file accurate as commands and layout change. bismillah has no published release yet and is installed only on the author's Linux machine. macOS and iOS development started on the author's Mac on 2026-11-03 (ARCHITECTURE.md §12.3, mobile/PLAN.md). There `pnpm verify` runs the checks natively, bundles the app, and then runs the whole gate again on Linux in a container (`scripts/linux.sh`, Docker Desktop with at least 6 CPUs and 8 GB), so commits can be made from either machine. A signed macOS `.dmg` for other writers is planned but not built (ADR-0024, PLAN.md *macOS release*). The repo is YunusAndreasson/bismillah on GitHub. Its CI (`.github/workflows/verify.yml`) runs the checks of `pnpm verify --fast`; the full `pnpm verify` stays the gate before every commit. The website that promotes the app lives in `web/`, with its own guide ([web/AGENTS.md](web/AGENTS.md)), tools, CI and deploy.
+**Two names (ADR-0026, 2026-12-23).** The app was called bismillah. Everything a writer reads now says emotional (or “the app”, where the bare word would read as a feeling), and everything the computer uses still says `bismillah`: the command, package, folders, identifiers, window class, labels, theme id, `BISMILLAH_*`, crates and this repository. Never rename those, because settings, recovery copies and sticks are found by them. Only the iPhone app's ID is new: `ink.emotional.app`. The accent is ink blue, and `fonts/tools/build_ink.py` draws the icon and the wordmark.
 
-**The phone app** (ADR-0022) reads the stick's animated QR codes: [mobile/PLAN.md](mobile/PLAN.md) says what's next, under *Where we are*. Read it first when asked to continue that work.
+**Status:** Phase 6 (personal 1.0) was built on 2026-10-19 and waits for the author's acceptance check ([PLAN.md](PLAN.md)): version 1.0.0, the polished local package (`packaging/check.sh`), the guide inside the app (Help › Guide, `F1`), the bāʾ icon, the accessibility audit (`pnpm a11y`), the measured performance budgets (`pnpm perf`), and the 1.0 audit (docs/audits/2026-10-19-personal-1.0.md). Phases 4 and 5 were built the same day and the author moved on; Phases 2 and 3 were accepted on 2026-10-18; Phase 1 was built that day and the author moved on; the earlier phases' manual checks are still listed in PLAN.md. Phase 0's spikes were accepted on 2026-10-18 ([docs/spikes/](docs/spikes/README.md)). Keep this file accurate as commands and layout change. bismillah has no published release yet and is installed only on the author's Linux machine. macOS and iOS development started on the author's Mac on 2026-11-03 (ARCHITECTURE.md §12.3, mobile/PLAN.md). There `pnpm verify` runs the checks natively, bundles the app, and then runs the whole gate again on Linux in a container (`scripts/linux.sh`, Docker Desktop with at least 6 CPUs and 8 GB), so commits can be made from either machine. A signed macOS `.dmg` for other writers is planned but not built (ADR-0024, PLAN.md *macOS release*). The repo is YunusAndreasson/bismillah on GitHub. Its CI (`.github/workflows/verify.yml`) runs the checks of `pnpm verify --fast`; the full `pnpm verify` stays the gate before every commit. `mobile.yml` builds the iPhone app on one of GitHub's Macs and sends it to TestFlight. It runs in a private copy of this repository, and only when it's started by hand (`pnpm mobile:testflight`). The website that promotes the app lives in `web/`, with its own guide ([web/AGENTS.md](web/AGENTS.md)), tools, CI and deploy.
+
+**The phone app** (ADR-0022, ADR-0027) is the same writing page on a phone, which also reads the stick's animated QR codes: [mobile/PLAN.md](mobile/PLAN.md) says what's next, under *Where we are*. Read it first when asked to continue that work.
 
 **Working mode:** build each phase end to end (code, tests, specimen screenshots, docs) and stop at the phase's acceptance check for the author's review. Within a phase, proceed without asking about decisions already recorded in DESIGN.md, ARCHITECTURE.md or an ADR.
 
@@ -24,29 +26,29 @@ These five rules protect the people who write in bismillah. Each one is a promis
 
 1. **Keep the app fully offline.** We promise that nothing leaves the writer's machine (ADR-0003). Solve problems with local code and bundled assets; network crates and plugins are banned in `deny.toml` and blocked by a project hook.
 2. **Keep document contents out of logs.** Logs may be shared in bug reports. Log only error kinds and, at debug level, paths.
-3. **Save exactly what the writer typed.** Writers quote scripture and vocalised Arabic, where one mark changes meaning. Open, paste and save without normalising Unicode, diacritics, punctuation or frontmatter. Spell-lookup normalisation works on a temporary copy with an offset map (ARCHITECTURE.md §7.3). The typing aids (smart punctuation, transliteration mode) are the only transformations: they act at the caret on just-typed characters, and an immediate Backspace undoes them (DESIGN.md §11.3).
+3. **Save exactly what the writer typed.** Writers quote scripture and vocalised Arabic, where one mark changes meaning. Open, paste and save without normalising Unicode, diacritics, punctuation or frontmatter. Spell-lookup normalisation works on a temporary copy with an offset map (ARCHITECTURE.md §7.3). The typing aids (smart punctuation, transliteration mode) are the only transformations: they act at the caret on just-typed characters, and an immediate Backspace undoes them (DESIGN.md §11.3). On a phone its own keyboard may correct a word as it's typed, but never one with a vowel mark of Arabic or a letter of transliteration in it (ADR-0031).
 4. **Report save state honestly.** Show "Saved" only after the durable write in ARCHITECTURE.md §5 completes, and keep failures visible until resolved, because a writer who trusts a false "Saved" can lose work.
 5. **Validate every path in Rust** against the library root, including `..` and symlinks (ARCHITECTURE.md §6). The frontend asks; Rust decides. This keeps a bug in the UI from touching files the writer never chose.
 
 ## Standing decisions
 
-- **The desktop app and the stick are desktop only, never web or mobile** (ADR-0009). The phone app is a separate shell in `mobile/` that shares `src/editor`, the styles and the fonts; phone code stays out of `src-tauri` and the rest of `src/` (ADR-0022). Write for the Tauri webviews and use Tauri APIs directly: persistence through Rust, no browser fallbacks or `isTauri()` guards, no responsive mobile layouts or touch handling. Follow desktop conventions (native menu, native dialogs, file opening, window state). Mobile, simulator and browser-automation tooling doesn't apply here; run the real app with `pnpm tauri dev` and test it with `tauri-driver`.
-- **No generative AI** (ADR-0004, author's decision 2026-10-18): nothing may write, rewrite or summarise the writer's text or do their thinking. Grammar checking smarter than a spell checker, including small local models, is fine when it only flags and suggests and the writer accepts each change.
+- **The desktop app and the stick are desktop only, never web or mobile** (ADR-0009). The phone app is a separate shell in `mobile/` that shares `src/editor`, the styles, the fonts and the modules of `src/core` that know nothing of the desktop; phone code stays out of `src-tauri` and the rest of `src/` (ADR-0022). Write for the Tauri webviews and use Tauri APIs directly: persistence through Rust, no browser fallbacks or `isTauri()` guards, no responsive mobile layouts or touch handling. Follow desktop conventions (native menu, native dialogs, file opening, window state). Mobile, simulator and browser-automation tooling doesn't apply here; run the real app with `pnpm tauri dev` and test it with `tauri-driver`.
+- **No generative AI** (ADR-0004, author's decision 2026-10-18): nothing may write, rewrite or summarise the writer's text or do their thinking. Grammar checking smarter than a spell checker, including small local models, is fine when it only flags and suggests and the writer accepts each change. Apple's own Writing Tools stay in an iPhone's menu, as part of the phone (ADR-0032).
 - **Extensibility is declarative themes only.** Loading user JavaScript would give it the app's full authority, so executable plugins wait for an ADR on isolation (ADR-0005).
 - **Live preview never renders raw HTML** (it shows as text), so a document can never run script (ADR-0012).
-- **No links, file manager or rich copy** (ADR-0015): links never open, and there is no *Show in file manager* or *Copy as rich text*, because the stick has no browser, file manager or other app. Plain copy and paste stay.
+- **No links, file manager or rich copy** (ADR-0015): links never open, and there is no *Show in file manager* or *Copy as rich text*, because the stick has no browser, file manager or other app. Plain copy and paste stay. The phone app alone hands something on: a text that its writer shares, to the app they pick (ADR-0028), and the address of a link that's tapped, to the phone's browser or mail app (ADR-0033).
 - **The Basmallah opening is a presentation element**, outside the file, the CodeMirror document, counts and linting (ADR-0008).
 - **Arabic and mixed-script text are first-class.** Check every editor or typography change against RTL, vocalised Arabic and mixed lines in `docs/specimen.md`.
 - **Add a dependency only for a hard problem**: correctness, accessibility or security work we would otherwise hand-write. Record its job in ARCHITECTURE.md §2.
-- **Style components with semantic tokens** (DESIGN.md §9). Quiet text uses `text-secondary`, never opacity, so contrast stays measurable.
+- **Quiet text uses `text-secondary`**, never opacity, so contrast stays measurable (DESIGN.md §9).
 
 ## Open source
 
 The repository is public. The code and docs are GPL-3.0-or-later; [NOTICE.md](NOTICE.md) lists the film, the site's pictures and the author's writing, which aren't.
 
 - **A new dependency's licence has to be compatible with the GPL.** On the Rust side `cargo deny check` enforces it (`deny.toml`); on the JavaScript side, check it yourself. Fonts and other assets need a redistributable licence and a line in NOTICE.md.
-- **Dependabot opens grouped pull requests weekly.** `.github/dependabot.yml` says what it holds back and why: TypeScript (typescript-eslint, svelte-check and astro check don't support the native compiler yet), hpke (0.15 renamed the API the seal uses, ADR-0023), sha2 (0.11's hashers no longer implement `io::Write`, which the installer streams into) and `@codemirror/view` (pinned by its patch).
-- **The `zip` crate's advisories come through harper-core and candle-core**, not our code. They clear when those move to a fixed zip (9.0.5 or later); bumping zip ourselves can't, since both pin older majors.
+- **Dependabot opens grouped pull requests weekly.** `.github/dependabot.yml` says what it holds back and why: TypeScript (typescript-eslint, svelte-check and astro check don't support the native compiler yet) and `@codemirror/view` (pinned by its patch).
+- **The `zip` crate's advisories come through harper-core**, which opens archives only for rule packs that the app never loads (`deny.toml`), and through candle-core, which is in `Cargo.lock` but never built. They clear when those move to a fixed zip (9.0.5 or later); bumping zip ourselves can't, since both pin older majors.
 
 ## Commands
 
@@ -59,11 +61,12 @@ pnpm test                        # vitest
 pnpm test:e2e                    # tauri-driver against the real app
 pnpm test:visual                 # screenshot regression in the real app (UPDATE_BASELINES=1 to rewrite)
 pnpm app:build                   # debug build with the frontend embedded (needed by the real-app commands)
-pnpm app:mac                     # macOS: debug bismillah.app in target/debug/bundle/macos (icon, .md associations)
+pnpm app:mac                     # macOS: debug emotional.app in target/debug/bundle/macos (icon, .md associations)
 pnpm app:shot                    # specimen screenshots at 640/1280/1920/2560; --open files|commands|settings[:row]|about (see run-app skill)
 pnpm test:offline                # e2e suite with no network, under strace
 pnpm a11y                        # the accessibility tree (AT-SPI, as Orca reads it) in every screen
 pnpm perf                        # §14 budgets, editing/scrolling, Node word-count comparison; release build
+pnpm perf -- --parts restore --runs 3  # launch with 50,000 hidden folders and check external edits
 packaging/check.sh <package>     # a built package: files, desktop entry, Open with, --version, depends
 cargo test --workspace           # includes the checking fixtures (crates/bismillah-lint/tests/)
 cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check
@@ -73,15 +76,19 @@ pnpm verify --online             # also require fresh Rust advisories + pnpm aud
 scripts/linux.sh [command]       # on a Mac: a command (default pnpm verify) on Linux, in a container; visual diffs in target/linux/visual
 pnpm os:fetch && pnpm os:verify  # the bismillah stick (os/PLAN.md): fetch inputs once, then build offline and test in VMs
 pnpm os:perf                     # the stick's boot stages, sizes and RAM against os/perf-baseline.json (--sizes, --update)
-pnpm os:shots                    # the stick's real screens from a VM (2880×1800 at 2×) into os/out/shots, for the website (web/scripts/screens.sh)
+pnpm os:shots                    # the stick's real screens from a VM (2880×1800 at 2×) into os/out/shots
 pnpm os:installer && pnpm os:publish  # bismillah-install for each OS (--native: this machine's), then the downloadable bundle in os/out/publish (ADR-0017)
 os/scripts/trace.sh              # re-record the stick's allowlist (os/mkosi/allowlist.txt) from a traced VM run
 cd packaging/arch && makepkg -si # build the committed HEAD and install it on this machine
-pnpm mobile:dev                  # the phone app: debug build, installed and opened on the emulator (mobile/PLAN.md)
+pnpm mobile:host [receive|write] # the phone app's suites on this machine: no Android, no window (mobile/PLAN.md)
+pnpm mobile:host shots <dir>     # its screens in both themes, from the same window
+pnpm mobile:dev                  # the phone app: debug build, installed and opened on the emulator
 pnpm mobile:show                 # the installed phone app, on an emulator with a window
 pnpm mobile:build                # release APK, refused if it declares INTERNET
-pnpm mobile:shot <dir> <pages>   # the phone app's screens in both themes
-pnpm mobile:test [shots-dir]     # real frames through the debug app on the emulator, compared byte for byte
+pnpm mobile:shot <dir> [pages]   # its screens in both themes, on the emulator; clears the app's texts there
+pnpm mobile:test                 # the same suites on the emulator; clears the app's texts there
+pnpm mobile:ios                  # checks the types of the iPhone's Rust on Linux, without Apple's SDK
+pnpm mobile:testflight           # the iPhone app, as committed: built on GitHub's Mac and sent to TestFlight; only when the author asks
 ```
 
 TypeScript's strict compiler options and ESLint's type-aware checks cover the app,
@@ -136,7 +143,7 @@ The [stick QA pass](docs/audits/2026-10-22-stick-qa.md) drove the editor in the
 stick's VM by keyboard: pickers that died after the library had focus, focus left in
 the tree after quick open, dialogs that scrolled long texts to the top, and frames
 shown late on software rendering.
-Search (ADR-0018, superseding ADR-0016's three panels) is one palette on `Ctrl+K`
+Search (ADR-0018, updated by ADR-0025 for direct status-line access, current and recent files and named creation) is one palette on `Ctrl+K`
 for files, commands and settings, narrowed by `Ctrl+P`, `Ctrl+Shift+P` and `Ctrl+,`:
 what each scope lists is unit-tested in `src/core/panels.test.ts`, `fuzzy.test.ts`
 and `settingEntries.test.ts`, Search in `tests/e2e/panels.e2e.ts` and
@@ -174,13 +181,19 @@ Search's lighter look, measured against Notion (ADR-0020), keeps its description
 only in Settings and marks matches with `matchRanges` and the CSS Custom Highlight API,
 never spans: `src/core/fuzzy.test.ts`, `tests/e2e/panels.e2e.ts` and
 [the Search polish audit](docs/audits/2026-10-30-search-polish.md).
-The current gate covers 594 frontend and 257 Rust tests, all 34
-real-app suites and 25 visual checks.
+Typing while opening a different document keeps the original editor and flushes
+the late edit to its own file. The disk-full retry is in `tests/e2e/open-race.e2e.ts`.
+Recovery offers are matched by token so an unrelated file with the same name
+cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
+The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
+checker batch progress, viewport underlines, Linux caret repainting and memory.
+Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).
 - Editor or typography changes are checked against `docs/specimen.md`, including Arabic and mixed lines, **in the real Tauri app**, because each platform's webview renders differently.
 - UI changes pass the design review (run the `design-review` skill, or follow DESIGN.md §18): keyboard-only use, and contrast in both themes.
+- Changes in `src/editor`, `src/mobile`, `crates/bismillah-text` or `mobile/` also pass `pnpm mobile:host` and `cargo test --locked --manifest-path mobile/src-tauri/Cargo.toml`. The phone runs the desktop's editor, and neither is part of `pnpm verify`.
 - Docs updated where behaviour or decisions changed (DESIGN, ARCHITECTURE, PLAN, AGENTS, ADRs).
 
 ## Working style

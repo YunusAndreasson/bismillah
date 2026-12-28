@@ -6,6 +6,7 @@
 - **Amended:** 2026-10-18 (Phase 0). Block-widget spike: go.
 - **Amended:** 2026-10-19 (author's request: "too prominent… calligraphy and dimmed, almost like a wordmark"). Drawn as Amiri's calligraphic ligature ﷽ at 17px, in `text-secondary`; the real text underneath is unchanged.
 - **Amended:** 2026-10-19 (author: "a bit more dimmed"). `text-faint` instead of `text-secondary`.
+- **On a phone** it's off until its writer turns it on, since [0030](0030-a-page-and-its-contents.md) (author, 2026-12-26). The desktop and the stick keep it on.
 
 ## Context
 Every document should open with a beautifully typeset, centred بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. Writing it into files would change the writer's documents, create edits just by opening a file, and pollute counts, linting and exports.

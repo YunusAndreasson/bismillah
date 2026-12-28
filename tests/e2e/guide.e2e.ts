@@ -32,7 +32,7 @@ describe("the guide", () => {
       timeout: 5000,
       timeoutMsg: "F1 didn't open the guide",
     });
-    expect(await browser.getTitle()).toBe("guide.md — bismillah");
+    expect(await browser.getTitle()).toBe("guide.md — emotional");
     expect(await status()).toContain("Guide — changes aren't saved");
   });
 
@@ -72,6 +72,6 @@ describe("the guide", () => {
       (window.__bismillah?.diagnostics() ?? []).filter((d) => d.drawn).map((d) => d.text),
     );
     expect(marked).toContain("Zuhd");
-    expect(await browser.getTitle()).toBe("zuhd.md — bismillah");
+    expect(await browser.getTitle()).toBe("zuhd.md — emotional");
   });
 });

@@ -1,0 +1,55 @@
+---
+import book from "../assets/photographs/book.jpg";
+import { copy } from "../copy";
+import Line from "./Line.astro";
+import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
+import Statement from "./Statement.astro";
+
+// The question, the two stains, the answer. The photograph is the page's black above the book and
+// below it, so the words close in on it from both sides.
+const b = copy.blood;
+---
+
+<section>
+  <Statement kicker={b.kicker} heading={b.heading} />
+  <Photograph src={book} alt={b.alt} />
+  <div class="wrap split answer">
+    <p class="prose"><Line text={b.line} /></p>
+    <Quote quote={copy.quotes.truer} large />
+  </div>
+</section>
+
+<style>
+  section {
+    --look: 100% 50%;
+    margin-block-start: var(--silence);
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    margin-block-end: -4vw;
+  }
+  .answer {
+    margin-block: -1vw 0;
+  }
+  @container style(--window: wide) {
+    /* Level with the first line of what it leads up to. */
+    .prose {
+      margin-block-start: 0.6em;
+    }
+  }
+  @container style(--window: narrow) {
+    section {
+      --shape: 1.02;
+      /* Its longest line just fits a phone. */
+      --headline: min(var(--size-statement), (100vw - 2 * var(--gutter)) / 11);
+    }
+    .wrap {
+      margin-block-end: -14vw;
+    }
+    .answer {
+      margin-block: -4vw 0;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import Photograph from "./Photograph.astro";
+
+/**
+ * What she puts on paper herself, in blue ink: written with the pen, or struck by the typewriter.
+ * Everything else on the page is set in type, so the letters say which tool she has in her hands.
+ * They are the same as on the letter in the shoe (scripts/photographs.py).
+ */
+interface Props {
+  src: ImageMetadata;
+  text: string;
+}
+
+const { src, text } = Astro.props;
+---
+
+<Photograph class="hers" src={src} alt={text} widths={[480, 960, 1440]} quality={80} sizes="auto" />
+
+<style>
+  :global(.hers),
+  :global(picture.hers img) {
+    display: block;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  :global(picture.hers img) {
+    block-size: var(--tall, 1.35em);
+    inline-size: auto;
+    object-fit: contain;
+    object-position: 0 50%;
+  }
+</style>

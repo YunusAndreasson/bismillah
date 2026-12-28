@@ -6,6 +6,17 @@ use std::path::Path;
 
 use crate::library::{LibraryError, Trash};
 
+/// Return unused pages after building the English dictionaries and search
+/// automata. Run once on the suggestion worker, never on a typing or idle timer.
+pub fn release_checker_scratch() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: glibc's thread-safe malloc_trim takes only a padding size. It
+    // releases free pages and does not invalidate any live allocation.
+    unsafe {
+        libc::malloc_trim(0);
+    }
+}
+
 /// Per-platform window setup after the main window is created, before its page runs.
 pub fn configure_main_window(window: &tauri::WebviewWindow) {
     #[cfg(target_os = "linux")]
@@ -14,10 +25,10 @@ pub fn configure_main_window(window: &tauri::WebviewWindow) {
     let _ = window;
 }
 
-/// The page under the light and dark themes (`--paper-50`, `--charcoal-950` in tokens.css):
+/// The page under the light and dark themes (`--paper-50`, `--night-950` in tokens.css):
 /// the window's own colour before the page paints, so it never flashes another one.
 #[cfg(any(target_os = "macos", test))]
-const PAGE: [(u8, u8, u8); 2] = [(0xf7, 0xf6, 0xf2), (0x15, 0x15, 0x15)];
+const PAGE: [(u8, u8, u8); 2] = [(0xf7, 0xf6, 0xf2), (0x12, 0x15, 0x1c)];
 
 /// macOS: the title bar's traffic lights follow the writer's theme, and the window is the
 /// page's colour from its first frame (DESIGN.md §7). The page keeps it current after
@@ -498,7 +509,7 @@ pub fn cancel_dialogs() {
 
 /// No native caret blink (os/PLAN.md, *A calm shutdown and a quiet laptop*). WebKit
 /// blinks its own caret even where it is transparent, under the editor's drawn one, and
-/// each blink redraws the page and the compositor for as long as the stick is on. The
+/// each blink redraws the page and the compositor while the editor has focus. The
 /// editor's caret blinks and rests by itself; field carets stay steady. Not by turning
 /// blinking off: WebKitGTK then redraws without pause. Instead the longest cycle GTK
 /// takes, so a field caret turns over about every twelve days. Set on GTK's settings
@@ -695,6 +706,24 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
+    fn no_other_file_branches_on_the_platform() {
+        fn branches(folder: &Path, found: &mut Vec<PathBuf>) {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    branches(&path, found);
+                } else if fs::read_to_string(&path).unwrap().contains("target_os") {
+                    found.push(path);
+                }
+            }
+        }
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut found = Vec::new();
+        branches(&source, &mut found);
+        assert_eq!(found, [source.join("platform.rs")]);
+    }
+
+    #[test]
     fn knows_installed_fonts_by_name_and_never_their_substitutes() {
         // Where fontconfig is missing nothing can be said, which is an answer too.
         if font_installed("sans-serif").is_none() {
@@ -762,7 +791,7 @@ mod tests {
     #[test]
     fn paints_the_window_in_the_pages_own_colours() {
         let tokens = include_str!("../../src/styles/tokens.css");
-        for ((r, g, b), token) in PAGE.iter().zip(["--paper-50", "--charcoal-950"]) {
+        for ((r, g, b), token) in PAGE.iter().zip(["--paper-50", "--night-950"]) {
             assert!(
                 tokens.contains(&format!("{token}: #{r:02x}{g:02x}{b:02x};")),
                 "{token}"

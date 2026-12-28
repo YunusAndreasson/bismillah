@@ -1,0 +1,60 @@
+---
+import { getImage } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Its own photograph for a window taller than it is wide. */
+  portrait?: ImageMetadata;
+  /** The picture its film begins with, shown instead wherever that film plays by itself. */
+  before?: ImageMetadata | undefined;
+  widths?: number[];
+  portraitWidths?: number[];
+  /** How wide it is drawn: in a tall window it is cut at the sides, and so wider than what shows. */
+  sizes?: string;
+  quality?: number;
+  eager?: boolean | undefined;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  portrait,
+  before,
+  widths = [960, 1440, 1920, src.width],
+  portraitWidths = widths,
+  sizes = "(orientation: portrait) 190vw, 100vw",
+  quality = 76,
+  eager = false,
+  class: className,
+  ...rest
+} = Astro.props;
+const candidates = async (photo: ImageMetadata, widths: number[]) => {
+  const { src, srcSet } = await getImage({ src: photo, widths, quality, format: "avif" });
+  return {
+    src,
+    set: { srcset: srcSet.attribute, sizes, width: photo.width, height: photo.height },
+  };
+};
+const first = before && (await candidates(before, widths));
+const tall = portrait && (await candidates(portrait, portraitWidths));
+const picture = await candidates(src, widths);
+---
+
+<picture {...rest} class={className}>
+  {first && <source data-before media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" {...first.set} />}
+  {tall && <source media="(orientation: portrait)" {...tall.set} />}
+  <img src={picture.src} {...picture.set} alt={alt} loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined} decoding={eager ? "sync" : "async"} />
+</picture>
+
+<style>
+  /* What a window shows of it: cut to --shape, around --look. Without a --shape it keeps the one
+     its width and height give it before it is there, which `auto` would take away. */
+  img {
+    aspect-ratio: var(--shape, revert-layer);
+    object-fit: cover;
+    object-position: var(--look, 50% 50%);
+  }
+</style>

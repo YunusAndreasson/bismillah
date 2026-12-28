@@ -86,6 +86,7 @@ describe("document search", () => {
     expect(openReplace(v)).toBe(false);
     openSearchPanel(v);
     expect(v.dom.querySelector('input[name="replace"]')).toBeNull();
+    expect(v.dom.querySelectorAll(".cm-search-options label")).toHaveLength(3);
     v.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: "بِسْمِ", replace: "x" })) });
     replaceAll(v);
     expect(v.state.doc.toString()).toBe("بِسْمِ");
@@ -106,7 +107,10 @@ describe("document search", () => {
     v.dispatch({ changes: { from: v.state.doc.length, insert: " cat" } });
     expect(status()?.textContent).toContain("Match found");
     v.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: "" })) });
-    expect(status()?.textContent).toBe("Type text to find in this document.");
+    expect(status()?.textContent).toBe("Find in this document");
+    const options = v.dom.querySelectorAll<HTMLInputElement>(".cm-search-options label input");
+    expect(Array.from(options, (option) => option.name)).toEqual(["case", "re", "word"]);
+    expect(v.dom.querySelectorAll(".cm-search-feedback")).toHaveLength(1);
     expect(v.state.doc.toString()).toBe("بِسْمِ scatter cat");
   });
 });

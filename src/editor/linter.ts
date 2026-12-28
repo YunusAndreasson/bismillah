@@ -2,7 +2,14 @@ import { syntaxTree } from "@codemirror/language";
 import { Facet, StateEffect, type ChangeSet, type Extension } from "@codemirror/state";
 import { ViewPlugin, type EditorView, type ViewUpdate } from "@codemirror/view";
 import type { LintRequest, LintResponse } from "../core/ipc.ts";
-import { Diagnostic, diagnostics, setBlockDiagnostics, type Placed } from "./diagnostics.ts";
+import {
+  Diagnostic,
+  diagnosticField,
+  diagnostics,
+  setBlockDiagnostics,
+  type BlockDiagnostics,
+  type Placed,
+} from "./diagnostics.ts";
 import { frontmatterLang, lintUnits, type LintUnit } from "./lintBlocks.ts";
 
 /**
@@ -79,6 +86,8 @@ interface InFlight {
   units: LintUnit[];
   /** Edits made while the request was out. */
   changes: ChangeSet | null;
+  /** A full recheck supersedes this answer but must still wait for it. */
+  obsolete: boolean;
 }
 
 class Scheduler {
@@ -96,9 +105,19 @@ class Scheduler {
   }
 
   update(update: ViewUpdate): void {
+    if (update.docChanged) this.revision += 1;
+    const { display } = update.state.field(diagnosticField);
+    if (!display.spelling && !display.grammar) {
+      if (this.inFlight) this.inFlight.obsolete = true;
+      if (this.timer !== undefined) {
+        clearTimeout(this.timer);
+        this.timer = undefined;
+      }
+      this.dirty.length = 0;
+      return;
+    }
     let urgent = false;
     if (update.docChanged) {
-      this.revision += 1;
       const changes = update.changes;
       const length = update.state.doc.length;
       const touched: Range[] = [];
@@ -113,18 +132,21 @@ class Scheduler {
         ...this.dirty.map(([a, b]): Range => [changes.mapPos(a, -1), changes.mapPos(b, 1)]),
         ...touched,
       ]);
-      if (this.inFlight)
+      if (this.inFlight && !this.inFlight.obsolete)
         this.inFlight.changes = this.inFlight.changes
           ? this.inFlight.changes.compose(changes)
           : changes;
       const lang = frontmatterLang(update.state);
       if (lang !== this.lang) {
+        if (this.inFlight) this.inFlight.obsolete = true;
         this.lang = lang;
         this.dirty = [[0, length]];
       }
     }
     for (const tr of update.transactions)
       if (tr.effects.some((e) => e.is(recheck))) {
+        if (this.inFlight) this.inFlight.obsolete = true;
+        this.lang = frontmatterLang(update.state);
         this.dirty = [[0, update.state.doc.length]];
         urgent = true;
       }
@@ -155,6 +177,7 @@ class Scheduler {
     const parsed = syntaxTree(state).length;
     const { from: vf, to: vt } = this.view.viewport;
     const units: LintUnit[] = [];
+    const seen = new Set<number>();
     const gaps: Range[] = [];
     const remaining: Range[] = [];
     let size = 0;
@@ -164,14 +187,21 @@ class Scheduler {
         remaining.push([a, b]);
         continue;
       }
-      const found = lintUnits(state, a, end, BATCH_UNITS - size).filter(
-        (u) => !units.some((t) => t.from === u.from),
-      );
-      units.push(...found);
-      size += found.reduce((n, u) => n + u.text.length, 0);
-      // Covered: up to the end of the last block taken, or all of it if nothing was cut.
+      const found = lintUnits(state, a, end, BATCH_UNITS - size);
+      for (const unit of found) {
+        // A block straddling a viewport edge counts towards the traversal
+        // budget on both sides, but goes to the checker only once.
+        size += unit.text.length;
+        if (!seen.has(unit.from)) {
+          seen.add(unit.from);
+          units.push(unit);
+        }
+      }
+      // lintUnits includes blocks ending exactly at its start. Resume one unit
+      // beyond the last end or a full-batch paragraph repeats forever. A following
+      // block starting at that boundary still overlaps the next inclusive range.
       const last = found.at(-1);
-      const covered = size >= BATCH_UNITS && last ? Math.max(a, Math.min(last.to, end)) : end;
+      const covered = size >= BATCH_UNITS && last ? Math.min(last.to + 1, end) : end;
       if (covered < b) remaining.push([covered, b]);
       // Text in the covered part outside every block is no longer prose (it may have
       // become code): its old results go.
@@ -190,12 +220,12 @@ class Scheduler {
     const source = this.view.state.facet(lintSource);
     if (this.inFlight || this.destroyed || !source) return;
     const { units, gaps } = this.take();
-    if (gaps.length)
+    if (gaps.length && this.view.state.field(diagnosticField).all.size)
       this.view.dispatch({
-        effects: gaps.map(([from, to]) => setBlockDiagnostics.of({ from, to, found: [] })),
+        effects: setBlockDiagnostics.of(gaps.map(([from, to]) => ({ from, to, found: [] }))),
       });
     if (!units.length) return;
-    const flight: InFlight = { revision: this.revision, units, changes: null };
+    const flight: InFlight = { revision: this.revision, units, changes: null, obsolete: false };
     this.inFlight = flight;
     let response: LintResponse | null = null;
     try {
@@ -210,13 +240,14 @@ class Scheduler {
     }
     this.inFlight = null;
     if (this.destroyed) return;
-    if (response && response.revision === flight.revision) this.apply(flight, response);
+    if (!flight.obsolete && response && response.revision === flight.revision)
+      this.apply(flight, response);
     if (this.dirty.length) this.schedule(BACKGROUND_MS);
   }
 
   apply(flight: InFlight, response: LintResponse): void {
     const { changes } = flight;
-    const effects = [];
+    const blocks: BlockDiagnostics[] = [];
     for (const [i, unit] of flight.units.entries()) {
       // Edited while it was being checked: stale. The edit made it dirty again.
       if (changes?.touchesRange(unit.from, unit.to)) continue;
@@ -236,9 +267,10 @@ class Scheduler {
             unit.text.slice(d.from_utf16, d.to_utf16),
           ),
         }));
-      effects.push(setBlockDiagnostics.of({ from, to, found }));
+      blocks.push({ from, to, found });
     }
-    if (effects.length) this.view.dispatch({ effects });
+    // Even an empty answer lets CodeMirror publish newly parsed blocks.
+    if (blocks.length) this.view.dispatch({ effects: setBlockDiagnostics.of(blocks) });
   }
 
   destroy(): void {

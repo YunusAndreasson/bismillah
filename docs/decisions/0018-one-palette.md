@@ -1,6 +1,6 @@
 # 0018 — Search: one palette for files, commands and settings
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [0025](0025-search-entry-points.md)
 - **Date:** 2026-10-29 (the author's decision)
 - **Supersedes:** [0016](0016-three-panels.md)'s three panels, their tabs and their place at the bottom left
 - **Amended by:** [0020](0020-search-refined.md): the description line, only in Settings now, and the highlighted row

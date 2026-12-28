@@ -1,7 +1,7 @@
 # Uncomment the next line to define a global platform for your project
 
 target 'bismillah-mobile_iOS' do
-platform :ios, '15.0'
+platform :ios, '16.2'
   # Pods for bismillah-mobile_iOS
 end
 

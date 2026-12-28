@@ -1,0 +1,49 @@
+---
+import Words from "./Words.astro";
+
+/**
+ * What the site says in large letters: a statement at a photograph, which is smaller when it is
+ * laid on one (.laid in Base.astro), or the plain title of a section.
+ */
+interface Props {
+  text: string;
+  as?: "h1" | "h2";
+  title?: boolean;
+  /** Its full stop is a drop of ink. */
+  drop?: boolean;
+  id?: string;
+}
+
+/** A fixed-pitch letter stands in the middle of its width. Large, that reads as an indent, so a
+ * headline moves out by its first letter's own side bearing, in em (Bismillah Duo at 440). */
+const BEARINGS: Readonly<Record<string, number>> = {
+  A: 0.028,
+  H: 0.077,
+  I: 0.083,
+  N: 0.077,
+  O: 0.052,
+  Q: 0.052,
+  T: 0.025,
+  W: 0.021,
+};
+
+const { text, as: Tag = "h2", title = false, drop = false, ...rest } = Astro.props;
+const bearing = BEARINGS[text.charAt(0)];
+if (bearing === undefined)
+  throw new Error(`Headline.astro: “${text.charAt(0)}” needs its side bearing`);
+---
+
+<Tag {...rest} class:list={{ statement: !title }} data-bearing={bearing}><slot><Words text={text} drop={drop} /></slot></Tag>
+
+<style>
+  h1,
+  h2 {
+    translate: calc(-1em * attr(data-bearing type(<number>)));
+  }
+  .statement {
+    max-inline-size: var(--measure, 14em);
+    font-size: var(--headline, var(--size-statement));
+    font-weight: 440;
+    line-height: 1.04;
+  }
+</style>

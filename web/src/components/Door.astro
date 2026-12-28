@@ -1,0 +1,38 @@
+---
+import door from "../assets/photographs/door.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+
+// Somebody writes in the next room, and all that comes through the gap of the door is one
+// upright line of light, as wide and as blue as the app's caret.
+const d = copy.door;
+---
+
+<section class="laid">
+  <Photograph src={door} alt={d.alt} />
+  <Statement name={d.name} heading={d.heading} lines={[d.line]} />
+</section>
+
+<style>
+  section {
+    --look: 100% 50%;
+  }
+  /* The room is dark until somebody next door opens a laptop. */
+  @media (prefers-reduced-motion: no-preference) {
+    picture {
+      animation: appear linear both;
+      animation-timeline: var(--timeline);
+      animation-range: cover 26% cover 38%;
+    }
+  }
+  @container style(--window: wide) {
+    /* The words stand in the dark, beside the light. */
+    section {
+      --room: min(48%, 37rem);
+    }
+    .wrap {
+      padding-block-end: 13vw;
+    }
+  }
+</style>

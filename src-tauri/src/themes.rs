@@ -39,26 +39,26 @@ const ALIASES: &[(&str, &str)] = &[
 /// token a theme leaves out.
 const LIGHT: &[(&str, &str)] = &[
     ("surface-editor", "#f7f6f2"),
-    ("surface-panel", "#eeede8"),
-    ("text-primary", "#1e1e1e"),
-    ("text-secondary", "#62625e"),
-    ("syntax-marker", "#6b6b65"),
-    ("accent", "#1e6b4a"),
-    ("selection-background", "#d6eadf"),
-    ("border-control", "#84847c"),
+    ("surface-panel", "#eeedea"),
+    ("text-primary", "#1b2338"),
+    ("text-secondary", "#5a606d"),
+    ("syntax-marker", "#636976"),
+    ("accent", "#24468f"),
+    ("selection-background", "#d9e2f5"),
+    ("border-control", "#787e8a"),
     ("diagnostic-spelling", "#9f3c36"),
     ("diagnostic-grammar", "#805d12"),
 ];
 
 const DARK: &[(&str, &str)] = &[
-    ("surface-editor", "#151515"),
-    ("surface-panel", "#202020"),
-    ("text-primary", "#d4d4d2"),
-    ("text-secondary", "#a2a29b"),
-    ("syntax-marker", "#94948d"),
-    ("accent", "#6fbf95"),
-    ("selection-background", "#23432f"),
-    ("border-control", "#74746e"),
+    ("surface-editor", "#12151c"),
+    ("surface-panel", "#1d2027"),
+    ("text-primary", "#d5d8de"),
+    ("text-secondary", "#9fa5b0"),
+    ("syntax-marker", "#9298a4"),
+    ("accent", "#86a6ec"),
+    ("selection-background", "#24355f"),
+    ("border-control", "#747b88"),
     ("diagnostic-spelling", "#f08b82"),
     ("diagnostic-grammar", "#d5b56a"),
 ];
@@ -90,8 +90,8 @@ fn parse_colour(text: &str) -> Option<Rgb> {
     if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
-    let digit = |i: usize| u8::from_str_radix(&hex[i..i + 1], 16).ok();
-    let pair = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).ok();
+    let digit = |i: usize| u8::from_str_radix(hex.get(i..=i)?, 16).ok();
+    let pair = |i: usize| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok();
     match hex.len() {
         3 => Some([digit(0)? * 17, digit(1)? * 17, digit(2)? * 17]),
         6 => Some([pair(0)?, pair(2)?, pair(4)?]),
@@ -315,6 +315,13 @@ fn merged(variant: Variant, own: &BTreeMap<String, Rgb>) -> BTreeMap<&'static st
     out
 }
 
+/// Composite an sRGB foreground over a background, as in tokens.css.
+fn mix(foreground: Rgb, background: Rgb, alpha: f64) -> Rgb {
+    std::array::from_fn(|i| {
+        (f64::from(foreground[i]) * alpha + f64::from(background[i]) * (1.0 - alpha)).round() as u8
+    })
+}
+
 /// The ground of rendered code: `text-primary` at the alpha that draws `surface-panel`
 /// on the editor (DESIGN.md §9.2), translucent so a selection behind it shows.
 fn code_ground(palette: &BTreeMap<&'static str, Rgb>) -> Option<([u8; 4], Rgb)> {
@@ -327,11 +334,7 @@ fn code_ground(palette: &BTreeMap<&'static str, Rgb>) -> Option<([u8; 4], Rgb)> 
     let alpha = if length > 0.0 { along / length } else { 0.0 };
     let byte = (alpha.clamp(0.02, 0.25) * 255.0).round() as u8;
     let a = f64::from(byte) / 255.0;
-    let over = |i: usize| (f64::from(text[i]) * a + f64::from(editor[i]) * (1.0 - a)).round() as u8;
-    Some((
-        [text[0], text[1], text[2], byte],
-        [over(0), over(1), over(2)],
-    ))
+    Some(([text[0], text[1], text[2], byte], mix(*text, *editor, a)))
 }
 
 /// Every pair DESIGN.md §9.4 requires, as (foreground, background, floor).
@@ -355,22 +358,44 @@ fn pairs() -> Vec<(&'static str, &'static str, f64)> {
     for fg in ["text-primary", "text-secondary", "syntax-marker"] {
         out.push((fg, "surface-code", TEXT_MIN));
     }
+    for fg in ["text-primary", "text-secondary", "status-error"] {
+        out.push((fg, "surface-selected", TEXT_MIN));
+    }
+    for fg in ["border-control", "focus-ring"] {
+        out.push((fg, "surface-selected", NON_TEXT_MIN));
+    }
+    out.push(("text-primary", "surface-match", TEXT_MIN));
+    out.push(("text-primary", "selected-code", TEXT_MIN));
     out
 }
 
 fn contrast_problems(
     variant: Variant,
     palette: &BTreeMap<&'static str, Rgb>,
-    ground: Option<Rgb>,
+    ground: Option<([u8; 4], Rgb)>,
 ) -> Vec<Problem> {
+    // Match the most demanding overlap: a path match on the highlighted Search row.
+    let row = || {
+        Some(mix(
+            *palette.get("text-primary")?,
+            *palette.get("surface-editor")?,
+            0.09,
+        ))
+    };
     pairs()
         .into_iter()
         .filter_map(|(fg, bg, needed)| {
             let a = *palette.get(fg)?;
-            let b = if bg == "surface-code" {
-                ground?
-            } else {
-                *palette.get(bg)?
+            let b = match bg {
+                "surface-code" => ground?.1,
+                "surface-selected" => row()?,
+                "surface-match" => mix(*palette.get("text-primary")?, row()?, 0.16),
+                "selected-code" => mix(
+                    *palette.get("text-primary")?,
+                    *palette.get("selection-background")?,
+                    f64::from(ground?.0[3]) / 255.0,
+                ),
+                _ => *palette.get(bg)?,
             };
             let ratio = contrast(a, b);
             (ratio < needed).then(|| Problem::Contrast {
@@ -416,7 +441,7 @@ fn theme(id: &str, file: Option<String>, text: &str, json: bool) -> Theme {
         };
         let palette = merged(variant, &own);
         let ground = code_ground(&palette);
-        problems.extend(contrast_problems(variant, &palette, ground.map(|g| g.1)));
+        problems.extend(contrast_problems(variant, &palette, ground));
         let mut tokens: BTreeMap<String, String> =
             own.iter().map(|(k, v)| (k.clone(), hex(*v))).collect();
         // The stylesheet's code ground is drawn for its own colours: derive one for these.
@@ -658,6 +683,13 @@ mod tests {
                 (Variant::Dark, "text-secondary", "surface-editor", 2.4, 4.5),
                 (Variant::Dark, "text-secondary", "surface-panel", 2.1, 4.5),
                 (Variant::Dark, "text-secondary", "surface-code", 2.1, 4.5),
+                (
+                    Variant::Dark,
+                    "text-secondary",
+                    "surface-selected",
+                    2.0,
+                    4.5
+                ),
             ]
         );
     }
@@ -680,7 +712,7 @@ mod tests {
     #[test]
     fn derives_the_code_ground_as_the_stylesheet_does() {
         // bismillah's own colours give tokens.css's values exactly.
-        for (variant, alpha) in [(Variant::Light, 0x0b), (Variant::Dark, 0x0f)] {
+        for (variant, alpha) in [(Variant::Light, 0x0b), (Variant::Dark, 0x0e)] {
             let palette = merged(variant, &BTreeMap::new());
             let (rgba, _) = code_ground(&palette).expect("ground");
             assert_eq!(rgba[3], alpha, "{variant:?}");
@@ -707,10 +739,11 @@ mod tests {
 
     /// The `--name: value` declarations of the first block after `selector`.
     fn css_block<'a>(css: &'a str, selector: &str) -> BTreeMap<&'a str, &'a str> {
-        let at = css.find(selector).expect("selector");
-        let open = at + css[at..].find('{').expect("{") + 1;
-        let close = open + css[open..].find('}').expect("}");
-        css[open..close]
+        // The selector may bring its own brace.
+        let from = css.find(selector).and_then(|at| css.get(at..));
+        let (_, rest) = from.expect("selector").split_once('{').expect("{");
+        let (block, _) = rest.split_once('}').expect("}");
+        block
             .split(';')
             .filter_map(|d| {
                 // A declaration may follow a comment.

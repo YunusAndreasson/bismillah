@@ -73,6 +73,38 @@ describe("scrolling through mixed typography", () => {
     });
   }
 
+  it("follows the caret past the old end of the text", async () => {
+    // CodeMirror cut the place to scroll to down to the text as it was before the edit. So a
+    // chapter pasted at the end stayed out of sight until the next letter, and Enter there
+    // left the caret a line too low (patches/@codemirror__view.patch).
+    await browser.execute(async (text: string) => {
+      // The suites of one run share their settings, and another one turns this off.
+      await window.__bismillah?.changeSettings({ typewriter_scrolling: true });
+      await window.__bismillah?.setDoc(text);
+      await window.__bismillah?.settle();
+    }, "One line.");
+    const row = () =>
+      browser.execute(async () => {
+        await window.__bismillah?.settle();
+        const view = window.__bismillah?.view;
+        const caret = view?.coordsAtPos(view.state.selection.main.head);
+        if (!view || !caret) throw new Error("no caret");
+        const area = view.scrollDOM.getBoundingClientRect();
+        return (caret.top - area.top) / area.height;
+      });
+    await browser.keys(["Control", "End"]);
+    await browser.keys(["Control"]);
+    await browser.execute((text: string) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", text);
+      const paste = new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true });
+      window.__bismillah?.view.contentDOM.dispatchEvent(paste);
+    }, "\n\nShe baked it every morning, long before we were up.".repeat(80));
+    expect(Math.abs((await row()) - 0.42)).toBeLessThan(0.03);
+    await browser.keys("Enter");
+    expect(Math.abs((await row()) - 0.42)).toBeLessThan(0.03);
+  });
+
   it("keeps its place when a dialog closes and focus comes back to the text", async () => {
     // Bits UI returns focus with a plain focus(), and WebKit scrolled the whole text
     // to its top: Settings or the palette at the end of a chapter lost the place.

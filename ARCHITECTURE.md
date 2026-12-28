@@ -1,4 +1,6 @@
-# bismillah — Architecture
+# emotional — Architecture
+
+*emotional* is what the writer sees; `bismillah` is its name in the code, on disk and on this page (ADR-0026).
 
 This document describes how bismillah is built and the contracts each part must keep. Product and visual decisions live in [DESIGN.md](DESIGN.md). Lasting decisions are recorded as ADRs in [docs/decisions/](docs/decisions/). If code and this document disagree, fix one of them in the same change.
 
@@ -42,6 +44,8 @@ A dependency is added only when it replaces difficult correctness, accessibility
 | `trash` (not on macOS) | Move to the system trash instead of deleting, and restore from it for Undo (freedesktop.org trash on Linux) |
 | `objc2-app-kit` (macOS only, already in Tauri's tree) | The close button's dot for unsaved changes (`NSWindow.setDocumentEdited`), which Tauri doesn't offer (`platform.rs`, `show_edited`) |
 | `objc2-foundation` (macOS only, already in Tauri's tree) | Move to the Trash with `NSFileManager`, which says where the item went, so Undo can put it back, and asks no permission; the `trash` crate's default goes through Finder by AppleScript, so macOS first asks to let the app control Finder (`platform.rs`) |
+| `icu_normalizer`, `icu_properties` (the phone only, already in Tauri's tree) | Unicode's decomposition and its table of marks, so that a search finds words however they're vocalised (`mobile/src-tauri/src/search.rs`) |
+| `objc2`, `objc2-core-foundation`, `objc2-foundation`, `objc2-ui-kit`, `block2` (the iPhone only, already in Tauri's tree) | What Tauri doesn't offer on the iPhone: its own list of apps for a text that's shared (ADR-0028, `UIActivityViewController`, `mobile/src-tauri/src/share.rs`), its haptics, its status bar, which goes while somebody writes and says when it's tapped (ADR-0030, ADR-0033, `phone.rs`), and opening a link in the browser or the mail app (ADR-0033, `links.rs`), for which Tauri's plugin would bring a file manager's as well |
 | `icu_normalizer` (already in Tauri's tree, through URL handling) | Canonical decomposition for the library's sort order, on a copy of each name (§6) |
 | `libc` (Linux only, already in the tree) | `renameat2(RENAME_NOREPLACE)`, so a rename can never replace a file (`platform.rs`) |
 | `dirs` / Tauri path API | Platform config, data and cache directories |
@@ -56,21 +60,35 @@ A dependency is added only when it replaces difficult correctness, accessibility
 | `ur` (`crates/bismillah-print`) | Print to Phone's fountain code (ADR-0021): any frame helps, so a camera's misses cost only time. The format is docs/print-format.md |
 | `qrcode` (`crates/bismillah-print`) | Reed-Solomon and masking for each frame, with no image or SVG output |
 | `minicbor`, `flate2`, `sha2` (`crates/bismillah-print`) | The print's envelope, its compression and the digest behind *Exact* |
-| `hpke`, `bech32`, `rand_core` (`crates/bismillah-print`) | Sealing a print to the phone's key (ADR-0023), a typed key whose checksum catches a slip, and the system's randomness for each seal |
+| `hpke` (with `getrandom`), `bech32` (`crates/bismillah-print`) | Sealing a print to the phone's key (ADR-0023), a typed key whose checksum catches a slip, and the system's randomness for each seal |
 
-**Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom, ESLint + Prettier, svelte-check. Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
+**Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom (isolated VM contexts reuse the environment per worker), ESLint + Prettier, svelte-check. Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
 
 The editor's Markdown language is built from `@codemirror/lang-markdown`'s own parser and language data (`src/editor/dialect.ts`), not with its `markdown()`, which would also bundle and load the HTML, CSS and JavaScript grammars at every launch to highlight HTML that bismillah shows as text. Its Enter/Backspace keymap for lists and quotes and its link on pasting an address over a selection are kept as they were.
 
-`@codemirror/view@6.43.14` has a pinned pnpm patch in
+`@codemirror/view@6.44.5` has a pinned pnpm patch in
 `patches/@codemirror__view.patch` (ESM and CommonJS). Its default text-size probe
 always uses its existing undecorated measuring line. Sampling a short heading or
 code line instead can give unseen prose the heading's padding/font metrics, causing
 viewport estimates to oscillate and leaving visible virtual spacers after the
 measure retry limit. The patch changes only the default estimate, preserving actual
-per-line measurements, typography and virtualization. The scrolling regression
-(`tests/e2e/scrolling.e2e.ts`) covers all four bundled profiles. Re-evaluate this
-patch when upgrading CodeMirror; do not silently carry it to a new version.
+per-line measurements, typography and virtualization. A second change (2026-12-25)
+keeps the place to scroll to within the document that the edit made, where CodeMirror
+cuts it to the one before the edit. Without it typewriter scrolling lost the caret when the
+text grew past its old end: a long paste stayed out of sight, and after Enter the caret
+was a line too low. The scrolling regression (`tests/e2e/scrolling.e2e.ts`) covers all
+four bundled profiles and both kinds of growth. A third change, of the same day, is for
+phones: a page drawn while nothing on it is selected no longer has its next selection set
+a second time, which took Android's handles and menu off the first word that was chosen in
+a received text (§12.5). A fourth (2026-12-28) came with 6.44, which leaves the page's
+selection alone for a second when a change of it looks like a drag of Android's handles, because
+Chrome ends a drag when the page sets the selection. That's right while a finger drags on through
+a long text. But Cut, Paste, Bold, a letter or the caret that *Copy* leaves behind within that
+second redraw the line as well, the caret went with it, and what was typed next came in at the
+wrong place. The wait now ends with the first change that isn't the drag's own
+(`src/mobile/keys.test.ts`, `tests/mobile/write.ts`). Re-evaluate this
+patch when upgrading CodeMirror, and run `pnpm mobile:test` then, because `pnpm verify` runs
+no real Android; do not silently carry it to a new version.
 
 
 Whether the writer's *Another font* is installed is asked of fontconfig's `fc-list -q` (`platform.rs`), a program that comes with fontconfig, which WebKitGTK needs anyway; the webview can't tell, because WebKitGTK draws an unknown family in a substitute font.
@@ -93,7 +111,7 @@ bismillah/
 │  ├─ src/
 │  │  ├─ main.rs, lib.rs      app setup, navigation guard, window events (drop, close), menu commands
 │  │  ├─ app.rs               app state and the document, recovery and settings commands (§4)
-│  │  ├─ documents.rs         the save contract: decode/encode, atomic write, conflicts (§5)
+│  │  ├─ documents.rs         the save contract: atomic write, conflicts (§5)
 │  │  ├─ recovery.rs          the recovery journal (§5.7)
 │  │  ├─ settings.rs          settings.toml (§9)
 │  │  ├─ state.rs             remembered window size and last document
@@ -114,6 +132,9 @@ bismillah/
 │                             (UTF-16 ↔ chars ↔ bytes), segment (script runs, Qur'anic trigger,
 │                             transliteration), routing (lang:), english (Harper), arabic
 │                             (spellbook), personal; fixture suites in tests/
+├─ crates/bismillah-text/     a file's bytes as the editor's text and back, and the save errors, for
+│                             the desktop and the phone (§5.3)
+├─ mobile/                    the phone app's shell (§12.5), a Cargo workspace of its own; mobile/PLAN.md
 ├─ src/
 │  ├─ core/                   command registry, native menu, typed IPC bridge, workspace (open,
 │  │                          save, notices, library actions), save session, settings, copy (all
@@ -132,6 +153,7 @@ bismillah/
 │  │                          (folded frontmatter, images, addresses on hover), previewTables
 │  │                          (tables as grids, clicks and arrows into them);
 │  │                          wordCount
+│  ├─ mobile/                 the phone app's screens and state (§12.5); nothing else imports it
 │  ├─ ui/                     Svelte components: status line, notices, first screen, Search
 │  │                          (files, commands, settings) and a setting's controls, About, name
 │  │                          prompt, suggestions
@@ -155,9 +177,10 @@ All commands are typed on both sides (Rust structs ↔ TS types in `src/core/ipc
 | Command | Purpose |
 |---|---|
 | `startup()` → document, first screen or failure | What to show at launch (DESIGN.md §15) |
-| `doc_open_dialog()` / `doc_new_dialog()` → document or `null` | File › Open… and New file… through the native dialogs (New never replaces a file) |
+| `doc_open_dialog()` / `doc_new_dialog(folder?, suggested?)` → document or `null` | File › Open… and New file… through the native dialogs (New validates the optional Markdown leaf name separately from the library folder and never replaces a file) |
 | `doc_open_requested()` / `doc_open_recovered(token)` | Open the file a drop or second launch asked for, or one with recovered text |
 | `doc_open_guide()` → document | Help › Guide: the bundled guide as a sample, never saved |
+| `doc_resume(replacing, original)` → relative path or `null` | Resume the immediately preceding file once if the writer edited it during a switch (§5.5) |
 | `doc_save(id, text, revision, force)` → `revision` or a typed `SaveError` | Save (§5); `force` is "Keep mine" |
 | `doc_save_as(id, text)` · `doc_check(id)` · `doc_reload(id, local_text?)` | Save mine as…, the focus check, and reloading (Load theirs keeps the local text in recovery) |
 | `recovery_settle(id)` | The writer restored or discarded recovered text |
@@ -168,7 +191,7 @@ All commands are typed on both sides (Rust structs ↔ TS types in `src/core/ipc
 | `font_installed(family)` → `true`, `false` or `null` (unknown) | *Another font* (DESIGN.md §8.2) |
 | `library_get(refresh)` → the listing | Search's files (refresh: on focus, or *Try again*) |
 | `library_open_dialog()` → listing or `null` | File › Open folder… |
-| `library_open_file(path)` → document | Open a file from the library |
+| `library_open_file(path)` → document, generation, recent | Open a file from the library and refresh recent paths for that generation |
 | `library_new_folder(parent, name)` · `library_rename(path, name)` | New folder…, Rename… (never replaces; the open document, recovered text and remembered files follow a rename) |
 | `library_trash(path)` → token · `library_untrash(token)` | Move to trash and its Undo (the open document closes if it went too) |
 | `lint_check(request)` → one list of diagnostics per block, with the request's revision | Spelling and grammar for some blocks, as the settings say (§7) |
@@ -206,7 +229,7 @@ ASCII and Arabic filename lengths, a rename-stage failure and retry, and cleanup
 
 ### 5.3 Preserving the file
 - Text is written back **byte-for-byte as edited**: no Unicode normalisation, no diacritic stripping, no punctuation or whitespace rewriting, no frontmatter rewriting.
-- **Line endings** (LF/CRLF) are detected on open and preserved on save. A UTF-8 BOM is preserved if present.
+- **Line endings** (LF/CRLF) are detected on open and preserved on save. A UTF-8 BOM is preserved if present. `crates/bismillah-text` does this for the desktop and the phone alike.
 - **Encoding:** UTF-8 only. A non-UTF-8 file opens read-only with a clear notice; it is never re-encoded silently.
 
 ### 5.4 External changes and conflicts
@@ -223,6 +246,7 @@ ASCII and Arabic filename lengths, a rename-stage failure and retry, and cleanup
 - `Mod-S` (`file.save`) flushes immediately and confirms visibly. Quitting waits for pending writes; after its timeout it closes only if the latest edits were already confirmed in durable recovery, otherwise the window stays open.
 - `Workspace.saveNow` acknowledges an explicit request only after `DocumentSession.save` succeeds and the same session still has state `saved`. Edits/document switches clear passing feedback. Samples and non-UTF-8 files instead receive an explanatory notice. This does not alter the durable-write or recovery protocol.
 
+- Opening or creating a document flushes the current session first. If the writer edits it before the reply, the original editor stays open with its selection and undo history. Rust retains at most one previous file handle, including its save lock, encoding and disk fingerprint. Both document IDs must match to restore it. The editor then flushes the late edits through the normal conflict and recovery checks. A newly created destination stays empty. A second launch during a switch waits for it to finish.
 - Save elsewhere captures a snapshot for the native dialog and durable write. If typing continues before its reply, the newer text and selection carry into the destination as unsaved edits; only a subsequent durable write marks them saved. Cancelling leaves those edits in the original document.
 
 ### 5.6 Failures
@@ -234,7 +258,7 @@ ASCII and Arabic filename lengths, a rename-stage failure and retry, and cleanup
 - Before every save, the text is mirrored to `<app-data>/recovery/<file-id>.<entry-key>.md` plus a small JSON sidecar (original path, revision, timestamp); a clean save removes the mirror, a failed or refused save makes it durable (fsync). A completed recovery copy protects against a failing document save or a conflict. If the recovery write also fails, the failed-save reply says so and the window retains the text (§5.6). Files get `0600` and the folder `0700` permissions where supported.
 - Entry keys combine the app session and a mirror generation, so a new session's mirrors never overwrite earlier text. Leaving a document advances the generation in memory: completed text and sidecar files stay together, even if the journal has become read-only. Future mirrors and clean-save cleanup use the new key. *Load theirs* keeps the writer's version as its own entry.
 - Opening a pending recovery entry whose original file or folder is missing creates only an in-memory document and offers Restore/Discard. Restore uses normal save protection: a missing file requires explicit recreation or Save elsewhere; a missing folder is never created. Permission and other open errors remain errors, and a reappearing file is a conflict even when empty.
-- When a file is opened, the newest earlier entry that is newer than the file and differs from it is offered (*Restore* · *Discard*); other files with entries are mentioned. *Restore* is one undoable edit, and the entries go only once the restored text is saved.
+- When a file is opened, the newest earlier entry that is newer than the file and differs from it is offered (*Restore* · *Discard*); other files with entries are mentioned. Opening a document removes only the notice whose token Rust matched by path, even if several files share the same name. *Restore* is one undoable edit, and the entries go only once the restored text is saved.
 - Journal metadata keeps a precise write timestamp alongside the millisecond display time when available. Recovery selection, file-age comparison and budget pruning use that precision, so distinct timestamps within one millisecond remain ordered. Older sidecars remain readable; when their millisecond time equals the file time, differing text is offered because the actual ordering is unknown.
 - A rename in the library moves the entries of the renamed file, or of every file in a renamed folder, to the new path (`Recovery::moved`). It durably copies the text and updated sidecar before removing the old pair. If either write fails, the original pair remains discoverable under its old path and the failure is logged by kind; recovery migration can be retried without losing the text.
 - Bounded: per-file and total size caps, and a maximum age.
@@ -267,6 +291,7 @@ Diagnostic   { from_utf16, to_utf16, kind: spelling|grammar, lang: en|ar, messag
 ```
 - **The editor decides what is prose** (`src/editor/lintBlocks.ts`), from its own syntax tree, so the checker and the editor share one dialect (§11). Paragraphs, headings, task items and table cells are sent, each as its exact text with two kinds of ranges: `skip` for text that stands for words but isn't prose (inline code, URLs, autolinks, HTML, entities, link labels and titles, footnote references) and `marks` for Markdown punctuation (`#`, `**`, `>`, `[`, `](`, `|`, task boxes, hard breaks, the backslash of an escape). Code blocks, frontmatter, HTML blocks and link definitions are never sent, and the Basmallah isn't in the document. `lang` is the frontmatter `lang:`.
 - **When** (`src/editor/linter.ts`): a newly opened document is checked from the visible blocks outwards, about 6,000 UTF-16 units per request, so a long document never holds up the first results; afterwards only blocks that changed, about 300 ms after typing pauses. A change to fences, HTML or frontmatter marks everything after it (unchanged blocks come from the cache), and text that stopped being prose loses its results.
+- With both checking switches off the editor cancels pending work and clears marks. Re-enabling either checks the current document. A full recheck supersedes any outstanding answer.
 - **At most one request is in flight.** What changes meanwhile waits for the next request, so nothing superseded is ever queued in Rust.
 - **Offsets crossing the boundary are UTF-16 code units, relative to the block.** Rust converts (UTF-16 ↔ chars ↔ bytes) in one tested module, `offsets.rs`, with tests for emoji, combining marks, Arabic diacritics and CRLF.
 - **Stale results are discarded:** the editor keeps the edits made while a request was out; a block they touched is dropped (and checked again), and an untouched block's results are moved to where it now is. A diagnostic is mapped through later edits only while its own text is untouched; an edit touching it removes it. A result is never put on text it didn't see.
@@ -320,7 +345,7 @@ See ADR-0005.
   text-primary = "#2b2117"
   ```
   JSON has the same shape. The file's name without its ending is the theme's id, which `colour_theme` holds. Files up to 64 KiB, at most 100 listed, hidden names skipped.
-- **Checking:** each problem is typed (`Problem` in `themes.rs`, worded by `src/core/copy.ts`): unreadable (with the line where TOML or JSON stopped), too large, another schema, an unknown key, a wrong type, a colour that can't be read, no colours at all, a name another theme has. Unknown keys and bad colours are ignored and the rest applies. Contrast is checked on the theme's colours over bismillah's own (tokens a theme leaves out, aliases following their source), with every pair of DESIGN.md §9.4, and is a warning: the theme still applies.
+- **Checking:** each problem is typed (`Problem` in `themes.rs`, worded by `src/core/copy.ts`): unreadable (with the line where TOML or JSON stopped), too large, another schema, an unknown key, a wrong type, a colour that can't be read, no colours at all, a name another theme has. Unknown keys and bad colours are ignored and the rest applies. Contrast is checked on the theme's colours over bismillah's own (tokens a theme leaves out, aliases following their source), with every pair of DESIGN.md §9.4, and is a warning: the theme still applies. The checks include controls and path matches on highlighted Search rows and selections behind translucent code. Warning and destructive action colours follow the grammar and error tokens respectively, without new theme file keys.
 - **Built-in themes** (`src-tauri/themes/*.toml`, compiled in) go through the same code, and a Rust test holds them to no problems at all. bismillah's own colours stay in `tokens.css`; a Rust test keeps its copy of them (for merging and contrast) equal to the stylesheet.
 - **Applying** (`src/core/themes.svelte.ts`): the frontend sets the chosen theme's tokens for the variant on screen as custom properties on the root element (CSSOM, for the CSP), and follows the system's light/dark switch under System. `surface-code` is derived in Rust (`text-primary` at the alpha that draws `surface-panel` on the editor) whenever a theme changes one of those. High contrast is a block of `tokens.css` (`data-contrast="high"`); while it is on, no theme tokens are set.
 - **Executable plugins are deferred.** No code path loads user-supplied JavaScript until an ADR settles the isolation model. JS imported into the app context runs with the app's full authority, and a wrapper API cannot enforce per-plugin permissions.
@@ -344,7 +369,7 @@ See ADR-0003 and PRIVACY.md. Two claims are kept distinct:
   - **CSP** (in `tauri.conf.json`): `default-src 'self'`; `connect-src` only Tauri IPC; `img-src 'self' bismillah-image: data:` (plus `http://bismillah-image.localhost`, the scheme's form on Windows); `font-src 'self'`; `script-src 'self'`; `style-src 'self'`; `object-src 'none'`; `frame-src 'none'`; `base-uri 'none'`; `form-action 'none'`. CodeMirror injects its base styles with a `<style>` element; Tauri gives inline style elements in `index.html` a fresh nonce on each load, and `src/editor/setup.ts` passes that nonce to `EditorView.cspNonce`. Style changes go through CSSOM, never `setAttribute("style")`. An e2e test asserts no CSP violations.
   - **Navigation guard:** the main webview refuses all navigation away from the app origin, and new windows are denied. Links in the editor are never followed by the webview.
   - **A typewriter's webview:** before the page runs, Rust turns off WebAudio, HTML media and MediaSource, media capture, encrypted media, WebRTC and WebGL (`platform::configure_main_window`). The editor uses none of them, so the page can't play sound, open a microphone or camera, or hand shaders to the GPU driver, on the desktop as on the stick. An e2e test asserts each one is absent.
-  - **Nothing is handed to other apps** (ADR-0015): links never open and no folder is shown in a file manager. The only programs bismillah runs are local system tools that answer it (`fc-list` for *Another font*; `wlr-randr` on the stick), never with document contents.
+  - **Nothing is handed to other apps** (ADR-0015), but on the phone for a text that's shared and a link that's tapped (ADR-0028, ADR-0033, §12.5): elsewhere links never open, and no folder is shown in a file manager. The only programs bismillah runs are local system tools that answer it (`fc-list` for *Another font*; `wlr-randr` on the stick), never with document contents.
   - **No network-capable Tauri plugins** (http, updater, websocket, upload), enforced by `deny.toml` (`cargo deny check bans`) in `pnpm verify` and a project hook. cargo-deny checks the feature set and desktop targets the app is actually built for: Tauri's optional networking features and its Android/iOS-only `reqwest` dependency are not in that tree.
   - **Native feature audit:** each release reviews the Rust dependency tree for socket use. 1.0 (docs/audits/2026-10-19-personal-1.0.md): no HTTP, TLS or DNS crate; `tokio` without `net`, `mio` from `notify` for inotify; the release binary's socket imports serve Unix-domain sockets (the single-instance socket, D-Bus, the display).
   - **Runtime test:** `strace -f -e trace=connect,sendto` over an e2e run shows no non-local connections.
@@ -365,7 +390,7 @@ The editor and its live preview (ADR-0012) use this dialect:
 
 ## 12. Desktop platform
 
-bismillah is a desktop application only. It will never be a web or mobile app (ADR-0009).
+The desktop app and the stick are desktop only, never web or mobile (ADR-0009). The phone app is a separate shell (§12.5, ADR-0022).
 
 ### 12.1 Desktop-only frontend
 - The frontend targets the three Tauri webviews and nothing else. It uses `@tauri-apps/api` directly.
@@ -379,7 +404,7 @@ opens. The application grids constrain their single columns with `minmax(0, 1fr)
 so enlarged document text cannot increase the page width beyond the desktop window.
 
 ### 12.2 Desktop integration
-- **Search** (`src/ui/Panel.svelte`, DESIGN.md §6, ADR-0018): one Bits UI dialog over the library's files and folders, the command registry and every setting (`src/core/settingEntries.ts`, rows with their values, steps and choices), or narrowed to one of them. What each scope lists for a query is `src/core/panels.ts`; everything compares kinds by match tier (`fuzzy.ts` `fileTier`, `commandTier`), since their scores differ. The scope, its query and a row to highlight live in the workspace (`panel`, `panelQuery`, `panelFocus`), so *Show in Settings*, a rename and the test hooks can open it at a row. Focus stays in the search field, a combobox whose highlighted option is its `aria-activedescendant`. Settings change through the settings store; an opened row's controls are `src/ui/SettingControls.svelte`. `Shift Shift` is recognised by a pure state machine (`src/core/doubleShift.ts`) fed from capture-phase key listeners on the window, so it works over the editor without a CodeMirror binding.
+- **Search** (`src/ui/Panel.svelte`, DESIGN.md §6, ADR-0018): one Bits UI dialog over the library's files and folders, the command registry and every setting (`src/core/settingEntries.ts`, rows with their values, steps and choices), or narrowed to one of them. What each scope lists for a query is `src/core/panels.ts`; exact commands and aliases precede incidental file matches. The status line opens each scope directly or through More (ADR-0025). The scope, its query and a row to highlight live in the workspace (`panel`, `panelQuery`, `panelFocus`), so *Show in Settings*, a rename and the test hooks can open it at a row. Focus stays in the search field, a combobox whose highlighted option is its `aria-activedescendant`. Settings change through the settings store; an opened row's controls are `src/ui/SettingControls.svelte`. `Shift Shift` is recognised by a pure state machine (`src/core/doubleShift.ts`) fed from capture-phase key listeners on the window, so it works over the editor without a CodeMirror binding.
 - **Native application menu**, generated from the command registry (`src/core/commands.ts` → `src/core/menu.ts`, Tauri's JS menu API) with the same labels, IDs and accelerators as Search and the editor keymap.
   - **macOS window** (`tauri.macos.conf.json`, `capabilities/macos.json`, `src/core/nativeWindow.ts`, DESIGN.md §7): an overlay title bar (`titleBarStyle: "Overlay"`, `hiddenTitle`), with a fixed 28 px `data-tauri-drag-region` strip in the page that the writing area starts below, dropped in fullscreen. `applyColours` ends by setting the window's theme and background to the page's computed colour; Rust sets both from the theme setting before the window shows (`platform::match_page`). The close button's dot follows the save state (`window_edited` → `platform::show_edited`). The View menu's fullscreen item is AppKit's own, and a settled resize tells the workspace when fullscreen changed by any control.
   - On macOS it lives in the global menu bar (`setAsAppMenu`; a window menu isn't supported there) and must include the standard App and Edit menus, because without them `Cmd-C`/`Cmd-V`/`Cmd-Q` do not work in the webview. `menuLayout` adds an App menu (About, Settings, Services, Hide, Quit) and a Window menu. A macOS menu takes its shortcuts before the page sees them, so Undo, Redo and Select all are the system's own there and act on whichever field has focus; CodeMirror answers the native undo and redo. Shortcut labels read Cmd and Option (`shortcutLabel`), and the guide's shortcuts are shown the same way (`platform::guide`).
@@ -391,11 +416,11 @@ so enlarged document text cannot increase the page width beyond the desktop wind
   - "Open with" from the file manager: a `.desktop` entry with `MimeType=text/markdown;text/x-markdown;` on Linux, and file associations in the bundle config elsewhere.
   - Dropping a file onto the window opens it; dropping a folder makes it the library.
   - File › Open… (`Mod-O`) and New file… (`Mod-N`) through the native dialogs, shown by Rust.
-  - On macOS, Finder's Open, a double-click and a drop on the Dock icon arrive as `RunEvent::Opened` (`platform::opened_file`): a running app opens the file; one that is starting opens it first, before the last document. `pnpm app:mac` builds `bismillah.app`, whose `Info.plist` declares `.md` and `.markdown` (`net.daringfireball.markdown`) as Editor documents (`tauri.macos.conf.json`).
+  - On macOS, Finder's Open, a double-click and a drop on the Dock icon arrive as `RunEvent::Opened` (`platform::opened_file`): a running app opens the file; one that is starting opens it first, before the last document. `pnpm app:mac` builds `emotional.app` (the binary inside is still `bismillah`), whose `Info.plist` declares `.md` and `.markdown` (`net.daringfireball.markdown`) as Editor documents (`tauri.macos.conf.json`).
   - A second launch hands its arguments to the running instance over `$XDG_RUNTIME_DIR/bismillah.sock` (on macOS, which has no `XDG_RUNTIME_DIR`, in the user's own `$TMPDIR`) and exits; the running app saves, opens the file and focuses its window.
   - Opening a file outside the current library opens its parent folder as the library, so path validation (§6) always has a root.
 - `bismillah folder/` (or a second launch with a folder) makes the folder the library; the last document opens only if it belongs to it. *Open folder…* shows the new library in Search, narrowed to files.
-- **Windows:** v1 has one main window. Size and maximised state are remembered (`state.rs`; the window starts hidden and is shown at its remembered size). The minimum window size is 480×360. The title shows `filename — bismillah`.
+- **Windows:** v1 has one main window. Size and maximised state are remembered (`state.rs`; the window starts hidden and is shown at its remembered size). The minimum window size is 480×360. The title shows `filename — emotional`.
 - **Native dialogs** for choosing a library folder and for "Save mine as…" (conflicts).
 - **Quitting** flushes pending saves first (§5.5), including from the window manager's close and from `Mod-Q`.
 
@@ -420,7 +445,7 @@ Search feedback extends CodeMirror's existing panel with a polite status region 
   - The test of stale temporary names canonicalizes its scratch paths, as `open` does: macOS's temp directory, `/var/folders`, is a link into `/private/var`.
   - Driving the app on 2026-11-03 (through the accessibility API) found four more, now fixed: the menu bar was Tauri's default, a second launch started a second app, Move to trash waited for permission to control Finder and Undo couldn't put it back, and shortcuts read Ctrl. Still open: macOS reserves ⌘H for Hide, so *Replace…* (`Mod-h`) has no shortcut there.
 - **A macOS release is planned (ADR-0024, PLAN.md):** a signed, notarized, universal `.dmg` from `pnpm release:mac`. Until it exists, `pnpm app:mac` is a debug bundle for the author, and its gaps from the Linux app's promises (the WKWebView lockdown, the macOS folders in PRIVACY.md) are the release's to close.
-- **Checks run locally.** `pnpm verify` runs every suite: tests, clippy, fmt, check, lint, `cargo deny`. The repo has a private GitHub remote, but hosted CI so far covers only the website (`web/`).
+- **Checks run locally.** `pnpm verify` runs every suite: tests, clippy, fmt, check, lint, `cargo deny`. The repository on GitHub is public. Its workflows repeat `pnpm verify --fast` and the website's checks on every push. The iPhone app is built in a private copy of it (§12.5).
 - All platform code lives in `platform.rs`. Paths go through Tauri and `dirs`. Shortcuts use `Mod-`.
 - Font rendering and CSS support differ between engines, so typography is checked in the real webviews.
 - **Linux specifics:**
@@ -440,6 +465,48 @@ The stick runs this app with `--appliance` under cage, as its only program (os/P
 - **What isn't there.** The registry leaves out Quit, Open…, Open folder… and Fullscreen (`useStickCommands()`). Window size is neither restored nor remembered.
 - **Time.** The clock uses the `time_zone` setting through `Intl`. The hardware clock is never written; `clock_keeps_local_time` corrects a host whose clock keeps local time.
 - **What the image holds.** Only what the system was seen to open, plus what a VM can't show (os/PLAN.md, OS-4; ADR-0014). The debug image's recorder (`bismillah-trace`, fanotify, built only with the helper crate's `trace` feature) writes every file opened during the VM scenarios to `os/mkosi/allowlist.txt`; `os/mkosi/allowlist-declared.txt` names the rest with reasons (keyboard layouts, fonts, the GPU families' drivers, udev's rules, systemd's early files); `prune.py` keeps those and the libraries they need, and removes everything else. Kernel modules are chosen by hardware class in `mkosi.conf`. The initrd keeps only what its boot runs (`initrd-keep.txt`). A file the app needs but no scenario opens is fixed by a new scenario step and a new trace (`os/scripts/trace.sh`), never by adding the path by hand.
+
+### 12.5 The phone app
+
+`mobile/src-tauri` (crate `bismillah-mobile`) and `src/mobile` are the phone's own shell (ADR-0022, ADR-0027). They share `src/editor`, the styles, the fonts, `bismillah-print` and `bismillah-text`, and import the modules of `src/core` that know nothing of the desktop. Neither `src-tauri` nor the rest of `src/` imports anything of theirs. mobile/PLAN.md holds the milestones, the toolchains and what only a real phone can prove.
+
+- **The writer's own texts** (`writing.rs`) are `writing/<id>.md` in the app's private folder. An ID is twelve hex digits that Rust makes from the clock, and every command checks it, so the page never names a path. `<id>.json` beside a text names the print it's a copy of and the folder it's kept in (ADR-0030), if there's either to say. A print has one copy at most, and Rust looks for it before it makes one. Moving a text writes its note and leaves its file and date alone. A save writes a temporary file, syncs it, renames it over the text and syncs the folder, so a kill leaves the old text or the new one. It uses the line endings and BOM that the text was opened with, as on the desktop (§5.3): the file on the disk can't say any more once its last line break is deleted, and an undo brings that back. A removed text moves to `removed/` with one rename and is deleted after 30 days.
+- **Folders** (`folders.rs`, ADR-0033) stand in `folders.json`: the name each was made with, which is the key that a text's note has, and what it's called now, cleaned of slashes and control characters. So a folder is there while nothing is in it, renaming or deleting one is a single write, and there's no moment when that's true for only some of its texts. A deleted one keeps its key while notes still have it, so that *Undo* has its texts in it again. Folders that only notes know of, from the app before this file, are taken in as they're read. A lost file costs the new names, and no text.
+- **Received texts** (`store.rs`) stay under their digest and are never written again. *Exact* is worked out from the bytes at each opening.
+- **Sharing** (`share.rs`, ADR-0028) saves the words on the page, then copies the text's bytes to `shared/<moment>/<name>.md` in the app's cache and shows the phone's list of apps for that file. Only here do a text's words become part of a path, so `file_name` leaves nothing in them that a path could mean and nothing that turns their direction, and the copy's folder has a hex name like every other. A copy that couldn't be written whole is taken away. Those older than a day go at the start and whenever the contents open.
+  - *Android* (`PhonePlugin.kt`): the app that's picked gets a `content://` address and the right to read that file, and `file_paths.xml` lets no other folder be handed out. The page has no permission to call the plugin itself. It waits until it has been drawn without the sheet before it asks for the list, because it isn't drawn any more once the list is over it.
+  - *iPhone:* `UIActivityViewController` from Rust, with an item source that hands each app what suits it (ADR-0033). The list says which app was picked before it asks for the text: one that sends messages, by a short list of names, gets the words, *Copy* gets every letter, and all others get the file's address. The page makes the words (`words.ts`) with the editor's own parser, and it makes none for a text over 20,000 characters. The list is offered a file throughout, so it shows the apps it always did, and its heading is made as for a file. `pnpm mobile:ios` type-checks all this on the Linux machine, where the suites read the words from the cache.
+- **A link that's tapped** (`links.ts`, `links.rs`, ADR-0033) is found on the page while the pen is down, by the parser and not by how it looks, and the press is taken before it brings the keyboard. Rust lets only `http`, `https` and `mailto` through, whatever the page says, and gives the address to `UIApplication` or to Android's `ACTION_VIEW`. The webview itself still follows nothing (§10).
+- **There is no recovery journal.** No other program can change these files, so there are no conflicts to rescue text from. A failed save keeps the page open and says so, the next edit tries again, and so do *Try again*, the way to the contents and coming back to the app.
+- **Changing the page** (`src/mobile/phone.svelte.ts`) goes through one gate: the next text is loaded, the words on this page are saved (`DocumentSession`, §5.1), and the page then changes in one synchronous step. A newer change overtakes a slower one, and a failed save stops it. Rust answers calls side by side, so what has to end in the order it was asked for, a text's folder and the phone's clock, is asked for one at a time.
+- **The contents and the sheet** (ADR-0030): `rows.ts` makes everything in them from what the app holds, and `contents.ts` says what stands on which shelf and what a search finds, so both are tested without a screen. `pull.ts` lets a finger pull the sheet down, the contents in and a row of theirs aside (`swipe.ts`), by the `touch` events. What's pulled sideways has `touch-action: pan-y`, which leaves that way to us, so the browser never waits for us before it scrolls the page. The contents do have it wait: WebKit takes only the sideways part out of an iPhone's scrolling, and the whole list would go up and down with the finger that swipes a row. The sheet's list scrolls the way the sheet is pulled, so there we take over only when the list is at its top and the finger goes down first. What counts is where the finger lets go, because a busy phone tells of its last stretch only then. `hold.ts` tells a finger that rests on something, by a timer on the iPhone, where no menu is asked for, and by `contextmenu` on Android. `back.ts` gives Android's way back to whatever is open.
+- **Search** (`search.rs`, ADR-0030) reads through every text in the contents for each query, off the main thread and without an index. Of a print that came more than once that's the newest, because an older one has no row to be found by. 8 MB took about 50 ms in English on the development machine and up to 700 in Arabic (2026-12-26). Words are compared as the names are (`src/core/fuzzy.ts`), on a copy that's thrown away. When nothing has them, the files are read once more without any long a, which the Qur'an often writes as a small sign and everyday spelling as a letter, so a verse is found however it's typed. The removed texts are looked through apart, so that one of those doesn't count as having them. The answer is the line that has the phrase, or else most of the words, and where they are, counted in UTF-16 units, as the page counts. What's marked there (`src/mobile/found.ts`) is whole words, because a letter in Arabic is drawn by the ones beside it. The page asks one question at a time, and after three seconds it goes by the names alone.
+- **What the phone does for the page** (`phone.rs`, ADR-0030): it answers a finger, and it puts its clock away while somebody writes. On Android `PhonePlugin.kt` does both, with the view's own haptics, which need no permission and follow the owner's setting. On the iPhone it's UIKit's feedback generators, and the setter that tao gives its view controller for the status bar. Nothing waits for either, and neither can fail in a way that's worth a word.
+- **A tap on the iPhone's clock** (`phone.rs`, `clock.ts`, ADR-0033). iOS asks a scroll view to go to its top, if there's exactly one that may. The page scrolls within the web view, and WebKit takes its inner scroll views out of that. So the web view's own is taken out as well, and an empty one lies behind it, whose delegate says no and tells the page. The page then goes to one screen from the top and glides the rest by itself, step by step, because the browser's own gliding stops when CodeMirror puts the page right for a line that's taller than it guessed.
+- **An app out of sight can be ended without a word,** so the words and the place in them are written when the keyboard goes and when the page is hidden (`place.rs`).
+- **The keyboard** (`src/mobile/keyboard.ts`): Android makes the window smaller (`MainActivity.kt`), while iOS lays the keyboard over the page and moves the visual viewport. The page is sized to what is left in both. A keyboard counts as put away when it's been gone for a second, because it also goes for a moment when the writer switches to another keyboard app. For somebody who has just come back from another app it's three seconds, because a slow phone took 1.3 to bring the keyboard back. While text is chosen it doesn't count at all.
+- **Taps** (`src/mobile/touch.ts`): the browser puts a finger's caret down and CodeMirror hears of it a moment later. Showing the tapped block's Markdown in between would put the caret back where it was, so the tap is read as the finger lifts. For a tap below the text the browser takes the last line, at the place above the finger, and the page takes the end, as CodeMirror does on the desktop.
+- **Chosen text and Android's menu** (`src/mobile/touch.ts`). Android shows its handles and its menu only for a selection that no script has set, and takes them away when the chosen text is drawn again.
+  - *The page stays as it's drawn* while text is chosen: no Markdown is shown or hidden, and Zuhd lights nothing else (`stillWhileChoosing` in `src/editor/rest.ts`, which the desktop doesn't use).
+  - *Copy, Cut and Paste:* as the menu closes, Chrome moves the caret to the end of what was chosen, and with an EditContext it counts that place in the keyboard's text and looks for it on the page, which holds the Basmallah and lacks hidden Markdown. The caret came out near the start of the text, or in the Basmallah, where the keyboard went away. The EditContext is therefore set aside until the menu has closed.
+  - *Select all* gives up when the page begins or ends with something that can't be edited, so the Basmallah and drawn tables can't be selected (`mobile.css`), and the editor adds what the browser left out. In a text too long to be on the page at once that's a script's selection, and the menu comes back with a tap on it.
+- **What a phone's keyboard needs of the editor** (`src/mobile/keys.ts`). From WebView 126 on, CodeMirror takes the keyboard's letters through Chrome's EditContext, and below that from the page.
+  - *Enter and Backspace* act at once with an EditContext, as on the desktop. CodeMirror holds them back for a frame on Android, because keyboards used to change the page around them. With an EditContext only the editor does, and holding them back does harm: a letter that came within the frame made it forget Enter, and Chrome took a letter with all its marks. Below 126 an Enter that comes within the same frame as letters, or as the word that the keyboard corrects at it, stays a plain line break, because there the page can't tell it from one in a text that the keyboard puts in from its clipboard.
+  - *A dash* takes the place of its hyphens one frame after the last of them. The caret has the same number after `--` has become `–` as before the second hyphen, and Android tells a keyboard only of a number that changes, so the keyboard would look for everything after that one place too far.
+  - *Corrections* (`corrections.ts`, ADR-0031). The page asks for them with `autocorrect`, and CodeMirror hands over what each one changes, cut down to the letters that differ. Whatever changes more than a key does at the caret is the keyboard's. If the word it's in has a vowel mark of Arabic or a letter of transliteration, only what follows the word is let in, the space or the full stop. Google's keyboard takes a word away and then puts the other one there, so what was taken in the last tenth of a second counts as well. Below 126 the page is read a frame after a word is done, and on a busy phone the space and the next letter have come by then: they're told from the word by what the keyboard said it put there first. A word with an apostrophe in it gets the curly one, as typing gives it (`typingAids.ts`). The underlines and quotes that iOS would add stay off with `spellcheck`.
+  - *Two spaces* stay the full stop that the keyboard made of them. CodeMirror would undo it if autocorrection were off.
+  - *Bold and italic* (`marks.ts`, ADR-0033) can't be written before there's a word, because `****` is a rule. So the words are drawn in their style while they're typed, and the marks go around them as a step of its own once they end. Until then the keyboard corrects them like any others, and a word that it holds open is waited for. What the row over it can do else is the desktop's (`src/editor/format.ts`).
+  - *Marks that an edit leaves unreadable,* as in `**two **` or with a new line between them, stay with their words in the same way: the words keep their style, and get their marks anew once the caret or the pen goes elsewhere. Undoing the edit undoes that with it. Whoever deletes a mark or types one deals with them alone. Backspace steps over marks that the row wrote, or that came into sight only with the tap, and takes the letter before them.
+  - *Return and Backspace:* the phone sets `gapCloses` in `src/editor/paragraphs.ts`, which the desktop doesn't. With it Return on an empty item ends the list with a gap, because Markdown takes a line right below an item for more of it, and in a list within a list it ends that one first.
+  - *The letters of transliteration* (`letters.ts`, `Letters.svelte`) aren't the keyboard's, and are put in at the caret. A press on them is refused before it's a tap, or it would take the keyboard away. So is one on the row of formats, the line over the page and the app's own line, wherever in them it lands (`leaveKeyboard` in `keyboard.ts`): one that misses *Done* does nothing, and so does a format that can't be used where the pen is.
+  - *A word that the keyboard holds open* ends before either row changes the page, and before the pen goes down (`endWord` in `keys.ts`). Many keyboards put the whole word in again with each letter. With an EditContext Android doesn't tell them that the page has changed it or moved it, so theirs would go over that. Setting the EditContext aside and putting it back ends the word, and the keyboard begins a new one. Below 126 Chrome does so by itself when the page changes.
+- **What stands still while one types** (ADR-0031). A row's height comes from its line, by the direction it reads in, and not from the words in it (`mobile.css`).
+  - *The caret* is drawn by CodeMirror as tall as the font beside it, and Amiri's is nearly twice as tall as Duo's. `caret.ts` works out the baseline from the font there and gives it the height of the line's own letters. Typewriter scrolling went by the caret's top, so it's done from there too (`EditorView.scrollHandler`). `heldAt` says where to: the line that was tapped stays, and new ones go down to the desktop's place (ADR-0033).
+  - *The blank line between two paragraphs* is lower than others (`gaps.ts`), but for the ones where the next words go after Enter.
+  - *The other fonts* are loaded once the page is there, as on the desktop, because the first word in italics or of the Qur'an would wait for its own and then move the line.
+- **The size of type** (`size.ts`) is the phone's, and `mobile.css` says how much the page and what stands around it grow with it. On the iPhone a letter in the phone's own style is measured. Android's WebView would enlarge every letter alike, and none of the lengths that belong to them, so `MainActivity.kt` turns that off and hands the size over as the one a page begins with.
+- **The start** (`MainActivity.kt`, `res/values*`): the window has the page's colour from the first frame, and the WebView is transparent until the page is drawn, so there's no white or black in between. The page and Android's bars around it each follow the phone's light and dark by themselves, so nothing passes between them. When the phone turns, the activity sets its bars and the window's colour again.
+- **The iPhone's build** (`.github/workflows/mobile.yml`) runs on one of GitHub's Macs, in a private copy of this repository that `mobile/testflight.sh` fills with the last commit. `mobile/refuse-network.sh` stops one whose finished app imports a socket, a name lookup or one of Apple's own ways to load an address, or holds an HTTP or TLS crate, because iOS can't refuse an app the network as Android does (§10). `tauri.ios.conf.json` has the iPhone's own ID and name (ADR-0026).
 
 ## 13. Testing strategy
 
@@ -464,12 +531,13 @@ No type-aware rules are disabled for application or test code.
 
 Both Rust crates inherit the workspace lint policy: ignored must-use results and
 unsafe operations inside unsafe functions are errors; Clippy flags `unwrap`,
-`expect`, undocumented unsafe blocks, debug macros and unfinished implementations.
+`expect`, strings sliced by byte, undocumented unsafe blocks, debug macros and
+unfinished implementations.
 Assertions may panic in tests, including their setup helpers. The two diagnostic
 examples return errors. The pure checking crate forbids unsafe code; native FFI
 stays in `platform.rs` with safety comments. The machine's packaged Rust supplies
-Clippy and rustfmt (currently Rust 1.99); the manifest's Rust 1.90 minimum is not a
-claim that the gate tests older compilers.
+Clippy and rustfmt; the manifest's Rust 1.94 minimum is not a claim that the gate
+tests older compilers.
 
 For a connected supply-chain check, run `pnpm verify --online` (also accepts
 `--fast`): cargo-deny must refresh successfully and `pnpm audit` must pass for all
@@ -501,6 +569,7 @@ and the [Svelte plugin setup](https://sveltejs.github.io/eslint-plugin-svelte/us
 | Accessibility | `pnpm a11y` (`scripts/a11y.ts`, `a11y_tree.py`) | The tree Orca reads over AT-SPI, from a private accessibility bus inside the harness, in every screen and state: named controls and dialogs, Search named by its scope and its options, an opened setting's radio buttons, a failure as an alert, the first screen |
 | Performance | `pnpm perf` (`scripts/perf.ts`) | §14's budgets in the release build: launch to an editable caret, typing in a 1 MB document, synchronous edits, scrolling, idle CPU, memory; a separate Node comparison of word counting |
 | Package | `packaging/check.sh <package>` | §12.3 |
+| Phone app | `cargo test --manifest-path mobile/src-tauri/Cargo.toml`, `pnpm mobile:host`, and `pnpm mobile:test` on the emulator | Storage with failing disks; then prints and writing in the debug app, with the files on its disk compared byte for byte from outside it, kills and restarts included. `mobile:host` runs the app in WebKitGTK in a window as large as a phone's and needs no Android tools. The emulator adds the system bars, touch, and words composed as Android's keyboards do |
 | Supply chain | `cargo deny check`, `pnpm audit` | Banned crates, licences, advisories |
 
 All real-app runs go through `scripts/headless.sh` (private Xvfb, D-Bus, runtime, config and data directories), so they never touch the author's desktop, settings, recovery journal or trash (the freedesktop trash lives under the private data directory); the test harness refuses to start outside it. Rust unit tests use a stand-in trash in their scratch folder, never the system's; the one macOS test of the real Trash is ignored unless run by hand (`cargo test -- --ignored`), and leaves the Trash as it was. The library suite (`tests/e2e/library.e2e.ts`) works on a scratch copy of `tests/fixtures/library` and drives every library action from the keyboard, including attempts to leave the library through the IPC commands directly. File-safety e2e tests open real files with `test_open` and inject failures with `test_fault` (disk full, rename failure), both compiled into debug builds only and refused outside the harness. Native input that WebDriver can't produce (menus, accelerators, dead keys, layout switching, the clipboard) is driven with real X events (`xdotool`, raw XTEST via `spikes/webview/xtest.py`).
@@ -514,14 +583,39 @@ Round-trip acceptance checks that must always pass:
 
 ## 14. Performance budgets
 
+[Checking, editing and idle CPU](docs/audits/2026-12-21-checking.md) covers
+the long-paragraph retry loop and per-edit diagnostic work. Each response
+updates the range set once. F7 uses the complete set while the view draws only
+marks overlapping its viewport. `pnpm perf -- --parts checking,boundary` measures
+editing after checking settles and idle CPU with a paragraph over the batch limit.
+On glibc Linux, after English suggestion warm-up, the worker calls `malloc_trim(0)`
+once to return unused heap pages. The live dictionaries and automata stay loaded.
+On Linux, desktop and stick both set GTK’s longest native blink cycle within
+the app. This prevents a transparent native caret from repainting the focused
+editor after its own visible caret rests. Field carets stay steady.
+
+[Opening Search, scrolling and opening files](docs/audits/2026-12-19-navigation.md)
+covers the shared palette's row setup, bounded line-direction reuse, Markdown
+marker checks and UTF-8 decoding. Opening a listed file returns Rust's filtered
+recent paths with the document. The frontend keeps the tree when the library
+generation matches and fetches a full listing on mismatch. The watcher still
+reports tree changes. File opens set the accessible name in the new editor state.
+The navigation benchmark launches a scratch folder and times the four Search
+scopes and file switches with the production open command.
+
 The [resource-use follow-up](docs/audits/2026-10-20-resource-use.md) removes
 speculative English loading from sessions that do not need it and skips identical
 remembered-state writes (retrying failures, including a return to an old value).
 Search caches Unicode-folded file keys weakly by candidate, checking the original
 name/path for changes, and retains only its best 50 matches instead of sorting every
-match. Empty searches gather recent files and the first page in library order.
-Matching, recency and tie-break rules remain the same. `pnpm perf -- --parts
-resources,navigation` measures demand-loading and a 10,000-file quick-open workload;
+match. Empty searches reuse the first eight recent files for the same immutable file list
+and history, allowing Everything to omit the active document. Folder names are
+listed once per tree, and queries inside a folder traverse only its subtree after
+resolving the path. Weak keys let replaced library snapshots expire.
+Everything counts all matches before trimming each group and discards scattered
+matches if any candidate contains every query word intact, and so does the phone's
+menu. That one also caches folded labels weakly and checks the original label on every
+lookup. `pnpm perf -- --parts resources,navigation` measures demand-loading and a 10,000-file quick-open workload;
 launch output also records frontend milestones to distinguish UI work from native
 GTK/WebKit startup. Deferring closed dialog roots was evaluated and rejected: its
 small startup saving did not justify a Settings screenshot regression. Full
@@ -530,12 +624,20 @@ measurements and limits are in the audit.
 The follow-up [hot-path audit](docs/audits/2026-10-19-hot-paths.md) records the
 author-requested editing and scrolling investigation. Table previews compare the
 revealed block's mapped boundaries when typing, so changing its length moves existing
-grids instead of rebuilding them. Word counting still removes frontmatter and URLs
-from a temporary copy of the whole text, then caches `Intl.Segmenter` totals by line
-(newlines are word boundaries). Only lines in the current count are retained. The
-300 ms debounce and document bytes are unchanged. The counter uses the dialect's
-`frontmatterEnd` rule, including unclosed frontmatter, so metadata never becomes
-prose just because its closing delimiter is temporarily missing.
+grids instead of rebuilding them. After the 300 ms pause, word counting reads
+frontmatter with the dialect's `frontmatterEnd` rule and reuses totals for unchanged
+CodeMirror text subtrees through weak keys. Only changed branches need segmentation.
+Newlines are word boundaries. A possible multiline link title requires stripping
+URLs on a copy of the full text before counting by line. Unclosed metadata remains
+excluded. `node scripts/perf.ts --parts wordcount` checks the incremental total
+against a full recount on each edit without launching the app. See the
+[stress measurements](docs/audits/2026-12-19-stress.md).
+
+Typing aids check for a possible pattern before consulting the syntax tree or
+scanning the line. The Arabic quote rule needs only the last 200 code points.
+Code spans and link targets can begin anywhere on the line, so their scanner
+still sees the full prefix when a marker is present. See the
+[typing and Search comparison](docs/audits/2026-12-19-typing-search.md).
 
 The scrolling follow-up also stops direction detection at the first strong prose
 letter, walking the text lazily and skipping parsed code/URLs/Markdown syntax.
@@ -550,7 +652,7 @@ syntax-sensitive edits still rebuild. Paragraph-end lookups check both sides of
 the syntax boundary. Checker batching uses a cursor to stop the whole tree walk
 at its UTF-16 budget, including the same whole blocks and inclusive range edges.
 Library snapshots use Svelte's `$state.raw` because Rust replaces them as a whole. `library_get` uses Tauri async command
-dispatch so startup joins and filesystem refreshes do not run on GTK's main thread.
+dispatch so waiting for the first listing and refreshing it stay off GTK's main thread.
 Its payload and locking/path-validation behavior are unchanged.
 
 Frontmatter edits bypass the preview fast path: changing a delimiter, even after
@@ -562,6 +664,15 @@ intervals during a scripted scroll of the 1 MB book in the real webview.
 those CPU timings are separate from WebKit measurements. `--out <path>` saves samples.
 Use the default release binary for budget claims; `--binary target/debug/bismillah`
 is useful for controlled before/after experiments.
+
+On desktop launch the remembered library worker publishes its validated root and
+bounded listing before registering the recursive filesystem watcher. The editor
+waits for that snapshot, which it reads through `library_get`. The worker then
+finishes registration in the background. If the library generation still matches,
+it attaches the watcher and reconciles the listing and the open document once to
+cover changes during registration. Explicit folder changes still register their
+watcher synchronously. See the [startup measurements](docs/audits/2026-12-21-startup.md)
+and `pnpm perf -- --parts restore --runs 3`.
 
 - Launch to an editable caret: under 400ms on a mid-range Linux laptop. **Measured for 1.0** (`pnpm perf`, release build, headless: Xvfb without a GPU, on the author's i7-7820HQ): 524 ms at the median of warm launches (730 ms cold) with a short document on a quiet machine, 521 ms with 50,000 words; in a later run with another busy process on the machine, 588 ms without a library and 586 ms with a remembered library of 1,000 files. Not met. Of the 524 ms, 274 ms pass before the page starts loading (GTK, the window and WebKit's processes), 32 ms until its script runs, and 214 ms in the start: settings, the document from Rust, the first fonts and the editor. Phase 6 took 190 ms off (it was 716 ms): only the fonts the first screen uses are loaded before it, while Rust opens the document, and the others once the window is ready; the native menu is built after the text is editable; the Markdown language no longer loads the HTML, CSS and JavaScript grammars (the script went from 917 KB to 732 KB); and the remembered library is listed and watched on a thread of its own while the window starts, so a library of 1,000 files costs nothing measurable (it cost 50 ms on the main thread).
 - No dropped frames while typing in a 1MB document. **Measured for 1.0** (key to painted frame, keys typed in bursts with pauses): a short document 10 ms at the median, 19 ms at p95; a 1 MB book (175,000 words) 19 ms at the median and 37 ms at p95 in prose, 24 ms and 42 ms on a line with code; frames longer than two refresh intervals while typing: 0.8 %, 4.4 % and 9 %. Not quite met at 1 MB. Phase 6 took it from about a second a key: drawn tables, images and link definitions were rebuilt for the whole document on every key, and are now kept across edits that can't change them (`inlineEdit` in `livePreview.ts`). What remains is CodeMirror's Markdown parser re-reading the document's block structure on each edit (Lezer's incremental parse walks every top-level block: about 6 ms in V8, 15 ms in WebKit's JavaScript engine, for 7,200 blocks).

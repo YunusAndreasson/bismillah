@@ -1,0 +1,46 @@
+## spellbook
+load: 398 ms; RSS 4 → 49 MiB (+44), peak 56 MiB
+correct accepted: 100.0% (404/404)  (policy rows accepted 5/5)
+rejected correct: 
+misspellings flagged: 79.2% (99/125)  (policy rows flagged 12/15; real-word rows flagged 0/9)
+suggestion top-1: 30.4% (38/125)  top-5: 63.2% (79/125)  (of all scored misspellings)
+suggestion top-1 of flagged: 38.4% (38/99)  top-5 of flagged: 79.8% (79/99)
+  alif: flagged 6/10, top-1 1
+  alif-maqsura: flagged 1/6, top-1 1
+  dad-zaa: flagged 7/7, top-1 7
+  deletion: flagged 10/12, top-1 2
+  dots: flagged 3/5, top-1 3
+  doubling: flagged 2/2, top-1 2
+  hamza: flagged 12/15, top-1 4
+  insertion: flagged 13/13, top-1 1
+  merged: flagged 3/3, top-1 1
+  phonetic: flagged 4/8, top-1 1
+  substitution: flagged 13/14, top-1 4
+  sun-letter: flagged 0/1, top-1 0
+  taa-marbuta: flagged 13/16, top-1 7
+  transposition: flagged 9/10, top-1 4
+  vocalised: flagged 3/3, top-1 0
+missed misspellings: مكتلة كملة رسلة معلمن شيئ أسألة ضوئ الحياه لدية عندة حتي متي مستشفي مصطفي موسي قالو ذالك الرحمان إلاه كزلك دهب تعلب كدب حطأ أحلاق اشمس
+check throughput: 35314 words/s
+suggest latency (n=111): p50 14.8 ms, p95 6708.0 ms, max 8762.4 ms, total 121.91 s
+no expected suggestion in top 5:
+  مدسة→مدرسة [كدسة، مجسة، مدية، مدسو، دسة]
+  مكتة→مكتبة [مكثه، مكثت، مكته، كمتة، نكتة]
+  تريخ→تاريخ [تزيخ، تزيح، تريح، ترخي، يرتخ]
+  استخم→استخدم [أستخم، أستحم، أستجم، استحم، استجم]
+  مسلمن→مسلمين [لسممن، نسلمن، مسلكن، مسلمه، مسلمو]
+  الطاب→الطالب [اطلبا، الكاب، الطلب، الطال، الطاق]
+  تفير→تفسير [تفري، فتري، يفتر، رفيت، نفير]
+  كلممة→كلمة [كلممه، كملمة، كمملة، كلكمة، كلزمة]
+  شئ→شيء [شؤ، ئ، ش، جشئ، شئم]
+  فأة→فئة [قات، قؤت، قئه، قئت، فاه]
+  قاءد→قائد [فأأد، فأؤد، فأئد، فآئد، فائد]
+  مسؤل→مسؤول [لسؤم، كسؤل، مسيل، سؤل، مسل]
+  كتبو→كتبوا [تكبو، كتوب، وتبك، كابو، كنبو]
+  ذهبو→ذهبوا [ذهوب، ذوبه، ذهبة، ذهبن، هبو]
+  هاذه→هذه [هاده، هادة، هازه، هازة، اذه]
+  لاكن→لكن [لأكن، الكن، لكان، ناكل، فاكن]
+  إنشاءالله→إن شاء الله [إنشاء الله، إنشاءا لله، إنشاله]
+  كِتَابَبٌ→كتاب []
+  الْمَدْرَسَه→المدرسة []
+  سُءَال→سؤال []

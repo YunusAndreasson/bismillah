@@ -4,6 +4,9 @@ import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 /** Where the caret line sits, as a fraction of the writing area (DESIGN.md §11). */
 export const TYPEWRITER_POSITION = 0.42;
 
+export const typewriterMargin = (height: number): number =>
+  Math.round(height * TYPEWRITER_POSITION);
+
 /**
  * Typewriter scrolling: after typing and keyboard motion, the caret line's top sits 42%
  * down the writing area. Every transaction that would scroll the caret into view gets
@@ -35,7 +38,7 @@ export function typewriter(): Extension {
       return {
         effects: EditorView.scrollIntoView(head, {
           y: "start",
-          yMargin: Math.round(height * TYPEWRITER_POSITION),
+          yMargin: typewriterMargin(height),
         }),
       };
     }),

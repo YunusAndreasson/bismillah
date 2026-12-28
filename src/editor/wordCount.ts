@@ -4,6 +4,7 @@
  * is not in the text at all (ADR-0008).
  */
 
+import type { Text } from "@codemirror/state";
 import { frontmatterEnd } from "./dialect.ts";
 
 /** Link targets, autolinks and bare URLs. */
@@ -34,6 +35,55 @@ export function countWords(text: string): number {
  */
 export class WordCounter {
   #lines = new Map<string, number>();
+
+  // CodeMirror shares unchanged subtrees between revisions. Only weak keys
+  // refer to them here, so the counter doesn't keep an old document alive.
+  #totals = new WeakMap<Text, number | null>();
+
+  countDoc(doc: Text): number {
+    const end = frontmatterEnd(doc);
+    if (end === doc.length) {
+      this.#lines.clear();
+      return 0;
+    }
+    const prose = end === null ? doc : doc.slice(end + 1);
+    const total = this.#subtotal(prose, new Map());
+    if (total === null) return this.count(doc.toString());
+    this.#lines.clear();
+    return total;
+  }
+
+  #subtotal(part: Text, repeated: Map<string, number>): number | null {
+    const cached = this.#totals.get(part);
+    if (cached !== undefined) return cached;
+    let total = 0;
+    if (part.children) {
+      for (const child of part.children) {
+        const count = this.#subtotal(child, repeated);
+        if (count === null) return null;
+        total += count;
+      }
+    } else {
+      for (const line of part.iterLines()) {
+        if (!line) continue;
+        let count = repeated.get(line);
+        if (count === undefined) {
+          // A Markdown link title can cross a line (and subtree) boundary.
+          // In that case strip URLs on the whole document, as in countWords.
+          if (line.includes("](") && /\]\([^\s)]*(?:\s+(?:"[^"]*)?)?$/u.test(line)) {
+            this.#totals.set(part, null);
+            return null;
+          }
+          count = segmentedCount(line.replace(URLS, " "));
+          // Bound temporary storage even in a book with all unique lines.
+          if (repeated.size < 2048) repeated.set(line, count);
+        }
+        total += count;
+      }
+    }
+    this.#totals.set(part, total);
+    return total;
+  }
 
   count(text: string): number {
     const next = new Map<string, number>();

@@ -1,0 +1,27 @@
+---
+import { WORDMARK } from "../ink";
+
+/** The name as a dictionary divides it, e·mo·tion·al, with a drop of ink between its parts
+ * (../DESIGN.md §7, Wordmark). Whatever holds it carries the plain name for assistive
+ * technology. */
+---
+
+<svg viewBox={WORDMARK.viewBox} width={`${WORDMARK.width}em`} height={`${WORDMARK.height}em`} aria-hidden="true">
+  <path d={WORDMARK.letters} />
+  {WORDMARK.dots.map((d) => <path class="drop" d={d} />)}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    fill: currentColor;
+    overflow: visible;
+  }
+  /* One after the other they soak in, once. */
+  .drop {
+    fill: var(--wet);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: soak 1.1s calc(0.25s * sibling-index()) cubic-bezier(0.15, 0.7, 0.2, 1) both;
+  }
+</style>

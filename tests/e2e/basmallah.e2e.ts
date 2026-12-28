@@ -151,8 +151,8 @@ describe("the Basmallah opening", () => {
   it("can be selected, showing the selection colour behind the ink", async () => {
     // selection-background and text-faint per theme (DESIGN.md §9.2, §11.2).
     const colours = {
-      light: { selection: [0xd6, 0xea, 0xdf], ink: [0x9e, 0x9d, 0x99] },
-      dark: { selection: [0x23, 0x43, 0x2f], ink: [0x6a, 0x6a, 0x65] },
+      light: { selection: [0xd9, 0xe2, 0xf5], ink: [0x99, 0x9c, 0xa2] },
+      dark: { selection: [0x24, 0x35, 0x5f], ink: [0x67, 0x6b, 0x75] },
     } as const;
     for (const theme of ["light", "dark"] as const) {
       // The theme applies once Rust has saved it, and then remeasures (redrawing the

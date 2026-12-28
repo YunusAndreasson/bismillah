@@ -1,0 +1,52 @@
+---
+import sky from "../assets/photographs/sky.jpg";
+import stars from "../assets/photographs/stars.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+
+const s = copy.sky;
+---
+
+<section class="laid">
+  <div class="sheet">
+    <Photograph src={stars} alt="" quality={80} />
+    <Photograph src={sky} alt={s.alt} class="paper" />
+  </div>
+  <Statement heading={s.heading} lines={[s.line]} />
+</section>
+
+<style>
+  section {
+    --look: 82% 50%;
+    margin-block-start: 0;
+  }
+  .sheet {
+    display: grid;
+  }
+  picture {
+    grid-area: 1 / 1;
+  }
+  /* First one sees the night sky, and then that it is a page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .paper {
+      animation: appear linear both;
+      animation-timeline: var(--timeline);
+      animation-range: cover 36% cover 58%;
+    }
+  }
+  @container style(--window: wide) {
+    section {
+      --measure: 6.2em;
+      --room: 38%;
+    }
+  }
+  @container style(--window: narrow) {
+    section {
+      --measure: none;
+    }
+    .wrap {
+      margin-block-start: -9vw;
+    }
+  }
+</style>

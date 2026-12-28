@@ -80,7 +80,7 @@ pub fn common_fix(stripped: &str) -> Option<String> {
     let rest = stripped
         .strip_prefix('و')
         .or_else(|| stripped.strip_prefix('ف'))?;
-    let conjunction = &stripped[..stripped.len() - rest.len()];
+    let conjunction = stripped.strip_suffix(rest)?;
     find(rest).map(|fix| format!("{conjunction}{fix}"))
 }
 

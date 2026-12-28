@@ -1,6 +1,6 @@
 # 0020 — Search: a lighter palette, measured against Notion
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [0025](0025-search-entry-points.md)
 - **Date:** 2026-10-30 (the author's request and approval of the plan)
 - **Amends:** [0018](0018-one-palette.md)'s description line and highlighted row; DESIGN.md §9.4's edge bar
 

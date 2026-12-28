@@ -104,7 +104,7 @@
     change: (patch: Partial<Settings>) => void settings.set(patch),
     rename: (path: string) => void workspace.rename(path),
     trash: (path: string) => void workspace.trash(path),
-    newFile: (folder: string) => void workspace.newFile(folder),
+    newFile: (folder?: string, suggested?: string) => void workspace.newFile(folder, suggested),
     newFolder: (folder: string) => workspace.newFolder(folder),
     retry: () => void ipc.libraryGet(true).then((view) => library.apply(view)),
     openAbout: () => (workspace.aboutOpen = true),
@@ -147,7 +147,7 @@
         if (workspace.testMode && workspace.editor) installTestHooks(workspace.editor, workspace);
       } catch (error) {
         console.error("bismillah: couldn't start", error);
-        failure = "bismillah couldn't start. Please restart it.";
+        failure = "The app couldn't start. Please restart it.";
       }
     })();
     return () => {
@@ -179,10 +179,10 @@
 {#if titlebar}
   <div class="titlebar" data-tauri-drag-region></div>
 {/if}
-<div class="window" class:under-titlebar={titlebar} inert={workspace.shut}>
+<div class={["window", { "under-titlebar": titlebar }]} inert={workspace.shut}>
   <div class="notices-row"><Notices notices={workspace.notices} /></div>
   <div class="middle">
-    <main class="writing" class:hidden={workspace.welcome} bind:this={host}>
+    <main class={["writing", { hidden: workspace.welcome }]} bind:this={host}>
       {#if failure}
         <p class="failure" role="alert">{failure}</p>
       {/if}
@@ -201,8 +201,7 @@
         note={workspace.checking.note}
         faded={settings.values.fade_chrome && workspace.typing}
         panel={workspace.panel}
-        openSearch={() =>
-          workspace.panel !== null ? (workspace.panel = null) : workspace.openPanel("all")}
+        openSearch={(scope: Scope) => workspace.openPanel(scope)}
         clock={workspace.clock}
         battery={workspace.battery}
       />

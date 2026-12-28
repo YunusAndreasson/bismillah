@@ -1,5 +1,5 @@
 import { ensureSyntaxTree } from "@codemirror/language";
-import { EditorSelection, EditorState } from "@codemirror/state";
+import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { markdownDialect } from "./dialect.ts";
 import {
@@ -10,15 +10,16 @@ import {
   revealed,
   revealedLines,
 } from "./livePreview.ts";
+import { stillWhileChoosing } from "./rest.ts";
 
 /** A parsed state with the caret at the `‸` in `doc`. */
-function stateWith(doc: string): EditorState {
+function stateWith(doc: string, more: Extension = []): EditorState {
   const caret = doc.indexOf("‸");
   const text = doc.replace("‸", "");
   const state = EditorState.create({
     doc: text,
     selection: EditorSelection.cursor(Math.max(0, caret)),
-    extensions: [markdownDialect(), revealed],
+    extensions: [markdownDialect(), revealed, more],
   });
   ensureSyntaxTree(state, text.length, 5000);
   return state.update({}).state;
@@ -119,6 +120,23 @@ describe("the revealed block", () => {
     state = state.update({ selection: { anchor: 6 }, userEvent: "select" }).state;
     expect(state.field(revealed)).toMatchObject({ held: false, lines: { from: 5, to: 8 } });
   });
+
+  it("stays as it is on a phone while text is chosen, and follows the caret again after", () => {
+    const start = stateWith("One\n\nTw‸o", stillWhileChoosing.of(true));
+    const chosen = start.update({ selection: { anchor: 0, head: 3 }, userEvent: "select" }).state;
+    expect(chosen.field(revealed)).toBe(start.field(revealed));
+    const caret = chosen.update({ selection: { anchor: 3 }, userEvent: "select" }).state;
+    expect(caret.field(revealed).lines).toEqual({ from: 0, to: 3 });
+    const typed = chosen.update({
+      changes: { from: 0, to: 3, insert: "x" },
+      selection: { anchor: 1 },
+      userEvent: "input.type",
+    }).state;
+    expect(typed.field(revealed).lines).toEqual({ from: 0, to: 1 });
+    // The desktop shows the Markdown of the block that the selection ends in.
+    const desktop = stateWith("One\n\nTw‸o").update({ selection: { anchor: 0, head: 3 } }).state;
+    expect(desktop.field(revealed).lines).toEqual({ from: 0, to: 3 });
+  });
 });
 
 describe("the rendered look", () => {
@@ -137,9 +155,7 @@ describe("the rendered look", () => {
 
   it("does the same in Arabic and mixed lines", () => {
     expect(shown("The word **أمانة** means *trust*.")).toBe("The word أمانة means trust.");
-    expect(shown("نستخدم **Markdown** في *مجلدٍ* تختاره.")).toBe(
-      "نستخدم Markdown في مجلدٍ تختاره.",
-    );
+    expect(shown("نستخدم **Markdown** في *مجلدٍ* تختاره.")).toBe("نستخدم Markdown في مجلدٍ تختاره.");
   });
 
   it("shows inline links as their text", () => {

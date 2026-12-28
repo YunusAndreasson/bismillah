@@ -1,0 +1,83 @@
+---
+import night from "../assets/photographs/tower-1.jpg";
+import later from "../assets/photographs/tower-2.jpg";
+import late from "../assets/photographs/tower-3.jpg";
+import asleep from "../assets/photographs/tower-4.jpg";
+import dawn from "../assets/photographs/tower-5.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Statement from "./Statement.astro";
+
+const t = copy.lamp;
+// Five pictures at once, so each is lighter than the others on the page.
+const picture = { quality: 68, sizes: "(orientation: portrait) 160vw, 100vw" };
+---
+
+<section>
+  <div class="tower">
+    <Photograph src={dawn} alt={t.alt} {...picture} />
+    {[asleep, late, later, night].map((photo) => (
+      <Photograph src={photo} alt="" class={photo === asleep ? "then asleep" : "then"} {...picture} />
+    ))}
+  </div>
+  <Statement kicker={t.kicker} heading={t.heading} lines={[t.line]} source={t.source} />
+</section>
+
+<style>
+  section {
+    --look: 74% 50%;
+  }
+  .tower {
+    position: relative;
+  }
+  .then {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+  @container style(--window: narrow) {
+    section {
+      --shape: 1.1;
+    }
+  }
+
+  /* The windows go dark in three groups as the visitor scrolls, the top picture first, then
+     the one under it, until nobody is up. Then one lamp is lit, put out and lit again, as in
+     the story under it. Otherwise the page shows only the last picture, and loads no other. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .then {
+      --from: calc(64% - 6% * sibling-index());
+      display: block;
+      animation: vanish linear both;
+      animation-timeline: var(--timeline);
+      animation-range: cover var(--from) cover calc(var(--from) + 3%);
+    }
+    .asleep {
+      animation-name: lamp;
+      animation-range: cover 53% cover 63%;
+    }
+    /* In a tall window the words follow close under the picture, and they say that hers is the
+       last lamp. So the others are out by then. */
+    @media (orientation: portrait) {
+      .then {
+        --from: calc(52% - 6% * sibling-index());
+      }
+      .asleep {
+        animation-range: cover 42% cover 54%;
+      }
+    }
+  }
+  @keyframes lamp {
+    0%,
+    45%,
+    80% {
+      opacity: 1;
+    }
+    5%,
+    40%,
+    85%,
+    100% {
+      opacity: 0;
+    }
+  }
+</style>

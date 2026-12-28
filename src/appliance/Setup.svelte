@@ -150,7 +150,7 @@
       <p class="hint">{text.setup.keyboardHint}</p>
       <div class="field">
         <label for="first-layout">{text.setup.firstLayout}</label>
-        <select id="first-layout" use:focus bind:value={first} disabled={busy}>
+        <select id="first-layout" {@attach focus} bind:value={first} disabled={busy}>
           {#each layouts as layout (layout.id)}
             <option value={layout.id}>{layout.name}</option>
           {/each}
@@ -187,7 +187,7 @@
           autocomplete="off"
           spellcheck="false"
           aria-describedby="strength"
-          use:focus
+          {@attach focus}
           bind:this={passphraseField}
           bind:value={passphrase}
           oninput={() => {
@@ -210,9 +210,9 @@
         />
       </div>
       <div class="row">
-        <label class="check"
-          ><input type="checkbox" bind:checked={shown} />{text.showPassphrase}</label
-        >
+        <label class="check">
+          <input type="checkbox" bind:checked={shown} />{text.showPassphrase}
+        </label>
         <button type="button" onclick={suggest}>{text.setup.suggest}</button>
       </div>
       <KeyboardIndicator {names} />
@@ -232,9 +232,9 @@
       {#if suggested}<p class="hint">{text.setup.suggested}</p>{/if}
       <p class="statement">{text.setup.noRecovery}</p>
       <div class="actions">
-        <button class="start" type="button" onclick={() => (step = 1)}
-          >{text.setup.changeKeyboard}</button
-        >
+        <button class="start" type="button" onclick={() => (step = 1)}>
+          {text.setup.changeKeyboard}
+        </button>
         <button class="primary" type="submit">{text.setup.continue}</button>
       </div>
       {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
@@ -248,16 +248,16 @@
       <p class="hint">{text.setup.timeHint}</p>
       <div class="field">
         <label for="time-zone">{text.setup.timeZone}</label>
-        <select id="time-zone" use:focus bind:value={timeZone} disabled={busy}>
+        <select id="time-zone" {@attach focus} bind:value={timeZone} disabled={busy}>
           {#each zones as zone (zone)}
             <option value={zone}>{zone.replaceAll("_", " ")}</option>
           {/each}
         </select>
       </div>
       <div class="actions">
-        <button class="start" type="button" onclick={() => (step = 2)} disabled={busy}
-          >{text.setup.back}</button
-        >
+        <button class="start" type="button" onclick={() => (step = 2)} disabled={busy}>
+          {text.setup.back}
+        </button>
         <button class="primary" type="submit" disabled={busy}>{text.setup.create}</button>
       </div>
       <p class={problem ? "problem" : "note"} role={problem ? "alert" : "status"}>

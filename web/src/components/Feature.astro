@@ -1,0 +1,19 @@
+---
+/** A feature by its name, over what it is good for. The caret stands beside it, as it does beside
+ * the name that is chosen in the tour (Screens.astro). */
+interface Props {
+  name: string;
+}
+---
+
+<p class="control">{Astro.props.name}</p>
+
+<style>
+  p {
+    inline-size: fit-content;
+    margin-block-end: calc(1.5 * var(--copy-gap));
+    padding: 0.35em 0 0.35em 0.75em;
+    border-inline-start: 2px solid var(--caret);
+    font-size: var(--size-name);
+  }
+</style>

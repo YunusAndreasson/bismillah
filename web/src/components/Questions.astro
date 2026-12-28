@@ -4,94 +4,95 @@
 // the browser's own, so it needs no script, and the keyboard and find-in-page work with it.
 // Any number stay open, as closing one above would move the one just opened.
 import { copy } from "../copy";
+import Headline from "./Headline.astro";
+import Line from "./Line.astro";
 
 const q = copy.questions;
 ---
 
-<section class="questions page" aria-labelledby="questions-heading">
-  <div class="column">
-    <h2 id="questions-heading" class="title-step">{q.heading}</h2>
+<section id="questions" class="wrap split" aria-labelledby="questions-heading">
+  <Headline title id="questions-heading" text={q.heading} />
+  <div>
     {
-      q.items.map((item) => (
-        <details>
-          <summary>{item.q}</summary>
-          <p class="answer">{item.a}</p>
-        </details>
+      q.groups.map(({ label, items }) => (
+        <div class="group">
+          <h3><Line text={label} /></h3>
+          {items.map((item) => (
+            <details>
+              <summary><span><Line text={item.q} /></span></summary>
+              <p class="prose"><Line text={item.a} /></p>
+            </details>
+          ))}
+        </div>
       ))
     }
   </div>
 </section>
 
 <style>
-  /* The stick's own bottom space stands between them: three blank lines. */
-  .questions {
-    --row: 8px;
-    --indent: 1.25em;
-    padding: 0 var(--gutter) calc(3 * var(--L));
+  .group + .group {
+    margin-block-start: calc(1.5 * var(--group));
   }
-
-  /* The stick's column, so the words start where its words do; text keeps the measure. */
-  .column {
-    max-inline-size: var(--column);
-    margin-inline: auto;
+  h3 {
+    padding-block-end: 0.75em;
+    border-block-end: 1px solid var(--rule);
+    color: var(--secondary);
+    font: var(--aside);
+    letter-spacing: normal;
+    word-spacing: normal;
   }
-
-  .column > * {
-    max-inline-size: var(--measure);
-  }
-
   h2 {
-    margin: 0 0 calc(0.5 * var(--L));
-    font-weight: 700;
+    align-self: start;
   }
-
-  /* The whole row is the target, at least 44px, with the question hanging beside its mark. */
+  details {
+    border-block-end: 1px solid var(--rule);
+  }
   summary {
-    position: relative;
-    box-sizing: border-box;
-    min-block-size: 44px;
-    padding: var(--row) 0 var(--row) var(--indent);
-    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding-block: 1em;
     cursor: pointer;
-  }
+    list-style: none;
+    font-weight: 465;
+    line-height: 1.42;
+    letter-spacing: -0.025em;
+    word-spacing: -0.06em;
+    text-wrap: balance;
 
-  /* Safari before 18.4 keeps its own triangle through list-style. */
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* A small chevron in the quiet tone, at the first line's middle: to the side when folded,
-     down when open. It turns at once, as nothing in the app's panels moves. */
-  summary::before {
-    content: "";
-    position: absolute;
-    inset-block-start: calc(var(--row) + 0.55em);
-    inset-inline-start: 0.1em;
-    inline-size: 0.4em;
-    block-size: 0.4em;
-    border-block-end: 2px solid var(--page-secondary);
-    border-inline-end: 2px solid var(--page-secondary);
-    transform: rotate(-45deg);
-  }
-
-  details[open] > summary::before {
-    transform: rotate(45deg);
-  }
-
-  /* Only with a real pointer: on a phone, hover would stay on the question just tapped. */
-  @media (hover: hover) {
-    summary:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
+    &::after {
+      content: "+" / "";
+      color: var(--secondary);
+    }
+    details:open &::after {
+      content: "−" / "";
+    }
+    @media (hover: hover) {
+      &:hover {
+        color: var(--caret);
+      }
     }
   }
-
-  /* Quiet beside the questions, and under each one's words, not its mark. */
-  .answer {
-    margin: 0;
-    padding-inline-start: var(--indent);
-    padding-block-end: calc(0.75 * var(--L));
-    color: var(--page-secondary);
+  .prose {
+    margin: -0.4em 2em 1.5em 0;
+    overflow-wrap: anywhere;
+  }
+  /* Firefox would cut a line of an answer in two at the edge of a sheet, because they stand in a grid. */
+  @media print {
+    section {
+      display: block;
+    }
+    h2 {
+      margin-block-end: var(--group);
+    }
+  }
+  @container style(--window: wide) {
+    h2 {
+      position: sticky;
+      inset-block-start: calc(var(--bar) + var(--group));
+    }
+    .group:first-child h3 {
+      padding-block-start: 0.9em;
+    }
   }
 </style>

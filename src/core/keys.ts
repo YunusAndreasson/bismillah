@@ -33,6 +33,8 @@ export const onMac = (): boolean => /Mac/.test(navigator.platform);
 export function keyOf(event: KeyboardEvent, mac = onMac()): string {
   const mod = mac ? event.metaKey : event.ctrlKey;
   const parts: string[] = [];
+  // An extra modifier must not turn a modified Delete into plain Move to trash.
+  if (mac ? event.ctrlKey : event.metaKey) parts.push(mac ? "Ctrl" : "Meta");
   if (mod) parts.push("Mod");
   if (event.altKey) parts.push("Alt");
   if (event.shiftKey) parts.push("Shift");

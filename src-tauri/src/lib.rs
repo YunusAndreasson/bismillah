@@ -7,11 +7,7 @@
 
 #![cfg_attr(
     test,
-    allow(
-        clippy::unwrap_used,
-        clippy::expect_used,
-        reason = "test fixtures should fail immediately"
-    )
+    allow(clippy::unwrap_used, reason = "test fixtures should fail immediately")
 )]
 
 mod app;
@@ -248,6 +244,7 @@ pub fn run() {
             app::doc_new_dialog,
             app::doc_open_requested,
             app::doc_open_recovered,
+            app::doc_resume,
             app::doc_save,
             app::doc_save_as,
             app::doc_check,
@@ -313,8 +310,8 @@ pub fn run() {
             }
             if appliance {
                 appliance::scale_outputs();
-                platform::steady_native_caret();
             }
+            platform::steady_native_caret();
             // Everything that reads the writer's home. On the stick it runs only once
             // the helper has opened home (appliance.rs).
             let begin = move |app: &tauri::AppHandle| -> Result<(), String> {

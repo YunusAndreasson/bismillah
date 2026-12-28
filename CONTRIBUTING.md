@@ -1,7 +1,6 @@
 # Contributing
 
-Bug reports and pull requests are welcome. bismillah is small on purpose, so the
-most useful work makes what exists more dependable rather than adding more: fixes
+Bug reports and pull requests are welcome. emotional is small on purpose, so the most useful work makes what exists more dependable rather than adding more: fixes
 in saving, recovery, bidi and accessibility, Arabic support from people who write
 Arabic, failure-path and mixed-script tests, and clearer copy. For anything bigger
 than a fix, open an issue first, so we can agree on the approach before you write
@@ -51,7 +50,7 @@ Before a pull request:
   imperative summary of at most 72 characters scoped to the area (`editor: hang
   list markers in RTL`, `os: …`, `docs: …`), and a body that says why.
 
-## What bismillah won't do
+## What the app won't do
 
 These come from DESIGN.md §3 and the standing decisions in AGENTS.md. Changing one
 needs a strong case and an ADR:
@@ -62,7 +61,8 @@ needs a strong case and an ADR:
   grammar checking only flags and suggests.
 - Text is saved exactly as typed: no Unicode normalisation, no stripped diacritics,
   no rewritten frontmatter.
-- Links never open, and nothing is handed to another app (ADR-0015).
+- Links never open, and nothing is handed to another app (ADR-0015). The one exception
+  is a text that its writer shares from the phone (ADR-0028).
 - No executable plugins. Themes are declarative (ADR-0005).
 - No streaks, nagging goals or badges.
 - The app and the stick are desktop only. The phone app is a separate shell in

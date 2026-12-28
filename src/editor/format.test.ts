@@ -3,7 +3,18 @@ import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { markdownDialect } from "./dialect.ts";
-import { canFormat, formatState, setBlock, toggleMark, type Block, type Mark } from "./format.ts";
+import {
+  addMarks,
+  canFormat,
+  formatState,
+  markedAt,
+  removeMarks,
+  setBlock,
+  takesMarks,
+  toggleMark,
+  type Block,
+  type Mark,
+} from "./format.ts";
 
 /** A parsed state with the selection between two `|`, or the caret at one. */
 function at(marked: string, readOnly = false): EditorState {
@@ -120,7 +131,7 @@ describe("marks", () => {
 
   it("never parts a letter from its vowel marks", () => {
     const text = "بِسْمِ";
-    // After the first letter, before its kasra.
+    // From after the first letter, before its kasra, to before the second one's sukūn.
     const state = EditorState.create({
       doc: text,
       selection: EditorSelection.range(1, 3),
@@ -129,9 +140,8 @@ describe("marks", () => {
     ensureSyntaxTree(state, text.length, 5000);
     const parsed = state.update({}).state;
     const next = parsed.update(toggleMark(parsed, "bold") ?? {}).state;
-    const doc = next.doc.toString();
-    expect(doc.replaceAll("**", "")).toBe(text);
-    expect(doc).not.toMatch(/\*\*[ً-ْ]/u);
+    // Both letters that the selection has a part of, each with its mark.
+    expect(next.doc.toString()).toBe("**بِسْ**مِ");
   });
 
   it("takes a mark it would cut through whole", () => {
@@ -166,6 +176,50 @@ describe("marks", () => {
     expect(mark("A word| here", "bold")).toBe("A **word|** here");
     expect(mark("A **wo|rd** here", "bold")).toBe("A wo|rd here");
     expect(mark("قال بِسْ|مِ ثم", "italic")).toBe("قال _بِسْ|مِ_ ثم");
+    expect(mark("A snake_ca|se here", "bold")).toBe("A **snake_ca|se** here");
+  });
+
+  it("leaves the mark at a word's edge where it is", () => {
+    expect(mark("A _warm lo|af_ here", "bold")).toBe("A _warm **lo|af**_ here");
+    expect(mark("A _wa|rm loaf_ here", "bold")).toBe("A _**wa|rm** loaf_ here");
+    expect(mark("A _warm |loaf_| here", "bold")).toBe("A _warm **|loaf**_| here");
+    expect(mark("A |_warm| loaf_ here", "bold")).toBe("A |_**warm|** loaf_ here");
+    expect(mark("A |_warm_| loaf", "bold")).toBe("A **|_warm_|** loaf");
+    expect(mark("A __|__", "bold")).toBeNull();
+  });
+
+  it.each([
+    ["among those chosen", "A |l**oaf**| here", "A **|loaf|** here"],
+    ["at their beginning", "A |**loa**f| here", "A **|loaf|** here"],
+    ["right after them", "A |l|**oaf** here", "A **|l|oaf** here"],
+    ["right before them", "A **loa**|f| here", "A **loa|f|** here"],
+    ["in the word at the caret", "A lo|a**f** here", "A **lo|af** here"],
+    ["that begin before them", "A **warm |loaf** here|", "A **warm |loaf here|**"],
+    ["one after the other", "|A **warm** and **big** loaf|", "**|A warm and big loaf|**"],
+  ])("gives words one pair with those that have it, %s", (_name, before, after) => {
+    expect(formatState(at(before)).active.bold).toBe(false);
+    expect(mark(before, "bold")).toBe(after);
+  });
+
+  it("keeps the writer's own star when it does", () => {
+    expect(mark("|A *warm* loaf| here", "italic")).toBe("*|A warm loaf|* here");
+  });
+
+  it("leaves the marks around the words readable", () => {
+    expect(mark("un**|believ|**able", "italic")).toBe("un***|believ|***able");
+    expect(mark("و**|الكتاب|**", "italic")).toBe("و***|الكتاب|***");
+    expect(mark("A **|warm| loaf** here", "italic")).toBe("A **_|warm|_ loaf** here");
+    // Nothing can stand between `~~` and the letter before it.
+    expect(mark("un~~|believ|able~~", "bold")).toBeNull();
+  });
+
+  it.each([
+    ["from the end of a line", "> A loaf|\n> and tea| today", "> A loaf|\n> **and tea|** today"],
+    ["from the mark itself", "> A loaf\n|> and tea| today", "> A loaf\n|> **and tea|** today"],
+    ["up to the mark", "> |A loaf\n> |and tea", "> **|A loaf**\n> |and tea"],
+    ["in a quote within one", "> > A loaf\n|> > and tea|", "> > A loaf\n|> > **and tea|**"],
+  ])("never takes a quote's own mark for one of its words, %s", (_name, before, after) => {
+    expect(mark(before, "bold")).toBe(after);
   });
 
   it.each<Mark>(["bold", "italic", "strike", "code"])(
@@ -223,6 +277,62 @@ describe("marks", () => {
       },
     });
     expect((undone as EditorState | null)?.doc.toString()).toBe("A word here");
+  });
+});
+
+describe("marks for words that nobody selected", () => {
+  /** What's between two `|` with the mark, whatever is chosen. */
+  const added = (marked: string, kind: Mark): string => {
+    const state = at(marked);
+    const { from, to } = state.selection.main;
+    const { state: idle } = state.update({ selection: { anchor: 0 } });
+    return idle.update({ changes: addMarks(idle, { from, to }, kind) }).state.doc.toString();
+  };
+
+  it.each<[Mark, string, string]>([
+    ["bold", "A | word| here", "A  **word** here"],
+    ["italic", "A |word |here", "A _word_ here"],
+    ["bold", "|One\n\nTwo|", "**One**\n\n**Two**"],
+    ["bold", "- |Flour|", "- **Flour**"],
+    ["bold", "A **|word|** here", "A **word** here"],
+    ["bold", "`|code|`", "`code`"],
+    ["bold", "A |  | here", "A    here"],
+  ])("%s goes around the words alone in %j", (kind, before, after) => {
+    expect(added(before, kind)).toBe(after);
+  });
+
+  it("knows the marked words that a caret is among, or right after", () => {
+    const find = (marked: string, where: "among" | "after") => {
+      const state = at(marked);
+      const node = markedAt(state, state.selection.main.head, "bold", where);
+      return node && state.sliceDoc(node.from, node.to);
+    };
+    expect(find("A **wo|rd** here", "among")).toBe("**word**");
+    expect(find("A **word|** here", "among")).toBe("**word**");
+    expect(find("A **word**| here", "among")).toBeNull();
+    expect(find("A **word**| here", "after")).toBe("**word**");
+    expect(find("A |**word** here", "among")).toBeNull();
+    expect(find("A _wo|rd_ here", "among")).toBeNull();
+  });
+
+  it("takes them off again", () => {
+    const state = at("A **wo|rd** here");
+    const node = markedAt(state, state.selection.main.head, "bold", "among");
+    if (!node) throw new Error("it isn't bold");
+    const { state: plain } = state.update({ changes: removeMarks(node, "bold") });
+    expect(plain.doc.toString()).toBe("A word here");
+  });
+
+  it.each<[string, boolean]>([
+    ["|", true],
+    ["Word|", true],
+    ["- |", true],
+    ["```\ncode|\n```", false],
+    ["Some `co|de`", false],
+    ["---\ntitle|\n---\n", false],
+  ])("only prose can take them: %j", (marked, takes) => {
+    const state = at(marked);
+    expect(takesMarks(state, state.selection.main.head)).toBe(takes);
   });
 });
 

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -49,9 +49,9 @@ function luminance(hex: string): number {
 }
 
 /** A translucent `#rrggbbaa` colour composited over an opaque one. */
-function over(top: string, bottom: string): string {
+function over(top: string, bottom: string, share?: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
-  const alpha = top.length === 9 ? channel(top, 7) / 255 : 1;
+  const alpha = share ?? (top.length === 9 ? channel(top, 7) / 255 : 1);
   return `#${[1, 3, 5]
     .map((i) => Math.round(channel(top, i) * alpha + channel(bottom, i) * (1 - alpha)))
     .map((c) => c.toString(16).padStart(2, "0"))
@@ -80,11 +80,16 @@ const TEXT = [
   "diagnostic-spelling",
   "diagnostic-grammar",
   "status-error",
+  "status-warning",
+  "action-destructive",
 ];
 /** Control boundaries and state indicators: at least 3:1. */
 const NON_TEXT = ["border-control", "focus-ring", "accent", "status-error"];
 
 describe.each(Object.entries(THEMES))("%s theme contrast", (_name, token) => {
+  const high = _name.startsWith("high");
+  const minimum = high ? 7 : 4.5;
+
   it.each(TEXT.flatMap((fg) => SURFACES.map((bg) => [fg, bg])))("%s on %s ≥ 4.5:1", (fg, bg) => {
     expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
   });
@@ -101,24 +106,21 @@ describe.each(Object.entries(THEMES))("%s theme contrast", (_name, token) => {
       expect(Math.abs(diff)).toBeLessThanOrEqual(1);
     }
     for (const fg of ["text-primary", "text-secondary", "syntax-marker"]) {
-      expect(contrast(token(fg), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token(fg), ground)).toBeGreaterThanOrEqual(minimum);
     }
     const selected = over(token("surface-code"), token("selection-background"));
-    expect(contrast(token("text-primary"), selected)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("text-primary"), selected)).toBeGreaterThanOrEqual(minimum);
   });
 
-  it("keeps Zuhd mode's faint text visible but fainter than text-secondary", () => {
-    // editor.css: text-secondary 55% toward the page (the writer's choice, DESIGN.md §11.1).
-    const mix = (a: string, b: string, share: number) =>
-      `#${[1, 3, 5]
-        .map((i) =>
-          Math.round(
-            parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share),
-          ),
-        )
-        .map((c) => c.toString(16).padStart(2, "0"))
-        .join("")}`;
-    const faint = mix(token("text-secondary"), token("surface-editor"), 0.55);
+  it("keeps Zuhd dimming readable for the chosen contrast", () => {
+    if (high) {
+      const editor = readFileSync(resolve(import.meta.dirname, "editor.css"), "utf8");
+      expect(editor).toContain(':root[data-focus-dimming="faint"]:not([data-contrast="high"])');
+      expect(contrast(token("text-secondary"), token("surface-editor"))).toBeGreaterThanOrEqual(7);
+      return;
+    }
+    // editor.css: text-secondary 45% toward the page (the writer's choice, DESIGN.md §11.1).
+    const faint = over(token("text-secondary"), token("surface-editor"), 0.55);
     const ratio = contrast(faint, token("surface-editor"));
     expect(ratio).toBeGreaterThan(2);
     expect(ratio).toBeLessThan(contrast(token("text-secondary"), token("surface-editor")));
@@ -127,20 +129,25 @@ describe.each(Object.entries(THEMES))("%s theme contrast", (_name, token) => {
   it("keeps text readable on Search's highlighted row and on what matched in it", () => {
     // tokens.css: text-primary 9% into the page; high contrast uses surface-panel. A match
     // lays text-primary at 16% over the row.
-    const high = _name.startsWith("high");
     const row = high
       ? token("surface-panel")
-      : over(`${token("text-primary")}17`, token("surface-editor"));
-    for (const fg of ["text-primary", "text-secondary"])
-      expect(contrast(token(fg), row)).toBeGreaterThanOrEqual(4.5);
-    const match = over(`${token("text-primary")}29`, row);
-    expect(contrast(token("text-primary"), match)).toBeGreaterThanOrEqual(4.5);
+      : over(token("text-primary"), token("surface-editor"), 0.09);
+    for (const fg of ["text-primary", "text-secondary", "status-error"])
+      expect(contrast(token(fg), row)).toBeGreaterThanOrEqual(minimum);
+    for (const fg of ["border-control", "focus-ring", "accent"])
+      expect(contrast(token(fg), row)).toBeGreaterThanOrEqual(3);
+    const match = over(token("text-primary"), row, 0.16);
+    expect(contrast(token("text-primary"), match)).toBeGreaterThanOrEqual(minimum);
   });
 
-  it("keeps faint text visible, but fainter than text-secondary", () => {
+  it("keeps faint text visible and restores secondary ink in high contrast", () => {
     // tokens.css: text-faint is text-secondary 40% of the way toward the page. It is drawn
     // on the editor surface only (the status line, the Basmallah).
-    const faint = over(`${token("text-secondary")}99`, token("surface-editor"));
+    if (high) {
+      expect(css).toContain("--text-faint: var(--text-secondary)");
+      return;
+    }
+    const faint = over(token("text-secondary"), token("surface-editor"), 0.6);
     expect(contrast(faint, token("surface-editor"))).toBeGreaterThanOrEqual(2.4);
     expect(contrast(faint, token("surface-editor"))).toBeLessThan(
       contrast(token("text-secondary"), token("surface-editor")),
@@ -183,6 +190,13 @@ describe.each(Object.entries(THEMES))("%s theme contrast", (_name, token) => {
 });
 
 describe("theme blocks", () => {
+  it("uses primary ink for highlighted paths as well as file names", () => {
+    const app = readFileSync(resolve(import.meta.dirname, "app.css"), "utf8");
+    const rule = /::highlight\(panel-match\)\s*\{([^}]*)\}/.exec(app)?.[1];
+    expect(rule).toMatch(/\bcolor:\s*var\(--text-primary\)/);
+    expect(rule).toContain("background-color: var(--surface-match)");
+  });
+
   it("defines dark the same way under the system preference and the explicit choice", () => {
     const system = block(
       /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)/,
@@ -224,5 +238,31 @@ describe("high contrast", () => {
     expect(contrast(token("text-primary"), token("selection-background"))).toBeGreaterThanOrEqual(
       7,
     );
+  });
+});
+
+describe("colours outside tokens.css", () => {
+  /** A stylesheet, or a component's own. */
+  const styles = (path: string): string => {
+    const text = readFileSync(resolve(import.meta.dirname, "..", path), "utf8");
+    if (path.endsWith(".css")) return text;
+    return /<style[^>]*>([\s\S]*)<\/style>/.exec(text)?.[1] ?? "";
+  };
+  const literal = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(|\b(?:black|white)\b/i;
+
+  it("are semantic tokens, so that every theme and the tests above reach them", () => {
+    const files = globSync("**/*.{css,svelte}", { cwd: resolve(import.meta.dirname, "..") });
+    expect(files).toContain("ui/Panel.svelte");
+    const raw: string[] = [];
+    for (const path of files.filter((name) => name !== "styles/tokens.css"))
+      for (const [, name, value = ""] of styles(path)
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .matchAll(/([\w-]+)\s*:\s*([^;{}]+)[;}]/g)) {
+        const primitive = [...value.matchAll(/var\(--([\w-]+)/g)].some(([, token = ""]) =>
+          primitives.get(token)?.startsWith("#"),
+        );
+        if (literal.test(value) || primitive) raw.push(`${path}: ${name}: ${value.trim()}`);
+      }
+    expect(raw).toEqual([]);
   });
 });

@@ -1,28 +1,222 @@
 ---
-// The night opens, her page (the film's own lines, written as they are read) asks and
-// answers, the editor shows itself and how to get it, the questions that leaves are
-// answered, and the page ends on the page, her last line with the caret after it
-// (GUIDELINES.md): the film, her screen, her page, the editor's real screens, the close.
-import Close from "../components/Close.astro";
-import Document from "../components/Document.astro";
+import Also from "../components/Also.astro";
+import Blood from "../components/Blood.astro";
+import Charcoal from "../components/Charcoal.astro";
+import Door from "../components/Door.astro";
+import Download from "../components/Download.astro";
 import Film from "../components/Film.astro";
-import Screen from "../components/Screen.astro";
+import Ink from "../components/Ink.astro";
+import Lid from "../components/Lid.astro";
+import Make from "../components/Make.astro";
+import Morning from "../components/Morning.astro";
+import Opening from "../components/Opening.astro";
+import Questions from "../components/Questions.astro";
 import Screens from "../components/Screens.astro";
-import { Content as HerPage } from "../content/her-page.md";
+import Shavings from "../components/Shavings.astro";
+import Shoe from "../components/Shoe.astro";
+import Signature from "../components/Signature.astro";
+import Sky from "../components/Sky.astro";
+import Tower from "../components/Tower.astro";
+import Tracks from "../components/Tracks.astro";
+import Why from "../components/Why.astro";
+import Wordmark from "../components/Wordmark.astro";
+import Zuhd from "../components/Zuhd.astro";
 import { copy } from "../copy";
 import Base from "../layouts/Base.astro";
+
+const h = copy.header;
 ---
 
 <Base title={copy.title}>
+  <header>
+    <nav class="wrap control">
+      <a href="#" data-wordmark aria-label={copy.name}><Wordmark /></a>
+      <div class="links">
+        <a href="#app">{h.app}</a>
+        <a href="#privacy">{h.privacy}</a>
+        <a href="#film">{h.film}</a>
+        <a href="#questions">{copy.questions.heading}</a>
+      </div>
+      <a class="get" href="#download">{h.download}</a>
+    </nav>
+  </header>
   <main>
-    <Film />
-    <Screen />
-    <Document caret written offer={copy.page.offer}>
-      <HerPage />
-    </Document>
+    <Opening />
     <Screens />
-    <Close />
+    <Also />
+    <Zuhd />
+    <Door />
+    <Lid />
+    <Ink />
+    <Why />
+    <Sky />
+    <Film />
+    <Blood />
+    <Shavings />
+    <Charcoal />
+    <Tower />
+    <Tracks />
+    <Shoe />
+    <div class="day">
+      <Morning />
+      <Download />
+      <Make />
+      <Questions />
+      <Signature />
+    </div>
   </main>
+  <footer class="day">
+    <div class="wrap">
+      <nav class="control" aria-label={copy.footer.label}>
+        {copy.footer.links.map(({ text, href }) => <a href={href}>{text}</a>)}
+      </nav>
+      <p class="note">
+        {copy.footer.colophon.map((part) =>
+          typeof part === "string" ? part : <span class={part.face}>{part.name}</span>)}
+      </p>
+    </div>
+  </footer>
 </Base>
 
 <script src="../scripts/site.ts"></script>
+
+<style>
+  header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    background: var(--page);
+  }
+  /* While the camera goes down to the ink, the picture is behind the masthead too, until the page
+     scrolls on (Shot.astro, dives). While it gets light (Morning.astro) the masthead isn't there,
+     and comes back on paper. The keyboard finds it all the same. Neither may hold its last frame,
+     because Chromium would hold the colours of the night with it. */
+  @container style(--shots: dissolve) {
+    :global(body) {
+      timeline-scope: --opening, --dawn;
+    }
+    header:not(:has(:focus-visible)) {
+      --timeline: --opening, --dawn;
+      animation:
+        clear linear,
+        withdraw linear;
+      animation-timeline: var(--timeline);
+      animation-range:
+        contain 112svh exit 3svh,
+        contain 0svh contain 176svh;
+    }
+  }
+  @keyframes clear {
+    6%,
+    95% {
+      background: transparent;
+    }
+  }
+  @keyframes withdraw {
+    6%,
+    95% {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  .links,
+  footer nav,
+  a {
+    display: flex;
+    align-items: center;
+  }
+  header nav {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr auto 1fr;
+    min-block-size: var(--bar);
+    column-gap: 0.75em;
+
+    /* It is always in the window, but Chromium would scroll to a link in it (scroll-padding). */
+    a {
+      scroll-margin-block-start: calc(-1 * var(--bar));
+    }
+  }
+  a {
+    text-decoration: none;
+    min-block-size: var(--press);
+  }
+  [data-wordmark] {
+    justify-self: start;
+    font-size: 2.125rem;
+  }
+  .links {
+    gap: clamp(22px, 3vw, 54px);
+  }
+  .get {
+    grid-column: 3;
+    justify-self: end;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--wet);
+  }
+  /* A silence, before it gets light. */
+  main > .day {
+    margin-block-start: calc(1.5 * var(--silence));
+  }
+  footer {
+    padding-block-start: var(--space);
+
+    .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75em var(--split-gap);
+      padding-block: var(--group);
+      border-block-start: 1px solid var(--rule);
+      color: var(--secondary);
+    }
+    nav {
+      flex-wrap: wrap;
+      gap: 0 clamp(16px, 3vw, 54px);
+    }
+    /* Each font named in itself, and all of them as tall as the sentence. */
+    p {
+      text-wrap: balance;
+    }
+    span {
+      font-size-adjust: 0.475;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+    .duo {
+      font-family: var(--font);
+      letter-spacing: -0.04em;
+      word-spacing: -0.1em;
+    }
+    .mono {
+      font-family: var(--mono);
+    }
+    .amiri {
+      font-family: var(--arabic);
+    }
+  }
+  /* Two and two, where four don't fit beside one another. */
+  @media (width <= 26rem) {
+    footer nav {
+      display: grid;
+      grid-template-columns: auto auto;
+      column-gap: 2.5em;
+    }
+  }
+  @media (width <= 50rem) {
+    .links {
+      display: none;
+    }
+    header nav {
+      grid-template-columns: 1fr auto;
+    }
+    .get {
+      grid-column: 2;
+    }
+    [data-wordmark] {
+      font-size: min(1.875rem, 9vw);
+    }
+  }
+</style>

@@ -83,7 +83,7 @@ group("focus while the first screen prepares", () => {
     frame.removeAttribute("inert");
     await Promise.resolve();
     expect(document.activeElement).toBe(field);
-    action?.destroy();
+    action?.();
   });
 
   it("does not steal focus after the field is destroyed during preparation", async () => {
@@ -93,7 +93,7 @@ group("focus while the first screen prepares", () => {
     frame.append(field);
     document.body.append(frame);
     const action = focus(field);
-    action?.destroy();
+    action?.();
     frame.removeAttribute("inert");
     await Promise.resolve();
     expect(document.activeElement).toBe(document.body);

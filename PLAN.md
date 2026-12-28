@@ -1,4 +1,6 @@
-# bismillah — Roadmap
+# emotional — Roadmap
+
+*The app was called bismillah until 2026-12-23 (ADR-0026). Its code, folders and command still are, and so is it in everything written here before then.*
 
 What gets built, in what order, and how each phase is accepted. **The how lives elsewhere:** design in [DESIGN.md](DESIGN.md), architecture in [ARCHITECTURE.md](ARCHITECTURE.md), decisions in [docs/decisions/](docs/decisions/).
 
@@ -396,8 +398,9 @@ three panels' acceptance check.
 
 **Acceptance check (the author):**
 1. `Ctrl+K`, `Shift Shift` and *Search* in the status line open Search near the top;
-   with nothing typed it lists recent files without the open one, and `Enter` goes
-   back to the previous file.
+   New file…, Current, Recent and All files appear as available (ADR-0025).
+   `Enter` returns to the previous file. Check the direct scope buttons and More
+   in a narrow window. Try a new name, check the native dialog and cancel.
 2. Type "spelling", then "theme": Commands and Settings in their own sections, no
    stray files; `Tab` narrows to files, commands and settings with the query kept.
 3. `Ctrl+P`, `Ctrl+Shift+P`, `Ctrl+,`: the scope shows in the field; its × or

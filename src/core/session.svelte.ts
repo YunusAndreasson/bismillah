@@ -47,7 +47,12 @@ export class DocumentSession {
   #disposed = false;
   #recoveredRevision = $state(-1);
 
-  constructor(doc: OpenedDocument, text: () => string, io: SaveIO, delay = AUTOSAVE_DELAY_MS) {
+  constructor(
+    doc: Pick<OpenedDocument, "id" | "name" | "sample" | "read_only">,
+    text: () => string,
+    io: SaveIO,
+    delay = AUTOSAVE_DELAY_MS,
+  ) {
     this.id = doc.id;
     this.name = doc.name;
     this.sample = doc.sample;

@@ -1,5 +1,10 @@
 {
   "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "checkJs": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedSideEffectImports": true
+  },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
 }

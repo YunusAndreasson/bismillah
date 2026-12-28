@@ -32,6 +32,13 @@ export class LibraryStore {
     if (fresh) this.active = view.kind === "ready" ? view.active : null;
   }
 
+  /** Keep the immutable listing and its search caches when only history changed. */
+  updateRecent(generation: number, recent: string[]): boolean {
+    if (this.view.kind !== "ready" || this.view.generation !== generation) return false;
+    this.view = { ...this.view, recent, active: this.active };
+    return true;
+  }
+
   /** The open document changed. */
   setActive(path: string | null): void {
     this.active = path;

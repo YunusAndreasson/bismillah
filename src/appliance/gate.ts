@@ -1,5 +1,5 @@
 import { copy } from "../core/copy.ts";
-import type { GateState, HelperAnswer, Home } from "../core/ipc.ts";
+import type { GateState, HelperAnswer } from "../core/ipc.ts";
 
 /** Which of the stick's first screens a home state gets (os/PLAN.md, OS-2). */
 export type View =
@@ -27,11 +27,6 @@ export function viewFor(gate: GateState): View {
         ? { view: "stop", ...copy.appliance.twoSticks, restart: true }
         : { view: "stop", ...copy.appliance.notFound, restart: true };
   }
-}
-
-/** A refusal's new state, when the helper refused because home changed meanwhile. */
-export function refusedState(answer: HelperAnswer): Home | null {
-  return answer.answer === "refused" ? answer.state : null;
 }
 
 /** What to tell the writer about an answer other than success or a wrong passphrase. */
@@ -62,5 +57,5 @@ export function focus(node: HTMLElement) {
     if (node.isConnected) node.focus();
   });
   observer.observe(preparing, { attributes: true, attributeFilter: ["inert"] });
-  return { destroy: () => observer.disconnect() };
+  return () => observer.disconnect();
 }

@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { browser, expect } from "@wdio/globals";
 import { remote } from "webdriverio";
-import { capabilities, freePort, REPO, startDriver } from "../driver.ts";
+import { capabilities, freePort, REPO, startDriver, stopDriver } from "../driver.ts";
 
 /**
  * The bismillah stick's screens (os/PLAN.md, OS-2 and OS-3) in the real app, against a
@@ -141,8 +141,8 @@ describe("the stick's first screens", () => {
     mkdirSync(join(scratch, "run"), { recursive: true, mode: 0o700 });
   });
 
-  after(() => {
-    driver.kill();
+  after(async () => {
+    await stopDriver(driver);
     for (const connection of events) connection.destroy();
     server.close();
     rmSync(scratch, { recursive: true, force: true });
@@ -430,7 +430,7 @@ describe("the stick's first screens", () => {
         "This stick's texts can't be opened",
         false,
       ],
-      [{ state: "not_found", reason: "two_sticks" }, "Two bismillah sticks are attached", true],
+      [{ state: "not_found", reason: "two_sticks" }, "Two ink sticks are attached", true],
     ] as const) {
       respond = (r) => (r.verb === "status" ? status(state, "default", "us") : { answer: "ok" });
       const session = await app();
@@ -447,7 +447,8 @@ describe("the stick's first screens", () => {
     }
   });
 
-  it("once open: the clock and battery, power instead of Quit, the lock, This stick", async () => {
+  it("once open: the clock and battery, power instead of Quit, the lock, This stick", async function () {
+    this.timeout(120_000);
     respond = (r) => {
       if (r.verb === "status") return status({ state: "ready" }, "token");
       if (r.verb === "set_keyboard") return { answer: "invalid_keyboard" };
@@ -537,9 +538,12 @@ describe("the stick's first screens", () => {
       await session.execute((p) => window.__bismillah?.nextDialog(p), inside);
       await session.keys(["Control", "n"]);
       await session.waitUntil(() => existsSync(inside), { timeout: 10_000 });
+      // It opens a moment after it's written, and takes the focus: an open setting would close.
+      await session.$('footer.status .name[title="inside.md"]').waitForExist({ timeout: 20_000 });
 
       // Settings › This stick: the keyboard, applied in one step, and the clock.
       await session.keys(["Control", ","]);
+      await session.keys(["Control"]);
       await session.$(".panel").waitForExist();
       const rows = await session.execute(() =>
         [...document.querySelectorAll(".panel-row")].map((el) => el.getAttribute("data-value")),
@@ -555,7 +559,7 @@ describe("the stick's first screens", () => {
         session.execute(() => window.__bismillah?.panel()?.selected === "setting:keyboard"),
       );
       await session.keys(["Enter"]);
-      await session.$("#set-layout-1").waitForExist();
+      await session.$("#set-layout-1").waitForExist({ timeout: 20_000 });
       await session.$("#set-layout-1").selectByAttribute("value", "ara");
       await session.$("#set-switch").waitForExist();
       await shot(session, "settings-stick");
@@ -587,7 +591,8 @@ describe("the stick's first screens", () => {
     }
   });
 
-  it("stays still while the writer pauses: no change on screen, nothing animating", async () => {
+  it("stays still while the writer pauses: no change on screen, nothing animating", async function () {
+    this.timeout(120_000);
     respond = (r) => (r.verb === "status" ? status({ state: "ready" }, "token") : { answer: "ok" });
     makeHome();
     const session = await app();

@@ -1,49 +1,59 @@
 package org.bismillah.reader
 
+import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
-import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlin.math.roundToInt
 
 class MainActivity : TauriActivity() {
+  private var page: WebView? = null
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-    // The page stops at the system bars, so text never scrolls under them. The bars keep
-    // showing the window's background, the page's own colour.
+    // The page stops at the system bars, and at the keyboard while that's up, so text never
+    // goes under either. The bars keep showing the window's background, the page's own colour.
     val content = findViewById<View>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val bars = insets.getInsets(
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        WindowInsetsCompat.Type.systemBars() or
+          WindowInsetsCompat.Type.displayCutout() or
+          WindowInsetsCompat.Type.ime()
       )
-      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      // The status bar goes away while one writes (PhonePlugin.kt), and nothing moves for that.
+      val top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+      view.setPadding(bars.left, maxOf(bars.top, top), bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
   }
 
-  override fun onWebViewCreate(webView: WebView) {
-    webView.addJavascriptInterface(Bars(), "bismillahBars")
+  /**
+   * The page turns light and dark with the phone by itself. The app isn't started anew for that, so
+   * what's around the page is told here.
+   */
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    enableEdgeToEdge()
+    window.setBackgroundDrawableResource(R.color.page)
+    sizeType(newConfig)
   }
 
-  /** The page says which theme it's in, since the app's setting can differ from the system's. */
-  private inner class Bars {
-    @JavascriptInterface
-    fun set(dark: Boolean) {
-      runOnUiThread {
-        // The page's surface-editor (src/styles/tokens.css), as in res/values*/themes.xml.
-        val colour = Color.parseColor(if (dark) "#151515" else "#f7f6f2")
-        window.setBackgroundDrawable(ColorDrawable(colour))
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-          isAppearanceLightStatusBars = !dark
-          isAppearanceLightNavigationBars = !dark
-        }
-      }
-    }
+  override fun onWebViewCreate(webView: WebView) {
+    // Until the page is drawn, the window's colour shows, and not a white or black gap.
+    webView.setBackgroundColor(Color.TRANSPARENT)
+    // Android would enlarge every letter alike, and nothing that belongs to them.
+    webView.settings.textZoom = 100
+    page = webView
+    sizeType(resources.configuration)
+  }
+
+  /** The page measures this, and grows as its styles say (src/mobile/size.ts). */
+  private fun sizeType(config: Configuration) {
+    page?.settings?.defaultFontSize = (16 * config.fontScale).roundToInt()
   }
 }

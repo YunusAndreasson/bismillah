@@ -1,0 +1,36 @@
+---
+import lid from "../assets/photographs/lid.jpg";
+import { copy } from "../copy";
+import Photograph from "./Photograph.astro";
+import Quote from "./Quote.astro";
+import Statement from "./Statement.astro";
+
+const l = copy.lid;
+---
+
+<section id="privacy">
+  <Photograph src={lid} alt={l.alt} widths={[960, 1440, 1920, 2560, lid.width]} />
+  <Statement name={l.name} heading={l.heading} lines={[l.line, l.proof]}>
+    <Quote quote={copy.quotes.secrets} />
+  </Statement>
+</section>
+
+<style>
+  section {
+    --shape: 2.7;
+    --look: 100% 60%;
+  }
+  @container style(--window: narrow) {
+    section {
+      --shape: 1.5;
+    }
+  }
+  /* The light on the keys goes out as she leaves. With reduced motion it stays on. */
+  @media (prefers-reduced-motion: no-preference) {
+    picture {
+      animation: fade linear both;
+      animation-timeline: var(--timeline);
+      animation-range: exit 5% exit 75%;
+    }
+  }
+</style>

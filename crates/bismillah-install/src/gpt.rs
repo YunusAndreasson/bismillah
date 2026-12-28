@@ -321,8 +321,8 @@ mod tests {
         let b = Guid::random().unwrap();
         assert_ne!(a, b);
         let text = a.to_string();
-        assert_eq!(&text[14..15], "4");
-        assert!("89ab".contains(&text[19..20]));
+        assert_eq!(text.chars().nth(14), Some('4'));
+        assert!(text.chars().nth(19).is_some_and(|c| "89ab".contains(c)));
         assert_eq!(Guid::parse(&text), Some(a));
     }
 }

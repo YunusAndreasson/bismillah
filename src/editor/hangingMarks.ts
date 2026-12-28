@@ -69,8 +69,11 @@ function indentMarkers(state: EditorState, item: SyntaxNode): string[] {
 }
 
 export function lineHang(state: EditorState, line: Line): Hang | null {
-  const tree = syntaxTree(state);
   const text = line.text;
+  // Only an indented continuation or a Markdown heading, quote or list
+  // marker can hang. Ordinary prose needs no syntax lookup.
+  if (!/^[ \t#>+*0-9-]/.test(text)) return null;
+  const tree = syntaxTree(state);
   let firstText = 0;
   while (isSpace(text[firstText])) firstText++;
   for (let node: SyntaxNode | null = tree.resolveInner(line.from + firstText, 1); node;) {

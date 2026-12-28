@@ -1,217 +1,418 @@
 ---
-// What the editor is, named in one line (the README's), and what it is for, shown rather
-// than told, right after her page: one idea to a moment, as an Apple commercial shows it,
-// by a plain act of hers or by the app close on her screen (the stick's real screens,
-// taken in a VM by os/scripts/shots.ts and laid into the photograph by
-// scripts/laptop.py), with its name and its line. The picture holds still while the page
-// scrolls, and the next moment fades in (2026-10-29; until then five words under one
-// photograph, like tabs). A phone gets each moment square. Without the script they stand
-// one under another, each with its line.
-import { getImage } from "astro:assets";
+import { begins, captures } from "../captures";
 import { copy } from "../copy";
+import Kicker from "./Kicker.astro";
+import Line from "./Line.astro";
+import Play from "./Play.astro";
 
-// Each moment twice (scripts/laptop.py): the wide strip, and a square for a phone.
-const laptops = import.meta.glob<{ default: ImageMetadata }>("../assets/laptop/*.jpg", {
-  eager: true,
-});
-const picture = (name: string) => {
-  const found = laptops[`../assets/laptop/${name}.jpg`];
-  if (!found) throw new Error(`no src/assets/laptop/${name}.jpg: run scripts/laptop.py`);
-  return found.default;
-};
-const s = copy.screens;
-// The editor's text inside the photograph needs a high quality to stay sharp.
-const image = (src: ImageMetadata, widths: number[]) =>
-  getImage({ src, format: "webp", quality: 88, widths });
-const states = await Promise.all(
-  s.states.map(async (state) => ({
-    ...state,
-    laptop: await image(picture(state.picture), [960, 1440, 2160, 3072]),
-    crop: await image(picture(`${state.picture}-phone`), [480, 720, 1040]),
-  })),
-);
+const tour = copy.tour;
+const demo = (name: string) => `/media/demos/v3/${name}`;
 ---
 
-<section class="screens page" aria-labelledby="screens-heading" data-screens>
-  <!-- Her page asks how we will think; this line answers it, and the laptop shows the
-       answer. -->
-  <h2 id="screens-heading" class="heading title-step">{s.heading}</h2>
-  <div class="track" data-track>
-    <div class="stage">
-      <div class="stack">
-        {
-          states.map((state, i) => (
-            <figure class="state" data-state data-current={i === 0 ? "" : undefined}>
-              <picture>
-                <source
-                  media="(width <= 700px)"
-                  type="image/webp"
-                  srcset={state.crop.srcSet.attribute}
-                  sizes="calc(100vw - 32px)"
-                  width={state.crop.attributes.width}
-                  height={state.crop.attributes.height}
-                />
-                <img
-                  src={state.laptop.src}
-                  srcset={state.laptop.srcSet.attribute}
-                  sizes="(min-width: 1440px) 1360px, 100vw"
-                  width={state.laptop.attributes.width}
-                  height={state.laptop.attributes.height}
-                  alt={state.alt}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  class="shot"
-                />
-              </picture>
-              <figcaption>
-                <span class="name">{state.label}</span>
-                {state.line}
-              </figcaption>
-            </figure>
-          ))
-        }
-      </div>
-      <!-- Where the reader is among the screens: one short line for each, the current in
-           ink. Only with the script, which changes the screens. -->
-      <div class="marks" aria-hidden="true" hidden data-marks>
-        {states.map(() => <span data-mark />)}
-      </div>
-    </div>
+<div class="tour" id="app" data-tour data-screens={captures.length}>
+<section class="wrap" aria-labelledby="tour-title">
+  <Kicker as="h2" id="tour-title" text={tour.heading} />
+  <ul class="names control">
+    {captures.map(({id, label}) => <li><a href={`#panel-${id}`}>{label}</a></li>)}
+  </ul>
+  <div class="tabs control" aria-labelledby="tour-title" aria-orientation="vertical" role="tablist">
+    {captures.map(({id, label}, i) => (
+      <a href={`#step-${id}`} id={`tab-${id}`} role="tab" aria-controls={`panel-${id}`} aria-selected={i === 0}>{label}</a>
+    ))}
   </div>
+  <div class="panels">
+  {captures.map(({id, label, line, why, alt, image, narrow}, i) => (
+    <div class="panel" id={`panel-${id}`}>
+      <h3>{label}</h3>
+      <div class="screen">
+        <div class="frame">
+          <picture>
+            <source media="(width <= 40rem)" srcset={narrow.src} width={narrow.width} height={narrow.height} />
+            {!i && (
+              <source data-before media="(scripting: enabled) and (prefers-reduced-motion: no-preference)"
+                srcset={begins.src} width={begins.width} height={begins.height} />
+            )}
+            <img id={`capture-${id}`} src={image.src} width={image.width} height={image.height}
+              alt={alt} loading="lazy" decoding="async" />
+          </picture>
+          <video hidden muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"
+            data-wide={demo(id)} data-narrow={demo(`narrow/${id}`)}></video>
+          <a href={image.src} data-zoom={id} aria-label={`${tour.enlarge}: ${label}`}></a>
+        </div>
+        <div class="caption">
+          <p class="prose"><Line text={line} /></p>
+          <button type="button" class="control" hidden data-replay aria-describedby={`tab-${id}`}>
+            <Play />
+            <span data-again={tour.again}>{tour.play}</span>
+          </button>
+        </div>
+      </div>
+      <p class="why note"><Line text={why} /></p>
+    </div>
+  ))}
+  </div>
+  <dialog id="zoom" closedby="any" aria-labelledby="tour-title">
+    <button type="button" command="request-close" commandfor="zoom" aria-label={tour.close}>×</button>
+    <div class="zoom" tabindex="0"></div>
+  </dialog>
 </section>
+<div class="steps">
+  {captures.map(({id}) => <div id={`step-${id}`}></div>)}
+</div>
+</div>
 
 <style>
-  /* Its last margin stays inside, or the night would show between it and the stick. */
-  .screens {
-    display: flow-root;
+  /* The names and the screen they change, side by side, and both fit the window. */
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--screen);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: var(--group) var(--split-gap);
   }
-
-  /* What the editor is, in the titles' size: the answer to her page's question,
-     one blank line above the laptop. */
-  .heading,
-  figcaption {
-    max-inline-size: var(--measure);
-    padding-inline: var(--gutter);
-    text-align: center;
-    text-wrap: balance;
-  }
-
-  .heading {
-    margin: 0 auto var(--L);
-    font-weight: 700;
-  }
-
-  /* The heading, the laptop, its line and the words fit one window together, so what
-     a word changes is seen as it changes. The photograph is 1536:820. */
-  .stack {
-    max-inline-size: min(1360px, calc((100svh - 16.5rem) * 1.873));
-    margin-inline: auto;
-  }
-
-  .state {
-    margin: 0 0 calc(2 * var(--L));
-  }
-
-  .shot {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-  }
-
-  figcaption {
-    margin: calc(0.5 * var(--L)) auto 0;
-    color: var(--page-secondary);
-  }
-
-  .name {
-    display: block;
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  /* With the script, the laptop stays on the table while the page scrolls past it, and
-     each stretch of scrolling (--step) brings the next screen, with its name and its
-     line. The track is that much taller than a window; the stage, a window high,
-     holds still inside it. Every state shares one grid cell, so nothing moves but the
-     screen. */
-  [data-live] .track {
+  .tour {
+    container-type: inline-size;
+    margin-block-start: var(--group);
+    --lead: 0px;
     --step: 50svh;
-    block-size: calc(100svh + (var(--n) - 1) * var(--step));
+    --place: calc(var(--bar) + 1rem);
+    /* From where it stands still, if it does (below). */
+    --timeline: --tour-passes;
+    view-timeline: --tour-passes;
+    view-timeline-inset: var(--place) 0px;
   }
+  /* The scroll itself shows one screen after another and lights its name, where the tour is held
+     (below). One goes exactly where the next one comes, so they are two animations: a single one
+     would end there, and browsers don't agree on whether the end belongs to it. They always run,
+     because neither Chromium nor Firefox starts them reliably when a window is turned. */
+  .panel,
+  [role="tab"] {
+    animation:
+      comes linear forwards,
+      goes linear forwards;
+    animation-timeline: var(--timeline);
+    animation-range:
+      contain calc(var(--lead) + (sibling-index() - 1) * var(--step)),
+      contain calc(var(--lead) + sibling-index() * var(--step));
 
-  [data-live] .stage {
-    box-sizing: border-box;
-    display: grid;
-    align-content: center;
-    /* Clear of the corner button above. */
-    padding-block: 56px var(--gutter);
-  }
-
-  /* The laptop, its name and line, and the marks fit the window under the corner
-     button. */
-  [data-live] .stack {
-    display: grid;
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: min(1360px, calc((100svh - 15rem) * 1.873));
-  }
-
-  /* The next moment comes in over the last, which stays until it has, so the page's light
-     never shows through the picture. */
-  [data-live] .state {
-    grid-area: 1 / 1;
-    margin: 0;
-    opacity: 0;
-    transition: opacity 0s linear 600ms;
-  }
-
-  [data-live] .state[data-current] {
-    z-index: 1;
-    opacity: 1;
-    transition: opacity 600ms ease;
-  }
-
-  /* Its line goes first and the next comes into the quiet, as two lines in one place
-     can't be read through each other. */
-  [data-live] figcaption {
-    opacity: 0;
-    transition: opacity 200ms ease;
-  }
-
-  [data-live] [data-current] figcaption {
-    opacity: 1;
-    transition: opacity 400ms ease 200ms;
-  }
-
-  /* The marks: a short line for each screen, the current one in ink. */
-  .marks {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin-block-start: calc(0.5 * var(--L));
-  }
-
-  .marks span {
-    inline-size: 24px;
-    block-size: 2px;
-    background: var(--page-faint);
-    transition: background-color 600ms ease;
-  }
-
-  .marks span[data-current] {
-    background: var(--ink);
-  }
-
-  /* A phone gets each moment square, no taller than the window leaves room for under
-     the corner button and above its line. */
-  @media (width <= 700px) {
-    .stack {
-      padding-inline: var(--gutter);
+    &:first-child {
+      animation-fill-mode: both, forwards;
     }
+    &:last-child {
+      animation-name: comes;
+    }
+  }
+  .panels {
+    display: contents;
+  }
+  /* One line ties the names together, and the blue part of it is the caret. */
+  .tabs {
+    display: none;
+    justify-items: stretch;
+    border-inline-start: 1px solid var(--rule);
+    font-size: var(--size-name);
+  }
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    min-block-size: var(--press);
+  }
+  [role="tab"] {
+    align-content: center;
+    min-block-size: var(--press);
+    margin-inline-start: -1px;
+    padding-inline-start: 1.1em;
+    border-inline-start: 2px solid var(--mark, transparent);
+    text-decoration: none;
+    color: var(--tone, var(--secondary));
 
-    [data-live] .shot {
-      max-block-size: calc(100svh - 17rem);
-      object-fit: cover;
+    @media (hover: hover) {
+      &:hover {
+        color: var(--ink);
+      }
+    }
+    @media (forced-colors: active) {
+      border-color: var(--mark, Canvas);
+    }
+  }
+  /* In a row of screens (below) only the first name is in view, so all six stand over it. */
+  .names,
+  .steps {
+    display: none;
+  }
+  .panel {
+    grid-column: 2;
+    min-inline-size: 0;
+    /* On paper a screen, its name and its words stay on one sheet. The heading beside the first of
+       them doesn't hold the second there. */
+    break-inside: avoid;
+  }
+  section > :global(h2) {
+    break-after: auto;
+  }
+  .screen {
+    min-inline-size: 0;
+  }
+  h3 {
+    margin-block: 1em 0.75em;
+  }
+  .frame {
+    position: relative;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: clip;
+  }
+  video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .frame a {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline-offset: -4px;
+    cursor: zoom-in;
+  }
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 2em;
+    margin-block-start: 0.9em;
+  }
+  .why {
+    font-style: italic;
+    margin-block-start: var(--copy-gap);
+    text-wrap: balance;
+
+    /* Upright among italics, as a word from another language is set. */
+    :global(i) {
+      font-style: normal;
+    }
+  }
+  [data-replay] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--ink);
+    text-align: start;
+    white-space: nowrap;
+
+    /* Room for the longer of its two names, so the caption keeps its lines. */
+    span {
+      display: grid;
+
+      &::after {
+        content: attr(data-again) / "";
+        block-size: 0;
+        visibility: hidden;
+      }
+    }
+    @media (hover: hover) {
+      &:hover {
+        color: var(--caret);
+      }
+    }
+  }
+  /* The enlarged screen, and the frame it comes from: one thing that grows. */
+  dialog,
+  :global(html:not(:has(dialog:open))) [data-enlarged] {
+    view-transition-name: screen;
+  }
+  :global(::view-transition-group(*)) {
+    animation-duration: 0.3s;
+  }
+  dialog {
+    border: 0;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    /* As wide as the app's window was, at least. The rest isn't in vw, which would count a scrollbar. */
+    --own: 960px;
+    inline-size: min(98%, max(var(--own), 153.6dvh));
+    max-inline-size: none;
+    max-block-size: 96dvh;
+
+    &::backdrop {
+      background: var(--page);
+    }
+  }
+  [commandfor] {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    inline-size: var(--press);
+    block-size: var(--press);
+    border-radius: 50%;
+    background: var(--page);
+    font: 28px var(--serif);
+  }
+  :global(html:has(dialog:open)) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  .zoom {
+    overflow: auto;
+    overscroll-behavior: contain;
+    outline-offset: -3px;
+    max-block-size: 96dvh;
+
+    :global(img) {
+      inline-size: max(var(--own), 100%);
+    }
+  }
+  /* The screens lie side by side, and the next one looks in from the edge of the window. */
+  @container style(--tour: row) {
+    .tour {
+      margin-block-start: calc(2 * var(--group));
+    }
+    section {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .names {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.9em;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 40px;
+        /* Six blue lines at once would be louder than the word ink. */
+        text-decoration-color: var(--secondary);
+      }
+    }
+    .panels {
+      /* It holds what is in it, hidden text too, which would make the whole page as wide as the row. */
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: min(100% - 1.5rem, 104svh);
+      gap: 1rem;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule) transparent;
+    }
+    .panel {
+      grid-column: auto;
+      scroll-snap-align: start;
+      /* The names stay in view over the screen one chose. */
+      scroll-margin-block-start: 12.5rem;
+    }
+    h3 {
+      margin-block-start: 0;
+    }
+  }
+  @media (width <= 40rem) {
+    .caption {
+      display: block;
+    }
+  }
+  /* In a window that holds the whole tour, it stands still while the page scrolls past, and
+     each screen has half a window of that scroll. */
+  @container style(--tour: held) {
+    .tour {
+      position: relative;
+      overflow-anchor: none;
+      --screens: attr(data-screens type(<integer>));
+      /* Where the tour begins, for a link to it. */
+      scroll-margin-block-start: calc(-1 * var(--lead));
+
+      /* It stands behind the ink already while the app's window comes to it (Shot.astro). */
+      @container style(--shots: dissolve) {
+        --lead: var(--settle);
+        margin-block-start: calc(1rem - max(100svh - var(--bar), 30rem) - var(--lead) - var(--under));
+      }
+      &::after {
+        content: "";
+        display: block;
+        block-size: calc(var(--lead) + (var(--screens) - 0.5) * var(--step));
+      }
+    }
+    section {
+      position: sticky;
+      inset-block-start: var(--place);
+    }
+    section > :global(h2) {
+      grid-area: 1 / 1;
+    }
+    .tabs {
+      display: grid;
+      grid-area: 2 / 1;
+    }
+    /* A name leads to its screen's place in the scroll. */
+    .steps {
+      display: block;
+      position: absolute;
+      inset-block-start: var(--lead);
+
+      div {
+        block-size: var(--step);
+        scroll-margin-block-start: calc(1rem - 0.25 * var(--step));
+
+        &:first-child {
+          scroll-margin-block-start: 1rem;
+        }
+      }
+    }
+    /* The screen stands beside the names, and the reason for one small thing in the app
+       under them, in the margin. All six lie on one another. */
+    .panel {
+      display: grid;
+      grid-area: 1 / 1 / span 3 / span 2;
+      grid-template: subgrid / subgrid;
+      visibility: var(--seen, hidden);
+      /* The names lie under it. */
+      pointer-events: none;
+
+      > * {
+        pointer-events: auto;
+      }
+    }
+    h3 {
+      display: none;
+    }
+    .screen {
+      grid-area: 1 / 2 / span 3;
+    }
+    .why {
+      grid-area: 3 / 1;
+      align-self: end;
+      margin: 0;
+    }
+    /* Every caption has room for three lines, so nothing moves from screen to screen. */
+    .prose {
+      min-block-size: 3lh;
+    }
+  }
+  @keyframes comes {
+    from,
+    to {
+      --seen: visible;
+      --tone: var(--ink);
+      --mark: var(--caret);
+    }
+  }
+  @keyframes goes {
+    from,
+    to {
+      --seen: initial;
+      --tone: initial;
+      --mark: initial;
     }
   }
 </style>
