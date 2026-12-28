@@ -706,6 +706,24 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
+    fn no_other_file_branches_on_the_platform() {
+        fn branches(folder: &Path, found: &mut Vec<PathBuf>) {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    branches(&path, found);
+                } else if fs::read_to_string(&path).unwrap().contains("target_os") {
+                    found.push(path);
+                }
+            }
+        }
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut found = Vec::new();
+        branches(&source, &mut found);
+        assert_eq!(found, [source.join("platform.rs")]);
+    }
+
+    #[test]
     fn knows_installed_fonts_by_name_and_never_their_substitutes() {
         // Where fontconfig is missing nothing can be said, which is an answer too.
         if font_installed("sans-serif").is_none() {

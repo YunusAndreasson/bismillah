@@ -40,7 +40,7 @@ These five rules protect the people who write in bismillah. Each one is a promis
 - **The Basmallah opening is a presentation element**, outside the file, the CodeMirror document, counts and linting (ADR-0008).
 - **Arabic and mixed-script text are first-class.** Check every editor or typography change against RTL, vocalised Arabic and mixed lines in `docs/specimen.md`.
 - **Add a dependency only for a hard problem**: correctness, accessibility or security work we would otherwise hand-write. Record its job in ARCHITECTURE.md §2.
-- **Style components with semantic tokens** (DESIGN.md §9). Quiet text uses `text-secondary`, never opacity, so contrast stays measurable.
+- **Quiet text uses `text-secondary`**, never opacity, so contrast stays measurable (DESIGN.md §9).
 
 ## Open source
 
@@ -48,7 +48,7 @@ The repository is public. The code and docs are GPL-3.0-or-later; [NOTICE.md](NO
 
 - **A new dependency's licence has to be compatible with the GPL.** On the Rust side `cargo deny check` enforces it (`deny.toml`); on the JavaScript side, check it yourself. Fonts and other assets need a redistributable licence and a line in NOTICE.md.
 - **Dependabot opens grouped pull requests weekly.** `.github/dependabot.yml` says what it holds back and why: TypeScript (typescript-eslint, svelte-check and astro check don't support the native compiler yet) and `@codemirror/view` (pinned by its patch).
-- **The `zip` crate's advisories come through harper-core and candle-core**, not our code. They clear when those move to a fixed zip (9.0.5 or later); bumping zip ourselves can't, since both pin older majors.
+- **The `zip` crate's advisories come through harper-core**, which opens archives only for rule packs that the app never loads (`deny.toml`), and through candle-core, which is in `Cargo.lock` but never built. They clear when those move to a fixed zip (9.0.5 or later); bumping zip ourselves can't, since both pin older majors.
 
 ## Commands
 
@@ -188,8 +188,6 @@ cannot dismiss them (`tests/e2e/recovery-missing.e2e.ts`).
 The [checking and idle CPU audit](docs/audits/2026-12-21-checking.md) covers
 checker batch progress, viewport underlines, Linux caret repainting and memory.
 Use `pnpm perf -- --parts checking,boundary` for sustained edits and long-paragraph idle CPU.
-The current gate covers 989 frontend and 264 Rust tests, 35 end-to-end suites
-and 25 visual checks. The phone app adds 90 Rust tests and 64 in its debug app.
 
 - Tests added or updated, and all suites, clippy, fmt, check and lint pass.
 - File-handling changes include a failure-path test (disk full, read-only, conflict, killed process).

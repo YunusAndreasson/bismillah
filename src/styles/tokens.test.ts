@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -238,5 +238,31 @@ describe("high contrast", () => {
     expect(contrast(token("text-primary"), token("selection-background"))).toBeGreaterThanOrEqual(
       7,
     );
+  });
+});
+
+describe("colours outside tokens.css", () => {
+  /** A stylesheet, or a component's own. */
+  const styles = (path: string): string => {
+    const text = readFileSync(resolve(import.meta.dirname, "..", path), "utf8");
+    if (path.endsWith(".css")) return text;
+    return /<style[^>]*>([\s\S]*)<\/style>/.exec(text)?.[1] ?? "";
+  };
+  const literal = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(|\b(?:black|white)\b/i;
+
+  it("are semantic tokens, so that every theme and the tests above reach them", () => {
+    const files = globSync("**/*.{css,svelte}", { cwd: resolve(import.meta.dirname, "..") });
+    expect(files).toContain("ui/Panel.svelte");
+    const raw: string[] = [];
+    for (const path of files.filter((name) => name !== "styles/tokens.css"))
+      for (const [, name, value = ""] of styles(path)
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .matchAll(/([\w-]+)\s*:\s*([^;{}]+)[;}]/g)) {
+        const primitive = [...value.matchAll(/var\(--([\w-]+)/g)].some(([, token = ""]) =>
+          primitives.get(token)?.startsWith("#"),
+        );
+        if (literal.test(value) || primitive) raw.push(`${path}: ${name}: ${value.trim()}`);
+      }
+    expect(raw).toEqual([]);
   });
 });
