@@ -162,7 +162,9 @@ async function launch(doc: string) {
     hostname: "127.0.0.1",
     port,
     logLevel: "error",
-    capabilities: { "tauri:options": { application: binary, args: [doc] } } as never,
+    capabilities: {
+      "tauri:options": { application: binary, args: [doc] },
+    } as WebdriverIO.Capabilities,
   });
   // Not the e2e suite's waitForApp: it parses the whole document and waits for checking.
   await browser.waitUntil(
@@ -222,6 +224,13 @@ function memory(pid: number): string {
  * the word count run, and returns each key's time to the end of the next painted frame
  * and the frame intervals while typing.
  */
+declare global {
+  interface Window {
+    /** What the typing probe below collects in the app's page. */
+    __perf?: { frames: number[]; keys: number[]; typing: number[] };
+  }
+}
+
 async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   await browser.execute((n: string) => {
     const view = window.__bismillah?.view;
@@ -234,7 +243,7 @@ async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   }, needle);
   await browser.execute(() => {
     const perf = { frames: [] as number[], keys: [] as number[], typing: [0, 0] };
-    (window as unknown as { __perf: typeof perf }).__perf = perf;
+    window.__perf = perf;
     const loop = (t: number) => {
       perf.frames.push(t);
       requestAnimationFrame(loop);
@@ -256,7 +265,7 @@ async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   });
   const mark = (i: 0 | 1) =>
     browser.execute((n: number) => {
-      (window as unknown as { __perf: { typing: number[] } }).__perf.typing[n] = performance.now();
+      if (window.__perf) window.__perf.typing[n] = performance.now();
     }, i);
   await mark(0);
   for (let burst = 0; burst < 8; burst++) {
@@ -265,9 +274,7 @@ async function typeIn(browser: WebdriverIO.Browser, needle: string) {
   }
   await mark(1);
   return browser.execute(() => {
-    const perf = (
-      window as unknown as { __perf: { frames: number[]; keys: number[]; typing: number[] } }
-    ).__perf;
+    const perf = window.__perf ?? { frames: [], keys: [], typing: [] };
     const [from = 0, to = 0] = perf.typing;
     const frames = perf.frames.filter((t) => t >= from && t <= to);
     const intervals = frames.slice(1).map((t, i) => t - (frames[i] ?? t));

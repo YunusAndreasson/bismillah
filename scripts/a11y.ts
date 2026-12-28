@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { remote } from "webdriverio";
 import { capabilities, freePort, REPO, startDriver } from "../tests/driver.ts";
+import type { CommandId } from "../src/core/commands.ts";
 
 interface A11yNode {
   role: string;
@@ -144,7 +145,7 @@ const browser = await remote({
   logLevel: "error",
   capabilities: capabilities(),
 });
-const run = (id: string) => browser.execute((c: string) => window.__bismillah?.run(c as never), id);
+const run = (id: CommandId) => browser.execute((c: CommandId) => window.__bismillah?.run(c), id);
 const settle = () =>
   browser.execute(async () => {
     await window.__bismillah?.lintSettled();

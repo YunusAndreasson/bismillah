@@ -199,9 +199,7 @@ describe("Print to phone", () => {
 
   it("broke no content security rule", async () => {
     await open();
-    const violations = await browser.execute(
-      () => (window as unknown as { __cspViolations?: unknown[] }).__cspViolations?.length ?? 0,
-    );
+    const violations = await browser.execute(() => window.__cspViolations?.length ?? 0);
     expect(violations).toBe(0);
   });
 });
