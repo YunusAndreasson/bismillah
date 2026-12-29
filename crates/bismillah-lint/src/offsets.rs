@@ -1,33 +1,26 @@
 //! The one place text offsets change units (ADR-0004, ARCHITECTURE.md §7.1).
 //!
-//! The editor counts UTF-16 code units, Harper counts Unicode scalar values (`char`s) and
-//! Rust slices strings by bytes. Every conversion between them goes through [`Offsets`],
-//! so an emoji, a combining mark or an Arabic diacritic can never shift a diagnostic
-//! onto the wrong letters.
+//! The editor counts UTF-16 code units and Harper counts Unicode scalar values (`char`s).
+//! Every conversion between them goes through [`Offsets`], so an emoji, a combining mark
+//! or an Arabic diacritic can never shift a diagnostic onto the wrong letters.
 
-/// Offsets of every `char` boundary in one block of text, in UTF-16 code units and bytes.
+/// Offsets of every `char` boundary in one block of text, in UTF-16 code units.
 pub struct Offsets {
     /// `utf16[i]`: code units before char `i`; one more entry than there are chars.
     utf16: Vec<u32>,
-    /// `bytes[i]`: bytes before char `i`; one more entry than there are chars.
-    bytes: Vec<u32>,
 }
 
 impl Offsets {
     pub fn new(text: &str) -> Self {
         let count = text.chars().count();
         let mut utf16 = Vec::with_capacity(count + 1);
-        let mut bytes = Vec::with_capacity(count + 1);
-        let (mut u, mut b) = (0u32, 0u32);
+        let mut u = 0u32;
         for c in text.chars() {
             utf16.push(u);
-            bytes.push(b);
             u += c.len_utf16() as u32;
-            b += c.len_utf8() as u32;
         }
         utf16.push(u);
-        bytes.push(b);
-        Offsets { utf16, bytes }
+        Offsets { utf16 }
     }
 
     /// The number of chars in the text.
@@ -43,11 +36,6 @@ impl Offsets {
     /// The UTF-16 offset of char `index`, clamped to the end of the text.
     pub fn char_to_utf16(&self, index: usize) -> u32 {
         self.utf16[index.min(self.chars())]
-    }
-
-    /// The byte offset of char `index`, clamped to the end of the text.
-    pub fn char_to_byte(&self, index: usize) -> usize {
-        self.bytes[index.min(self.chars())] as usize
     }
 
     /// The char at UTF-16 offset `offset`, clamped to the end of the text. An offset in
@@ -75,6 +63,12 @@ impl Offsets {
 mod tests {
     use super::Offsets;
 
+    /// What the editor finds at a UTF-16 offset.
+    fn from_utf16(text: &str, offset: u32) -> String {
+        let units: Vec<u16> = text.encode_utf16().skip(offset as usize).collect();
+        String::from_utf16_lossy(&units)
+    }
+
     #[test]
     fn ascii_counts_the_same_in_every_unit() {
         let o = Offsets::new("recieve");
@@ -82,20 +76,18 @@ mod tests {
         assert_eq!(o.utf16_len(), 7);
         assert_eq!(o.char_to_utf16(3), 3);
         assert_eq!(o.utf16_to_char(3), 3);
-        assert_eq!(o.char_to_byte(3), 3);
     }
 
     #[test]
-    fn an_emoji_is_one_char_two_code_units_and_four_bytes() {
-        // "a 😀 recieve": the misspelling starts at char 4, UTF-16 unit 5, byte 7.
+    fn an_emoji_is_one_char_and_two_code_units() {
+        // "a 😀 recieve": the misspelling starts at char 4, UTF-16 unit 5.
         let text = "a 😀 recieve";
         let o = Offsets::new(text);
         assert_eq!(o.chars(), 11);
         assert_eq!(o.utf16_len(), 12);
         assert_eq!(o.char_to_utf16(4), 5);
         assert_eq!(o.utf16_to_char(5), 4);
-        assert_eq!(o.char_to_byte(4), 7);
-        assert_eq!(text.get(o.char_to_byte(4)..), Some("recieve"));
+        assert_eq!(from_utf16(text, o.char_to_utf16(4)), "recieve");
         // Inside the surrogate pair: the start rounds down, the end takes the pair.
         assert_eq!(o.utf16_to_char(3), 2);
         assert_eq!(o.utf16_range_to_chars(2, 3), (2, 3));
@@ -103,24 +95,22 @@ mod tests {
 
     #[test]
     fn combining_marks_are_chars_of_their_own() {
-        // "café" with a combining acute (U+0301): five chars, five code units, six bytes.
+        // "café" with a combining acute (U+0301): five chars, five code units.
         let text = "cafe\u{301} recieve";
         let o = Offsets::new(text);
         assert_eq!(o.char_to_utf16(6), 6);
-        assert_eq!(o.char_to_byte(6), 7);
-        assert_eq!(text.get(o.char_to_byte(6)..), Some("recieve"));
+        assert_eq!(from_utf16(text, o.char_to_utf16(6)), "recieve");
     }
 
     #[test]
     fn arabic_diacritics_keep_their_place() {
-        // كَتَبَ: three letters, each with a fatha: six chars, six code units, twelve bytes.
+        // كَتَبَ: three letters, each with a fatha: six chars, six code units.
         let text = "كَتَبَ كتابب";
         let o = Offsets::new(text);
         assert_eq!(o.chars(), 12);
         assert_eq!(o.utf16_len(), 12);
         assert_eq!(o.char_to_utf16(7), 7);
-        assert_eq!(o.char_to_byte(7), 13);
-        assert_eq!(text.get(o.char_to_byte(7)..), Some("كتابب"));
+        assert_eq!(from_utf16(text, o.char_to_utf16(7)), "كتابب");
     }
 
     #[test]
@@ -128,7 +118,7 @@ mod tests {
         let text = "one\r\ntwo recieve";
         let o = Offsets::new(text);
         assert_eq!(o.char_to_utf16(9), 9);
-        assert_eq!(text.get(o.char_to_byte(9)..), Some("recieve"));
+        assert_eq!(from_utf16(text, o.char_to_utf16(9)), "recieve");
         assert_eq!(o.utf16_range_to_chars(3, 5), (3, 5));
     }
 
@@ -137,7 +127,6 @@ mod tests {
         let o = Offsets::new("ab");
         assert_eq!(o.utf16_to_char(99), 2);
         assert_eq!(o.char_to_utf16(99), 2);
-        assert_eq!(o.char_to_byte(99), 2);
         assert_eq!(o.utf16_range_to_chars(5, 1), (1, 2));
     }
 }

@@ -70,7 +70,7 @@ export type CommandId =
   | "app.findAnything";
 
 /** The switches whose state the menu and palette show. */
-export type ToggleId =
+type ToggleId =
   | "editor.toggleFocus"
   | "editor.toggleTypewriter"
   | "view.toggleMarkdown"
@@ -755,10 +755,6 @@ export function offerPreviewCommands(): void {
 
 /** Every command, in both places (for the registry's own tests). */
 export const ALL_COMMANDS = ALL;
-
-/** Commands whose shortcut works everywhere: the editor keymap, the menu and the
- * window's own shortcut handler. */
-export const GLOBAL_COMMANDS: readonly Command[] = ALL.filter((c) => !c.keyScope);
 
 /** Punctuation keys by their accelerator names. */
 const KEY_NAMES: Record<string, string> = {

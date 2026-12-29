@@ -30,7 +30,7 @@ export interface LintSource {
   check(request: LintRequest): Promise<LintResponse>;
 }
 
-export const lintSource = Facet.define<LintSource, LintSource | null>({
+const lintSource = Facet.define<LintSource, LintSource | null>({
   combine: (values) => values[0] ?? null,
 });
 

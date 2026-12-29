@@ -129,7 +129,7 @@ const DOTS: Rule[] = [
 }));
 
 /** The transliteration rules, longest pattern first. */
-export const TRANSLITERATION: readonly Rule[] = (
+const TRANSLITERATION: readonly Rule[] = (
   [
     ...MACRONS,
     ...DOTS,

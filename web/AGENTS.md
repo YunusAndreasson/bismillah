@@ -301,7 +301,8 @@ pnpm build          # astro build → dist/
 pnpm preview        # build, then serve dist/ in workerd: production headers and 404 (port 8787)
 pnpm check          # Biome lint + format (pnpm check:fix writes the fixes)
 pnpm typecheck      # astro check
-pnpm verify         # check + typecheck + build: the gate before every commit, the same as CI
+pnpm deadcode       # knip: files, exports and packages that nothing uses (knip.jsonc)
+pnpm verify         # check + typecheck + deadcode + build: the gate before every commit, the same as CI
 pnpm ship           # deploy to production, only when the author asks (see below)
 ```
 

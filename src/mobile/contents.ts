@@ -30,7 +30,7 @@ export interface TextRow {
 }
 
 /** A folder of the writer's own, which may have nothing in it. */
-export interface Folder {
+interface Folder {
   name: string;
   about?: () => About;
 }

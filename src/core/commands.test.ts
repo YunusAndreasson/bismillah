@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accelerator, COMMANDS, GLOBAL_COMMANDS, shortcutLabel } from "./commands.ts";
+import { accelerator, ALL_COMMANDS, COMMANDS, shortcutLabel } from "./commands.ts";
 
 describe("command registry", () => {
   it("translates CodeMirror keys into Tauri accelerators", () => {
@@ -20,7 +20,8 @@ describe("command registry", () => {
     // Ctrl+Backspace deletes the previous word and Delete the next character in every
     // Linux text field; neither may ever trash a file from the editor.
     const editing = /^(Mod-)?(Shift-)?(Backspace|Delete)$/;
-    for (const { key } of GLOBAL_COMMANDS) if (key) expect(key).not.toMatch(editing);
+    for (const { key, keyScope } of ALL_COMMANDS)
+      if (key && !keyScope) expect(key).not.toMatch(editing);
     expect(COMMANDS.find((c) => c.id === "file.trash")?.keyScope).toBe("files");
   });
 

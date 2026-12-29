@@ -5,8 +5,8 @@ import type { Battery } from "../core/ipc.ts";
  * CRITICAL the app saves and powers off, which narrows the window for losing unsaved
  * edits without closing it (batteries misreport, and can die suddenly).
  */
-export const LOW = 10;
-export const CRITICAL = 3;
+const LOW = 10;
+const CRITICAL = 3;
 
 export type BatteryLevel = "fine" | "low" | "critical";
 

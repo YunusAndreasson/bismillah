@@ -55,5 +55,5 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Biome, astro check, astro build.
+      # Biome, astro check, knip, astro build.
       - run: pnpm verify

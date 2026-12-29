@@ -30,7 +30,7 @@ export interface MessagePart {
 }
 
 /** Something the menu can be placed against without being an element. */
-export interface Anchor {
+interface Anchor {
   getBoundingClientRect(): DOMRect;
 }
 

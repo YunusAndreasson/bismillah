@@ -34,7 +34,7 @@ oracle. Every other command is listed in [AGENTS.md](AGENTS.md#commands).
 
 Before a pull request:
 
-- `pnpm verify` passes. It runs svelte-check, ESLint and Prettier, Vitest, rustfmt,
+- `pnpm verify` passes. It runs svelte-check, ESLint and Prettier, knip, Vitest, rustfmt,
   Clippy, the Rust tests and cargo-deny, then builds the app and runs the real-app
   e2e and visual suites headless. `pnpm verify --fast` stops before the build while
   you iterate; CI runs that much on every push.

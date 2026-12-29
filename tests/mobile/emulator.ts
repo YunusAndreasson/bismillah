@@ -56,7 +56,7 @@ function tapMiddle([left = 0, top = 0, right = 0, bottom = 0]: number[]): void {
 }
 
 /** Chrome DevTools on the app's WebView, the only line into a phone's page we have. */
-export class DevTools extends Page {
+class DevTools extends Page {
   #socket: WebSocket;
   #next = 0;
   #waiting = new Map<number, (reply: { result?: unknown; error?: unknown }) => void>();

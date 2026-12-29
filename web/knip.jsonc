@@ -1,0 +1,7 @@
+{
+  // Unused files, exports, types and packages: `pnpm deadcode`, part of `pnpm verify`.
+  // Astro finds its pages and cf its worker by themselves.
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  // Read by `cf-wrangler build` (scripts/ship.sh).
+  "entry": ["wrangler.config.ts"]
+}

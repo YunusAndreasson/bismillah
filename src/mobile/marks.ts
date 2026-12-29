@@ -42,7 +42,7 @@ import { isResting, setResting } from "../editor/rest.ts";
  * their marks anew once that's over.
  */
 
-export type Style = "bold" | "italic";
+type Style = "bold" | "italic";
 export type Format = Style | Exclude<Block, "text" | "h3">;
 
 const STYLES: readonly Style[] = ["bold", "italic"];

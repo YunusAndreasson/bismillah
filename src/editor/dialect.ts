@@ -13,7 +13,7 @@ const FENCE = /^(?:---|\.\.\.)[ \t]*$/;
  * (ARCHITECTURE.md §11). Its contents are never parsed as Markdown, so they are never
  * styled, hung or linted as prose.
  */
-export const frontmatter: MarkdownConfig = {
+const frontmatter: MarkdownConfig = {
   defineNodes: [{ name: "Frontmatter", block: true }, { name: "FrontmatterMark" }],
   props: [styleTags({ Frontmatter: t.meta, FrontmatterMark: t.processingInstruction })],
   parseBlock: [

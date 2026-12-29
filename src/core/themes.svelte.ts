@@ -33,7 +33,7 @@ class ColourThemes {
 export const colourThemes = new ColourThemes();
 
 /** Which variant is on screen: the writer's choice, or the system's under System. */
-export function variantShown(mode: Theme): ThemeVariant {
+function variantShown(mode: Theme): ThemeVariant {
   if (mode !== "system") return mode;
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }

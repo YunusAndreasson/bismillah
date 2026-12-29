@@ -16,7 +16,8 @@
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "typecheck": "astro check",
-    "verify": "pnpm check && pnpm typecheck && pnpm build",
+    "deadcode": "knip",
+    "verify": "pnpm check && pnpm typecheck && pnpm deadcode && pnpm build",
     "ship": "scripts/ship.sh"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.12",
     "cf": "1.4.0",
+    "knip": "6.58.0",
     "typescript": "^6.0.3",
     "wrangler": "4.177.0"
   }

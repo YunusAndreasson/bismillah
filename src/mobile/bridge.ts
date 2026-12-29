@@ -9,7 +9,7 @@ import type { Frame, RunProgress } from "./receiving.ts";
  * that Rust gave it.
  */
 
-export interface Version {
+interface Version {
   digest: string;
   bytes: number;
   received_ms: number | null;

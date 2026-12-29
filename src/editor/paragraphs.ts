@@ -91,7 +91,7 @@ const EMPTY_ITEM = /^(?:[-*+]|\d+[.)])\s*$/;
 
 /** Enter on an empty item: the list ends, and so does the item before, which Markdown would let go on
  * in a line right below it. */
-export function listEnd(state: EditorState): TransactionSpec | null {
+function listEnd(state: EditorState): TransactionSpec | null {
   const { selection, doc } = state;
   const { empty, head } = selection.main;
   const line = doc.lineAt(head);

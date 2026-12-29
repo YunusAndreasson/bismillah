@@ -44,6 +44,7 @@ deny() {
 
 step pnpm check
 step pnpm lint
+step pnpm deadcode
 step pnpm test
 step cargo fmt --all --check
 step cargo clippy --workspace --all-targets --locked -- -D warnings

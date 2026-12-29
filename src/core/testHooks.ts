@@ -33,7 +33,7 @@ import type { Workspace } from "./workspace.svelte.ts";
  * Hooks the WebDriver tests and `pnpm app:shot` drive through `executeScript`. Installed
  * only when Rust reports test mode (`BISMILLAH_TEST=1`).
  */
-export interface TestHooks {
+interface TestHooks {
   view: EditorView;
   geometry: Geometry;
   setTheme(theme: Theme): void;
@@ -144,7 +144,7 @@ export interface LibraryProbe {
   paths: string[];
 }
 
-export interface PanelProbe {
+interface PanelProbe {
   kind: Scope;
   query: string;
   /** Each row's text, with its value ("file:notes.md", "setting:measure"). */

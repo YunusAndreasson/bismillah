@@ -8,7 +8,7 @@ import { invoke } from "@tauri-apps/api/core";
  * and Rust checks every one (ARCHITECTURE.md §6).
  */
 
-export type LineEnding = "lf" | "crlf" | "cr";
+type LineEnding = "lf" | "crlf" | "cr";
 
 export interface RecoveryEntry {
   text: string;
@@ -391,7 +391,7 @@ export const menuState = () => invoke<MenuState>("menu_state");
 // The bismillah stick (os/PLAN.md, src-tauri/src/appliance.rs, crates/bismillah-appliance).
 
 /** Why the helper won't read home, or can't tell which partition it is. */
-export type Trouble =
+type Trouble =
   | "foreign"
   | "damaged_header"
   | "unknown_token"
@@ -404,7 +404,7 @@ export type Home =
   | { state: "blank" | "initialising" | "ready" | "unlocked" }
   | { state: "unreadable" | "not_found"; reason: Trouble };
 
-export interface HelperKeyboard {
+interface HelperKeyboard {
   layouts: string;
   options: string;
   source: "token" | "pending" | "default" | "damaged";

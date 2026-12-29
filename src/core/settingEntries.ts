@@ -22,16 +22,8 @@ import { DEFAULT_THEME } from "./themes.svelte.ts";
 
 export type SettingsSection = "appearance" | "writing" | "checking" | "files" | "stick";
 
-export const SECTIONS: readonly SettingsSection[] = [
-  "appearance",
-  "writing",
-  "checking",
-  "files",
-  "stick",
-];
-
 /** Settings whose value is on or off. */
-export type SwitchKey = {
+type SwitchKey = {
   [K in keyof Settings]: Settings[K] extends boolean ? K : never;
 }[keyof Settings];
 

@@ -2,7 +2,7 @@ import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 
 /** Where the caret line sits, as a fraction of the writing area (DESIGN.md §11). */
-export const TYPEWRITER_POSITION = 0.42;
+const TYPEWRITER_POSITION = 0.42;
 
 export const typewriterMargin = (height: number): number =>
   Math.round(height * TYPEWRITER_POSITION);

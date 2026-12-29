@@ -43,6 +43,7 @@ export default defineConfig(
       "scripts/**/*.ts",
       "os/scripts/**/*.ts",
       "os/tests/**/*.ts",
+      "knip.ts",
       "vite.config.ts",
     ],
     extends: [ts.configs.recommendedTypeChecked],

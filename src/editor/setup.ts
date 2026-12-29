@@ -39,7 +39,7 @@ export interface EditorConfig {
   formatBar: boolean;
 }
 
-export const DEFAULT_CONFIG: EditorConfig = {
+const DEFAULT_CONFIG: EditorConfig = {
   basmallah: true,
   typewriter: true,
   zuhd: false,
@@ -106,7 +106,7 @@ export interface Editor {
  * Where the caret starts in a newly opened document with live preview: the first line
  * of text after any frontmatter, so the frontmatter opens folded (ADR-0012).
  */
-export function startOfText(text: string): number {
+function startOfText(text: string): number {
   const end = frontmatterEnd(text);
   if (end === null) return 0;
   const rest = /^(?:[ \t]*\n)*/.exec(text.slice(end + 1))?.[0].length ?? 0;

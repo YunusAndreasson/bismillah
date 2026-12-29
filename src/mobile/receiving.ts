@@ -40,7 +40,7 @@ export interface RunProgress {
   lacks_more: number;
 }
 
-export type ReceiveError = "damaged" | "version" | "too_long" | "not_stored" | "other_key";
+type ReceiveError = "damaged" | "version" | "too_long" | "not_stored" | "other_key";
 
 const grouped = new Intl.NumberFormat("en-US");
 

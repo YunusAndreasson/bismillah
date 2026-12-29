@@ -72,7 +72,7 @@ const protection = (recovered: boolean) =>
     : "Your text is only in this window. Save it elsewhere before closing.";
 
 export const saveReason = (error: SaveError) => SAVE_REASONS[error.kind];
-export const libraryReason = (error: LibraryError) =>
+const libraryReason = (error: LibraryError) =>
   error.kind === "invalid_name" ? NAME_PROBLEMS[error.reason] : LIBRARY_REASONS[error.kind];
 /** A library error as one sentence under a name field. */
 export const nameError = (error: LibraryError) =>
@@ -584,7 +584,6 @@ export const copy = {
       duo: "iA Writer Duo",
       serif: "Source Serif",
       amiri: "Amiri",
-      "plex-arabic": "IBM Plex Sans Arabic",
       custom: "Another font",
     },
     fontHint: "Amiri suits documents written mostly in Arabic.",

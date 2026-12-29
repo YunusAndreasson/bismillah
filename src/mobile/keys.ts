@@ -57,7 +57,7 @@ interface Hyphens {
  * place too far: Gboard left a space before the full stop that it makes of two spaces. So the
  * second hyphen is on the page for a frame, and the keyboard hears of it and then of the dash.
  */
-export const dashInTwoSteps = ViewPlugin.fromClass(
+const dashInTwoSteps = ViewPlugin.fromClass(
   class {
     private waiting: Hyphens[] = [];
     private frame = 0;

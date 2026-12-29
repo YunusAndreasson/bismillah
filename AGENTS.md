@@ -57,6 +57,7 @@ All of these exist. Real-app commands need `pnpm app:build` first and run headle
 ```bash
 pnpm install && pnpm tauri dev   # run the app
 pnpm check && pnpm lint          # svelte-check + tsc strict; eslint + prettier
+pnpm deadcode                    # knip: files, exports and packages that nothing uses (knip.ts)
 pnpm test                        # vitest
 pnpm test:e2e                    # tauri-driver against the real app
 pnpm test:visual                 # screenshot regression in the real app (UPDATE_BASELINES=1 to rewrite)

@@ -62,7 +62,7 @@ A dependency is added only when it replaces difficult correctness, accessibility
 | `minicbor`, `flate2`, `sha2` (`crates/bismillah-print`) | The print's envelope, its compression and the digest behind *Exact* |
 | `hpke` (with `getrandom`), `bech32` (`crates/bismillah-print`) | Sealing a print to the phone's key (ADR-0023), a typed key whose checksum catches a slip, and the system's randomness for each seal |
 
-**Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom (isolated VM contexts reuse the environment per worker), ESLint + Prettier, svelte-check. Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
+**Development only** (never shipped): WebdriverIO + `tauri-driver` (real-app e2e), `pixelmatch` + `pngjs` (screenshot comparison), Vitest + jsdom (isolated VM contexts reuse the environment per worker), ESLint + Prettier, svelte-check, knip (files, exports and packages that nothing uses; `knip.ts`, and `web/knip.jsonc` for the website). Spike and font tooling run through `uv`: fontTools (font build), `uharfbuzz` (rendering reference, and the pre-shaped Basmallah outlines in `src/editor/basmallahInk.ts`), `python-xlib` (raw X input and clipboard).
 
 The editor's Markdown language is built from `@codemirror/lang-markdown`'s own parser and language data (`src/editor/dialect.ts`), not with its `markdown()`, which would also bundle and load the HTML, CSS and JavaScript grammars at every launch to highlight HTML that bismillah shows as text. Its Enter/Backspace keymap for lists and quotes and its link on pasting an address over a selection are kept as they were.
 
@@ -129,7 +129,7 @@ bismillah/
 │  ├─ themes/                 bismillah's built-in colour themes, in the theme-file format
 │  └─ capabilities/           minimal Tauri capability set
 ├─ crates/bismillah-lint/     spelling and grammar, pure Rust with no Tauri dependency (§7): offsets
-│                             (UTF-16 ↔ chars ↔ bytes), segment (script runs, Qur'anic trigger,
+│                             (UTF-16 ↔ chars), segment (script runs, Qur'anic trigger,
 │                             transliteration), routing (lang:), english (Harper), arabic
 │                             (spellbook), personal; fixture suites in tests/
 ├─ crates/bismillah-text/     a file's bytes as the editor's text and back, and the save errors, for
@@ -293,7 +293,7 @@ Diagnostic   { from_utf16, to_utf16, kind: spelling|grammar, lang: en|ar, messag
 - **When** (`src/editor/linter.ts`): a newly opened document is checked from the visible blocks outwards, about 6,000 UTF-16 units per request, so a long document never holds up the first results; afterwards only blocks that changed, about 300 ms after typing pauses. A change to fences, HTML or frontmatter marks everything after it (unchanged blocks come from the cache), and text that stopped being prose loses its results.
 - With both checking switches off the editor cancels pending work and clears marks. Re-enabling either checks the current document. A full recheck supersedes any outstanding answer.
 - **At most one request is in flight.** What changes meanwhile waits for the next request, so nothing superseded is ever queued in Rust.
-- **Offsets crossing the boundary are UTF-16 code units, relative to the block.** Rust converts (UTF-16 ↔ chars ↔ bytes) in one tested module, `offsets.rs`, with tests for emoji, combining marks, Arabic diacritics and CRLF.
+- **Offsets crossing the boundary are UTF-16 code units, relative to the block.** Rust converts (UTF-16 ↔ chars) in one tested module, `offsets.rs`, with tests for emoji, combining marks, Arabic diacritics and CRLF.
 - **Stale results are discarded:** the editor keeps the edits made while a request was out; a block they touched is dropped (and checked again), and an untouched block's results are moved to where it now is. A diagnostic is mapped through later edits only while its own text is untouched; an edit touching it removes it. A result is never put on text it didn't see.
 - **Cache:** results are kept per block (text, ranges, settings, dictionary generation) for the session, so reopening a document or undoing costs nothing.
 - A checker panic costs that block's underlines, never the app (`catch_unwind` per block).
@@ -513,15 +513,15 @@ The stick runs this app with `--appliance` under cage, as its only program (os/P
 ### Code-quality gate
 
 `pnpm verify` is the local gate (CI runs its checks without the real-app suites, `.github/workflows/verify.yml`; `web.yml` checks the website in `web/`). It fails on
-TypeScript/Svelte diagnostics, formatting differences, ESLint warnings, failing
-unit tests, Rust formatting differences, Clippy warnings, cargo-deny policy violations,
-build failures, and real-app e2e or visual regressions. `--fast` skips only the
+TypeScript/Svelte diagnostics, formatting differences, ESLint warnings, files, exports
+or packages that nothing uses (knip), failing unit tests, Rust formatting differences,
+Clippy warnings, cargo-deny policy violations, build failures, and real-app e2e or visual regressions. `--fast` skips only the
 real-app build and suites. Unknown arguments fail rather than silently skipping
 checks. Cargo checks, tests and the app build use `--locked`.
 
 TypeScript uses `strict`, checked indexed access, exact optional properties,
 explicit override checking, checked returns, switch fallthrough and side-effect
-imports, and rejects unreachable code and unused labels. `svelte-check` checks the
+imports, and rejects unreachable code and unused locals, parameters and labels. `svelte-check` checks the
 app, Svelte components, tests, scripts and Vite config with warnings fatal. ESLint
 adds the strict syntax rules and recommended type-aware rules using TypeScript's
 project service, including unhandled promises, misused promises and unsafe `any`

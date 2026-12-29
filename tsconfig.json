@@ -12,6 +12,8 @@
     "exactOptionalPropertyTypes": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noUncheckedSideEffectImports": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
@@ -29,6 +31,7 @@
     "scripts/**/*.ts",
     "os/scripts/**/*.ts",
     "os/tests/**/*.ts",
+    "knip.ts",
     "vite.config.ts",
     "mobile/vite.config.ts"
   ]

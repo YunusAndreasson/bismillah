@@ -28,7 +28,7 @@ export type FormatBarMount = (
 
 const setShown = StateEffect.define<boolean>();
 
-export const barShown = StateField.define<boolean>({
+const barShown = StateField.define<boolean>({
   create: () => false,
   update(value, tr) {
     for (const effect of tr.effects) if (effect.is(setShown)) return effect.value;

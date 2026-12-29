@@ -44,6 +44,8 @@ jobs:
       # svelte-check and tsc strict; ESLint and Prettier; Vitest.
       - run: pnpm check
       - run: pnpm lint
+      # Files, exports and packages that nothing uses (knip.ts).
+      - run: pnpm deadcode
       # A few tests drive thousands of fake-timer frames (Print to Phone, the caret's
       # blink), which can pass Vitest's 5 s default on a shared runner.
       - run: pnpm test --testTimeout=20000

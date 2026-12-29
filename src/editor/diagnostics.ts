@@ -75,7 +75,7 @@ export const setDisplay = StateEffect.define<DiagnosticDisplay>();
 /** Words and suggestions the writer chose to ignore in this document. */
 export const setIgnored = StateEffect.define<ReadonlySet<string>>();
 /** Forget every result (the personal dictionary or the settings changed). */
-export const clearDiagnostics = StateEffect.define<null>();
+const clearDiagnostics = StateEffect.define<null>();
 /** A word went into the personal dictionary: its spelling marks go at once. */
 export const forgetWord = StateEffect.define<string>();
 

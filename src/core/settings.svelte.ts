@@ -23,10 +23,10 @@ import type { FocusGranularity } from "../editor/zuhd.ts";
  * every value; this mirrors them for the UI and applies the appearance ones.
  */
 
-export type Measure = "narrow" | "standard" | "wide";
-export type EnglishDialect = "british" | "american" | "canadian" | "australian" | "indian";
+type Measure = "narrow" | "standard" | "wide";
+type EnglishDialect = "british" | "american" | "canadian" | "australian" | "indian";
 
-export type FocusDimming = "quiet" | "faint";
+type FocusDimming = "quiet" | "faint";
 
 export interface Settings {
   theme: Theme;
