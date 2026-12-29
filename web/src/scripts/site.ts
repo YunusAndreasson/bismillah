@@ -16,16 +16,11 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 /** Whether a video waits to be played: it hasn't begun, was stopped, or is over. */
 const waits = (video: HTMLVideoElement) => video.paused || video.ended;
 
-const digits = new Intl.DurationFormat("en", {
-  minutes: "numeric",
-  minutesDisplay: "always",
-  seconds: "2-digit",
-  secondsDisplay: "always",
-});
-/** 0:42, the player's time. */
+/** 0:42, the player's time. Written out, because the first Intl formatter on a page has the
+ * browser load its language library: some 130 ms on a phone, before the first paint. */
 const clock = (time: number) => {
   const s = Number.isFinite(time) ? Math.round(time) : 0;
-  return digits.format({ minutes: Math.trunc(s / 60), seconds: s % 60 });
+  return `${Math.trunc(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
 const HLS = "application/vnd.apple.mpegurl";
@@ -678,7 +673,7 @@ function keep(main: HTMLElement): void {
   const pane = main.querySelector<HTMLElement>(".shot");
   if (!pane) return;
   const measure = () => `${pane.offsetWidth} ${pane.offsetHeight}`;
-  let size = measure();
+  let size: string | undefined;
   let place: { part: Element; share: number; line: number } | undefined;
   const note = () => {
     // Turned already, and only not told yet: the place is still the one from before.
@@ -696,7 +691,12 @@ function keep(main: HTMLElement): void {
     const { top, height } = place.part.getBoundingClientRect();
     scrollBy({ top: top + place.share * height - place.line * innerHeight, behavior: "instant" });
   });
-  note();
+  // With the first frame, which lays the page out anyway. Measured here and now, the page was
+  // laid out before the rest of this script had changed it, and then once more.
+  requestAnimationFrame(() => {
+    size = measure();
+    note();
+  });
 }
 
 /** Gives each part of the page that matches what it can do with a script. */
