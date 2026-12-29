@@ -1,5 +1,6 @@
 import { EditorState, Text } from "@codemirror/state";
-import { describe, expect, it } from "vitest";
+import { EditorView } from "@codemirror/view";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   BASMALLAH,
   basmallah,
@@ -141,5 +142,48 @@ describe("the opening widget", () => {
 
   it("is not shown when the extension is off", () => {
     expect(basmallahShown(EditorState.create({ doc: "Text." }))).toBe(false);
+  });
+});
+
+describe("a selection inside the opening", () => {
+  let view: EditorView | undefined;
+
+  afterEach(() => {
+    view?.destroy();
+    view = undefined;
+  });
+
+  /** An editor that has the focus, with the opening's text selected as by the mouse. */
+  async function selected(): Promise<EditorView> {
+    view = new EditorView({
+      parent: document.body,
+      state: EditorState.create({ doc: "# A letter", extensions: basmallah() }),
+    });
+    view.focus();
+    expect(document.activeElement).toBe(view.contentDOM);
+    const text = view.dom.querySelector(".cm-basmallah-text");
+    if (!text) throw new Error("no opening");
+    const seen = new Promise((resolve) => {
+      document.addEventListener("selectionchange", resolve, { once: true });
+    });
+    document.getSelection()?.selectAllChildren(text);
+    await seen;
+    expect(document.getSelection()?.toString()).toBe(BASMALLAH);
+    return view;
+  }
+
+  it("survives an update that isn't the writer's, such as a finished check", async () => {
+    (await selected()).dispatch({});
+    expect(document.getSelection()?.toString()).toBe(BASMALLAH);
+  });
+
+  it("gives way when the caret moves", async () => {
+    (await selected()).dispatch({ selection: { anchor: 3 } });
+    expect(document.getSelection()?.toString()).toBe("");
+  });
+
+  it("gives way when the text changes", async () => {
+    (await selected()).dispatch({ changes: { from: 0, insert: "x" }, selection: { anchor: 1 } });
+    expect(document.getSelection()?.toString()).toBe("");
   });
 });

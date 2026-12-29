@@ -1,5 +1,12 @@
 import { StateField, type EditorState, type Extension, type Text } from "@codemirror/state";
-import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemirror/view";
+import {
+  Decoration,
+  EditorView,
+  ViewPlugin,
+  WidgetType,
+  type DecorationSet,
+  type ViewUpdate,
+} from "@codemirror/view";
 import { BASMALLAH_INK } from "./basmallahInk.ts";
 
 /** The text of the opening, exactly as DESIGN.md §11.2 gives it. */
@@ -176,20 +183,70 @@ export function basmallahShown(state: EditorState): boolean {
   return (state.field(basmallahField, false)?.size ?? 0) > 0;
 }
 
+/** The page's selection, if some of the opening's text is selected. */
+function selectedInOpening(view: EditorView): Selection | null {
+  const selection = document.getSelection();
+  const opening = view.dom.querySelector(".cm-basmallah");
+  if (!selection || selection.isCollapsed || !opening) return null;
+  if (!opening.contains(selection.anchorNode) || !opening.contains(selection.focusNode))
+    return null;
+  return selection;
+}
+
+/**
+ * Keeps the opening's text selected through updates that aren't the writer's, such as a
+ * finished check. CodeMirror puts its own caret back into the page on every update, which
+ * would drop the selection, and a copy would then take the caret's line instead.
+ */
+const keepSelection = ViewPlugin.fromClass(
+  class {
+    #kept: Pick<Selection, "anchorNode" | "anchorOffset" | "focusNode" | "focusOffset"> | null =
+      null;
+
+    /** Runs before CodeMirror sets the page's selection. */
+    update(update: ViewUpdate): void {
+      const moved = update.docChanged || update.selectionSet;
+      const selection = moved ? null : selectedInOpening(update.view);
+      this.#kept = selection && {
+        anchorNode: selection.anchorNode,
+        anchorOffset: selection.anchorOffset,
+        focusNode: selection.focusNode,
+        focusOffset: selection.focusOffset,
+      };
+    }
+
+    /** Runs after it. */
+    restore(view: EditorView): void {
+      const kept = this.#kept;
+      this.#kept = null;
+      if (!kept?.anchorNode || !kept.focusNode || selectedInOpening(view)) return;
+      if (!view.dom.contains(kept.anchorNode) || !view.dom.contains(kept.focusNode)) return;
+      document
+        .getSelection()
+        ?.setBaseAndExtent(kept.anchorNode, kept.anchorOffset, kept.focusNode, kept.focusOffset);
+    }
+  },
+  {
+    provide: (plugin) =>
+      EditorView.updateListener.of(({ view }) => view.plugin(plugin)?.restore(view)),
+  },
+);
+
 /**
  * Copying a selection inside the opening copies exactly the selected text. Without
  * this, CodeMirror would copy its own (empty) selection's whole line instead.
  */
 function copyOpening(event: ClipboardEvent, view: EditorView): boolean {
-  const selection = document.getSelection();
-  const opening = view.dom.querySelector(".cm-basmallah");
-  if (!selection || selection.isCollapsed || !opening || !event.clipboardData) return false;
-  if (!opening.contains(selection.anchorNode) || !opening.contains(selection.focusNode))
-    return false;
+  const selection = selectedInOpening(view);
+  if (!selection || !event.clipboardData) return false;
   event.clipboardData.setData("text/plain", selection.toString());
   return true; // CodeMirror then prevents the default copy (and any cut)
 }
 
 export function basmallah(): Extension {
-  return [basmallahField, EditorView.domEventHandlers({ copy: copyOpening, cut: copyOpening })];
+  return [
+    basmallahField,
+    keepSelection,
+    EditorView.domEventHandlers({ copy: copyOpening, cut: copyOpening }),
+  ];
 }

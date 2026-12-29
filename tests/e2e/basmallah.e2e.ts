@@ -248,7 +248,12 @@ describe("the Basmallah opening", () => {
   });
 
   it("copies exactly the selected Basmallah", async () => {
-    await selectOpening();
+    expect(await selectOpening()).toBe(BASMALLAH);
+    await settle(browser);
+    // An update of the editor that isn't the writer's, as when a check of the text finishes,
+    // leaves it selected.
+    await browser.execute(() => window.__bismillah?.view.dispatch({}));
+    expect(await browser.execute(() => document.getSelection()?.toString())).toBe(BASMALLAH);
     const copied = await browser.execute(() => {
       const view = window.__bismillah?.view;
       if (!view) return null;
